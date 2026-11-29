@@ -1517,8 +1517,8 @@ function postHTML(p){
   const ig = igLink(p.video_link) ? `<a class="ig-chip" href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">${F.insta} Ver no Instagram</a>` : '';
   const longo = (p.texto||'').length > 280 || (p.texto||'').split('\n').length > 5;
   return `<article class="post" id="post${p.id}">
-    <div class="post-h">${avatarDe(nome, p.autor_foto, 'sm', p.oficial)}<div class="quem"><b>${esc(nome)}${p.oficial?'<span class="selo">✓ Oficial</span>':''}</b><small>${quandoFoi(p.criado_em)}</small></div>
-      ${p.meu || S.admin ? `<button class="mn" aria-label="Apagar publicação" onclick="apagarPost(${p.id},this)">⋯</button>` : ''}</div>
+    <div class="post-h">${avatarDe(nome, p.autor_foto, 'sm', p.oficial)}<div class="quem"><b>${esc(nome)}${p.oficial?'<span class="selo">✓ Oficial</span>':''}</b><small>${quandoFoi(p.criado_em)}${p.editado_em?' · editado':''}</small></div>
+      ${p.meu || S.admin ? `<button class="mn" aria-label="Opções da publicação" onclick="opcoesPost(${p.id})">⋯</button>` : ''}</div>
     ${p.texto ? `<div class="post-t ${longo?'clamp':''}">${linkificar(p.texto)}</div>${longo?`<button class="vermais" onclick="this.previousElementSibling.classList.remove('clamp');this.remove()">ver mais</button>`:''}` : ''}
     ${midia}
     ${ig}
@@ -1542,7 +1542,46 @@ function curtirDuplo(id){
   const c = $('#cor'+id); if (c){ c.classList.remove('vai'); void c.offsetWidth; c.classList.add('vai'); }
   if (!window._posts[id]?.curti) curtirPost(id);
 }
-async function apagarPost(id, btn){ if(!confirmar2(btn)) return; if (await acao(()=>fd.apagar('posts',id),'Publicação apagada.')) { $('#post'+id)?.remove(); delete window._posts[id]; } }
+function abrirSheet(titulo, html){
+  fecharSheet();
+  const bg = document.createElement('div'); bg.className='sheet-bg'; bg.onclick=fecharSheet;
+  const sh = document.createElement('div'); sh.className='sheet'; sh.setAttribute('role','dialog'); sh.setAttribute('aria-label',titulo);
+  sh.innerHTML = `<div class="sheet-h">${esc(titulo)}<button aria-label="Fechar" onclick="fecharSheet()">×</button></div>${html}`;
+  document.body.append(bg, sh); document.body.style.overflow='hidden';
+}
+function opcoesPost(id){
+  const p = window._posts[id]; if (!p) return;
+  abrirSheet('Publicação', `<div class="sheet-l" style="padding-bottom:16px">
+    ${p.meu ? `<button class="btn btn-line btn-block" style="margin-top:4px" onclick="editarPost(${id})">✏️ Editar publicação</button>` : ''}
+    <button class="btn btn-danger btn-block" style="margin-top:10px" onclick="apagarPost(${id},this)">Apagar publicação</button>
+    <p class="small muted" style="margin-top:8px;text-align:center">${p.meu?'Para apagar, toque duas vezes.':'Você está apagando como administrador. Toque duas vezes.'}</p></div>`);
+}
+function editarPost(id){
+  const p = window._posts[id]; if (!p) return;
+  abrirSheet('Editar publicação', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="salvarEdicao(event,${id})">
+    <textarea id="edTexto" maxlength="3000" rows="5" style="min-height:120px">${esc(p.texto||'')}</textarea>
+    <label for="edLink" style="margin-top:10px">Link do YouTube ou do Instagram (opcional)</label><input id="edLink" inputmode="url" value="${esc(p.video_link||'')}" placeholder="https://…">
+    ${p.midia_url?'<p class="small muted" style="margin-top:6px">A foto ou o vídeo continuam os mesmos. Para trocar, apague e publique de novo.</p>':''}
+    <button class="btn btn-navy btn-block" style="margin-top:12px">Salvar alterações</button></form>`);
+  setTimeout(()=>{ const t=$('#edTexto'); t?.focus(); t?.setSelectionRange(t.value.length, t.value.length); }, 50);
+}
+async function salvarEdicao(ev, id){
+  ev.preventDefault();
+  const p = window._posts[id]; const texto = $('#edTexto').value.trim(), link = $('#edLink').value.trim();
+  if (!texto && !p.midia_url && !link){ toast('A publicação não pode ficar vazia.'); return; }
+  if (link && !/^https?:\/\//i.test(link)){ toast('O link precisa começar com https://'); return; }
+  const ok = await acao(async()=>{
+    if (DEMO){ Object.assign(demoDB.posts.find(x=>x.id===id), {texto, video_link:link||null, editado_em:new Date().toISOString()}); return; }
+    const {error} = await sb.from('posts').update({texto, video_link: link||null}).eq('id', id); if (error) throw error;
+  }, 'Publicação atualizada!');
+  if (ok){
+    Object.assign(p, {texto, video_link: link||null, editado_em: new Date().toISOString()});
+    fecharSheet();
+    const el = $('#post'+id); if (el) el.outerHTML = postHTML(p);
+    iniciarVideosFeed();
+  }
+}
+async function apagarPost(id, btn){ if(!confirmar2(btn)) return; if (await acao(()=>fd.apagar('posts',id),'Publicação apagada.')) { fecharSheet(); $('#post'+id)?.remove(); delete window._posts[id]; } }
 function compartilharApp(){
   const link = location.origin + location.pathname;
   if (navigator.share) navigator.share({title:'App da Igreja Batista Ebenézer', text:'Baixe o app da Igreja Batista Ebenézer — Stella Maris:', url:link}).catch(()=>{});
