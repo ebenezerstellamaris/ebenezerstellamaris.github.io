@@ -3,7 +3,10 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+let chaves: Record<string, string> = {};
+try { chaves = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); } catch (_) { /* sem chaves novas */ }
+const CHAVE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || chaves.default || Object.values(chaves)[0];
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, CHAVE, {
   auth: { persistSession: false },
 });
 const APP = "https://mxtraderx1-eng.github.io/ebenezer-app/";
