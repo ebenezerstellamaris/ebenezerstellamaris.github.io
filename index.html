@@ -390,6 +390,30 @@ nav.bar a.centro.on::after{display:none}
 .stv .zona{position:absolute;top:90px;bottom:0;z-index:3}
 .stv .zona.e{left:0;width:33%}.stv .zona.d{right:0;width:67%}
 .stv.pausado .barras{opacity:.4}
+.mx-ocor{background:rgba(255,255,255,.96);border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(4,88,90,.07)}
+.mx-ocor h4{margin:0;font-size:15px;color:var(--navy);display:flex;justify-content:space-between;gap:8px}
+.mx-ocor h4 small{color:var(--muted);font-weight:500;font-size:12px}
+.mx-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.mx-chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.mx-chip.disp{border-color:#9fd0b4;color:var(--ok);background:#f1faf4}
+.mx-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.mx-chip.mud{box-shadow:0 0 0 2px var(--gold)}
+.mx-chip .s{font-size:11px}
+.mx-legenda{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin:2px 0 10px}
+.mx-legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.mx-salvar{position:sticky;bottom:calc(84px + var(--safe-b));z-index:15;box-shadow:0 8px 24px rgba(4,88,90,.3)}
+.disp-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:11px 14px;margin-bottom:8px;cursor:pointer}
+.disp-it .dt{flex:none;width:52px;text-align:center;line-height:1.1}
+.disp-it .dt b{display:block;font-size:20px;color:var(--navy);font-family:Outfit,system-ui,sans-serif}
+.disp-it .dt span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.disp-it .nm{flex:1;min-width:0}
+.disp-it .nm b{display:block;font-size:14.5px}
+.disp-it .ck{font-size:12.5px;font-weight:700;color:var(--muted)}
+.disp-it.on{border-color:var(--ok);background:#f1faf4}
+.disp-it.on .ck{color:var(--ok)}
+.sv-esc{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sv-esc:last-child{border-bottom:0}
+.sv-esc.eu{background:#fff8ec;margin:0 -10px;padding:8px 10px;border-radius:12px}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -546,7 +570,9 @@ const demoDB = (() => {
     galeria:[{id:1,titulo:'Culto de Adoração e Palavra',data:null,imagem_url:'galeria/culto-adoracao-palavra.jpg',ordem:2},{id:2,titulo:'Culto de Oração e Doutrina',data:null,imagem_url:'galeria/culto-oracao-doutrina.jpg',ordem:1},{id:3,titulo:'Santa Ceia do Senhor',data:'2026-10-04',imagem_url:'galeria/santa-ceia-2026-10-04.jpg',ordem:0}],
     ministerios:[{id:1,nome:'Ministério de Louvor',descricao:'Conduz a igreja em adoração nos cultos.',historico:'Exemplo: Cantata de Natal 2025.',lider:'Líder de exemplo',foto_url:'',ordem:1},{id:2,nome:'Recepção',descricao:'Acolhe quem chega à igreja.',historico:'',lider:'',foto_url:'',ordem:2}],
     ministerio_membros:[{id:1,ministerio_id:1,nome:'Ana Exemplo',funcao:'Vocal',foto_url:'',ordem:1},{id:2,ministerio_id:1,nome:'Bruno Exemplo',funcao:'Violão',foto_url:'',ordem:2},{id:3,ministerio_id:2,nome:'Carla Exemplo',funcao:'Recepção',foto_url:'',ordem:1}],
-    ministerio_membros_contato:[{membro_id:1,telefone:'5571900000001'}],
+    ministerio_membros_contato:[{membro_id:1,telefone:'5571900000001'},{membro_id:2,telefone:'5571900000002'}],
+    ministerio_lideres:[],
+    disponibilidade:[],
     escalas:[{id:1,ministerio_id:1,membro_id:1,data:add(1),horario:'09:00',funcao:'Vocal',observacao:'',status:'pendente',token:'demo-token-1'},{id:2,ministerio_id:1,membro_id:2,data:add(1),horario:'09:00',funcao:'Violão',observacao:'',status:'confirmado',token:'demo-token-2'}],
     musicas:[{id:1,titulo:'Música de exemplo 1',artista:'Ministério de exemplo',tom:'G',letra:'(A letra é cadastrada pela equipe de louvor na Administração.)',youtube_url:'',cifra_url:''},{id:2,titulo:'Música de exemplo 2',artista:'',tom:'D',letra:'',youtube_url:'',cifra_url:''},{id:3,titulo:'Música de exemplo 3',artista:'',tom:'A',letra:'',youtube_url:'',cifra_url:''}],
     repertorios:[{id:1,data:add(1),culto:'Culto da manhã',observacao:''},{id:2,data:add(-6),culto:'Culto da noite',observacao:''}],
@@ -748,18 +774,25 @@ function escalasPorDia(lista, mostrarMin=true){
 }
 
 /* ===================== Sessão ===================== */
-const S = { user:null, perfil:null, admin:false, cfg:null };
+const S = { user:null, perfil:null, admin:false, cfg:null, lider:[], equipes:[] };
 
 async function carregarSessao(){
-  if (DEMO){ S.user = demoUser; S.perfil = demoUser; S.admin = demoAdmin; return; }
+  if (DEMO){ S.user = demoUser; S.perfil = demoUser; S.admin = demoAdmin; S.lider = demoUser ? demoDB.ministerio_lideres.filter(l=>l.user_id===demoUser.id).map(l=>l.ministerio_id) : []; S.equipes = demoUser ? demoDB.ministerio_membros.filter(m=>m.user_id===demoUser.id) : []; return; }
   const { data:{ session } } = await sb.auth.getSession();
-  S.user = session?.user || null; S.perfil = null; S.admin = false;
+  S.user = session?.user || null; S.perfil = null; S.admin = false; S.lider = []; S.equipes = [];
   if (S.user){
     const [{data:p}, {data:a}] = await Promise.all([
       sb.from('perfis').select('*').eq('id', S.user.id).maybeSingle(),
       sb.from('admins').select('user_id').eq('user_id', S.user.id).maybeSingle()
     ]);
     S.perfil = p; S.admin = !!a;
+    try {
+      const [{data:l}, {data:eq}] = await Promise.all([
+        sb.from('ministerio_lideres').select('ministerio_id').eq('user_id', S.user.id),
+        sb.from('ministerio_membros').select('id,ministerio_id,nome,funcao').eq('user_id', S.user.id)
+      ]);
+      S.lider = (l||[]).map(x=>x.ministerio_id); S.equipes = eq || [];
+    } catch(e){}
   }
 }
 async function carregarCfg(){ const r = await db.list('configuracoes'); S.cfg = r[0] || {}; }
@@ -779,7 +812,7 @@ let feedVisto = Date.now();
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible' && location.hash==='#feed' && Date.now()-feedVisto > 30000 && !$('.sheet') && !$('.lb')) router(); if (document.visibilityState==='hidden') feedVisto = Date.now(); });
 function renderNav(cur){
   const base = cur.split('/')[0];
-  const ativo = ['perfil','admin'].includes(base) ? 'mais' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
+  const ativo = ['perfil','admin','servir'].includes(base) ? 'mais' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
   document.body.classList.toggle('home', base==='inicio' || base==='menu' || base==='feed');
   $('#nav').innerHTML = NAV.map(([k,l,ic,centro]) => centro
     ? `<a href="#${k}" class="centro ${k===ativo?'on':''}" aria-label="${l}"><span class="bola">${ic}</span><span>${l}</span></a>`
@@ -833,7 +866,7 @@ const ROTAS = {
         ${t('#chegar', F.chegar, 'Como<br>Chegar')}
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
         ${t('#membros', F.celulas, 'Membros')}
-        ${t('#feed', F.feed, 'Feed')}
+        ${t('#servir', F.escalas, 'Minhas<br>Escalas')}
         <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
         ${t('#perfil', F.conta, 'Minha<br>Conta')}
       </div>
@@ -1042,6 +1075,36 @@ const ROTAS = {
       <div class="card ag-vazio" id="mbVazio" ${xs.length?'hidden':''}>${xs.length?'Ninguém encontrado com essa busca.':'Ainda ninguém escolheu aparecer na lista.'}</div>`;
   },
 
+  async servir(){
+    if (!S.user) return `<h2>Minhas escalas</h2><div class="card ag-vazio">Entre na sua conta para marcar sua disponibilidade e ver suas escalas.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
+    if (!S.equipes.length) return `<h2>Minhas escalas</h2><div class="card ag-vazio"><p>Você ainda não está ligado a nenhum ministério no app.</p><p class="small" style="margin-top:6px">Peça ao líder do seu ministério para te adicionar à equipe, escolhendo a sua conta.</p></div>`;
+    const V = window._sv = {mes: hoje().slice(0,7), aba:'disp', ...(window._sv||{})};
+    if (!S.equipes.find(e=>e.id===V.membro)) V.membro = S.equipes[0].id;
+    const eu = S.equipes.find(e=>e.id===V.membro);
+    const [{mins}, cultos] = await Promise.all([mn.tudo(hoje()), db.list('cultos')]);
+    const min = mins.find(m=>m.id===eu.ministerio_id) || {nome:'Ministério', membros:[]};
+    const [a,mm] = V.mes.split('-').map(Number), ini = `${V.mes}-01`, fim = `${V.mes}-${String(new Date(a,mm,0).getDate()).padStart(2,'0')}`;
+    const topo = `<h2>Minhas escalas</h2>
+      ${S.equipes.length>1 ? `<select onchange="svSet({membro:+this.value})" style="margin-bottom:10px">${S.equipes.map(e=>`<option value="${e.id}" ${e.id===V.membro?'selected':''}>${esc(mins.find(m=>m.id===e.ministerio_id)?.nome||'Ministério')}</option>`).join('')}</select>` : `<p class="muted" style="margin:-4px 0 10px">${esc(min.nome)}${eu.funcao?' · '+esc(eu.funcao):''}</p>`}
+      <div class="ag-modo"><button class="${V.aba==='disp'?'on':''}" onclick="svSet({aba:'disp'})">Minha disponibilidade</button><button class="${V.aba==='esc'?'on':''}" onclick="svSet({aba:'esc'})">Escala do ministério</button></div>
+      <div class="card" style="padding:2px 8px">${mesNav(V.mes, 'svMesNav')}</div>`;
+    if (V.aba==='esc'){
+      const escalas = await esc_.escalasMes(eu.ministerio_id, ini, fim);
+      const pid = Object.fromEntries(min.membros.map(p=>[p.id,p]));
+      const dias = [...new Set(escalas.map(e=>e.data+'|'+hh(e.horario)))];
+      return topo + (dias.length ? dias.map(k=>{ const [d,h]=k.split('|'); const xs=escalas.filter(e=>e.data===d && hh(e.horario)===h);
+        return `<div class="esc-dia"><p class="day-head" style="margin:0 0 6px">${fmtData(d)} · ${hm(h)}</p><div class="card">${xs.map(e=>{ const p=pid[e.membro_id]||{nome:'—'}; const minha = e.membro_id===eu.id;
+          return `<div class="sv-esc ${minha?'eu':''}">${avatar(p,true)}<div style="flex:1;min-width:0"><b>${esc(p.nome)}${minha?' (você)':''}</b><div class="small muted">${esc(e.funcao||p.funcao||'')}</div></div><span class="st ${e.status}">${STATUS[e.status]}</span></div>
+            ${minha && e.data>=hoje() ? `<div class="row2" style="margin:6px 0 4px"><button class="btn btn-navy btn-sm" onclick="svResponder(${e.id},true)">✅ Confirmo</button><button class="btn btn-line btn-sm" onclick="svResponder(${e.id},false)">Não poderei</button></div>` : ''}`; }).join('')}</div></div>`; }).join('') : '<div class="card ag-vazio">A escala deste mês ainda não foi publicada.</div>');
+    }
+    const ocor = cultosDoMes(cultos, V.mes);
+    const disp = await esc_.disp([eu.id], ini, fim);
+    const tem = o => disp.some(d=>d.data===o.data && hh(d.horario)===o.horario);
+    return topo + `<p class="small muted" style="margin:4px 0 10px">Toque nos cultos em que você <b>pode servir</b>. O líder vê isso na hora de montar a escala.</p>
+      ${ocor.length ? `<div class="row2" style="margin-bottom:10px"><button class="btn btn-line btn-sm" onclick="svTodos(true)">Marcar todos</button><button class="btn btn-line btn-sm" onclick="svTodos(false)">Limpar</button></div>` + ocor.map(o=>{ const x=parseDate(o.data); const on=tem(o);
+        return `<button class="disp-it ${on?'on':''}" data-m="${eu.id}" data-d="${o.data}" data-h="${o.horario}" data-on="${on?'1':'0'}" onclick="svMarcar(this)"><span class="dt"><b>${x.getDate()}</b><span>${DIAS[x.getDay()].slice(0,3)}</span></span><span class="nm"><b>${esc(o.nome)}</b><span class="small muted">${hm(o.horario)}</span></span><span class="ck">${on?'✓ Posso servir':'Não marcado'}</span></button>`; }).join('') : '<div class="card ag-vazio">Não há mais cultos neste mês. Veja o próximo mês.</div>'}`;
+  },
+
   async ministerios(r){
     const id = +(r.split('/')[1]||0);
     const {mins} = await mn.tudo(hoje());
@@ -1180,6 +1243,7 @@ const ROTAS = {
   async mais(){
     return `<h2>Mais</h2><div class="card link-list">
       <a href="#perfil"><span class="ic">${I.user}</span>${S.user?'Minha conta e meu perfil':'Entrar / criar conta'}<span class="chev">›</span></a>
+      <a href="#servir"><span class="ic">${F.escalas}</span>Minhas escalas e disponibilidade<span class="chev">›</span></a>
       <a href="#oracao"><span class="ic">${F.oracao}</span>Pedidos de oração<span class="chev">›</span></a>
       <a href="#contribuir"><span class="ic">${F.pix}</span>Dízimos e ofertas<span class="chev">›</span></a>
       <a href="#biblia"><span class="ic">${F.biblia}</span>Bíblia<span class="chev">›</span></a>
@@ -1189,7 +1253,7 @@ const ROTAS = {
       <a href="#chegar"><span class="ic">${F.chegar}</span>Como chegar<span class="chev">›</span></a>
       <a href="#celulas"><span class="ic">${I.people}</span>Células<span class="chev">›</span></a>
       <a href="#sobre"><span class="ic">${I.info}</span>Quem somos e contato<span class="chev">›</span></a>
-      ${S.admin?`<a href="#admin"><span class="ic">${I.shield}</span>Administração<span class="chev">›</span></a>`:''}
+      ${S.admin||S.lider?.length?`<a href="#admin"><span class="ic">${I.shield}</span>${S.admin?'Administração':'Administração do ministério'}<span class="chev">›</span></a>`:''}
       <a href="#" onclick="event.preventDefault();instalar()"><span class="ic">${I.dl}</span>Instalar o app no celular<span class="chev">›</span></a>
       <a href="privacidade.html"><span class="ic">${I.shield}</span>Política de privacidade<span class="chev">›</span></a>
     </div>`;
@@ -1216,7 +1280,7 @@ const ROTAS = {
           <label class="chk"><input type="checkbox" id="pZap" ${p.mostrar_whatsapp?'checked':''}><span>Mostrar meu WhatsApp na lista<small>Para os irmãos poderem te chamar. Se desmarcar, só a administração vê.</small></span></label>
           <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button>
         </form></div>
-        ${S.admin?`<a class="btn btn-gold btn-block" style="margin-top:12px" href="#admin">${I.shield.replace('<svg','<svg width="18" height="18"')} Administração</a>`:''}
+        ${S.admin||S.lider?.length?`<a class="btn btn-gold btn-block" style="margin-top:12px" href="#admin">${I.shield.replace('<svg','<svg width="18" height="18"')} Administração</a>`:''}
         <button class="btn btn-line btn-block" style="margin-top:10px" onclick="sair()">Sair da conta</button>`;
     }
     const modo = r.split('/')[1] || 'entrar';
@@ -1242,14 +1306,14 @@ const ROTAS = {
         ${modo==='entrar'?`<a href="#perfil/senha">Esqueci a senha</a>`:''}
       </div>
       ${modo==='criar'?`<p class="small muted" style="margin-top:12px">Ao criar a conta, você concorda com a <a href="privacidade.html">Política de privacidade</a>.</p>`:''}
-      ${DEMO?`<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><p class="small muted">Modo demonstração:</p><div class="row2" style="margin-top:8px"><button class="btn btn-line btn-sm" onclick="demoLogin(false)">Entrar como membro</button><button class="btn btn-gold btn-sm" onclick="demoLogin(true)">Entrar como admin</button></div>`:''}
+      ${DEMO?`<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><p class="small muted">Modo demonstração:</p><div class="row2" style="margin-top:8px"><button class="btn btn-line btn-sm" onclick="demoLogin(false)">Entrar como membro</button><button class="btn btn-gold btn-sm" onclick="demoLogin(true)">Entrar como admin</button></div><button class="btn btn-line btn-sm btn-block" style="margin-top:8px" onclick="demoLogin('lider')">Entrar como líder do louvor</button>`:''}
       </div>`;
   },
 
   async admin(r){
-    if (!S.admin) return `<div class="card empty">Área restrita à administração.</div>`;
-    const aba = r.split('/')[1] || 'pedidos';
-    const abas = [['pedidos','Pedidos'],['avisos','Avisos'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['config','Igreja e PIX']];
+    if (!S.admin && !S.lider.length) return `<div class="card empty">Área restrita à administração.</div>`;
+    const aba = r.split('/')[1] || (S.admin ? 'pedidos' : 'escalas');
+    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['pedidos','Pedidos'],['avisos','Avisos'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['config','Igreja e PIX']];
     let corpo = '';
     if (aba==='pedidos'){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
@@ -1307,22 +1371,33 @@ const ROTAS = {
           <button class="btn btn-navy btn-block" id="g_btn" style="margin-top:14px">Publicar na galeria</button></form></div>
         <section><h2 style="font-size:18px">Publicadas (${xs.length})</h2>${xs.length?`<div class="gal-admin">${xs.map(g=>`<div class="it" style="background-image:url('${esc(g.imagem_url)}')"><button class="btn btn-danger btn-sm" onclick="remover('galeria',${g.id},this)">Apagar</button>${g.titulo||g.data?`<div class="t">${esc(g.titulo||'')}${g.data?'<br>'+fmtCurta(g.data):''}</div>`:''}</div>`).join('')}</div>`:'<div class="card empty">Nenhuma imagem ainda.</div>'}</section>`;
     }
+    if (!S.admin && !['escalas','ministerios'].includes(aba)) { go('admin/escalas'); return ''; }
     if (aba==='ministerios'){
       const sel = +(r.split('/')[2]||0);
-      const [{mins}, fones] = await Promise.all([mn.tudo(hoje()), mn.contatos()]);
+      let [{mins}, fones, contas, lideres] = await Promise.all([mn.tudo(hoje()), mn.contatos(), esc_.usuarios().catch(()=>[]), esc_.lideres().catch(()=>[])]);
+      if (!S.admin) mins = mins.filter(m=>S.lider.includes(m.id));
+      window._contas = contas;
+      if (!S.admin && !sel && mins.length===1) { go('admin/ministerios/'+mins[0].id); return ''; }
       if (sel){
         const m = mins.find(x=>x.id===sel);
         if (!m) { go('admin/ministerios'); return ''; }
+        const lidM = lideres.filter(l=>l.ministerio_id===m.id);
+        const nomeConta = id => contas.find(c=>c.id===id)?.nome;
         corpo = `<div class="bb-top"><a href="#admin/ministerios">‹</a><h2 style="font-size:18px">Equipe · ${esc(m.nome)}</h2></div>
+          ${S.admin ? `<div class="card"><h3>Líderes deste ministério</h3><p class="small muted">O líder monta as escalas, vê a disponibilidade e gerencia a equipe só deste ministério.</p>
+            ${lidM.map(l=>`<div class="list-row" style="align-items:center"><div style="flex:1"><b>${esc(nomeConta(l.user_id)||'Conta do app')}</b></div><button class="btn btn-danger btn-sm" onclick="liderRemover(${m.id},'${esc(l.user_id)}',this)">Tirar</button></div>`).join('') || '<p class="small muted" style="margin:8px 0">Nenhum líder definido.</p>'}
+            <div style="display:flex;gap:8px;margin-top:8px"><select id="l_user" style="flex:1"><option value="">Escolha a conta do líder…</option>${contas.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')}</select><button class="btn btn-navy btn-sm" onclick="liderAdicionar(${m.id})">Adicionar</button></div></div>` : ''}
           <div class="card" id="p_form"><form onsubmit="mnSalvarPessoa(event,${m.id})"><h3>Pessoa</h3><input type="hidden" id="p_id">
+            <label for="p_conta">Conta no app</label><select id="p_conta" onchange="contaEscolhida(this)"><option value="">— sem conta (só nome) —</option>${contas.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')}</select>
+            <p class="small muted" style="margin-top:4px">Ligando à conta, a pessoa marca a própria disponibilidade e confirma as escalas pelo app.</p>
             <label for="p_nome">Nome</label><input id="p_nome" required>
             <div class="row2"><div><label for="p_funcao">Função</label><input id="p_funcao" placeholder="Ex.: Vocal, Bateria"></div><div><label for="p_fone">WhatsApp (com DDD)</label><input id="p_fone" inputmode="tel" placeholder="71 99999-9999"></div></div>
             <label for="p_foto">Foto</label><input id="p_foto" type="file" accept="image/*">
             <p class="small muted" style="margin-top:4px">O WhatsApp só aparece pra administração. Use fotos apenas com autorização da pessoa.</p>
             <button class="btn btn-navy btn-block" id="p_btn" style="margin-top:14px">Adicionar à equipe</button></form></div>
-          <section><div class="card">${m.membros.length ? m.membros.map(p=>`<div class="list-row" style="align-items:center">${avatar(p,true)}<div style="flex:1;min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${[p.funcao, fones[p.id]?'📱 '+fones[p.id]:'sem WhatsApp'].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn btn-line btn-sm" onclick='mnEditarPessoa(${JSON.stringify({id:p.id,nome:p.nome,funcao:p.funcao||"",fone:fones[p.id]||""}).replace(/'/g,"&#39;")})'>Editar</button><button class="btn btn-danger btn-sm" onclick="mnApagar('ministerio_membros',${p.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Ninguém na equipe ainda.</div>'}</div></section>`;
+          <section><div class="card">${m.membros.length ? m.membros.map(p=>`<div class="list-row" style="align-items:center">${avatar(p,true)}<div style="flex:1;min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${[p.funcao, fones[p.id]?'📱 '+fones[p.id]:'sem WhatsApp', p.user_id?'✓ conta no app':'sem conta no app'].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn btn-line btn-sm" onclick='mnEditarPessoa(${JSON.stringify({id:p.id,nome:p.nome,funcao:p.funcao||"",fone:fones[p.id]||"",conta:p.user_id||""}).replace(/'/g,"&#39;")})'>Editar</button><button class="btn btn-danger btn-sm" onclick="mnApagar('ministerio_membros',${p.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Ninguém na equipe ainda.</div>'}</div></section>`;
       } else {
-        corpo = `<div class="card" id="mi_form"><form onsubmit="mnSalvarMin(event)"><h3>Ministério</h3><input type="hidden" id="mi_id">
+        corpo = !S.admin ? `<div class="card">${mins.map(m=>`<div class="list-row" style="align-items:center"><div style="flex:1"><b>${esc(m.nome)}</b><div class="small muted">${m.membros.length} na equipe</div></div><a class="btn btn-navy btn-sm" href="#admin/ministerios/${m.id}">Equipe</a></div>`).join('')}</div>` : `<div class="card" id="mi_form"><form onsubmit="mnSalvarMin(event)"><h3>Ministério</h3><input type="hidden" id="mi_id">
             <label for="mi_nome">Nome</label><input id="mi_nome" required placeholder="Ex.: Ministério de Louvor">
             <label for="mi_lider">Liderança</label><input id="mi_lider" placeholder="Nome do líder">
             <label for="mi_desc">O que o ministério faz</label><textarea id="mi_desc"></textarea>
@@ -1333,22 +1408,39 @@ const ROTAS = {
       }
     }
     if (aba==='escalas'){
-      const [{mins, escalas}, fones, toks] = await Promise.all([mn.tudo(hoje(), true), mn.contatos(), mn.tokens()]);
-      window._mins = mins;
-      const opt = mins.map(m=>`<option value="${m.id}">${esc(m.nome)}</option>`).join('');
-      const conf = escalas.filter(e=>e.status==='confirmado').length, pend = escalas.filter(e=>e.status==='pendente').length, rec = escalas.filter(e=>e.status==='recusado').length;
-      corpo = `<div class="card"><form onsubmit="mnSalvarEscala(event)"><h3>Nova escala</h3>
-          ${mins.length?'':'<p class="muted small">Cadastre primeiro os ministérios e suas equipes na aba Ministérios.</p>'}
-          <label for="e_min">Ministério</label><select id="e_min" onchange="mnMembrosEscala()" required>${opt}</select>
-          <div class="row2"><div><label for="e_data">Data</label><input id="e_data" type="date" required value="${hoje()}"></div><div><label for="e_hora">Horário</label><input id="e_hora" type="time"></div></div>
-          <label for="e_funcao">Função (opcional)</label><input id="e_funcao" placeholder="Ex.: Vocal, Recepção, Som">
-          <label for="e_obs">Recado (opcional)</label><input id="e_obs" placeholder="Ex.: chegar 30 min antes para o ensaio">
-          <label>Quem vai servir</label><div id="e_membros" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:0 10px"></div>
-          <button class="btn btn-navy btn-block" style="margin-top:14px">Publicar escala</button></form></div>
-        <section><h2 style="font-size:18px">Próximas escalas</h2><p class="small muted">✅ ${conf} confirmado(s) · ⏳ ${pend} aguardando · ❌ ${rec} não poderão</p>
-        ${escalas.length ? [...new Set(escalas.map(e=>e.data))].map(d=>`<div class="esc-dia"><p class="day-head" style="margin:0 0 6px">${fmtData(d)}</p><div class="card">${escalas.filter(e=>e.data===d).map(e=>{ const fone=foneWa(fones[e.membro_id]); const tk=toks[e.id]; return `<div class="esc-row" style="flex-wrap:wrap">${avatar(e.pessoa||{nome:'?'},true)}<div style="flex:1;min-width:140px"><b>${esc(e.pessoa?.nome||'—')}</b><div class="small muted">${[e.min?.nome,e.funcao,e.horario&&hm(e.horario)].filter(Boolean).map(esc).join(' · ')}</div></div><span class="st ${e.status}">${STATUS[e.status]}</span>
-          <div style="display:flex;gap:6px;width:100%;margin-top:6px">${fone&&tk?`<a class="btn btn-navy btn-sm" style="flex:1" target="_blank" rel="noopener" href="https://wa.me/${fone}?text=${encodeURIComponent(msgEscala(e,tk))}">${I.wa.replace('<svg','<svg width="16" height="16"')} Enviar convite</a>`:`<span class="small muted" style="flex:1;align-self:center">Sem WhatsApp cadastrado</span>`}${tk?`<button class="btn btn-line btn-sm" onclick="copiar(${esc(JSON.stringify(linkEscala(tk)))},'Link copiado!')">Copiar link</button>`:''}<button class="btn btn-danger btn-sm" onclick="mnApagar('escalas',${e.id},this)">Apagar</button></div></div>`; }).join('')}</div></div>`).join('') : '<div class="card empty">Nenhuma escala futura.</div>'}</section>`;
-      setTimeout(mnMembrosEscala, 0);
+      const [{mins: todos}, cultos] = await Promise.all([mn.tudo(hoje()), db.list('cultos')]);
+      const mins = S.admin ? todos : todos.filter(m=>S.lider.includes(m.id));
+      if (!mins.length){ corpo = '<div class="card empty">Cadastre primeiro os ministérios e as equipes na aba Ministérios.</div>'; }
+      else {
+        const M = window._mx = {mes: hoje().slice(0,7), mud:{}, extras:[], ...(window._mx||{})};
+        if (!mins.find(m=>m.id===M.min)) M.min = mins[0].id;
+        const min = mins.find(m=>m.id===M.min); M.minNome = min.nome; M.membros = min.membros;
+        const [a,mm] = M.mes.split('-').map(Number), ini = `${M.mes}-01`, fim = `${M.mes}-${String(new Date(a,mm,0).getDate()).padStart(2,'0')}`;
+        const [escalas, disp, fones, toks] = await Promise.all([esc_.escalasMes(M.min, ini, fim), esc_.disp(min.membros.map(p=>p.id), ini, fim), mn.contatos(), mn.tokens()]);
+        M.escalas = escalas;
+        const ocor = cultosDoMes(cultos, M.mes);
+        const chave = o => o.data+'|'+o.horario;
+        const vistos = new Set(ocor.map(chave));
+        [...escalas.map(e=>({data:e.data, horario:hh(e.horario), nome:'Data extra'})), ...(M.extras||[]).filter(x=>x.data>=ini && x.data<=fim)].forEach(o=>{ if(!vistos.has(chave(o))){ vistos.add(chave(o)); ocor.push(o); } });
+        ocor.sort((x,y)=>chave(x).localeCompare(chave(y)));
+        const temDisp = (pid,o) => disp.some(d=>d.membro_id===pid && d.data===o.data && hh(d.horario)===o.horario);
+        const escDe = (pid,o) => escalas.find(e=>e.membro_id===pid && e.data===o.data && hh(e.horario)===o.horario);
+        const ICS = {confirmado:'✅', recusado:'❌', pendente:'⏳'};
+        const porPessoa = min.membros.map(p=>({p, itens: escalas.filter(e=>e.membro_id===p.id)})).filter(x=>x.itens.length);
+        corpo = `<div class="card" style="padding:10px 12px">
+            ${mins.length>1 ? `<label for="mxMin" style="margin-top:0">Ministério</label><select id="mxMin" onchange="mxSet({min:+this.value, mud:{}})">${mins.map(m=>`<option value="${m.id}" ${m.id===M.min?'selected':''}>${esc(m.nome)}</option>`).join('')}</select>` : `<b style="color:var(--navy)">${esc(min.nome)}</b>`}
+            ${mesNav(M.mes, 'mxMes')}
+            <div class="mx-legenda"><span><i style="background:#f1faf4;border:1.5px solid #9fd0b4"></i>disponível</span><span><i style="background:#fff;border:1.5px solid var(--line)"></i>não marcou</span><span><i style="background:var(--navy)"></i>escalado</span></div>
+            <p class="small muted">Toque no nome para escalar ou tirar. Depois toque em <b>Salvar escala</b>.</p></div>
+          ${!min.membros.length ? '<div class="card empty">Este ministério ainda não tem equipe. Cadastre na aba Equipe.</div>' : ocor.length ? ocor.map(o=>{ const nd = min.membros.filter(p=>temDisp(p.id,o)).length;
+            return `<div class="mx-ocor"><h4><span>${diaCurto(o.data)} · ${hm(o.horario)}</span><small>${esc(o.nome||'')} · ${nd} disponível(is)</small></h4><div class="mx-chips">${min.membros.map(p=>{ const e=escDe(p.id,o), k=p.id+'|'+o.data+'|'+o.horario, mud=(M.mud||{})[k], on = mud!==undefined ? mud : !!e;
+              return `<button type="button" class="mx-chip ${temDisp(p.id,o)?'disp':''} ${on?'on':''} ${mud!==undefined?'mud':''}" data-k="${k}" data-on="${e?'1':'0'}" onclick="mxToggle(this)">${temDisp(p.id,o)?'✓ ':''}${esc(p.nome.split(' ')[0])}${p.funcao?` <span class="s">· ${esc(p.funcao)}</span>`:''}${e&&on?` <span class="s">${ICS[e.status]}</span>`:''}</button>`; }).join('')}</div></div>`; }).join('') : '<div class="card empty">Nenhum culto neste mês. Cadastre os cultos em Administração → Cultos, ou adicione uma data extra abaixo.</div>'}
+          <details class="card" style="margin-top:4px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">+ Adicionar data extra (ensaio, evento…)</summary><div class="row2" style="margin-top:8px"><div><label for="mxXd">Data</label><input id="mxXd" type="date" min="${ini}" max="${fim}"></div><div><label for="mxXh">Horário</label><input id="mxXh" type="time"></div></div><button type="button" class="btn btn-line btn-block btn-sm" style="margin-top:10px" onclick="mxExtra()">Adicionar ao mês</button></details>
+          <button class="btn btn-navy btn-block mx-salvar" id="mxSalvar" hidden onclick="mxSalvar()">Salvar escala</button>
+          <section id="mxEnviar"><h2 style="font-size:18px">Enviar no WhatsApp</h2><p class="small muted">Uma mensagem por pessoa com todos os dias dela no mês. Toque em <b>Enviar</b> e depois em enviar no WhatsApp.</p>
+            ${porPessoa.length ? `<div class="card">${porPessoa.map(({p,itens})=>{ const f = foneWa(fones[p.id]); const ok=itens.filter(e=>e.status==='confirmado').length;
+              return `<div class="esc-row" style="flex-wrap:wrap">${avatar(p,true)}<div style="flex:1;min-width:150px"><b>${esc(p.nome)}</b><div class="small muted">${itens.map(e=>`${ICS[e.status]} ${diaCurto(e.data)} ${hm(e.horario)}`).join(' · ')}</div></div>${f ? `<a class="btn btn-navy btn-sm" target="_blank" rel="noopener" href="https://wa.me/${f}?text=${encodeURIComponent(msgEscalaMes(p, itens, M, toks))}">${I.wa.replace('<svg','<svg width="16" height="16"')} Enviar</a>` : '<span class="small muted">sem WhatsApp</span>'}<span class="small muted" style="width:100%;margin-top:2px">${ok}/${itens.length} confirmado(s)</span></div>`; }).join('')}</div>` : '<div class="card empty">Ninguém escalado neste mês ainda.</div>'}</section>`;
+      }
     }
     if (aba==='membros'){
       const xs = DEMO ? [{nome:'Membro de exemplo',telefone:'71 90000-0000',criado_em:new Date().toISOString()}] : await db.list('perfis',{order:'nome'});
@@ -1693,6 +1785,111 @@ async function membrosFiltrar(){
   $('#mbVazio').hidden = vis>0;
 }
 
+/* ===================== Escala do mês e disponibilidade: dados ===================== */
+const MESN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const esc_ = {
+  async usuarios(){
+    if (DEMO) return [...demoDB.pessoas, ...(demoUser && !demoDB.pessoas.find(p=>p.id===demoUser.id) ? [demoUser] : [])].map(p=>({id:p.id, nome:p.nome, telefone:p.telefone||''}));
+    const {data,error} = await sb.rpc('usuarios_app'); if (error) throw error; return data;
+  },
+  async lideres(){
+    if (DEMO) return [...demoDB.ministerio_lideres];
+    const {data,error} = await sb.from('ministerio_lideres').select('ministerio_id,user_id'); if (error) throw error; return data;
+  },
+  async disp(membroIds, ini, fim){
+    if (!membroIds.length) return [];
+    if (DEMO) return demoDB.disponibilidade.filter(d=>membroIds.includes(d.membro_id) && d.data>=ini && d.data<=fim);
+    const {data,error} = await sb.from('disponibilidade').select('id,membro_id,data,horario').in('membro_id', membroIds).gte('data',ini).lte('data',fim); if (error) return [];
+    return data.map(d=>({...d, horario: String(d.horario).slice(0,5)}));
+  },
+  async marcar(membro_id, data, horario, on){
+    if (DEMO){ demoDB.disponibilidade = demoDB.disponibilidade.filter(d=>!(d.membro_id===membro_id&&d.data===data&&d.horario===horario)); if (on) demoDB.disponibilidade.push({id:++seq, membro_id, data, horario}); return; }
+    if (on){ const {error} = await sb.from('disponibilidade').insert({membro_id, data, horario}); if (error && !String(error.message).includes('duplicate')) throw error; }
+    else { const {error} = await sb.from('disponibilidade').delete().eq('membro_id',membro_id).eq('data',data).eq('horario',horario); if (error) throw error; }
+  },
+  async escalasMes(ministerio_id, ini, fim){
+    if (DEMO) return demoDB.escalas.filter(e=>e.ministerio_id===ministerio_id && e.data>=ini && e.data<=fim).map(e=>({...e}));
+    const {data,error} = await sb.from('escalas').select(ESC_COLS).eq('ministerio_id', ministerio_id).gte('data',ini).lte('data',fim).order('data').order('horario'); if (error) throw error; return data;
+  },
+  async responder(id, sim){
+    if (DEMO){ const e=demoDB.escalas.find(x=>x.id===id); e.status = sim?'confirmado':'recusado'; return; }
+    const {error} = await sb.rpc('responder_minha_escala', {eid:id, confirmar:sim}); if (error) throw error;
+  }
+};
+const hh = h => String(h||'').slice(0,5);
+// Cultos do mês (a partir de hoje, se for o mês atual)
+function cultosDoMes(cultos, mes, desdeHoje=true){
+  const [a,m] = mes.split('-').map(Number), ult = new Date(a,m,0).getDate(), hj = hoje(), out=[];
+  for (let k=1;k<=ult;k++){ const d=`${mes}-${String(k).padStart(2,'0')}`; if (desdeHoje && d<hj) continue; const wd=new Date(a,m-1,k).getDay();
+    cultos.filter(c=>c.dia_semana===wd).sort((x,y)=>hh(x.horario).localeCompare(hh(y.horario))).forEach(c=>out.push({data:d, horario:hh(c.horario), nome:c.nome})); }
+  return out;
+}
+const diaCurto = d => { const x=parseDate(d); return `${DIAS[x.getDay()].slice(0,3)}, ${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}`; };
+function mesNav(mes, fn){
+  const [a,m] = mes.split('-').map(Number);
+  return `<div class="ag-mes"><button class="nav" type="button" aria-label="Mês anterior" onclick="${fn}(-1)">‹</button><div class="t"><b>${MESN[m-1]} ${a}</b></div><button class="nav" type="button" aria-label="Próximo mês" onclick="${fn}(1)">›</button></div>`;
+}
+const somaMes = (mes, d) => { const [a,m]=mes.split('-').map(Number); const x=new Date(a,m-1+d,1); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`; };
+
+/* ---- Líder monta a escala do mês ---- */
+window._mx = null;
+function mxSet(o){ window._mx = {...(window._mx||{}), ...o}; router(); }
+function mxMes(d){ mxSet({mes: somaMes(window._mx.mes, d), mud:{}}); }
+function mxToggle(btn){
+  const M = window._mx, k = btn.dataset.k;
+  M.mud = M.mud || {};
+  const atual = btn.dataset.on === '1';
+  if (M.mud[k] !== undefined) delete M.mud[k]; else M.mud[k] = !atual;
+  const on = M.mud[k] !== undefined ? M.mud[k] : atual;
+  btn.classList.toggle('on', on); btn.classList.toggle('mud', M.mud[k] !== undefined);
+  const n = Object.keys(M.mud).length, b = $('#mxSalvar');
+  b.hidden = !n; b.textContent = `Salvar escala (${n} ${n>1?'alterações':'alteração'})`;
+}
+async function mxSalvar(){
+  const M = window._mx; const ops = Object.entries(M.mud||{}); if (!ops.length) return;
+  const b = $('#mxSalvar'); b.disabled = true; b.textContent = 'Salvando…';
+  const ok = await acao(async()=>{
+    for (const [k, on] of ops){
+      const [membro, data, horario] = k.split('|');
+      if (on){ const p = M.membros.find(x=>x.id===+membro); await mn.salvar('escalas', {ministerio_id:M.min, membro_id:+membro, data, horario, funcao:p?.funcao||null}); }
+      else { const e = M.escalas.find(x=>x.membro_id===+membro && x.data===data && hh(x.horario)===horario); if (e) await mn.apagar('escalas', e.id); }
+    }
+  }, 'Escala salva! Agora envie no WhatsApp para cada um.');
+  b.disabled = false;
+  if (ok){ M.mud = {}; router(); setTimeout(()=>$('#mxEnviar')?.scrollIntoView({behavior:'smooth'}), 300); }
+}
+function mxExtra(){
+  const d = $('#mxXd').value, h = $('#mxXh').value; if (!d || !h){ toast('Escolha a data e o horário.'); return; }
+  const M = window._mx; M.extras = [...(M.extras||[]), {data:d, horario:h, nome:'Data extra'}]; router();
+}
+function msgEscalaMes(p, itens, M, toks){
+  const [a,m] = M.mes.split('-').map(Number);
+  const linhas = itens.map(e=>`• ${diaCurto(e.data)} às ${hm(e.horario)}${e.funcao?' — '+e.funcao:''}${!p.user_id && toks[e.id] ? '\n   Confirmar: '+linkEscala(toks[e.id]) : ''}`).join('\n');
+  return `Paz e graça, ${String(p.nome||'').split(' ')[0]}! 🙏\n\nSua escala no ${M.minNome} em ${MESN[m-1]}:\n${linhas}\n\n${p.user_id ? 'Confirme cada dia no app, em "Minhas escalas":\n'+location.origin+location.pathname+'#servir' : 'Toque no link de cada dia para confirmar.'}\n\nIgreja Batista Ebenézer — Stella Maris`;
+}
+async function liderAdicionar(min){ const u = $('#l_user').value; if (!u){ toast('Escolha a conta.'); return; }
+  if (await acao(async()=>{ if (DEMO){ demoDB.ministerio_lideres.push({ministerio_id:min,user_id:u}); return; } const {error} = await sb.from('ministerio_lideres').insert({ministerio_id:min, user_id:u}); if (error) throw error; }, 'Líder adicionado!')) router(); }
+async function liderRemover(min, u, btn){ if(!confirmar2(btn)) return;
+  if (await acao(async()=>{ if (DEMO){ demoDB.ministerio_lideres = demoDB.ministerio_lideres.filter(l=>!(l.ministerio_id===min&&l.user_id===u)); return; } const {error} = await sb.from('ministerio_lideres').delete().eq('ministerio_id',min).eq('user_id',u); if (error) throw error; }, 'Líder removido.')) router(); }
+function contaEscolhida(sel){ const c = (window._contas||[]).find(x=>x.id===sel.value); if (!c) return; if (!$('#p_nome').value) $('#p_nome').value = c.nome; if (!$('#p_fone').value && c.telefone) $('#p_fone').value = c.telefone; }
+
+/* ---- Membro: disponibilidade e escala ---- */
+window._sv = null;
+function svMesNav(d){ svSet({mes: somaMes(window._sv.mes, d)}); }
+function svSet(o){ window._sv = {...(window._sv||{}), ...o}; const y=scrollY; router().then(()=>{ if(o.manter) scrollTo(0,y); }); }
+async function svMarcar(btn){
+  const on = btn.dataset.on !== '1';
+  btn.dataset.on = on?'1':'0'; btn.classList.toggle('on', on); btn.querySelector('.ck').textContent = on ? '✓ Posso servir' : 'Não marcado';
+  try { await esc_.marcar(+btn.dataset.m, btn.dataset.d, btn.dataset.h, on); }
+  catch(e){ btn.dataset.on = on?'0':'1'; btn.classList.toggle('on', !on); btn.querySelector('.ck').textContent = !on ? '✓ Posso servir' : 'Não marcado'; toast(msgErro(e)); }
+}
+async function svTodos(on){
+  const bs = [...document.querySelectorAll('.disp-it')].filter(b=>(b.dataset.on==='1')!==on);
+  for (const b of bs) await svMarcar(b);
+  toast(on ? 'Todos os cultos marcados.' : 'Marcações limpas.');
+}
+async function svResponder(id, sim){ if (await acao(()=>esc_.responder(id, sim), sim ? 'Presença confirmada 🙏' : 'Resposta registrada.')) svSet({manter:true}); }
+
 /* ===================== Stories (15 s cada, como no Instagram) ===================== */
 const STORY_MS = 15000;
 function storyVisto(g){ try { return (JSON.parse(localStorage.getItem('storiesVistos')||'[]')).includes(g.imagem_url); } catch(e){ return false; } }
@@ -1982,8 +2179,12 @@ async function entrarGoogle(){
   await acao(async()=>{ const {error} = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.origin + location.pathname } }); if(error) throw error; });
 }
 function demoLogin(admin, nome){
-  demoUser = {id:'demo', nome: nome || (admin?'Pastor (demo)':'Membro (demo)'), no_diretorio:false}; demoAdmin = admin;
-  carregarSessao(); atualizarTopo(); toast('Entrou no modo demonstração'); go(admin?'admin':'inicio');
+  const lider = admin==='lider'; if (lider) admin = false;
+  demoUser = {id:'demo', nome: nome || (admin?'Pastor (demo)':lider?'Glauber (demo)':'Membro (demo)'), no_diretorio:false}; demoAdmin = admin;
+  demoDB.ministerio_membros.forEach(m=>{ if (m.user_id==='demo') m.user_id=null; });
+  demoDB.ministerio_lideres = lider ? [{ministerio_id:1,user_id:'demo'}] : [];
+  const meu = demoDB.ministerio_membros.find(m=>m.id===(lider?1:2)); if (meu) meu.user_id='demo';
+  carregarSessao(); atualizarTopo(); toast('Entrou no modo demonstração'); go(admin||lider?'admin':'inicio');
 }
 async function sair(){ try { window.google?.accounts?.id?.disableAutoSelect(); } catch(e){} if (!DEMO) await sb.auth.signOut(); demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
 async function trocarAvatar(input){
@@ -2044,13 +2245,14 @@ async function mnSalvarPessoa(ev, ministerio_id){
   const id = +$('#p_id').value || null;
   const ok = await acao(async()=>{
     const row = { ministerio_id, nome:$('#p_nome').value.trim(), funcao:$('#p_funcao').value.trim()||null };
+    if ($('#p_conta') && ($('#p_conta').value || $('#p_conta').dataset.tinha)) row.user_id = $('#p_conta').value || null;
     const foto = await enviarFoto($('#p_foto'), 'membros'); if (foto) row.foto_url = foto;
     const r = await mn.salvar('ministerio_membros', row, id);
     await mn.salvarTelefone(r.id, foneWa($('#p_fone').value));
   }, id ? 'Dados atualizados!' : 'Pessoa adicionada!');
   if (ok) router();
 }
-function mnEditarPessoa(p){ $('#p_id').value=p.id; $('#p_nome').value=p.nome; $('#p_funcao').value=p.funcao; $('#p_fone').value=p.fone; $('#p_btn').textContent='Salvar alterações'; $('#p_form').scrollIntoView({behavior:'smooth'}); }
+function mnEditarPessoa(p){ $('#p_id').value=p.id; $('#p_nome').value=p.nome; $('#p_funcao').value=p.funcao; $('#p_fone').value=p.fone; if($('#p_conta')){ $('#p_conta').value=p.conta||''; $('#p_conta').dataset.tinha = p.conta ? '1' : ''; } $('#p_btn').textContent='Salvar alterações'; $('#p_form').scrollIntoView({behavior:'smooth'}); }
 async function mnApagar(t,id,btn){ if(!confirmar2(btn)) return; if (await acao(()=>mn.apagar(t,id),'Apagado.')) router(); }
 async function remover(t,id,btn){ if(!confirmar2(btn)) return; if (await acao(()=>db.remove(t,id),'Apagado.')) router(); }
 async function mudarStatus(id,status){ await acao(()=>db.update('pedidos_oracao',id,{status}),'Status atualizado.'); }
