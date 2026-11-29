@@ -141,6 +141,21 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .lv-check{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:500}
 .lv-check input{width:20px;height:20px;flex:none}
 .lv-check .ord{margin-left:auto;font-weight:700;color:var(--navy)}
+.mn-card{display:block;text-decoration:none;color:var(--ink);padding:0;overflow:hidden}
+.mn-capa{height:130px;background:linear-gradient(140deg,var(--navy-2),var(--navy)) center/cover no-repeat;display:grid;place-items:center;color:rgba(255,255,255,.55)}
+.mn-capa svg{width:46px;height:46px}
+.mn-body{padding:14px 16px}
+.mn-equipe{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
+.mn-pessoa{text-align:center;font-size:13px;line-height:1.25}
+.av{width:72px;height:72px;border-radius:50%;margin:0 auto 6px;background:var(--sage) center/cover no-repeat;display:grid;place-items:center;color:var(--navy);font-weight:700;font-size:22px;border:3px solid #fff;box-shadow:0 3px 10px rgba(4,88,90,.15)}
+.av.sm{width:40px;height:40px;font-size:15px;margin:0;border-width:2px;flex:none}
+.st{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;flex:none}
+.st.pendente{background:#fff3d6;color:#8a5a00}.st.confirmado{background:#e3f3e8;color:var(--ok)}.st.recusado{background:#fde4e6;color:var(--danger)}
+.map-box{border-radius:18px;overflow:hidden;border:1px solid var(--line);height:240px;background:var(--sage)}
+.map-box iframe{border:0;width:100%;height:100%}
+.esc-dia{margin-top:16px}
+.esc-row{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.esc-row:last-child{border-bottom:0}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 4px;position:relative}
@@ -207,6 +222,9 @@ body.home header.top{display:none}
 <script>
 /* ===================== Ícones ===================== */
 const F = {
+  ministerios:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.9l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/><path d="M4 20.5c1.6-1.7 4.6-2.8 8-2.8s6.4 1.1 8 2.8a.8.8 0 0 1-.6 1.3H4.6a.8.8 0 0 1-.6-1.3z"/></svg>',
+  chegar:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5a8 8 0 0 1 8 8c0 5.6-6.6 12-7.3 12.7a1 1 0 0 1-1.4 0C10.6 21.5 4 15.1 4 9.5a8 8 0 0 1 8-8zm0 4.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z"/></svg>',
+  escalas:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zM4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9zm11.7 2.3a1 1 0 0 1 0 1.4l-4 4a1 1 0 0 1-1.4 0l-2-2a1 1 0 1 1 1.4-1.4l1.3 1.3 3.3-3.3a1 1 0 0 1 1.4 0z"/></svg>',
   louvor:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 3.2v11.3a3.5 3.5 0 1 1-2-3.16V7.3l-8 1.9v7.8A3.5 3.5 0 1 1 8 13.84V6.2a1 1 0 0 1 .77-.97l10-2.4A1 1 0 0 1 20 3.2z"/></svg>',
   biblia:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 0 1 2 2v14.5a.5.5 0 0 1-.5.5H6.5a1.5 1.5 0 0 0 0 3H19a1 1 0 0 1 0 2H6.5A3.5 3.5 0 0 1 3 20.5V5a3 3 0 0 1 3-3zm5 4v2.5H8.5v2H11V17h2v-6.5h2.5v-2H13V6z"/></svg>',
   agenda:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zM4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9zm3 2h3v3H7zm5 0h3v3h-3z"/></svg>',
@@ -283,6 +301,10 @@ const demoDB = (() => {
     avisos:[{id:1,titulo:'Bem-vindo ao app da Ebenézer!',texto:'Aqui você acompanha cultos, avisos e eventos da igreja, envia pedidos de oração e contribui pelo PIX.',fixado:true,publicado_em:new Date().toISOString()},{id:2,titulo:'Exemplo de aviso',texto:'Os avisos são publicados pela secretaria na área de administração.',fixado:false,publicado_em:new Date(Date.now()-864e5).toISOString()}],
     eventos:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',descricao:'Evento de exemplo — cadastre os eventos reais na área de administração.',data:add(8),horario:'18:00',local:'Templo'}],
     celulas:[{id:1,nome:'Célula de exemplo',lider:'Nome do líder',dia:'Terça',horario:'19:30',bairro:'Stella Maris',contato:''}],
+    ministerios:[{id:1,nome:'Ministério de Louvor',descricao:'Conduz a igreja em adoração nos cultos.',historico:'Exemplo: Cantata de Natal 2025.',lider:'Líder de exemplo',foto_url:'',ordem:1},{id:2,nome:'Recepção',descricao:'Acolhe quem chega à igreja.',historico:'',lider:'',foto_url:'',ordem:2}],
+    ministerio_membros:[{id:1,ministerio_id:1,nome:'Ana Exemplo',funcao:'Vocal',foto_url:'',ordem:1},{id:2,ministerio_id:1,nome:'Bruno Exemplo',funcao:'Violão',foto_url:'',ordem:2},{id:3,ministerio_id:2,nome:'Carla Exemplo',funcao:'Recepção',foto_url:'',ordem:1}],
+    ministerio_membros_contato:[{membro_id:1,telefone:'5571900000001'}],
+    escalas:[{id:1,ministerio_id:1,membro_id:1,data:add(1),horario:'09:00',funcao:'Vocal',observacao:'',status:'pendente',token:'demo-token-1'},{id:2,ministerio_id:1,membro_id:2,data:add(1),horario:'09:00',funcao:'Violão',observacao:'',status:'confirmado',token:'demo-token-2'}],
     musicas:[{id:1,titulo:'Música de exemplo 1',artista:'Ministério de exemplo',tom:'G',letra:'(A letra é cadastrada pela equipe de louvor na Administração.)',youtube_url:'',cifra_url:''},{id:2,titulo:'Música de exemplo 2',artista:'',tom:'D',letra:'',youtube_url:'',cifra_url:''},{id:3,titulo:'Música de exemplo 3',artista:'',tom:'A',letra:'',youtube_url:'',cifra_url:''}],
     repertorios:[{id:1,data:add(1),culto:'Culto da manhã',observacao:''},{id:2,data:add(-6),culto:'Culto da noite',observacao:''}],
     repertorio_musicas:[{repertorio_id:1,musica_id:1,ordem:1},{repertorio_id:1,musica_id:2,ordem:2},{repertorio_id:2,musica_id:1,ordem:1},{repertorio_id:2,musica_id:3,ordem:2}],
@@ -391,6 +413,93 @@ function lvFiltrar(q){
   document.querySelectorAll('#lvLista .lv-item').forEach(a=>{ a.style.display = a.dataset.busca.includes(q) ? '' : 'none'; });
 }
 
+/* ===================== Ministérios e escalas: dados ===================== */
+const ESC_COLS = 'id,ministerio_id,membro_id,data,horario,funcao,observacao,status,respondido_em';
+const mn = {
+  async tudo(desde){
+    let mins, membros, escalas;
+    if (DEMO){ mins=[...demoDB.ministerios]; membros=[...demoDB.ministerio_membros]; escalas=demoDB.escalas.filter(e=>!desde||e.data>=desde); }
+    else {
+      let qe = sb.from('escalas').select(ESC_COLS).order('data').order('horario');
+      if (desde) qe = qe.gte('data', desde);
+      const [a,b,c] = await Promise.all([ sb.from('ministerios').select('*').order('ordem').order('nome'), sb.from('ministerio_membros').select('*').order('ordem').order('nome'), qe ]);
+      for (const x of [a,b,c]) if (x.error) throw x.error;
+      mins=a.data; membros=b.data; escalas=c.data;
+    }
+    mins.sort((x,y)=>(x.ordem||0)-(y.ordem||0) || x.nome.localeCompare(y.nome));
+    const mById = Object.fromEntries(mins.map(m=>[m.id,m])), pById = Object.fromEntries(membros.map(m=>[m.id,m]));
+    escalas = [...escalas].sort((a,b)=> a.data<b.data?-1:a.data>b.data?1:String(a.horario||'').localeCompare(String(b.horario||'')));
+    escalas.forEach(e=>{ e.min = mById[e.ministerio_id]; e.pessoa = pById[e.membro_id]; });
+    mins.forEach(m=>{ m.membros = membros.filter(x=>x.ministerio_id===m.id); });
+    return { mins, membros, escalas };
+  },
+  async contatos(){
+    if (DEMO) return Object.fromEntries(demoDB.ministerio_membros_contato.map(c=>[c.membro_id,c.telefone]));
+    const {data,error} = await sb.from('ministerio_membros_contato').select('membro_id,telefone'); if (error) throw error;
+    return Object.fromEntries(data.map(c=>[c.membro_id,c.telefone]));
+  },
+  async tokens(){
+    if (DEMO) return Object.fromEntries(demoDB.escalas.map(e=>[e.id,e.token]));
+    const {data,error} = await sb.rpc('admin_escala_tokens'); if (error) throw error;
+    return Object.fromEntries(data.map(t=>[t.id,t.token]));
+  },
+  async salvar(t, row, id){
+    if (DEMO){ if (id) Object.assign(demoDB[t].find(x=>x.id===id), row); else { const r={id:++seq,...row}; if(t==='escalas'){r.status='pendente';r.token='demo-'+seq;} demoDB[t].push(r); return r; } return {id}; }
+    if (id){ const {error} = await sb.from(t).update(row).eq('id',id); if (error) throw error; return {id}; }
+    const {data,error} = await sb.from(t).insert(row).select('id').single(); if (error) throw error; return data;
+  },
+  async salvarTelefone(membro_id, telefone){
+    if (DEMO){ demoDB.ministerio_membros_contato = demoDB.ministerio_membros_contato.filter(c=>c.membro_id!==membro_id); if (telefone) demoDB.ministerio_membros_contato.push({membro_id,telefone}); return; }
+    if (telefone){ const {error} = await sb.from('ministerio_membros_contato').upsert({membro_id,telefone}); if (error) throw error; }
+    else { const {error} = await sb.from('ministerio_membros_contato').delete().eq('membro_id',membro_id); if (error) throw error; }
+  },
+  async apagar(t,id){
+    if (DEMO){ demoDB[t]=demoDB[t].filter(x=>x.id!==id); if(t==='ministerios'){demoDB.ministerio_membros=demoDB.ministerio_membros.filter(x=>x.ministerio_id!==id);demoDB.escalas=demoDB.escalas.filter(x=>x.ministerio_id!==id);} if(t==='ministerio_membros') demoDB.escalas=demoDB.escalas.filter(x=>x.membro_id!==id); return; }
+    const {error} = await sb.from(t).delete().eq('id',id); if (error) throw error;
+  },
+  async porToken(tk){
+    if (DEMO){ const e=demoDB.escalas.find(x=>x.token===tk); if(!e) return null; return {ministerio:demoDB.ministerios.find(m=>m.id===e.ministerio_id)?.nome, membro:demoDB.ministerio_membros.find(m=>m.id===e.membro_id)?.nome, data:e.data, horario:e.horario, funcao:e.funcao, observacao:e.observacao, status:e.status}; }
+    const {data,error} = await sb.rpc('escala_por_token',{t:tk}); if (error) throw error; return data && data[0] || null;
+  },
+  async responder(tk, confirmar){
+    if (DEMO){ const e=demoDB.escalas.find(x=>x.token===tk); e.status=confirmar?'confirmado':'recusado'; return e.status; }
+    const {data,error} = await sb.rpc('responder_escala',{t:tk, confirmar}); if (error) throw error; return data;
+  }
+};
+async function reduzirFoto(file, max=800){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok,err)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=err; i.src=url; });
+    const k = Math.min(1, max/Math.max(img.width,img.height));
+    const c = document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.82));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function enviarFoto(input, pasta){
+  const f = input?.files?.[0]; if (!f) return null;
+  if (!/^image\//.test(f.type)) throw new Error('arquivo não é imagem');
+  const blob = await reduzirFoto(f);
+  if (DEMO) return await new Promise(ok=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.readAsDataURL(blob); });
+  const nome = `${pasta}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+  const {error} = await sb.storage.from('fotos').upload(nome, blob, {contentType:'image/jpeg', upsert:false}); if (error) throw error;
+  return sb.storage.from('fotos').getPublicUrl(nome).data.publicUrl;
+}
+const iniciais = n => String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const avatar = (p, sm) => `<div class="av${sm?' sm':''}" ${urlOk(p.foto_url)||String(p.foto_url||'').startsWith('data:image/')?`style="background-image:url('${esc(p.foto_url)}')"`:''}>${p.foto_url?'':esc(iniciais(p.nome))}</div>`;
+const STATUS = {pendente:'Aguardando', confirmado:'Confirmado', recusado:'Não poderá'};
+const foneWa = t => { let d=String(t||'').replace(/\D/g,''); if (d && !d.startsWith('55') && d.length<=11) d='55'+d; return d; };
+function linkEscala(tk){ return location.origin + location.pathname + '#escala/' + tk; }
+function msgEscala(e, tk){
+  const d = parseDate(e.data);
+  return `Paz e graça, ${e.pessoa?.nome?.split(' ')[0]||'irmão(ã)'}! 🙏\n\nVocê está escalado(a) no ${e.min?.nome||'ministério'}${e.funcao?' — '+e.funcao:''}:\n📅 ${DIAS[d.getDay()]}, ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}${e.horario?' às '+hm(e.horario):''}\n\nConfirme sua participação tocando no link:\n${linkEscala(tk)}\n\nIgreja Batista Ebenézer — Stella Maris`;
+}
+function escalasPorDia(lista, mostrarMin=true){
+  if (!lista.length) return '<div class="card empty">Nenhuma escala publicada.</div>';
+  const dias = [...new Set(lista.map(e=>e.data))];
+  return dias.map(d=>`<div class="esc-dia"><p class="day-head" style="margin:0 0 6px">${fmtData(d)}</p><div class="card">${lista.filter(e=>e.data===d).map(e=>`<div class="esc-row">${avatar(e.pessoa||{nome:'?'},true)}<div style="flex:1;min-width:0"><b>${esc(e.pessoa?.nome||'—')}</b><div class="small muted">${[mostrarMin&&e.min?.nome, e.funcao, e.horario&&hm(e.horario)].filter(Boolean).map(esc).join(' · ')}</div></div><span class="st ${e.status}">${STATUS[e.status]}</span></div>`).join('')}</div></div>`).join('');
+}
+
 /* ===================== Sessão ===================== */
 const S = { user:null, perfil:null, admin:false, cfg:null };
 
@@ -418,7 +527,7 @@ const NAV = [['inicio','Início',I.home],['agenda','Agenda',I.cal],['oracao','Or
 function go(r){ location.hash = r; }
 function renderNav(cur){
   const base = cur.split('/')[0];
-  const ativo = ['celulas','sobre','perfil','admin','biblia','louvor'].includes(base) ? 'mais' : ['avisos','eventos'].includes(base) ? 'inicio' : base;
+  const ativo = ['celulas','sobre','perfil','admin','biblia','louvor','ministerios'].includes(base) ? 'mais' : ['avisos','eventos','chegar','escala'].includes(base) ? 'inicio' : base;
   document.body.classList.toggle('home', base==='inicio');
   $('#nav').innerHTML = NAV.map(([k,l,ic]) => `<a href="#${k}" class="${k===ativo?'on':''}">${ic}<span>${l}</span></a>`).join('');
 }
@@ -459,14 +568,17 @@ const ROTAS = {
       ${S.user && S.perfil && !S.perfil.telefone ? `<a class="card" href="#perfil" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:14px;border-color:var(--gold);background:#fff"><span class="ic" style="width:38px;height:38px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${I.user}</span><div style="flex:1"><b style="color:var(--navy)">Complete seu cadastro</b><div class="small muted">Informe seu WhatsApp para a igreja falar com você.</div></div><span class="chev">›</span></a>` : ''}
       <div class="grid9">
         ${t('#agenda', F.agenda, 'Agenda')}
+        ${t('#louvor', F.louvor, 'Louvor')}
+        ${t('#biblia', F.biblia, 'Bíblia')}
         ${t('#oracao', F.oracao, 'Pedidos de<br>Oração')}
         ${t('#contribuir', F.pix, 'Dízimos e<br>Ofertas')}
         ${t('#avisos', F.avisos, 'Avisos')}
+        ${t('#ministerios', F.ministerios, 'Ministérios')}
+        ${t('#agenda/escalas', F.escalas, 'Escalas')}
         ${t('#celulas', F.celulas, 'Células')}
-        ${t('#louvor', F.louvor, 'Louvor')}
+        ${t('#chegar', F.chegar, 'Como<br>Chegar')}
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
         ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
-        ${t('#biblia', F.biblia, 'Bíblia')}
       </div>
       <div class="carousel">
         <div class="slides" id="slides">
@@ -490,11 +602,16 @@ const ROTAS = {
     return `<h2>Eventos</h2><div class="card">${eventos.length ? eventos.map(eventoRow).join('') : '<div class="empty">Nenhum evento agendado.</div>'}</div>`;
   },
 
-  async agenda(){
+  async agenda(r){
+    const seg = (on) => `<div class="bb-seg"><button class="${on!=='escalas'?'on':''}" onclick="go('agenda')">Programação</button><button class="${on==='escalas'?'on':''}" onclick="go('agenda/escalas')">Escalas</button></div>`;
+    if ((r||'').split('/')[1]==='escalas'){
+      const {escalas} = await mn.tudo(hoje());
+      return `<h2>Agenda</h2>${seg('escalas')}<p class="muted small">Quem serve em cada culto. ✅ confirmado · ⏳ aguardando resposta.</p>${escalasPorDia(escalas)}`;
+    }
     const [cultos, eventos] = await Promise.all([db.list('cultos'), db.list('eventos',{order:'data', filter: DEMO ? {fn:e=>e.data>=hoje()} : {op:'gte',col:'data',val:hoje()}})]);
     const porDia = [0,1,2,3,4,5,6].map(d=>({d, itens: cultos.filter(c=>c.dia_semana===d).sort((a,b)=>a.horario>b.horario?1:-1)})).filter(x=>x.itens.length);
-    return `
-      <h2>Programação semanal</h2>
+    return `<h2>Agenda</h2>${seg('')}
+      <h2 style="font-size:18px">Programação semanal</h2>
       <div class="card">${porDia.map(x=>`<div class="day-head">${DIAS[x.d]}</div>${x.itens.map(c=>`<div style="display:flex;justify-content:space-between;padding:6px 0"><span>${esc(c.nome)}</span><b style="color:var(--navy)">${hm(c.horario)}</b></div>`).join('')}`).join('') || '<div class="empty">Programação em breve.</div>'}</div>
       <section><h2>Eventos</h2>
         <div class="card">${eventos.length ? eventos.map(eventoRow).join('') : '<div class="empty">Nenhum evento agendado.</div>'}</div>
@@ -545,6 +662,56 @@ const ROTAS = {
           <div style="display:flex;gap:8px;align-items:center"><div class="key" style="flex:1">${esc(c.pix_chave)}</div><button class="btn btn-line btn-sm" onclick="copiar(${esc(JSON.stringify(c.pix_chave))},'Chave copiada!')">Copiar</button></div>
           <p class="small muted" style="margin-top:8px">Favorecido: ${esc(c.pix_nome || c.nome_igreja)}</p>
         </div>
+      </div>`;
+  },
+
+  async ministerios(r){
+    const id = +(r.split('/')[1]||0);
+    const {mins, escalas} = await mn.tudo(hoje());
+    if (id){
+      const m = mins.find(x=>x.id===id); if (!m) { go('ministerios'); return ''; }
+      const esc_ = escalas.filter(e=>e.ministerio_id===id);
+      return `<div class="bb-top"><a href="#ministerios">‹</a><h2>${esc(m.nome)}</h2></div>
+        <div class="card mn-card"><div class="mn-capa" ${urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/')?`style="background-image:url('${esc(m.foto_url)}');height:190px"`:''}>${m.foto_url?'':F.ministerios}</div>
+        <div class="mn-body">${m.lider?`<p class="small muted">Liderança: <b style="color:var(--navy)">${esc(m.lider)}</b></p>`:''}
+        ${m.descricao?`<h3 style="margin-top:8px">O que fazemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.descricao)}</p>`:''}
+        ${m.historico?`<h3 style="margin-top:14px">O que já fizemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.historico)}</p>`:''}</div></div>
+        ${m.membros.length?`<section><h2>Equipe</h2><div class="card"><div class="mn-equipe">${m.membros.map(p=>`<div class="mn-pessoa">${avatar(p)}<b>${esc(p.nome)}</b>${p.funcao?`<div class="small muted">${esc(p.funcao)}</div>`:''}</div>`).join('')}</div></div></section>`:''}
+        ${esc_.length?`<section><h2>Próximas escalas</h2>${escalasPorDia(esc_, false)}</section>`:''}`;
+    }
+    return `<h2>Ministérios</h2><p class="muted" style="margin:-4px 0 12px">Conheça quem serve na Ebenézer e como você pode participar.</p>
+      ${mins.length ? mins.map(m=>`<a class="card mn-card" href="#ministerios/${m.id}"><div class="mn-capa" ${urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/')?`style="background-image:url('${esc(m.foto_url)}')"`:''}>${m.foto_url?'':F.ministerios}</div><div class="mn-body"><h3>${esc(m.nome)}</h3>${m.descricao?`<p class="small muted" style="margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(m.descricao)}</p>`:''}<p class="small" style="margin-top:6px;color:var(--navy);font-weight:600">${m.membros.length} ${m.membros.length===1?'pessoa':'pessoas'} ›</p></div></a>`).join('') : '<div class="card empty">Os ministérios serão publicados em breve.</div>'}`;
+  },
+
+  async chegar(){
+    const c = S.cfg; const end = c.endereco || 'Igreja Batista Ebenézer, Stella Maris, Salvador - BA';
+    const q = encodeURIComponent(end);
+    const cultos = await db.list('cultos');
+    const porDia = [0,1,2,3,4,5,6].map(d=>({d, itens: cultos.filter(x=>x.dia_semana===d).sort((a,b)=>a.horario>b.horario?1:-1)})).filter(x=>x.itens.length);
+    return `<h2>Como chegar</h2>
+      <div class="map-box"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa da igreja" src="https://www.google.com/maps?q=${q}&output=embed"></iframe></div>
+      <div class="card" style="margin-top:12px"><p style="font-weight:600;color:var(--navy)">${esc(end)}</p>
+        <button class="btn btn-line btn-sm" style="margin-top:8px" onclick="copiar(${esc(JSON.stringify(end))},'Endereço copiado!')">${I.copy} Copiar endereço</button></div>
+      <div class="grid" style="margin-top:12px">
+        <a class="tile" target="_blank" rel="noopener" href="${esc(c.maps_url||('https://www.google.com/maps/search/?api=1&query='+q))}"><span class="ic">${F.chegar}</span>Google Maps</a>
+        <a class="tile" target="_blank" rel="noopener" href="https://waze.com/ul?q=${q}&navigate=yes"><span class="ic">${I.pin}</span>Waze</a>
+        <a class="tile" target="_blank" rel="noopener" href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${q}"><span class="ic">${I.home}</span>Uber</a>
+      </div>
+      <section><h2>Horários dos cultos</h2><div class="card">${porDia.map(x=>`<div class="day-head">${DIAS[x.d]}</div>${x.itens.map(k=>`<div style="display:flex;justify-content:space-between;padding:6px 0"><span>${esc(k.nome)}</span><b style="color:var(--navy)">${hm(k.horario)}</b></div>`).join('')}`).join('')}</div></section>`;
+  },
+
+  async escala(r){
+    const tk = r.split('/')[1]||'';
+    const e = tk ? await mn.porToken(tk).catch(()=>null) : null;
+    if (!e) return `<h2>Escala</h2><div class="card empty">Link inválido ou escala removida. Fale com a liderança do ministério.</div>`;
+    const d = parseDate(e.data);
+    const passou = e.data < hoje();
+    return `<h2>Confirmação de escala</h2>
+      <div class="card hero" style="margin-top:0"><div class="label">${esc(e.ministerio)}</div><div class="when">${DIAS[d.getDay()]}, ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}${e.horario?' · '+hm(e.horario):''}</div><div class="what">${esc(e.membro)}${e.funcao?' — '+esc(e.funcao):''}</div></div>
+      ${e.observacao?`<div class="card"><p style="white-space:pre-line">${esc(e.observacao)}</p></div>`:''}
+      <div class="card" id="escResp" style="text-align:center">
+        <p>Situação: <span class="st ${e.status}">${STATUS[e.status]}</span></p>
+        ${passou ? '<p class="muted small" style="margin-top:10px">Essa escala já passou.</p>' : `<div class="row2" style="margin-top:14px"><button class="btn btn-navy" onclick="responderEscala('${esc(tk)}',true)">✅ Confirmo</button><button class="btn btn-line" onclick="responderEscala('${esc(tk)}',false)">Não poderei</button></div><p class="small muted" style="margin-top:10px">Pode mudar a resposta depois, pelo mesmo link.</p>`}
       </div>`;
   },
 
@@ -639,6 +806,8 @@ const ROTAS = {
       <a href="#biblia"><span class="ic">${F.biblia}</span>Bíblia<span class="chev">›</span></a>
       <a href="#louvor"><span class="ic">${F.louvor}</span>Louvor<span class="chev">›</span></a>
       <a href="#eventos"><span class="ic">${F.eventos}</span>Eventos<span class="chev">›</span></a>
+      <a href="#ministerios"><span class="ic">${F.ministerios}</span>Ministérios<span class="chev">›</span></a>
+      <a href="#chegar"><span class="ic">${F.chegar}</span>Como chegar<span class="chev">›</span></a>
       <a href="#celulas"><span class="ic">${I.people}</span>Células<span class="chev">›</span></a>
       <a href="#sobre"><span class="ic">${I.info}</span>Quem somos e contato<span class="chev">›</span></a>
       <a href="#perfil"><span class="ic">${I.user}</span>${S.user?'Minha conta':'Entrar / criar conta'}<span class="chev">›</span></a>
@@ -684,7 +853,7 @@ const ROTAS = {
   async admin(r){
     if (!S.admin) return `<div class="card empty">Área restrita à administração.</div>`;
     const aba = r.split('/')[1] || 'pedidos';
-    const abas = [['pedidos','Pedidos'],['avisos','Avisos'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['config','Igreja e PIX']];
+    const abas = [['pedidos','Pedidos'],['avisos','Avisos'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['config','Igreja e PIX']];
     let corpo = '';
     if (aba==='pedidos'){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
@@ -731,6 +900,49 @@ const ROTAS = {
           <label for="m_letra">Letra</label><textarea id="m_letra" style="min-height:180px" placeholder="Cole aqui a letra usada no culto"></textarea>
           <button class="btn btn-navy btn-block" id="m_btn" style="margin-top:14px">Cadastrar música</button></form></div></section>
         <section><div class="card">${ms.length ? ms.map(m=>`<div class="list-row"><div style="flex:1"><b>${esc(m.titulo)}</b><div class="small muted">${[m.artista,m.tom&&('Tom '+m.tom),m.vezes&&(m.vezes+'× tocada')].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn btn-line btn-sm" onclick="lvEditar(${m.id})">Editar</button><button class="btn btn-danger btn-sm" onclick="lvApagar('musicas',${m.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nenhuma música cadastrada.</div>'}</div></section>`;
+    }
+    if (aba==='ministerios'){
+      const sel = +(r.split('/')[2]||0);
+      const [{mins}, fones] = await Promise.all([mn.tudo(hoje()), mn.contatos()]);
+      if (sel){
+        const m = mins.find(x=>x.id===sel);
+        if (!m) { go('admin/ministerios'); return ''; }
+        corpo = `<div class="bb-top"><a href="#admin/ministerios">‹</a><h2 style="font-size:18px">Equipe · ${esc(m.nome)}</h2></div>
+          <div class="card" id="p_form"><form onsubmit="mnSalvarPessoa(event,${m.id})"><h3>Pessoa</h3><input type="hidden" id="p_id">
+            <label for="p_nome">Nome</label><input id="p_nome" required>
+            <div class="row2"><div><label for="p_funcao">Função</label><input id="p_funcao" placeholder="Ex.: Vocal, Bateria"></div><div><label for="p_fone">WhatsApp (com DDD)</label><input id="p_fone" inputmode="tel" placeholder="71 99999-9999"></div></div>
+            <label for="p_foto">Foto</label><input id="p_foto" type="file" accept="image/*">
+            <p class="small muted" style="margin-top:4px">O WhatsApp só aparece pra administração. Use fotos apenas com autorização da pessoa.</p>
+            <button class="btn btn-navy btn-block" id="p_btn" style="margin-top:14px">Adicionar à equipe</button></form></div>
+          <section><div class="card">${m.membros.length ? m.membros.map(p=>`<div class="list-row" style="align-items:center">${avatar(p,true)}<div style="flex:1;min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${[p.funcao, fones[p.id]?'📱 '+fones[p.id]:'sem WhatsApp'].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn btn-line btn-sm" onclick='mnEditarPessoa(${JSON.stringify({id:p.id,nome:p.nome,funcao:p.funcao||"",fone:fones[p.id]||""}).replace(/'/g,"&#39;")})'>Editar</button><button class="btn btn-danger btn-sm" onclick="mnApagar('ministerio_membros',${p.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Ninguém na equipe ainda.</div>'}</div></section>`;
+      } else {
+        corpo = `<div class="card" id="mi_form"><form onsubmit="mnSalvarMin(event)"><h3>Ministério</h3><input type="hidden" id="mi_id">
+            <label for="mi_nome">Nome</label><input id="mi_nome" required placeholder="Ex.: Ministério de Louvor">
+            <label for="mi_lider">Liderança</label><input id="mi_lider" placeholder="Nome do líder">
+            <label for="mi_desc">O que o ministério faz</label><textarea id="mi_desc"></textarea>
+            <label for="mi_hist">O que já fez (eventos, ações, conquistas)</label><textarea id="mi_hist"></textarea>
+            <label for="mi_foto">Foto de capa</label><input id="mi_foto" type="file" accept="image/*">
+            <button class="btn btn-navy btn-block" id="mi_btn" style="margin-top:14px">Cadastrar ministério</button></form></div>
+          <section><div class="card">${mins.length ? mins.map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:140px"><b>${esc(m.nome)}</b><div class="small muted">${m.membros.length} na equipe</div></div><a class="btn btn-navy btn-sm" href="#admin/ministerios/${m.id}">Equipe</a><button class="btn btn-line btn-sm" onclick='mnEditarMin(${JSON.stringify({id:m.id,nome:m.nome,lider:m.lider||"",descricao:m.descricao||"",historico:m.historico||""}).replace(/'/g,"&#39;")})'>Editar</button><button class="btn btn-danger btn-sm" onclick="mnApagar('ministerios',${m.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nenhum ministério cadastrado.</div>'}</div></section>`;
+      }
+    }
+    if (aba==='escalas'){
+      const [{mins, escalas}, fones, toks] = await Promise.all([mn.tudo(hoje()), mn.contatos(), mn.tokens()]);
+      window._mins = mins;
+      const opt = mins.map(m=>`<option value="${m.id}">${esc(m.nome)}</option>`).join('');
+      const conf = escalas.filter(e=>e.status==='confirmado').length, pend = escalas.filter(e=>e.status==='pendente').length, rec = escalas.filter(e=>e.status==='recusado').length;
+      corpo = `<div class="card"><form onsubmit="mnSalvarEscala(event)"><h3>Nova escala</h3>
+          ${mins.length?'':'<p class="muted small">Cadastre primeiro os ministérios e suas equipes na aba Ministérios.</p>'}
+          <label for="e_min">Ministério</label><select id="e_min" onchange="mnMembrosEscala()" required>${opt}</select>
+          <div class="row2"><div><label for="e_data">Data</label><input id="e_data" type="date" required value="${hoje()}"></div><div><label for="e_hora">Horário</label><input id="e_hora" type="time"></div></div>
+          <label for="e_funcao">Função (opcional)</label><input id="e_funcao" placeholder="Ex.: Vocal, Recepção, Som">
+          <label for="e_obs">Recado (opcional)</label><input id="e_obs" placeholder="Ex.: chegar 30 min antes para o ensaio">
+          <label>Quem vai servir</label><div id="e_membros" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:0 10px"></div>
+          <button class="btn btn-navy btn-block" style="margin-top:14px">Publicar escala</button></form></div>
+        <section><h2 style="font-size:18px">Próximas escalas</h2><p class="small muted">✅ ${conf} confirmado(s) · ⏳ ${pend} aguardando · ❌ ${rec} não poderão</p>
+        ${escalas.length ? [...new Set(escalas.map(e=>e.data))].map(d=>`<div class="esc-dia"><p class="day-head" style="margin:0 0 6px">${fmtData(d)}</p><div class="card">${escalas.filter(e=>e.data===d).map(e=>{ const fone=foneWa(fones[e.membro_id]); const tk=toks[e.id]; return `<div class="esc-row" style="flex-wrap:wrap">${avatar(e.pessoa||{nome:'?'},true)}<div style="flex:1;min-width:140px"><b>${esc(e.pessoa?.nome||'—')}</b><div class="small muted">${[e.min?.nome,e.funcao,e.horario&&hm(e.horario)].filter(Boolean).map(esc).join(' · ')}</div></div><span class="st ${e.status}">${STATUS[e.status]}</span>
+          <div style="display:flex;gap:6px;width:100%;margin-top:6px">${fone&&tk?`<a class="btn btn-navy btn-sm" style="flex:1" target="_blank" rel="noopener" href="https://wa.me/${fone}?text=${encodeURIComponent(msgEscala(e,tk))}">${I.wa.replace('<svg','<svg width="16" height="16"')} Enviar convite</a>`:`<span class="small muted" style="flex:1;align-self:center">Sem WhatsApp cadastrado</span>`}${tk?`<button class="btn btn-line btn-sm" onclick="copiar(${esc(JSON.stringify(linkEscala(tk)))},'Link copiado!')">Copiar link</button>`:''}<button class="btn btn-danger btn-sm" onclick="mnApagar('escalas',${e.id},this)">Apagar</button></div></div>`; }).join('')}</div></div>`).join('') : '<div class="card empty">Nenhuma escala futura.</div>'}</section>`;
+      setTimeout(mnMembrosEscala, 0);
     }
     if (aba==='membros'){
       const xs = DEMO ? [{nome:'Membro de exemplo',telefone:'71 90000-0000',criado_em:new Date().toISOString()}] : await db.list('perfis',{order:'nome'});
@@ -842,6 +1054,10 @@ function confirmar2(btn){
   setTimeout(()=>{ if (document.body.contains(btn)) { btn.dataset.armado=''; btn.textContent=orig; btn.style.background=''; btn.style.color=''; } }, 4000);
   return false;
 }
+async function responderEscala(tk, sim){
+  let st;
+  if (await acao(async()=>{ st = await mn.responder(tk, sim); }, sim ? 'Obrigado! Presença confirmada 🙏' : 'Resposta registrada. A liderança será avisada.')) router();
+}
 async function acao(fn, ok){
   try { await comTempo(fn()); if (ok) toast(ok); return true; }
   catch(e){ console.error(e); toast(traduzErro(e)); return false; }
@@ -854,6 +1070,8 @@ function traduzErro(e){
   if (m.includes('password')) return 'Senha fraca: use pelo menos 8 caracteres.';
   if (m.includes('row-level security') || m.includes('permission')) return 'Você não tem permissão para isso.';
   if (m.includes('timeout') || m.includes('fetch')) return 'Sem conexão. Verifique sua internet.';
+  if (m.includes('imagem')) return 'Escolha um arquivo de foto (JPG ou PNG).';
+  if (m.includes('payload too large') || m.includes('exceeded')) return 'Foto muito grande.';
   if (m.includes('bible')) return 'Não foi possível abrir a Bíblia agora. Tente novamente.';
   if (m.includes('rate limit')) return 'Muitas tentativas. Aguarde alguns minutos.';
   return 'Algo deu errado. Tente novamente.';
@@ -907,6 +1125,41 @@ async function adicionar(ev, t, campos){
   if (t==='eventos' && row.descricao===null) row.descricao='';
   if (await acao(()=>db.insert(t,row),'Publicado!')) router();
 }
+function mnMembrosEscala(){
+  const box = $('#e_membros'); if (!box) return;
+  const m = (window._mins||[]).find(x=>x.id===+$('#e_min').value);
+  box.innerHTML = m && m.membros.length ? m.membros.map(p=>`<label class="lv-check"><input type="checkbox" value="${p.id}"> ${esc(p.nome)}${p.funcao?` <span class="small muted">· ${esc(p.funcao)}</span>`:''}</label>`).join('') : '<p class="muted small" style="padding:10px 0">Esse ministério ainda não tem equipe cadastrada.</p>';
+}
+async function mnSalvarEscala(ev){
+  ev.preventDefault();
+  const ids = [...document.querySelectorAll('#e_membros input:checked')].map(i=>+i.value);
+  if (!ids.length){ toast('Marque quem vai servir.'); return; }
+  const base = { ministerio_id:+$('#e_min').value, data:$('#e_data').value, horario:$('#e_hora').value||null, funcao:$('#e_funcao').value.trim()||null, observacao:$('#e_obs').value.trim()||null };
+  if (await acao(async()=>{ for (const membro_id of ids) await mn.salvar('escalas',{...base, membro_id}); }, ids.length>1 ? `${ids.length} pessoas escaladas!` : 'Escala publicada!')) router();
+}
+async function mnSalvarMin(ev){
+  ev.preventDefault();
+  const id = +$('#mi_id').value || null;
+  await acao(async()=>{
+    const row = { nome:$('#mi_nome').value.trim(), lider:$('#mi_lider').value.trim()||null, descricao:$('#mi_desc').value.trim(), historico:$('#mi_hist').value.trim() };
+    const foto = await enviarFoto($('#mi_foto'), 'ministerios'); if (foto) row.foto_url = foto;
+    await mn.salvar('ministerios', row, id);
+  }, id ? 'Ministério atualizado!' : 'Ministério cadastrado!') && router();
+}
+function mnEditarMin(m){ $('#mi_id').value=m.id; $('#mi_nome').value=m.nome; $('#mi_lider').value=m.lider; $('#mi_desc').value=m.descricao; $('#mi_hist').value=m.historico; $('#mi_btn').textContent='Salvar alterações'; $('#mi_form').scrollIntoView({behavior:'smooth'}); }
+async function mnSalvarPessoa(ev, ministerio_id){
+  ev.preventDefault();
+  const id = +$('#p_id').value || null;
+  const ok = await acao(async()=>{
+    const row = { ministerio_id, nome:$('#p_nome').value.trim(), funcao:$('#p_funcao').value.trim()||null };
+    const foto = await enviarFoto($('#p_foto'), 'membros'); if (foto) row.foto_url = foto;
+    const r = await mn.salvar('ministerio_membros', row, id);
+    await mn.salvarTelefone(r.id, foneWa($('#p_fone').value));
+  }, id ? 'Dados atualizados!' : 'Pessoa adicionada!');
+  if (ok) router();
+}
+function mnEditarPessoa(p){ $('#p_id').value=p.id; $('#p_nome').value=p.nome; $('#p_funcao').value=p.funcao; $('#p_fone').value=p.fone; $('#p_btn').textContent='Salvar alterações'; $('#p_form').scrollIntoView({behavior:'smooth'}); }
+async function mnApagar(t,id,btn){ if(!confirmar2(btn)) return; if (await acao(()=>mn.apagar(t,id),'Apagado.')) router(); }
 async function remover(t,id,btn){ if(!confirmar2(btn)) return; if (await acao(()=>db.remove(t,id),'Apagado.')) router(); }
 async function mudarStatus(id,status){ await acao(()=>db.update('pedidos_oracao',id,{status}),'Status atualizado.'); }
 async function salvarCfg(ev){
