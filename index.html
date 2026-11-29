@@ -554,7 +554,7 @@ const ROTAS = {
       const m = await lv.musica(+parts[2]); if (!m) { go('louvor/musicas'); return ''; }
       return `<div class="bb-top"><a href="#louvor/musicas">‹</a><h2>${esc(m.titulo)}</h2></div>
         <div class="card">${m.artista?`<p class="muted">${esc(m.artista)}</p>`:''}${m.tom?`<p style="margin-top:4px">Tom: <span class="lv-tom">${esc(m.tom)}</span></p>`:''}
-        ${(urlOk(m.youtube_url)||urlOk(m.cifra_url))?`<div class="row2" style="margin-top:12px">${urlOk(m.youtube_url)?`<a class="btn btn-navy" target="_blank" rel="noopener" href="${esc(m.youtube_url)}">▶ Ouvir</a>`:''}${urlOk(m.cifra_url)?`<a class="btn btn-line" target="_blank" rel="noopener" href="${esc(m.cifra_url)}">Cifra / letra</a>`:''}</div>`:''}</div>
+        ${(urlOk(m.youtube_url)||urlOk(m.cifra_url))?`<div class="row2" style="margin-top:12px">${urlOk(m.youtube_url)?`<a class="btn btn-navy" target="_blank" rel="noopener" href="${esc(m.youtube_url)}">▶ Ouvir no YouTube</a>`:''}${urlOk(m.cifra_url)?`<a class="btn btn-line" target="_blank" rel="noopener" href="${esc(m.cifra_url)}">Ver letra</a>`:''}</div>`:''}</div>
         <div class="card">${m.letra ? `<div class="lv-letra">${esc(m.letra)}</div>` : '<p class="muted">A letra desta música ainda não foi cadastrada.</p>'}</div>`;
     }
     const {musicas, reps} = await lv.tudo();
@@ -727,7 +727,7 @@ const ROTAS = {
           <label for="m_titulo">Título</label><input id="m_titulo" required>
           <div class="row2"><div><label for="m_artista">Artista / ministério</label><input id="m_artista"></div><div><label for="m_tom">Tom</label><input id="m_tom" placeholder="Ex.: G"></div></div>
           <label for="m_youtube">Link do YouTube</label><input id="m_youtube" type="url" placeholder="https://youtube.com/…">
-          <label for="m_cifra">Link da cifra ou letra (Cifra Club, Letras…)</label><input id="m_cifra" type="url" placeholder="https://www.cifraclub.com.br/…">
+          <label for="m_cifra">Link da letra (Letras.mus.br, Cifra Club…)</label><input id="m_cifra" type="url" placeholder="https://www.letras.mus.br/…">
           <label for="m_letra">Letra</label><textarea id="m_letra" style="min-height:180px" placeholder="Cole aqui a letra usada no culto"></textarea>
           <button class="btn btn-navy btn-block" id="m_btn" style="margin-top:14px">Cadastrar música</button></form></div></section>
         <section><div class="card">${ms.length ? ms.map(m=>`<div class="list-row"><div style="flex:1"><b>${esc(m.titulo)}</b><div class="small muted">${[m.artista,m.tom&&('Tom '+m.tom),m.vezes&&(m.vezes+'× tocada')].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn btn-line btn-sm" onclick="lvEditar(${m.id})">Editar</button><button class="btn btn-danger btn-sm" onclick="lvApagar('musicas',${m.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nenhuma música cadastrada.</div>'}</div></section>`;
