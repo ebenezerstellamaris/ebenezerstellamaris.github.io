@@ -337,7 +337,7 @@ const ROTAS = {
         <button class="user-btn" onclick="go('perfil')">${S.user ? esc((S.perfil?.nome||'Conta').split(' ')[0]) : 'Entrar'}</button>
         <img class="logo-home" src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris">
       </div>
-      <div class="welcome"><h2>Paz e graça, ${S.user && S.perfil?.nome ? esc(S.perfil.nome.split(' ')[0]) : 'irmãos'}!</h2><p>Que bom ter você aqui.</p>
+      <div class="welcome"><h2>${S.user && S.perfil?.nome ? 'Olá, '+esc(S.perfil.nome.split(' ')[0])+'!' : 'Bem-vindo!'}</h2><p>Que bom ter você aqui.</p>
         ${p ? `<a class="next-pill" href="#agenda">Próximo culto: ${esc(p.quando)} · ${hm(p.horario)}</a>` : ''}</div>
       ${S.user && S.perfil && !S.perfil.telefone ? `<a class="card" href="#perfil" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:14px;border-color:var(--gold);background:#fff"><span class="ic" style="width:38px;height:38px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${I.user}</span><div style="flex:1"><b style="color:var(--navy)">Complete seu cadastro</b><div class="small muted">Informe seu WhatsApp para a igreja falar com você.</div></div><span class="chev">›</span></a>` : ''}
       <div class="grid9">
