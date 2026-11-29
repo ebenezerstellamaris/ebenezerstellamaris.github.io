@@ -370,6 +370,24 @@ nav.bar a.centro.on::after{display:none}
 .ig-siga{display:flex;align-items:center;gap:12px;margin-top:14px;text-decoration:none;color:var(--ink)}
 .ig-siga .ig-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7);flex:none}
 .ig-siga .ig-ic svg{width:24px;height:24px}
+.story.visto .ring{background:#c9d6d2}
+.stv{position:fixed;inset:0;z-index:120;background:#061c1c;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;animation:lbIn .2s ease}
+.stv .fundo{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(26px) brightness(.45);transform:scale(1.1)}
+.stv .barras{position:relative;display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0;z-index:2}
+.stv .barras i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+.stv .barras i b{display:block;height:100%;width:0;background:#fff}
+.stv .topo{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;color:#fff}
+.stv .topo .av{width:36px;height:36px;margin:0;border-width:2px;flex:none}
+.stv .topo .tx{flex:1;line-height:1.2;min-width:0}
+.stv .topo b{display:block;font-size:14px}
+.stv .topo small{opacity:.75;font-size:12px}
+.stv .topo button{border:0;background:none;color:#fff;font-size:30px;line-height:1;width:44px;height:44px;cursor:pointer}
+.stv .img{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding:0 0 20px}
+.stv .img img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.stv .leg{position:relative;z-index:2;color:#fff;text-align:center;padding:0 20px calc(26px + env(safe-area-inset-bottom,0px));font-family:Outfit,system-ui,sans-serif;font-size:18px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.stv .zona{position:absolute;top:90px;bottom:0;z-index:3}
+.stv .zona.e{left:0;width:33%}.stv .zona.d{right:0;width:67%}
+.stv.pausado .barras{opacity:.4}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -956,7 +974,7 @@ const ROTAS = {
     setTimeout(iniciarVideosFeed, 50);
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
         <button aria-label="Atualizar o feed" onclick="atualizarFeed(this)">${RECARREGAR}</button>${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
-      ${galeria.length ? `<div class="stories" aria-label="Eventos">${galeria.map((g,i)=>`<button class="story" onclick="abrirGaleria(${i})"><div class="ring"><i style="background-image:url('${esc(g.imagem_url)}')"></i></div><span>${esc(g.titulo||'Evento')}</span></button>`).join('')}</div>` : ''}
+      ${galeria.length ? `<div class="stories" aria-label="Eventos">${galeria.map((g,i)=>`<button class="story ${storyVisto(g)?'visto':''}" onclick="abrirStory(${i})"><div class="ring"><i style="background-image:url('${esc(g.imagem_url)}')"></i></div><span>${esc(g.titulo||'Evento')}</span></button>`).join('')}</div>` : ''}
       ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" accept="image/*" capture="environment" style="display:none" onchange="camRapida(this)"></label></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
       ${fix.map(a=>`<a class="card" href="#avisos" style="display:block;text-decoration:none;margin-top:12px;border-left:4px solid var(--gold)"><span class="tag">📌 Aviso</span><h3 style="margin-top:4px">${esc(a.titulo)}</h3>${a.texto?`<p class="small muted" style="margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(a.texto)}</p>`:''}</a>`).join('')}
@@ -1669,6 +1687,73 @@ async function membrosFiltrar(){
   const vis = document.querySelectorAll('.mb-card:not([hidden])').length;
   $('#mbVazio').hidden = vis>0;
 }
+
+/* ===================== Stories (15 s cada, como no Instagram) ===================== */
+const STORY_MS = 15000;
+function storyVisto(g){ try { return (JSON.parse(localStorage.getItem('storiesVistos')||'[]')).includes(g.imagem_url); } catch(e){ return false; } }
+function marcarVisto(g){ try { const v = JSON.parse(localStorage.getItem('storiesVistos')||'[]'); if (!v.includes(g.imagem_url)){ v.push(g.imagem_url); localStorage.setItem('storiesVistos', JSON.stringify(v.slice(-200))); } } catch(e){} }
+let ST = null;
+function abrirStory(i){
+  const xs = window._gal||[]; if (!xs.length) return;
+  fecharStory(true);
+  const el = document.createElement('div'); el.className='stv'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Eventos');
+  el.innerHTML = `<div class="fundo"></div><div class="barras">${xs.map(()=>'<i><b></b></i>').join('')}</div>
+    <div class="topo"><div class="av av-of"></div><div class="tx"><b>Igreja Batista Ebenézer</b><small id="stQuando"></small></div><button aria-label="Fechar" onclick="fecharStory()">×</button></div>
+    <div class="img"><img alt=""></div><div class="leg"></div>
+    <div class="zona e" aria-label="Anterior"></div><div class="zona d" aria-label="Próximo"></div>`;
+  document.body.appendChild(el); document.body.style.overflow='hidden';
+  ST = {el, xs, i, t0:0, gasto:0, pausado:false, raf:0};
+  // tocar: esquerda volta, direita avança; segurar pausa; arrastar pra baixo fecha
+  let ini=null, y0=0, longo=false;
+  const zonas = el.querySelectorAll('.zona');
+  zonas.forEach(z=>{
+    z.addEventListener('pointerdown', e=>{ ini=Date.now(); y0=e.clientY; longo=false; setTimeout(()=>{ if(ini){ longo=true; storyPausa(true); } }, 220); });
+    z.addEventListener('pointerup', e=>{ const dur = Date.now()-(ini||0); const dy = e.clientY-y0; ini=null; storyPausa(false);
+      if (dy > 80) return fecharStory();
+      if (longo || dur > 220) return;
+      z.classList.contains('e') ? storyIr(ST.i-1) : storyIr(ST.i+1); });
+    z.addEventListener('pointercancel', ()=>{ ini=null; storyPausa(false); });
+  });
+  ST.tecla = e => { if(e.key==='Escape') fecharStory(); if(e.key==='ArrowRight') storyIr(ST.i+1); if(e.key==='ArrowLeft') storyIr(ST.i-1); if(e.key===' ') storyPausa(!ST.pausado); };
+  addEventListener('keydown', ST.tecla);
+  ST.vis = () => storyPausa(document.hidden);
+  document.addEventListener('visibilitychange', ST.vis);
+  history.pushState({story:1}, '');
+  storyIr(i);
+}
+function storyIr(i){
+  if (!ST) return;
+  if (i < 0) i = 0;
+  if (i >= ST.xs.length) return fecharStory();
+  ST.i = i; ST.gasto = 0; ST.t0 = performance.now();
+  const g = ST.xs[i], el = ST.el;
+  el.querySelector('.fundo').style.backgroundImage = `url('${g.imagem_url.replace(/'/g,"%27")}')`;
+  const img = el.querySelector('.img img'); img.src = g.imagem_url; img.alt = g.titulo||'';
+  el.querySelector('.leg').textContent = g.titulo || '';
+  el.querySelector('#stQuando').textContent = g.data ? fmtCurta(g.data) : 'Galeria de eventos';
+  el.querySelectorAll('.barras b').forEach((b,k)=>{ b.style.width = k<i ? '100%' : '0%'; });
+  marcarVisto(g);
+  document.querySelectorAll('.story')[i]?.classList.add('visto');
+  cancelAnimationFrame(ST.raf);
+  const passo = (agora) => {
+    if (!ST) return;
+    if (!ST.pausado){ ST.gasto += agora - ST.t0; }
+    ST.t0 = agora;
+    const p = Math.min(1, ST.gasto / STORY_MS);
+    const barra = ST.el.querySelectorAll('.barras b')[ST.i]; if (barra) barra.style.width = (p*100)+'%';
+    if (p >= 1) return storyIr(ST.i+1);
+    ST.raf = requestAnimationFrame(passo);
+  };
+  ST.raf = requestAnimationFrame(passo);
+}
+function storyPausa(on){ if (!ST) return; ST.pausado = !!on; ST.el.classList.toggle('pausado', !!on); }
+function fecharStory(semHistorico){
+  if (!ST) return;
+  cancelAnimationFrame(ST.raf); removeEventListener('keydown', ST.tecla); document.removeEventListener('visibilitychange', ST.vis);
+  ST.el.remove(); ST = null; document.body.style.overflow='';
+  if (!semHistorico && history.state && history.state.story) history.back();
+}
+addEventListener('popstate', ()=>{ if (ST) fecharStory(true); });
 
 /* ===================== Agenda: estado ===================== */
 function agSet(o){ Object.assign(window._ag, o); router(); }
