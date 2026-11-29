@@ -1,0 +1,96 @@
+// Função "push" — envia notificações para os celulares dos irmãos.
+// Chamada pelo próprio banco (gatilhos em mensagens, escalas, avisos e pelo cron dos aniversários).
+import webpush from "npm:web-push@3.6.7";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+  auth: { persistSession: false },
+});
+const APP = "https://mxtraderx1-eng.github.io/ebenezer-app/";
+const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const primeiro = (n?: string | null) => String(n || "").trim().split(/\s+/)[0] || "Um irmão";
+const corta = (t: string, n = 140) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+
+type Aviso = { title: string; body: string; url: string; tag: string };
+
+async function enviar(alvos: string[] | null, msg: Aviso, excluir: string[] = []) {
+  let q = sb.from("push_inscricoes").select("id,user_id,endpoint,p256dh,auth");
+  if (alvos) q = q.in("user_id", alvos.length ? alvos : ["00000000-0000-0000-0000-000000000000"]);
+  const { data: subs } = await q;
+  const lista = (subs || []).filter((s) => !excluir.includes(s.user_id));
+  const entregues = new Set<string>();
+  await Promise.all(lista.map(async (s) => {
+    try {
+      await webpush.sendNotification(
+        { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+        JSON.stringify({ ...msg, url: APP + msg.url }),
+        { TTL: 60 * 60 * 24, urgency: "high" },
+      );
+      entregues.add(s.user_id);
+    } catch (e) {
+      const st = (e as { statusCode?: number }).statusCode;
+      if (st === 404 || st === 410) await sb.from("push_inscricoes").delete().eq("id", s.id); // celular desinstalou/desativou
+    }
+  }));
+  return entregues;
+}
+
+Deno.serve(async (req) => {
+  const { data: cfg } = await sb.from("push_config").select("*").eq("id", 1).single();
+  if (!cfg || !cfg.vapid_privada || req.headers.get("x-segredo") !== cfg.segredo) {
+    return new Response("negado", { status: 401 });
+  }
+  webpush.setVapidDetails("mailto:contato@ebenezer.app", cfg.vapid_publica, cfg.vapid_privada);
+  const { tipo, id } = await req.json();
+
+  if (tipo === "mensagens") {
+    const { data: m } = await sb.from("mensagens").select("id,de,para,texto").eq("id", id).single();
+    if (!m) return new Response("ok");
+    const { data: p } = await sb.from("perfis").select("nome").eq("id", m.de).single();
+    const ok = await enviar([m.para], {
+      title: p?.nome || "Nova mensagem",
+      body: corta(m.texto),
+      url: "#mensagens/" + m.de,
+      tag: "msg-" + m.de,
+    });
+    if (ok.size) await sb.from("mensagens").update({ entregue_em: new Date().toISOString() }).eq("id", m.id).is("entregue_em", null);
+  } else if (tipo === "escalas") {
+    const { data: e } = await sb.from("escalas").select("data,horario,funcao,ministerio_id,membro_id").eq("id", id).single();
+    if (!e) return new Response("ok");
+    const [{ data: mm }, { data: mi }] = await Promise.all([
+      sb.from("ministerio_membros").select("user_id").eq("id", e.membro_id).single(),
+      sb.from("ministerios").select("nome").eq("id", e.ministerio_id).single(),
+    ]);
+    if (mm?.user_id) {
+      const d = new Date(e.data + "T12:00:00");
+      const quando = `${DIAS[d.getDay()]}, ${e.data.slice(8, 10)}/${e.data.slice(5, 7)}${e.horario ? " às " + e.horario.slice(0, 5).replace(":00", "h").replace(":", "h") : ""}`;
+      await enviar([mm.user_id], {
+        title: "Você foi escalado 🙌",
+        body: `${mi?.nome || "Ministério"}${e.funcao ? " · " + e.funcao : ""} — ${quando}. Toque para confirmar.`,
+        url: "#agenda",
+        tag: "escala-" + e.ministerio_id,
+      });
+    }
+  } else if (tipo === "avisos") {
+    const { data: a } = await sb.from("avisos").select("titulo,texto").eq("id", id).single();
+    if (a) await enviar(null, { title: "📢 " + a.titulo, body: corta(a.texto || "Novo aviso da igreja"), url: "#avisos", tag: "aviso" });
+  } else if (tipo === "aniversario") {
+    const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()).slice(5); // MM-DD
+    const { data: ps } = await sb.from("perfis").select("id,nome,data_nascimento,mostrar_aniversario").not("data_nascimento", "is", null);
+    const aniv = (ps || []).filter((p) => p.data_nascimento.slice(5, 10) === hoje && p.mostrar_aniversario !== false && p.nome);
+    if (aniv.length) {
+      const ids = aniv.map((p) => p.id);
+      const nomes = aniv.map((p) => p.nome.split(/\s+/).slice(0, 2).join(" "));
+      await enviar(null, {
+        title: "🎂 Aniversariante" + (aniv.length > 1 ? "s" : "") + " do dia",
+        body: `Hoje é aniversário de ${nomes.join(", ").replace(/, ([^,]*)$/, " e $1")}. Mande seus parabéns!`,
+        url: "#aniversarios",
+        tag: "aniversario",
+      }, ids);
+      for (const p of aniv) {
+        await enviar([p.id], { title: `Feliz aniversário, ${primeiro(p.nome)}! 🎉`, body: "A Igreja Ebenézer celebra a sua vida hoje. Deus te abençoe!", url: "#aniversarios", tag: "meu-aniversario" });
+      }
+    }
+  }
+  return new Response("ok");
+});

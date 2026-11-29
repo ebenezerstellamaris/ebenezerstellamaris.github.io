@@ -21,6 +21,7 @@ window.APP_CONFIG = {
   SUPABASE_URL: "https://jrkeqwldnsaadhbyjidi.supabase.co",
   SUPABASE_KEY: "sb_publishable_34e__FDKi2OF44e3UbtLmQ_5jMl3N_d",   // chave "publishable" ou "anon" — NUNCA a service_role
   PIX: { chave: "59008317000117", nome: "IGREJA BATISTA EBENEZER", cidade: "SALVADOR", cnpj: "59.008.317/0001-17", banco: "Banco do Brasil" },
+  VAPID_PUBLICA: "BEJQ19FSiaLihKh403jVYKQqAh6LSmUzzH0hq_tpBzna5MoFxzblMhgI9HGlMGuVsxpzydibVPIBp4vnNxfK2ls",   // chave pública das notificações no celular
   GOOGLE_CLIENT_ID: "883018034995-bj8vm0l8psni2iuj72kij256sdlmgfjc.apps.googleusercontent.com",   // ID do cliente OAuth "Web" do Google Cloud (termina em .apps.googleusercontent.com) — ativa o login de um toque
   GOOGLE_LOGIN: true    // login com Google ativo (Google Cloud: projeto "App Ebenezer", conta igrejaebenezermaris@gmail.com)
 };
@@ -451,6 +452,11 @@ nav.bar a.centro.on::after{display:none}
 .bolha{max-width:80%;align-self:flex-start;background:#fff;border-radius:18px 18px 18px 6px;padding:8px 12px;box-shadow:0 2px 8px rgba(4,88,90,.08);white-space:pre-line;overflow-wrap:anywhere}
 .bolha.eu{align-self:flex-end;background:var(--navy);color:#fff;border-radius:18px 18px 6px 18px}
 .bolha.eu a{color:#fff}
+.tq{display:inline-flex;vertical-align:-3px;margin-left:4px;opacity:.9}
+.tq.lida{color:#53bdeb;opacity:1}.bolha.eu .tq.lida{color:#9be9ff;opacity:1}
+.tq.l{margin:0 3px 0 0;color:var(--muted)}.tq.l.lida{color:#34b7f1}
+.push-card{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#eaf6f3,#fff);border:1px solid #cfe7e1}
+.push-card .ic{font-size:26px}
 .bolha small{display:block;font-size:10.5px;opacity:.65;margin-top:2px;text-align:right}
 .chat-f{display:flex;gap:8px;padding-top:8px}
 .chat-f input{flex:1;border-radius:999px}
@@ -946,6 +952,7 @@ async function carregarSessao(){
         sb.from('ministerio_membros').select('id,ministerio_id,nome,funcao').eq('user_id', S.user.id)
       ]);
       S.lider = (l||[]).map(x=>x.ministerio_id); S.equipes = eq || [];
+      setTimeout(()=>{ renovarPush(); ms.entregues().catch(()=>{}); }, 1500);
     } catch(e){}
   }
 }
@@ -1262,15 +1269,15 @@ const ROTAS = {
           <label class="btn btn-line btn-block" style="margin:0;cursor:pointer">📎 Escolher arquivos (PDF, imagem, áudio, vídeo, Word…)<input type="file" multiple hidden accept=".pdf,image/*,audio/*,video/*,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" onchange="ebdEscolher(this)"></label>
           <div id="ebdSel"></div>
           <label for="ebdTit">Título</label><input id="ebdTit" maxlength="160" placeholder="Ex.: Lição 3 — Os patriarcas">
-          <label for="ebdTurma">Classe / turma</label><input id="ebdTurma" maxlength="80" list="ebdTurmas" placeholder="Ex.: Adultos, Jovens, Crianças"><datalist id="ebdTurmas">${turmas.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+          
           <label for="ebdDesc">Descrição (opcional)</label><textarea id="ebdDesc" maxlength="1000" placeholder="Texto-base, data da aula, observações…"></textarea>
           <p class="small muted" style="margin-top:6px">Até 50 MB por arquivo. Pode enviar vários de uma vez.</p>
           <button class="btn btn-navy btn-block" id="ebdBtn" style="margin-top:10px">Enviar para a EBD</button></form></details>` : ''}
       <div class="mb-busca" style="margin-top:12px">${LUPA}<input id="ebdQ" type="search" placeholder="Buscar material" oninput="ebdFiltrar()" autocomplete="off"></div>
-      ${turmas.length ? `<div class="ebd-chips"><button class="ebd-chip on" data-t="" onclick="ebdTurma(this)">Todas</button>${turmas.map(t=>`<button class="ebd-chip" data-t="${esc(t)}" onclick="ebdTurma(this)">${esc(t)}</button>`).join('')}</div>` : ''}
+      
       <div class="ebd-lista">${xs.map(x=>{ const T = TIPOS_EBD[x.tipo]||TIPOS_EBD.doc;
         return `<div class="card ebd-it" data-q="${esc(norm([x.titulo,x.descricao,x.turma,x.arquivo_nome].join(' ')))}" data-t="${esc(x.turma||'')}">
-          <div class="ebd-h"><span class="ebd-tipo" style="background:${T[1]}1a;color:${T[1]}">${T[2]}<small>${T[0]}</small></span><div style="flex:1;min-width:0"><b>${esc(x.titulo)}</b><div class="small muted">${[x.turma, fmtCurta(String(x.criado_em).slice(0,10)), tamanhoTxt(x.tamanho)].filter(Boolean).map(esc).join(' · ')}</div></div>
+          <div class="ebd-h"><span class="ebd-tipo" style="background:${T[1]}1a;color:${T[1]}">${T[2]}<small>${T[0]}</small></span><div style="flex:1;min-width:0"><b>${esc(x.titulo)}</b><div class="small muted">${[fmtCurta(String(x.criado_em).slice(0,10)), tamanhoTxt(x.tamanho)].filter(Boolean).map(esc).join(' · ')}</div></div>
           ${x.posso_editar ? `<button class="btn btn-danger btn-sm" onclick="ebdApagar(${x.id},this)" aria-label="Apagar">🗑</button>` : ''}</div>
           ${x.descricao ? `<p class="small" style="margin-top:8px;white-space:pre-line">${esc(x.descricao)}</p>` : ''}
           <div class="ebd-acao">${abrir(x)}</div>
@@ -1309,8 +1316,8 @@ const ROTAS = {
         <form class="chat-f" onsubmit="enviarMsg(event,'${esc(outro)}')"><input id="chatT" maxlength="2000" placeholder="Mensagem…" autocomplete="off"><button class="btn btn-navy" aria-label="Enviar">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form></div>`;
     }
     const cs = await ms.conversas();
-    return `<h2>Mensagens</h2><p class="muted" style="margin:-4px 0 12px">Conversas privadas com os irmãos. Só você e a outra pessoa leem.</p>
-      ${cs.length ? `<div class="card">${cs.map(c=>`<a class="list-row conv" href="#mensagens/${esc(c.outro)}" style="align-items:center;text-decoration:none;color:var(--ink)">${avatarDe(c.nome, c.foto_url, 'sm')}<div style="flex:1;min-width:0"><b>${esc(c.nome)}</b><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.eu_enviei?'Você: ':''}${esc(c.ultima)}</div></div><div style="text-align:right"><div class="small muted">${quandoFoi(c.quando)}</div>${+c.nao_lidas?`<span class="badge">${c.nao_lidas}</span>`:''}</div></a>`).join('')}</div>` : '<div class="card ag-vazio">Nenhuma conversa ainda.</div>'}
+    return `<h2>Mensagens</h2><p class="muted" style="margin:-4px 0 12px">Conversas privadas com os irmãos. Só você e a outra pessoa leem.</p>${cartaoPush('msg')}
+      ${cs.length ? `<div class="card">${cs.map(c=>`<a class="list-row conv" href="#mensagens/${esc(c.outro)}" style="align-items:center;text-decoration:none;color:var(--ink)">${avatarDe(c.nome, c.foto_url, 'sm')}<div style="flex:1;min-width:0"><b>${esc(c.nome)}</b><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.eu_enviei?tiques({lida_em:c.lida, entregue_em:c.entregue}, true)+'Você: ':''}${esc(c.ultima)}</div></div><div style="text-align:right"><div class="small muted">${quandoFoi(c.quando)}</div>${+c.nao_lidas?`<span class="badge">${c.nao_lidas}</span>`:''}</div></a>`).join('')}</div>` : '<div class="card ag-vazio">Nenhuma conversa ainda.</div>'}
       <a class="btn btn-line btn-block" style="margin-top:12px" href="#membros">Nova conversa: escolher um irmão em Membros</a>`;
   },
 
@@ -1500,6 +1507,7 @@ const ROTAS = {
     const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '')}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span></div></a>`
       : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Entre na sua conta</b><p class="small muted" style="margin:4px 0 10px">Para publicar no feed, falar com os irmãos e ver suas escalas.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
     return `<h2>Conta</h2>${topo}<div class="card link-list" style="margin-top:12px">
+      ${S.user ? (pushEstado()==='ligado' ? `<a href="#" onclick="event.preventDefault();desativarNotificacoes()"><span class="ic">🔔</span>Notificações no celular<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativadas ✓</span></a>` : pushEstado()==='sem-suporte' ? '' : `<a href="#" onclick="event.preventDefault();ativarNotificacoes()"><span class="ic">🔕</span>Ativar notificações no celular<span class="chev">›</span></a>`) : ''}
       <a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>
       <a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
       <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>
@@ -2160,16 +2168,20 @@ const ms = {
     if (!fd.uid()) return [];
     if (DEMO){ const me=fd.uid(), xs=demoDB.mensagens.filter(m=>m.de===me||m.para===me), por={};
       xs.forEach(m=>{ const o=m.de===me?m.para:m.de; if(!por[o]||por[o].criado_em<m.criado_em) por[o]=m; });
-      return Object.entries(por).map(([o,m])=>{ const p=fd.pessoa(o); return {outro:o, nome:p.nome, foto_url:p.foto_url, ultima:m.texto, quando:m.criado_em, eu_enviei:m.de===me, nao_lidas:xs.filter(x=>x.de===o&&x.para===me&&!x.lida_em).length}; }).sort((a,b)=>b.quando.localeCompare(a.quando)); }
+      return Object.entries(por).map(([o,m])=>{ const p=fd.pessoa(o); return {outro:o, nome:p.nome, foto_url:p.foto_url, ultima:m.texto, quando:m.criado_em, eu_enviei:m.de===me, entregue:!!m.entregue_em, lida:!!m.lida_em, nao_lidas:xs.filter(x=>x.de===o&&x.para===me&&!x.lida_em).length}; }).sort((a,b)=>b.quando.localeCompare(a.quando)); }
     const {data,error} = await sb.rpc('minhas_conversas'); if (error) return []; return data;
   },
   async conversa(outro){
     if (DEMO){ const me=fd.uid(); return demoDB.mensagens.filter(m=>(m.de===me&&m.para===outro)||(m.de===outro&&m.para===me)).sort((a,b)=>a.criado_em.localeCompare(b.criado_em)); }
-    const {data,error} = await sb.from('mensagens').select('id,de,para,texto,criado_em,lida_em').or(`and(de.eq.${S.user.id},para.eq.${outro}),and(de.eq.${outro},para.eq.${S.user.id})`).order('criado_em').limit(300); if (error) throw error; return data;
+    let {data,error} = await sb.from('mensagens').select(window._semEntregue?'id,de,para,texto,criado_em,lida_em':'id,de,para,texto,criado_em,lida_em,entregue_em').or(`and(de.eq.${S.user.id},para.eq.${outro}),and(de.eq.${outro},para.eq.${S.user.id})`).order('criado_em').limit(300); if (error && !window._semEntregue && /entregue/.test(error.message||'')){ window._semEntregue = true; return ms.conversa(outro); } if (error) throw error; return data;
   },
   async enviar(para, texto){
-    if (DEMO){ demoDB.mensagens.push({id:++seq, de:fd.uid(), para, texto, criado_em:new Date().toISOString(), lida_em:null}); return; }
+    if (DEMO){ demoDB.mensagens.push({id:++seq, de:fd.uid(), para, texto, criado_em:new Date().toISOString(), lida_em:null, entregue_em:null}); return; }
     const {error} = await sb.from('mensagens').insert({para, texto}); if (error) throw error;
+  },
+  async entregues(){
+    if (DEMO || !fd.uid() || window._semEntregue) return;
+    const {error} = await sb.rpc('marcar_entregues'); if (error && /marcar_entregues/.test(error.message||'')) window._semEntregue = true;
   },
   async lidas(outro){
     if (DEMO){ demoDB.mensagens.forEach(m=>{ if(m.de===outro&&m.para===fd.uid()) m.lida_em=new Date().toISOString(); }); return; }
@@ -2180,7 +2192,13 @@ const ms = {
     const {data} = await sb.rpc('perfil_basico', {u:id}); return data && data[0] || {id, nome:'Membro'};
   }
 };
-async function naoLidas(){ try { return (await ms.conversas()).reduce((a,c)=>a+(+c.nao_lidas||0),0); } catch(e){ return 0; } }
+// ✓ enviada · ✓✓ recebida · ✓✓ azul visualizada (como no WhatsApp)
+function tiques(m, lista){
+  const st = m.lida_em ? 'lida' : m.entregue_em ? 'recebida' : 'enviada';
+  const um = '<path d="M2.5 8.6l3.3 3.2L12.6 4.4"/>', dois = '<path d="M1 8.6l3.3 3.2L11 4.4"/><path d="M7.4 11.5l.5.3L14.8 4.4"/>';
+  return `<span class="tq ${st}${lista?' l':''}" title="${{enviada:'Enviada',recebida:'Recebida',lida:'Visualizada'}[st]}"><svg viewBox="0 0 16 16" width="16" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${st==='enviada'?um:dois}</svg></span>`;
+}
+async function naoLidas(){ ms.entregues().catch(()=>{}); try { return (await ms.conversas()).reduce((a,c)=>a+(+c.nao_lidas||0),0); } catch(e){ return 0; } }
 let chatTimer = null;
 async function enviarMsg(ev, outro){
   ev.preventDefault(); const i=$('#chatT'); const t=i.value.trim(); if(!t) return;
@@ -2193,7 +2211,7 @@ async function atualizarChat(outro, rolar){
   const perto = L.scrollHeight - L.scrollTop - L.clientHeight < 80;
   const xs = await ms.conversa(outro).catch(()=>null); if (!xs) return;
   const me = fd.uid();
-  L.innerHTML = xs.length ? xs.map(m=>`<div class="bolha ${m.de===me?'eu':''}"><span>${linkificar(m.texto)}</span><small>${quandoFoi(m.criado_em)}${m.de===me&&m.lida_em?' · visto':''}</small></div>`).join('') : '<div class="ag-vazio">Comece a conversa com uma mensagem.</div>';
+  L.innerHTML = xs.length ? xs.map(m=>`<div class="bolha ${m.de===me?'eu':''}"><span>${linkificar(m.texto)}</span><small>${quandoFoi(m.criado_em)}${m.de===me?tiques(m):''}</small></div>`).join('') : '<div class="ag-vazio">Comece a conversa com uma mensagem.</div>';
   if (rolar || perto) L.scrollTop = L.scrollHeight;
   if (xs.some(m=>m.para===me && !m.lida_em)) ms.lidas(outro);
 }
@@ -2339,7 +2357,7 @@ function ebdEscolher(input){
 async function ebdEnviar(ev, mid){
   ev.preventDefault();
   if (!ebdArqs.length){ toast('Escolha pelo menos um arquivo.'); return; }
-  const titulo = $('#ebdTit').value.trim(), turma = $('#ebdTurma').value.trim() || null, descricao = $('#ebdDesc').value.trim() || null;
+  const titulo = $('#ebdTit').value.trim(), descricao = $('#ebdDesc').value.trim() || null;
   const b = $('#ebdBtn'); b.disabled = true;
   const ok = await acao(async()=>{
     for (let k=0;k<ebdArqs.length;k++){
@@ -2353,7 +2371,7 @@ async function ebdEnviar(ev, mid){
         const {error} = await sb.storage.from('materiais').upload(nome, f, {contentType: f.type || 'application/octet-stream', upsert:false}); if (error) throw error;
         url = sb.storage.from('materiais').getPublicUrl(nome).data.publicUrl;
       }
-      const row = {ministerio_id: mid, titulo: tit, descricao, turma, arquivo_url: url, arquivo_nome: f.name, tipo, tamanho: f.size};
+      const row = {ministerio_id: mid, titulo: tit, descricao, arquivo_url: url, arquivo_nome: f.name, tipo, tamanho: f.size};
       if (DEMO) demoDB.materiais.push({id:++seq, ...row, autor_id: fd.uid(), criado_em: new Date().toISOString()});
       else { const {error} = await sb.from('materiais').insert(row); if (error) throw error; }
     }
@@ -2991,6 +3009,70 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(reg => {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(()=>{}); });
   }).catch(()=>{});
+}
+
+/* ===================== Notificações no celular ===================== */
+const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const instalado = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function pushSuportado(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!CFG.VAPID_PUBLICA; }
+function pushEstado(){
+  if (DEMO) return window._demoPush || 'desligado';
+  if (ehIOS && !instalado()) return 'instalar';
+  if (!pushSuportado()) return 'sem-suporte';
+  if (Notification.permission === 'denied') return 'bloqueado';
+  let ok = null; try { ok = localStorage.getItem('pushOk'); } catch(e){}
+  return Notification.permission === 'granted' && ok === S.user?.id ? 'ligado' : 'desligado';
+}
+function b64u(t){ const p='='.repeat((4-t.length%4)%4), b=atob((t+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b, c=>c.charCodeAt(0)); }
+async function inscreverPush(){
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey: b64u(CFG.VAPID_PUBLICA)});
+  const k = sub.toJSON().keys;
+  const {error} = await sb.rpc('push_registrar', {p_endpoint: sub.endpoint, p_p256dh: k.p256dh, p_auth: k.auth});
+  if (error) throw error;
+  try { localStorage.setItem('pushOk', S.user.id); } catch(e){}
+}
+async function ativarNotificacoes(){
+  if (!S.user) return go('perfil');
+  if (DEMO){ window._demoPush = 'ligado'; toast('Notificações ativadas!'); return router(); }
+  const st = pushEstado();
+  if (st === 'instalar') return ajudaInstalarIOS();
+  if (st === 'sem-suporte') return toast('Este navegador não aceita notificações. Use o Chrome (Android) ou instale o app no iPhone.');
+  if (st === 'bloqueado') return abrirSheet('Notificações bloqueadas', `<div class="sheet-l" style="padding-bottom:16px"><p>As notificações do app foram bloqueadas neste celular.</p><p class="small muted" style="margin-top:8px">${ehIOS?'Abra <b>Ajustes → Notificações → Ebenézer</b> e ative <b>Permitir Notificações</b>.':'Toque no cadeado ao lado do endereço (ou em <b>Informações do app → Notificações</b>) e permita as notificações.'}</p></div>`);
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return toast('Tudo bem! Você pode ativar depois em Conta.');
+    await inscreverPush();
+    toast('Pronto! Você vai receber as notificações 🔔'); router();
+  } catch(e){ toast('Não foi possível ativar agora. Tente de novo.'); }
+}
+async function desativarNotificacoes(){
+  if (DEMO){ window._demoPush = 'desligado'; return router(); }
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub){ await sb.rpc('push_remover', {p_endpoint: sub.endpoint}); await sub.unsubscribe(); } } catch(e){}
+  try { localStorage.removeItem('pushOk'); } catch(e){}
+  toast('Notificações desativadas.'); router();
+}
+function ajudaInstalarIOS(){
+  abrirSheet('Ativar notificações no iPhone', `<div class="sheet-l" style="padding-bottom:16px">
+    <p>No iPhone, as notificações só funcionam com o app <b>instalado na Tela de Início</b>:</p>
+    <ol style="margin:10px 0 0 18px;line-height:1.7"><li>No Safari, toque em <b>Compartilhar</b> (o quadrado com a setinha ↑)</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Abra o app pelo ícone novo e toque em <b>Ativar notificações</b></li></ol>
+    <p class="small muted" style="margin-top:10px">Precisa do iOS 16.4 ou mais novo.</p></div>`);
+}
+function cartaoPush(onde){
+  if (!S.user) return '';
+  const st = pushEstado();
+  if (st === 'ligado' || st === 'sem-suporte') return '';
+  let disp = null; try { disp = localStorage.getItem('pushDispensado'); } catch(e){}
+  if (onde === 'msg' && disp) return '';
+  return `<div class="card push-card"><span class="ic">🔔</span><div style="flex:1"><b style="color:var(--navy)">Receba avisos no celular</b><div class="small muted">Saiba na hora quando chegar mensagem, escala ou aviso da igreja.</div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-navy btn-sm" onclick="ativarNotificacoes()">Ativar notificações</button>${onde==='msg'?`<button class="btn btn-line btn-sm" onclick="try{localStorage.setItem('pushDispensado','1')}catch(e){};this.closest('.push-card').remove()">Agora não</button>`:''}</div></div></div>`;
+}
+// mantém a inscrição em dia (o celular pode trocar o endereço de entrega)
+async function renovarPush(){
+  if (DEMO || !S.user || !pushSuportado() || Notification.permission !== 'granted') return;
+  try { await inscreverPush(); } catch(e){}
 }
 
 /* ===================== Início ===================== */
