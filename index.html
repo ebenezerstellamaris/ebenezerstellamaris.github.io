@@ -164,11 +164,12 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .gal-cont{font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;color:var(--navy);background:var(--sage);border-radius:999px;padding:4px 10px}
 .gal-track{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 9% 18px;perspective:1100px;-webkit-overflow-scrolling:touch}
 .gal-track::-webkit-scrollbar{display:none}
-.gal-card{flex:0 0 82%;scroll-snap-align:center;scroll-snap-stop:always;position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:var(--navy);box-shadow:0 14px 34px rgba(4,88,90,.25);cursor:pointer;transform-origin:center;will-change:transform;transition:box-shadow .3s;border:0;padding:0;margin:0 -1%}
+.gal-card{flex:0 0 86%;scroll-snap-align:center;scroll-snap-stop:always;position:relative;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--navy);box-shadow:0 14px 34px rgba(4,88,90,.25);cursor:pointer;transform-origin:center;will-change:transform;transition:box-shadow .3s;border:0;padding:0;margin:0 -1%}
+.gal-card .ft{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden}
 .gal-card .bg{position:absolute;inset:-20px;background:center/cover no-repeat;filter:blur(18px) brightness(.75);transform:scale(1.1)}
 .gal-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.gal-card .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 16px;background:linear-gradient(180deg,rgba(4,40,40,0),rgba(4,40,40,.85));color:#fff;text-align:left;transition:opacity .3s}
-.gal-card .cap b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:18px;line-height:1.15}
+.gal-card .cap{padding:11px 16px 13px;background:var(--navy);color:#fff;text-align:left;transition:opacity .3s;min-height:58px}
+.gal-card .cap b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gal-card .cap small{opacity:.8;font-size:12.5px}
 .gal-card .zoom{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--navy);display:grid;place-items:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:opacity .3s}
 .gal-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:2px}
@@ -183,11 +184,11 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .lb-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .lb-track::-webkit-scrollbar{display:none}
 .lb-item{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 12px}
-.lb-item img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:12px}
+.lb-item img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:12px}
 .lb-item p{color:#fff;text-align:center;margin-top:14px;font-family:Outfit,system-ui,sans-serif;font-size:18px}
 .lb-item small{color:rgba(255,255,255,.7);display:block;font-size:13px;font-family:Inter,system-ui,sans-serif}
-.gal-admin{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.gal-admin .it{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/5;background:var(--sage) center/cover no-repeat}
+.gal-admin{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.gal-admin .it{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:var(--sage) center/cover no-repeat}
 .gal-admin .it .t{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font-size:11px;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7));line-height:1.2}
 .gal-admin .it button{position:absolute;top:6px;right:6px;padding:4px 8px;font-size:11px}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
@@ -335,7 +336,7 @@ const demoDB = (() => {
     avisos:[{id:1,titulo:'Bem-vindo ao app da Ebenézer!',texto:'Aqui você acompanha cultos, avisos e eventos da igreja, envia pedidos de oração e contribui pelo PIX.',fixado:true,publicado_em:new Date().toISOString()},{id:2,titulo:'Exemplo de aviso',texto:'Os avisos são publicados pela secretaria na área de administração.',fixado:false,publicado_em:new Date(Date.now()-864e5).toISOString()}],
     eventos:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',descricao:'Evento de exemplo — cadastre os eventos reais na área de administração.',data:add(8),horario:'18:00',local:'Templo'}],
     celulas:[{id:1,nome:'Célula de exemplo',lider:'Nome do líder',dia:'Terça',horario:'19:30',bairro:'Stella Maris',contato:''}],
-    galeria:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',data:add(-7),imagem_url:'capa.svg',ordem:0},{id:2,titulo:'Exemplo: Batismo',data:add(-30),imagem_url:'icon-512.png',ordem:0},{id:3,titulo:'',data:null,imagem_url:'logo-completa.png',ordem:0}],
+    galeria:[{id:1,titulo:'Culto de Adoração e Palavra',data:null,imagem_url:'galeria/culto-adoracao-palavra.jpg',ordem:2},{id:2,titulo:'Culto de Oração e Doutrina',data:null,imagem_url:'galeria/culto-oracao-doutrina.jpg',ordem:1},{id:3,titulo:'Santa Ceia do Senhor',data:'2026-10-04',imagem_url:'galeria/santa-ceia-2026-10-04.jpg',ordem:0}],
     ministerios:[{id:1,nome:'Ministério de Louvor',descricao:'Conduz a igreja em adoração nos cultos.',historico:'Exemplo: Cantata de Natal 2025.',lider:'Líder de exemplo',foto_url:'',ordem:1},{id:2,nome:'Recepção',descricao:'Acolhe quem chega à igreja.',historico:'',lider:'',foto_url:'',ordem:2}],
     ministerio_membros:[{id:1,ministerio_id:1,nome:'Ana Exemplo',funcao:'Vocal',foto_url:'',ordem:1},{id:2,ministerio_id:1,nome:'Bruno Exemplo',funcao:'Violão',foto_url:'',ordem:2},{id:3,ministerio_id:2,nome:'Carla Exemplo',funcao:'Recepção',foto_url:'',ordem:1}],
     ministerio_membros_contato:[{membro_id:1,telefone:'5571900000001'}],
@@ -1107,7 +1108,7 @@ function galeriaHTML(xs){
   window._gal = xs;
   return `<section class="gal" aria-label="Galeria de eventos">
     <div class="gal-head"><div><div class="k">Galeria</div><h2>Momentos da Ebenézer</h2></div><span class="gal-cont" id="galCont">1/${xs.length}</span></div>
-    <div class="gal-track" id="galTrack">${xs.map((g,i)=>`<button class="gal-card" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}"><div class="bg" style="background-image:url('${esc(g.imagem_url)}')"></div><img src="${esc(g.imagem_url)}" alt="${esc(g.titulo||'')}" loading="${i<2?'eager':'lazy'}">${g.titulo||g.data?`<div class="cap">${g.titulo?`<b>${esc(g.titulo)}</b>`:''}${g.data?`<small>${fmtCurta(g.data)}</small>`:''}</div>`:''}<span class="zoom" aria-hidden="true">⤢</span></button>`).join('')}</div>
+    <div class="gal-track" id="galTrack">${xs.map((g,i)=>`<button class="gal-card" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}"><div class="ft"><div class="bg" style="background-image:url('${esc(g.imagem_url)}')"></div><img src="${esc(g.imagem_url)}" alt="${esc(g.titulo||'')}" loading="${i<2?'eager':'lazy'}"><span class="zoom" aria-hidden="true">⤢</span></div>${g.titulo||g.data?`<div class="cap">${g.titulo?`<b>${esc(g.titulo)}</b>`:''}${g.data?`<small>${fmtCurta(g.data)}</small>`:''}</div>`:''}</button>`).join('')}</div>
     ${xs.length>1?`<div class="gal-nav"><button class="seta" id="galPrev" aria-label="Anterior" onclick="galIr(-1)">‹</button><div class="gal-bar"><i id="galBar" style="width:${100/xs.length}%"></i></div><button class="seta" id="galNext" aria-label="Próxima" onclick="galIr(1)">›</button></div>`:''}
   </section>`;
 }
