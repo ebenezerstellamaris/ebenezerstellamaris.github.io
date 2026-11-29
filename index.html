@@ -36,7 +36,7 @@ window.APP_CONFIG = {
 html,body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
-.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + var(--safe-b))}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(84px + var(--safe-b))}
 .demo{background:var(--gold);color:var(--navy);font-size:12.5px;text-align:center;padding:6px 12px;font-weight:600}
 header.top{background:var(--bg);color:var(--navy);padding:18px 18px 6px;position:relative}
 .brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
@@ -91,6 +91,7 @@ textarea{min-height:110px;resize:vertical}
 .pix-box{text-align:center}
 .pix-box .qr{display:inline-block;padding:12px;background:#fff;border-radius:14px;border:1px solid var(--line);margin:8px 0}
 .pix-box .qr img{display:block;width:210px;height:210px;image-rendering:pixelated}
+.pix-box .qr img.qr-foto{width:240px;height:auto;max-height:320px;object-fit:contain;image-rendering:auto}
 .key{font-family:ui-monospace,Menlo,monospace;background:var(--bg);border-radius:10px;padding:10px;word-break:break-all;font-size:13px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
 .tabs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--navy)}
@@ -156,15 +157,48 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .esc-dia{margin-top:16px}
 .esc-row{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .esc-row:last-child{border-bottom:0}
+.gal{margin:26px -16px 0;position:relative}
+.gal-head{display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 10px}
+.gal-head h2{margin:0;font-size:20px}
+.gal-head .k{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.gal-cont{font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;color:var(--navy);background:var(--sage);border-radius:999px;padding:4px 10px}
+.gal-track{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 9% 18px;perspective:1100px;-webkit-overflow-scrolling:touch}
+.gal-track::-webkit-scrollbar{display:none}
+.gal-card{flex:0 0 82%;scroll-snap-align:center;scroll-snap-stop:always;position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:var(--navy);box-shadow:0 14px 34px rgba(4,88,90,.25);cursor:pointer;transform-origin:center;will-change:transform;transition:box-shadow .3s;border:0;padding:0;margin:0 -1%}
+.gal-card .bg{position:absolute;inset:-20px;background:center/cover no-repeat;filter:blur(18px) brightness(.75);transform:scale(1.1)}
+.gal-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gal-card .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 16px;background:linear-gradient(180deg,rgba(4,40,40,0),rgba(4,40,40,.85));color:#fff;text-align:left;transition:opacity .3s}
+.gal-card .cap b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:18px;line-height:1.15}
+.gal-card .cap small{opacity:.8;font-size:12.5px}
+.gal-card .zoom{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--navy);display:grid;place-items:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:opacity .3s}
+.gal-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:2px}
+.gal-nav button.seta{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(4,88,90,.1)}
+.gal-nav button.seta:disabled{opacity:.35}
+.gal-bar{width:120px;height:4px;border-radius:9px;background:#cfe0db;overflow:hidden}
+.gal-bar i{display:block;height:100%;background:var(--navy);border-radius:9px;transition:width .25s}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(2,22,22,.96);display:flex;flex-direction:column;animation:lbIn .25s ease}
+@keyframes lbIn{from{opacity:0}to{opacity:1}}
+.lb-top{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px;color:#fff;font-weight:600}
+.lb-top button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer}
+.lb-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lb-track::-webkit-scrollbar{display:none}
+.lb-item{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 12px}
+.lb-item img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:12px}
+.lb-item p{color:#fff;text-align:center;margin-top:14px;font-family:Outfit,system-ui,sans-serif;font-size:18px}
+.lb-item small{color:rgba(255,255,255,.7);display:block;font-size:13px;font-family:Inter,system-ui,sans-serif}
+.gal-admin{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gal-admin .it{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/5;background:var(--sage) center/cover no-repeat}
+.gal-admin .it .t{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font-size:11px;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7));line-height:1.2}
+.gal-admin .it button{position:absolute;top:6px;right:6px;padding:4px 8px;font-size:11px}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
-.home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 4px;position:relative}
+.home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 0 4px;position:relative}
 .home-brand img{width:78px;height:78px;border-radius:20px;box-shadow:0 8px 22px rgba(4,88,90,.18)}
 .home-brand small{margin-top:12px;color:var(--muted);font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
 .home-brand b{font-family:Outfit,system-ui,sans-serif;font-size:34px;font-weight:800;color:var(--navy);line-height:1;letter-spacing:-.01em}
 .home-brand span{font-family:Outfit,system-ui,sans-serif;font-size:24px;font-weight:500;color:var(--navy-2);line-height:1.1}
-.home-brand .logo-home{width:min(290px,78%);height:auto;border-radius:0;box-shadow:none;margin-top:30px}
-.home-brand .user-btn{position:absolute;right:0;top:0;padding:6px 12px;font-size:12.5px}
+.home-brand .logo-home{width:min(280px,74%);height:auto;border-radius:0;box-shadow:none;margin-top:34px}
+.home-brand .user-btn{position:absolute;right:0;top:8px;padding:6px 12px;font-size:12.5px}
 .next-pill{display:inline-flex;gap:6px;align-items:center;background:var(--sage);color:var(--navy);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;margin-top:8px;text-decoration:none}
 .grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .grid9 .tile{aspect-ratio:1/1;justify-content:center;padding:10px 6px;font-size:13px;font-weight:600;color:var(--navy);line-height:1.2}
@@ -301,6 +335,7 @@ const demoDB = (() => {
     avisos:[{id:1,titulo:'Bem-vindo ao app da Ebenézer!',texto:'Aqui você acompanha cultos, avisos e eventos da igreja, envia pedidos de oração e contribui pelo PIX.',fixado:true,publicado_em:new Date().toISOString()},{id:2,titulo:'Exemplo de aviso',texto:'Os avisos são publicados pela secretaria na área de administração.',fixado:false,publicado_em:new Date(Date.now()-864e5).toISOString()}],
     eventos:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',descricao:'Evento de exemplo — cadastre os eventos reais na área de administração.',data:add(8),horario:'18:00',local:'Templo'}],
     celulas:[{id:1,nome:'Célula de exemplo',lider:'Nome do líder',dia:'Terça',horario:'19:30',bairro:'Stella Maris',contato:''}],
+    galeria:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',data:add(-7),imagem_url:'capa.svg',ordem:0},{id:2,titulo:'Exemplo: Batismo',data:add(-30),imagem_url:'icon-512.png',ordem:0},{id:3,titulo:'',data:null,imagem_url:'logo-completa.png',ordem:0}],
     ministerios:[{id:1,nome:'Ministério de Louvor',descricao:'Conduz a igreja em adoração nos cultos.',historico:'Exemplo: Cantata de Natal 2025.',lider:'Líder de exemplo',foto_url:'',ordem:1},{id:2,nome:'Recepção',descricao:'Acolhe quem chega à igreja.',historico:'',lider:'',foto_url:'',ordem:2}],
     ministerio_membros:[{id:1,ministerio_id:1,nome:'Ana Exemplo',funcao:'Vocal',foto_url:'',ordem:1},{id:2,ministerio_id:1,nome:'Bruno Exemplo',funcao:'Violão',foto_url:'',ordem:2},{id:3,ministerio_id:2,nome:'Carla Exemplo',funcao:'Recepção',foto_url:'',ordem:1}],
     ministerio_membros_contato:[{membro_id:1,telefone:'5571900000001'}],
@@ -477,10 +512,13 @@ async function reduzirFoto(file, max=800){
     return await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.82));
   } finally { URL.revokeObjectURL(url); }
 }
-async function enviarFoto(input, pasta){
+async function enviarFoto(input, pasta, max=800){
   const f = input?.files?.[0]; if (!f) return null;
+  return enviarArquivo(f, pasta, max);
+}
+async function enviarArquivo(f, pasta, max=800){
   if (!/^image\//.test(f.type)) throw new Error('arquivo não é imagem');
-  const blob = await reduzirFoto(f);
+  const blob = await reduzirFoto(f, max);
   if (DEMO) return await new Promise(ok=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.readAsDataURL(blob); });
   const nome = `${pasta}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
   const {error} = await sb.storage.from('fotos').upload(nome, blob, {contentType:'image/jpeg', upsert:false}); if (error) throw error;
@@ -537,7 +575,7 @@ async function router(){
   renderNav(r);
   const view = $('#view');
   const fn = ROTAS[r.split('/')[0]] || ROTAS.inicio;
-  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); }
+  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); }
   catch(e){ console.error(e); view.innerHTML = `<div class="card empty">Não foi possível carregar agora. Verifique sua internet e tente de novo.</div>`; }
 }
 
@@ -553,7 +591,7 @@ function proximoCulto(cultos){
 
 const ROTAS = {
   async inicio(){
-    const [cultos, avisos] = await Promise.all([db.list('cultos'), db.list('avisos',{order:'publicado_em',asc:false})]);
+    const [cultos, avisos, galeria] = await Promise.all([db.list('cultos'), db.list('avisos',{order:'publicado_em',asc:false}), galeriaLista().catch(()=>[])]);
     const p = proximoCulto(cultos);
     const av = [...avisos].sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0)).slice(0,5);
     const c = S.cfg;
@@ -588,6 +626,7 @@ const ROTAS = {
         </div>
         ${av.length ? `<div class="dots" id="dots">${[...av,0].map((_,i)=>`<button aria-label="Slide ${i+1}" class="${i===0?'on':''}" onclick="irSlide(${i})"></button>`).join('')}</div>` : ''}
       </div>
+      ${galeriaHTML(galeria)}
       <p class="tagline">Ebenézer — pedra de ajuda</p>
       <section class="install" id="installBox"><div class="card" style="display:flex;gap:12px;align-items:center"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center">${I.dl}</span><div style="flex:1"><b>Instale o app</b><div class="small muted">Acesso rápido pela tela inicial</div></div><button class="btn btn-navy btn-sm" onclick="instalar()">Instalar</button></div></section>`;
   },
@@ -640,7 +679,9 @@ const ROTAS = {
 
   async contribuir(){
     const c = S.cfg;
-    if (!c.pix_chave) return `<h2>Dízimos e ofertas</h2><div class="card empty">A chave PIX da igreja será publicada em breve.</div>`;
+    if (!c.pix_chave && !c.pix_qr_url) return `<h2>Dízimos e ofertas</h2><div class="card empty">A chave PIX da igreja será publicada em breve.</div>`;
+    const verso = `<div class="card"><p class="verse">"Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria."</p><p class="small muted" style="margin-top:6px">2 Coríntios 9:7 (NVI)</p></div>`;
+    if (!c.pix_chave) return `<h2>Dízimos e ofertas</h2>${verso}<div class="card pix-box"><h3>PIX</h3><div class="qr"><img class="qr-foto" alt="QR Code PIX" src="${esc(c.pix_qr_url)}"></div><p class="small muted">Abra o app do seu banco e escaneie o QR Code.</p></div>`;
     const payload = pixPayload({chave:c.pix_chave, nome:c.pix_nome, cidade:c.pix_cidade});
     window._pix = payload;
     return `
@@ -648,10 +689,11 @@ const ROTAS = {
       <div class="card"><p class="verse">"Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria."</p><p class="small muted" style="margin-top:6px">2 Coríntios 9:7 (NVI)</p></div>
       <div class="card pix-box">
         <h3>PIX</h3>
-        <div class="qr"><img id="qr" alt="QR Code PIX" src="${qrImg(payload)}"></div>
+        ${c.pix_qr_url ? `<div class="qr"><img class="qr-foto" alt="QR Code PIX" src="${esc(c.pix_qr_url)}"></div>
+        <p class="small muted">Abra o app do seu banco e escaneie, ou use os botões abaixo.</p>` : `<div class="qr"><img id="qr" alt="QR Code PIX" src="${qrImg(payload)}"></div>
         <p class="small muted">Abra o app do seu banco e escaneie, ou use os botões abaixo.</p>
         <label for="valor" style="text-align:left">Valor (opcional)</label>
-        <input id="valor" inputmode="decimal" placeholder="Ex.: 50,00" oninput="atualizarPix()">
+        <input id="valor" inputmode="decimal" placeholder="Ex.: 50,00" oninput="atualizarPix()">`}
         <button class="btn btn-navy btn-block" style="margin-top:12px" onclick="copiar(window._pix,'Código PIX copiado! Cole no app do banco.')">${I.copy} PIX Copia e Cola</button>
         <div style="margin-top:14px;text-align:left">
           <label>Chave PIX</label>
@@ -848,7 +890,7 @@ const ROTAS = {
   async admin(r){
     if (!S.admin) return `<div class="card empty">Área restrita à administração.</div>`;
     const aba = r.split('/')[1] || 'pedidos';
-    const abas = [['pedidos','Pedidos'],['avisos','Avisos'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['config','Igreja e PIX']];
+    const abas = [['pedidos','Pedidos'],['avisos','Avisos'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['config','Igreja e PIX']];
     let corpo = '';
     if (aba==='pedidos'){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
@@ -895,6 +937,16 @@ const ROTAS = {
           <label for="m_letra">Letra</label><textarea id="m_letra" style="min-height:180px" placeholder="Cole aqui a letra usada no culto"></textarea>
           <button class="btn btn-navy btn-block" id="m_btn" style="margin-top:14px">Cadastrar música</button></form></div></section>
         <section><div class="card">${ms.length ? ms.map(m=>`<div class="list-row"><div style="flex:1"><b>${esc(m.titulo)}</b><div class="small muted">${[m.artista,m.tom&&('Tom '+m.tom),m.vezes&&(m.vezes+'× tocada')].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn btn-line btn-sm" onclick="lvEditar(${m.id})">Editar</button><button class="btn btn-danger btn-sm" onclick="lvApagar('musicas',${m.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nenhuma música cadastrada.</div>'}</div></section>`;
+    }
+    if (aba==='galeria'){
+      const xs = await galeriaLista().catch(()=>null);
+      corpo = xs===null ? `<div class="card empty">A galeria ainda não foi ativada no banco de dados (falta rodar o arquivo galeria.sql no Supabase).</div>` : `<div class="card"><form onsubmit="galSalvar(event)"><h3>Publicar fotos e banners</h3>
+          <p class="small muted">Aparecem na tela inicial em "Momentos da Ebenézer", com rolagem para os lados. Pode escolher várias imagens de uma vez.</p>
+          <label for="g_fotos">Imagens</label><input id="g_fotos" type="file" accept="image/*" multiple required>
+          <label for="g_titulo">Título (opcional)</label><input id="g_titulo" placeholder="Ex.: Culto de Ação de Graças">
+          <label for="g_data">Data do evento (opcional)</label><input id="g_data" type="date">
+          <button class="btn btn-navy btn-block" id="g_btn" style="margin-top:14px">Publicar na galeria</button></form></div>
+        <section><h2 style="font-size:18px">Publicadas (${xs.length})</h2>${xs.length?`<div class="gal-admin">${xs.map(g=>`<div class="it" style="background-image:url('${esc(g.imagem_url)}')"><button class="btn btn-danger btn-sm" onclick="remover('galeria',${g.id},this)">Apagar</button>${g.titulo||g.data?`<div class="t">${esc(g.titulo||'')}${g.data?'<br>'+fmtCurta(g.data):''}</div>`:''}</div>`).join('')}</div>`:'<div class="card empty">Nenhuma imagem ainda.</div>'}</section>`;
     }
     if (aba==='ministerios'){
       const sel = +(r.split('/')[2]||0);
@@ -951,6 +1003,10 @@ const ROTAS = {
         ${campo('pix_chave','Chave PIX','text','CNPJ, e-mail, telefone ou chave aleatória')}
         <div class="row2"><div>${campo('pix_nome','Nome do recebedor')}</div><div>${campo('pix_cidade','Cidade')}</div></div>
         <p class="small muted" style="margin-top:6px">O nome e a cidade precisam bater com o cadastro da conta no banco.</p>
+        <label for="c_pixqr">Imagem do QR Code do PIX (opcional)</label>
+        ${c.pix_qr_url?`<div style="display:flex;gap:12px;align-items:center;margin:6px 0"><img src="${esc(c.pix_qr_url)}" alt="QR Code PIX atual" style="width:90px;height:90px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff"><button type="button" class="btn btn-danger btn-sm" onclick="pixQrRemover(this)">Remover</button></div>`:''}
+        <input id="c_pixqr" type="file" accept="image/*" onchange="pixQrSalvar(this)">
+        <p class="small muted" style="margin-top:4px">Se enviar a imagem do QR Code do banco, ela aparece no lugar do QR gerado pelo app.</p>
         <h3 style="margin-top:18px">Contato</h3>
         ${campo('whatsapp','WhatsApp da igreja (só números, com 55 e DDD)','tel','5571999999999')}
         ${campo('instagram','Instagram (sem @)')}
@@ -1039,6 +1095,96 @@ function iniciarCarrossel(){
   const tocar = () => { clearInterval(carTimer); carTimer = setInterval(()=>{ if(!document.body.contains(el)) return clearInterval(carTimer); irSlide((atual()+1)%n); }, 5000); };
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches){ tocar(); el.addEventListener('touchstart', ()=>{ clearInterval(carTimer); setTimeout(tocar, 8000); }, {passive:true}); }
 }
+
+/* ===================== Galeria de eventos ===================== */
+async function galeriaLista(){
+  const xs = await db.list('galeria');
+  return xs.sort((a,b)=> (b.ordem||0)-(a.ordem||0) || String(b.data||b.criado_em||'').localeCompare(String(a.data||a.criado_em||'')) || b.id-a.id);
+}
+const fmtCurta = d => { if(!d) return ''; const x=parseDate(d); return `${x.getDate()} de ${MESES[x.getMonth()].toLowerCase()} de ${x.getFullYear()}`; };
+function galeriaHTML(xs){
+  if (!xs.length) return '';
+  window._gal = xs;
+  return `<section class="gal" aria-label="Galeria de eventos">
+    <div class="gal-head"><div><div class="k">Galeria</div><h2>Momentos da Ebenézer</h2></div><span class="gal-cont" id="galCont">1/${xs.length}</span></div>
+    <div class="gal-track" id="galTrack">${xs.map((g,i)=>`<button class="gal-card" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}"><div class="bg" style="background-image:url('${esc(g.imagem_url)}')"></div><img src="${esc(g.imagem_url)}" alt="${esc(g.titulo||'')}" loading="${i<2?'eager':'lazy'}">${g.titulo||g.data?`<div class="cap">${g.titulo?`<b>${esc(g.titulo)}</b>`:''}${g.data?`<small>${fmtCurta(g.data)}</small>`:''}</div>`:''}<span class="zoom" aria-hidden="true">⤢</span></button>`).join('')}</div>
+    ${xs.length>1?`<div class="gal-nav"><button class="seta" id="galPrev" aria-label="Anterior" onclick="galIr(-1)">‹</button><div class="gal-bar"><i id="galBar" style="width:${100/xs.length}%"></i></div><button class="seta" id="galNext" aria-label="Próxima" onclick="galIr(1)">›</button></div>`:''}
+  </section>`;
+}
+let galTimer = null;
+function galAtual(){ const el=$('#galTrack'); if(!el) return 0; const c=el.scrollLeft+el.clientWidth/2; let best=0,bd=1e9; [...el.children].forEach((k,i)=>{ const d=Math.abs(k.offsetLeft+k.offsetWidth/2-c); if(d<bd){bd=d;best=i;} }); return best; }
+function galIr(delta, abs){
+  const el=$('#galTrack'); if(!el) return;
+  const n=el.children.length; const i = abs!=null ? abs : Math.max(0, Math.min(n-1, galAtual()+delta));
+  const k=el.children[i]; el.scrollTo({left:k.offsetLeft - (el.clientWidth-k.offsetWidth)/2, behavior:'smooth'});
+}
+function iniciarGaleria(){
+  clearInterval(galTimer);
+  const el=$('#galTrack'); if(!el) return;
+  const cards=[...el.children], n=cards.length;
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let raf=0;
+  const pinta = () => {
+    raf=0;
+    const c = el.scrollLeft + el.clientWidth/2;
+    cards.forEach(k=>{
+      const d = (k.offsetLeft + k.offsetWidth/2 - c) / k.offsetWidth; // -1..1
+      const a = Math.min(1, Math.abs(d));
+      if (!reduz) k.style.transform = `scale(${1-0.12*a}) rotateY(${Math.max(-1,Math.min(1,d))*-14}deg)`;
+      k.style.opacity = String(1-0.4*a);
+      k.style.zIndex = String(10-Math.round(a*5));
+      k.querySelectorAll('.cap,.zoom').forEach(x=>x.style.opacity = String(1-a*1.4));
+    });
+    const i = galAtual();
+    const cont=$('#galCont'); if(cont) cont.textContent = `${i+1}/${n}`;
+    const bar=$('#galBar'); if(bar) bar.style.width = `${(i+1)/n*100}%`;
+    const pv=$('#galPrev'), nx=$('#galNext'); if(pv) pv.disabled = i===0; if(nx) nx.disabled = i===n-1;
+  };
+  el.addEventListener('scroll', ()=>{ if(!raf) raf=requestAnimationFrame(pinta); }, {passive:true});
+  addEventListener('resize', ()=>{ if(!raf) raf=requestAnimationFrame(pinta); });
+  pinta();
+  if (!reduz && n>1){
+    const tocar = () => { clearInterval(galTimer); galTimer = setInterval(()=>{ if(!document.body.contains(el) || $('.lb')) return; const i=galAtual(); galIr(0, i===n-1?0:i+1); }, 6000); };
+    tocar();
+    ['touchstart','pointerdown','wheel'].forEach(ev=>el.addEventListener(ev, ()=>{ clearInterval(galTimer); clearTimeout(el._t); el._t=setTimeout(tocar, 10000); }, {passive:true}));
+  }
+}
+function abrirGaleria(i){
+  const xs = window._gal||[]; if(!xs.length) return;
+  clearInterval(galTimer);
+  const lb = document.createElement('div'); lb.className='lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true');
+  lb.innerHTML = `<div class="lb-top"><span id="lbCont">${i+1}/${xs.length}</span><button aria-label="Fechar" onclick="fecharGaleria()">×</button></div>
+    <div class="lb-track" id="lbTrack">${xs.map(g=>`<div class="lb-item"><img src="${esc(g.imagem_url)}" alt="${esc(g.titulo||'')}">${g.titulo||g.data?`<p>${esc(g.titulo||'')}${g.data?`<small>${fmtCurta(g.data)}</small>`:''}</p>`:''}</div>`).join('')}</div>`;
+  document.body.appendChild(lb); document.body.style.overflow='hidden';
+  const tr = $('#lbTrack'); tr.scrollLeft = i*tr.clientWidth;
+  tr.addEventListener('scroll', ()=>{ $('#lbCont').textContent = `${Math.round(tr.scrollLeft/tr.clientWidth)+1}/${xs.length}`; }, {passive:true});
+  lb._key = e => { if(e.key==='Escape') fecharGaleria(); if(e.key==='ArrowRight') tr.scrollBy({left:tr.clientWidth,behavior:'smooth'}); if(e.key==='ArrowLeft') tr.scrollBy({left:-tr.clientWidth,behavior:'smooth'}); };
+  addEventListener('keydown', lb._key);
+  history.pushState({lb:1}, '');
+}
+function fecharGaleria(viaVoltar){
+  const lb=$('.lb'); if(!lb) return;
+  removeEventListener('keydown', lb._key); lb.remove(); document.body.style.overflow='';
+  if (!viaVoltar && history.state && history.state.lb) history.back();
+}
+addEventListener('popstate', ()=>{ if ($('.lb')) fecharGaleria(true); });
+async function galSalvar(ev){
+  ev.preventDefault();
+  const fs = [...($('#g_fotos').files||[])];
+  if (!fs.length){ toast('Escolha pelo menos uma imagem.'); return; }
+  const titulo = $('#g_titulo').value.trim()||null, data = $('#g_data').value||null;
+  const btn = $('#g_btn'); btn.disabled = true;
+  const ok = await acao(async()=>{
+    for (let k=0;k<fs.length;k++){ btn.textContent = `Enviando ${k+1} de ${fs.length}…`; const url = await enviarArquivo(fs[k], 'galeria', 1600); await db.insert('galeria', {titulo, data, imagem_url:url}); }
+  }, fs.length>1 ? `${fs.length} imagens publicadas!` : 'Imagem publicada!');
+  btn.disabled = false; btn.textContent = 'Publicar na galeria';
+  if (ok) router();
+}
+async function pixQrSalvar(input){
+  if (!input.files?.[0]) return;
+  if (await acao(async()=>{ const url = await enviarArquivo(input.files[0], 'pix', 1000); await db.update('configuracoes',1,{pix_qr_url:url}); }, 'QR Code do PIX atualizado!')) { await carregarCfg(); router(); }
+}
+async function pixQrRemover(btn){ if(!confirmar2(btn)) return; if (await acao(()=>db.update('configuracoes',1,{pix_qr_url:null}),'QR Code removido.')) { await carregarCfg(); router(); } }
 
 /* ===================== Ações ===================== */
 function confirmar2(btn){
