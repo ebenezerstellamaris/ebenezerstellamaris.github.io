@@ -1240,7 +1240,7 @@ const ROTAS = {
     const eu = S.perfil || {};
     const norm = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
     return `<h2>Membros</h2><p class="muted" style="margin:-4px 0 12px">Conheça os irmãos da Ebenézer e o que cada um faz.</p>
-      ${!eu.no_diretorio ? `<a class="card" href="#perfil" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:12px;border-left:4px solid var(--gold)">${avatarDe(eu.nome, eu.foto_url)}<div style="flex:1"><b style="color:var(--navy)">Apareça aqui também</b><div class="small muted">Coloque sua foto e o que você faz no seu perfil.</div></div><span class="chev">›</span></a>` : ''}
+      
       <div class="mb-busca">${LUPA}<input id="mbQ" type="search" placeholder="Buscar por nome, profissão ou bairro" oninput="membrosFiltrar()" aria-label="Buscar membros"></div>
       <div class="mb-lista">${xs.map((m,i)=>{ const wa = foneWa(m.whatsapp);
         return `<div class="mb-card mb-row" data-q="${esc(norm([m.nome,m.profissao,m.empresa,m.bairro,m.cidade].join(' ')))}" style="animation-delay:${Math.min(i,12)*25}ms">
@@ -1544,7 +1544,7 @@ const ROTAS = {
           <label for="pBio">Sobre você e seu trabalho</label><textarea id="pBio" maxlength="400" placeholder="Conte o que você oferece, sua área, como pode ajudar…">${esc(p.bio)}</textarea>
           <div class="row2"><div><label for="pBairro">Bairro</label><input id="pBairro" maxlength="60" value="${esc(p.bairro)}" placeholder="Ex.: Stella Maris"></div><div><label for="pCidade">Cidade</label><input id="pCidade" maxlength="60" value="${esc(p.cidade)}" placeholder="Salvador"></div></div>
           <label for="pInsta">Instagram (opcional)</label><input id="pInsta" maxlength="40" value="${esc(p.instagram)}" placeholder="@seuperfil">
-          <label class="chk"><input type="checkbox" id="pDir" ${p.no_diretorio?'checked':''}><span>Aparecer na lista de membros<small>Os irmãos logados no app veem sua foto, nome e o que você preencheu acima.</small></span></label>
+
           <label class="chk"><input type="checkbox" id="pAniv" ${p.mostrar_aniversario!==false?'checked':''}><span>Aparecer nos aniversariantes<small>Os irmãos veem só o dia e o mês do seu aniversário, nunca a idade.</small></span></label>
           <label class="chk"><input type="checkbox" id="pZap" ${p.mostrar_whatsapp?'checked':''}><span>Mostrar meu WhatsApp na lista<small>Para os irmãos poderem te chamar. Se desmarcar, só a administração vê.</small></span></label>
           <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button>
@@ -1894,7 +1894,7 @@ const fd = {
     const {error} = await sb.from(t).delete().eq('id', id); if (error) throw error;
   },
   async diretorio(){
-    if (DEMO) return demoDB.pessoas.filter(p=>p.no_diretorio && p.nome).map(p=>({...p, whatsapp:p.mostrar_whatsapp?p.telefone:null})).sort((a,b)=>a.nome.localeCompare(b.nome));
+    if (DEMO) return demoDB.pessoas.filter(p=>p.nome).map(p=>({...p, whatsapp:p.mostrar_whatsapp?p.telefone:null})).sort((a,b)=>a.nome.localeCompare(b.nome));
     const {data,error} = await sb.rpc('diretorio'); if (error) throw error; return data;
   }
 };
@@ -2871,7 +2871,7 @@ async function salvarPerfil(ev){
   ev.preventDefault();
   const v_ = id => ($(id)?.value||'').trim() || null;
   const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null,
-    profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, no_diretorio:!!$('#pDir')?.checked, mostrar_whatsapp:!!$('#pZap')?.checked, mostrar_aniversario: $('#pAniv') ? $('#pAniv').checked : true };
+    profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, mostrar_whatsapp:!!$('#pZap')?.checked, mostrar_aniversario: $('#pAniv') ? $('#pAniv').checked : true };
   await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } let {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error && /mostrar_aniversario/.test(error.message||'')) { delete row.mostrar_aniversario; ({error} = await sb.from('perfis').update(row).eq('id', S.user.id)); } if(error) throw error; }, 'Dados salvos!');
   await carregarSessao(); atualizarTopo();
 }
