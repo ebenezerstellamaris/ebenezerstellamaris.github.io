@@ -378,7 +378,14 @@ nav.bar a.centro.on::after{display:none}
 .ig-siga{display:flex;align-items:center;gap:12px;margin-top:14px;text-decoration:none;color:var(--ink)}
 .ig-siga .ig-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7);flex:none}
 .ig-siga .ig-ic svg{width:24px;height:24px}
-.story.visto .ring{background:#c9d6d2}
+.story.visto .ring,.ring.cinza{background:#c9d6d2}
+.story .ring i.pessoa,.story-eu .ring i{font-style:normal;display:grid;place-items:center;font-weight:800;color:var(--navy);font-size:20px;background-color:#e3f1ed}
+.story-eu{position:relative;flex:0 0 auto;width:72px;text-align:center}
+.story-eu .ring-bt{display:block;border:0;background:none;padding:0;cursor:pointer;margin:0}
+.story-eu .mais-st{position:absolute;right:2px;top:46px;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:18px;line-height:21px;border:2.5px solid #fff;cursor:pointer;margin:0;text-align:center}
+.story-eu span{display:block;font-size:11.5px;margin-top:4px;color:var(--ink)}
+.stv .img video{max-width:100%;max-height:100%;border-radius:8px}
+.stv .topo .lixo{font-size:18px;width:auto;padding:0 8px}
 .stv{position:fixed;inset:0;z-index:120;background:#061c1c;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;animation:lbIn .2s ease}
 .stv .fundo{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(26px) brightness(.45);transform:scale(1.1)}
 .stv .barras{position:relative;display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0;z-index:2}
@@ -393,7 +400,7 @@ nav.bar a.centro.on::after{display:none}
 .stv .img{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding:0 0 20px}
 .stv .img img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .stv .leg{position:relative;z-index:2;color:#fff;text-align:center;padding:0 20px calc(26px + env(safe-area-inset-bottom,0px));font-family:Outfit,system-ui,sans-serif;font-size:18px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
-.stv .zona{position:absolute;top:90px;bottom:0;z-index:3}
+.stv .zona{position:absolute;top:110px;bottom:0;z-index:3}
 .stv .zona.e{left:0;width:33%}.stv .zona.d{right:0;width:67%}
 .stv.pausado .barras{opacity:.4}
 .mx-ocor{background:rgba(255,255,255,.96);border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(4,88,90,.07)}
@@ -1014,7 +1021,7 @@ const ROTAS = {
   },
 
   async feed(){
-    const [posts, galeria, avisos] = await Promise.all([fd.feed(), galeriaLista().catch(()=>[]), db.list('avisos',{order:'publicado_em',asc:false}).catch(()=>[])]);
+    const [posts, galeria, avisos, sts] = await Promise.all([fd.feed(), galeriaLista().catch(()=>[]), db.list('avisos',{order:'publicado_em',asc:false}).catch(()=>[]), storiesAtivos().catch(()=>[])]);
     window._posts = {}; posts.forEach(p=>window._posts[p.id]=p);
     window._gal = galeria;
     const eu = S.user ? (S.perfil?.nome||'') : '';
@@ -1022,7 +1029,7 @@ const ROTAS = {
     setTimeout(iniciarVideosFeed, 50);
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
         <button aria-label="Atualizar o feed" onclick="atualizarFeed(this)">${RECARREGAR}</button>${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
-      ${galeria.length ? `<div class="stories" aria-label="Eventos">${galeria.map((g,i)=>`<button class="story ${storyVisto(g)?'visto':''}" onclick="abrirStory(${i})"><div class="ring"><i style="background-image:url('${esc(g.imagem_url)}')"></i></div><span>${esc(g.titulo||'Evento')}</span></button>`).join('')}</div>` : ''}
+      ${storiesHTML(montarGrupos(galeria, sts))}
       ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" accept="image/*" capture="environment" style="display:none" onchange="camRapida(this)"></label></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
       ${fix.map(a=>`<a class="card" href="#avisos" style="display:block;text-decoration:none;margin-top:12px;border-left:4px solid var(--gold)"><span class="tag">📌 Aviso</span><h3 style="margin-top:4px">${esc(a.titulo)}</h3>${a.texto?`<p class="small muted" style="margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(a.texto)}</p>`:''}</a>`).join('')}
@@ -1902,68 +1909,125 @@ async function svResponder(id, sim){ if (await acao(()=>esc_.responder(id, sim),
 
 /* ===================== Stories (15 s cada, como no Instagram) ===================== */
 const STORY_MS = 15000;
-function storyVisto(g){ try { return (JSON.parse(localStorage.getItem('storiesVistos')||'[]')).includes(g.imagem_url); } catch(e){ return false; } }
-function marcarVisto(g){ try { const v = JSON.parse(localStorage.getItem('storiesVistos')||'[]'); if (!v.includes(g.imagem_url)){ v.push(g.imagem_url); localStorage.setItem('storiesVistos', JSON.stringify(v.slice(-200))); } } catch(e){} }
+const vistoKey = it => it.id ? 'st'+it.id : it.url;
+function storyVisto(it){ try { return (JSON.parse(localStorage.getItem('storiesVistos')||'[]')).includes(vistoKey(it)); } catch(e){ return false; } }
+function marcarVisto(it){ try { const v = JSON.parse(localStorage.getItem('storiesVistos')||'[]'); const k=vistoKey(it); if (!v.includes(k)){ v.push(k); localStorage.setItem('storiesVistos', JSON.stringify(v.slice(-300))); } } catch(e){} }
+async function storiesAtivos(){
+  if (!fd.uid()) return [];
+  if (DEMO){ const lim = Date.now()-24*3600e3; return (demoDB.stories||[]).filter(x=>new Date(x.criado_em).getTime()>lim).map(x=>{ const a=fd.pessoa(x.autor_id); return {...x, autor_nome:a.nome, autor_foto:a.foto_url, meu:x.autor_id===fd.uid()}; }); }
+  const {data,error} = await sb.rpc('stories_ativos'); if (error) return []; return data;
+}
+// Agrupa: igreja (galeria de eventos) + cada membro com stories das últimas 24 h
+function montarGrupos(galeria, sts){
+  const g = [];
+  const meus = sts.filter(x=>x.meu);
+  if (fd.uid()) g.push({meu:true, nome:'Seu story', foto:S.perfil?.foto_url, autor:S.perfil?.nome, itens: meus.map(x=>({id:x.id, url:x.midia_url, tipo:x.midia_tipo, legenda:x.legenda, quando:x.criado_em, meu:true}))});
+  if (galeria.length) g.push({oficial:true, nome:'Eventos', itens: galeria.map(x=>({url:x.imagem_url, tipo:'imagem', legenda:x.titulo, sub: x.data ? fmtCurta(x.data) : 'Galeria de eventos'}))});
+  const porAutor = {};
+  sts.filter(x=>!x.meu).forEach(x=>{ (porAutor[x.autor_id] = porAutor[x.autor_id] || {nome:x.autor_nome, foto:x.autor_foto, itens:[]}).itens.push({id:x.id, url:x.midia_url, tipo:x.midia_tipo, legenda:x.legenda, quando:x.criado_em}); });
+  Object.values(porAutor).sort((a,b)=>String(b.itens.at(-1).quando).localeCompare(String(a.itens.at(-1).quando))).forEach(x=>g.push(x));
+  return g;
+}
+function storiesHTML(grupos){
+  window._grupos = grupos;
+  if (!grupos.length) return '';
+  return `<div class="stories" aria-label="Stories">${grupos.map((gr,gi)=>{
+    const todosVistos = gr.itens.length && gr.itens.every(storyVisto);
+    const capa = gr.oficial ? `background-image:url('${esc(gr.itens[0].url)}')` : (gr.foto ? `background-image:url('${esc(gr.foto)}')` : '');
+    if (gr.meu) return `<div class="story story-eu">${gr.itens.length ? `<button class="ring-bt" onclick="abrirStory(${gi})" aria-label="Ver seu story"><div class="ring ${todosVistos?'cinza':''}"><i style="${capa}">${gr.foto?'':esc(iniciais(gr.autor))}</i></div></button>` : `<label class="ring-bt" aria-label="Postar story"><div class="ring cinza"><i style="${capa}">${gr.foto?'':esc(iniciais(gr.autor))}</i></div><input type="file" accept="image/*,video/*" hidden onchange="postarStory(this)"></label>`}
+      <label class="mais-st" aria-label="Adicionar ao seu story">+<input type="file" accept="image/*,video/*" hidden onchange="postarStory(this)"></label><span>Seu story</span></div>`;
+    return `<button class="story ${todosVistos?'visto':''}" onclick="abrirStory(${gi})"><div class="ring"><i style="${capa}" class="${gr.oficial?'':'pessoa'}">${!gr.oficial && !gr.foto ? esc(iniciais(gr.nome)) : ''}</i></div><span>${esc(gr.oficial ? 'Eventos' : String(gr.nome||'').split(' ')[0])}</span></button>`;
+  }).join('')}</div>`;
+}
+async function postarStory(input){
+  const f = input.files?.[0]; input.value=''; if (!f) return;
+  if (/^video\//.test(f.type) && f.size > 50*1024*1024){ toast('Vídeo muito grande (máximo 50 MB).'); return; }
+  toast(/^video\//.test(f.type) ? 'Enviando vídeo…' : 'Enviando…');
+  const ok = await acao(async()=>{
+    const url = await fd.enviar(f, 'story'); const tipo = /^video\//.test(f.type) ? 'video' : 'imagem';
+    if (DEMO){ (demoDB.stories = demoDB.stories||[]).push({id:++seq, autor_id:fd.uid(), midia_url:url, midia_tipo:tipo, legenda:null, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); return; }
+    const {error} = await sb.from('stories').insert({midia_url:url, midia_tipo:tipo}); if (error) throw error;
+  }, 'Story publicado! Fica no ar por 24 horas.');
+  if (ok) router();
+}
 let ST = null;
-function abrirStory(i){
-  const xs = window._gal||[]; if (!xs.length) return;
+function abrirStory(gi, ii=0){
+  const gs = window._grupos||[]; if (!gs[gi] || !gs[gi].itens.length) return;
   fecharStory(true);
-  const el = document.createElement('div'); el.className='stv'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Eventos');
-  el.innerHTML = `<div class="fundo"></div><div class="barras">${xs.map(()=>'<i><b></b></i>').join('')}</div>
-    <div class="topo"><div class="av av-of"></div><div class="tx"><b>Igreja Batista Ebenézer</b><small id="stQuando"></small></div><button aria-label="Fechar" onclick="fecharStory()">×</button></div>
-    <div class="img"><img alt=""></div><div class="leg"></div>
+  const el = document.createElement('div'); el.className='stv'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Stories');
+  el.innerHTML = `<div class="fundo"></div><div class="barras"></div>
+    <div class="topo"><div class="av sm"></div><div class="tx"><b></b><small></small></div><button class="lixo" hidden aria-label="Apagar story" onclick="apagarStory(this)">🗑</button><button aria-label="Fechar" onclick="fecharStory()">×</button></div>
+    <div class="img"></div><div class="leg"></div>
     <div class="zona e" aria-label="Anterior"></div><div class="zona d" aria-label="Próximo"></div>`;
   document.body.appendChild(el); document.body.style.overflow='hidden';
-  ST = {el, xs, i, t0:0, gasto:0, pausado:false, raf:0};
-  // tocar: esquerda volta, direita avança; segurar pausa; arrastar pra baixo fecha
+  ST = {el, gs, g:gi, i:ii, t0:0, gasto:0, pausado:false, raf:0, dur:STORY_MS};
   let ini=null, y0=0, longo=false;
-  const zonas = el.querySelectorAll('.zona');
-  zonas.forEach(z=>{
+  el.querySelectorAll('.zona').forEach(z=>{
     z.addEventListener('pointerdown', e=>{ ini=Date.now(); y0=e.clientY; longo=false; setTimeout(()=>{ if(ini){ longo=true; storyPausa(true); } }, 220); });
     z.addEventListener('pointerup', e=>{ const dur = Date.now()-(ini||0); const dy = e.clientY-y0; ini=null; storyPausa(false);
       if (dy > 80) return fecharStory();
       if (longo || dur > 220) return;
-      z.classList.contains('e') ? storyIr(ST.i-1) : storyIr(ST.i+1); });
+      z.classList.contains('e') ? storyPasso(-1) : storyPasso(1); });
     z.addEventListener('pointercancel', ()=>{ ini=null; storyPausa(false); });
   });
-  ST.tecla = e => { if(e.key==='Escape') fecharStory(); if(e.key==='ArrowRight') storyIr(ST.i+1); if(e.key==='ArrowLeft') storyIr(ST.i-1); if(e.key===' ') storyPausa(!ST.pausado); };
+  ST.tecla = e => { if(e.key==='Escape') fecharStory(); if(e.key==='ArrowRight') storyPasso(1); if(e.key==='ArrowLeft') storyPasso(-1); if(e.key===' ') storyPausa(!ST.pausado); };
   addEventListener('keydown', ST.tecla);
   ST.vis = () => storyPausa(document.hidden);
   document.addEventListener('visibilitychange', ST.vis);
   history.pushState({story:1}, '');
-  storyIr(i);
+  storyMostrar();
 }
-function storyIr(i){
+function storyPasso(d){
   if (!ST) return;
-  if (i < 0) i = 0;
-  if (i >= ST.xs.length) return fecharStory();
-  ST.i = i; ST.gasto = 0; ST.t0 = performance.now();
-  const g = ST.xs[i], el = ST.el;
-  el.querySelector('.fundo').style.backgroundImage = `url('${g.imagem_url.replace(/'/g,"%27")}')`;
-  const img = el.querySelector('.img img'); img.src = g.imagem_url; img.alt = g.titulo||'';
-  el.querySelector('.leg').textContent = g.titulo || '';
-  el.querySelector('#stQuando').textContent = g.data ? fmtCurta(g.data) : 'Galeria de eventos';
-  el.querySelectorAll('.barras b').forEach((b,k)=>{ b.style.width = k<i ? '100%' : '0%'; });
-  marcarVisto(g);
-  document.querySelectorAll('.story')[i]?.classList.add('visto');
+  let {g, i} = ST; i += d;
+  if (i >= ST.gs[g].itens.length){ g++; i = 0; while (ST.gs[g] && !ST.gs[g].itens.length) g++; if (!ST.gs[g]) return fecharStory(); }
+  if (i < 0){ let pg = g-1; while (pg>=0 && !ST.gs[pg].itens.length) pg--; if (pg < 0) i = 0; else { g = pg; i = ST.gs[g].itens.length-1; } }
+  ST.g = g; ST.i = i; storyMostrar();
+}
+function storyMostrar(){
+  const gr = ST.gs[ST.g], it = gr.itens[ST.i], el = ST.el;
+  ST.gasto = 0; ST.t0 = performance.now(); ST.dur = STORY_MS;
+  el.querySelector('.barras').innerHTML = gr.itens.map((_,k)=>`<i><b style="width:${k<ST.i?100:0}%"></b></i>`).join('');
+  el.querySelector('.fundo').style.backgroundImage = it.tipo==='imagem' ? `url('${String(it.url).replace(/'/g,"%27")}')` : '';
+  const av = el.querySelector('.topo .av');
+  av.className = 'av sm' + (gr.oficial ? ' av-of' : ''); av.style.backgroundImage = !gr.oficial && gr.foto ? `url('${gr.foto}')` : ''; av.textContent = !gr.oficial && !gr.foto ? iniciais(gr.autor||gr.nome) : '';
+  el.querySelector('.topo b').textContent = gr.oficial ? 'Igreja Batista Ebenézer' : (gr.meu ? (S.perfil?.nome||'Você') : gr.nome);
+  el.querySelector('.topo small').textContent = it.quando ? quandoFoi(it.quando) : (it.sub||'');
+  el.querySelector('.lixo').hidden = !(it.id && (it.meu || S.admin));
+  const box = el.querySelector('.img');
+  if (it.tipo==='video'){
+    box.innerHTML = `<video src="${esc(it.url)}" playsinline autoplay preload="auto"></video>`;
+    const v = box.querySelector('video');
+    v.onloadedmetadata = () => { if (isFinite(v.duration) && v.duration > 0) ST && (ST.dur = Math.min(60000, v.duration*1000)); };
+    v.play().catch(()=>{ v.muted = true; v.play().catch(()=>{}); });
+  } else box.innerHTML = `<img src="${esc(it.url)}" alt="${esc(it.legenda||'')}">`;
+  el.querySelector('.leg').textContent = it.legenda || '';
+  marcarVisto(it);
   cancelAnimationFrame(ST.raf);
   const passo = (agora) => {
     if (!ST) return;
-    if (!ST.pausado){ ST.gasto += agora - ST.t0; }
+    if (!ST.pausado) ST.gasto += agora - ST.t0;
     ST.t0 = agora;
-    const p = Math.min(1, ST.gasto / STORY_MS);
+    const p = Math.min(1, ST.gasto / ST.dur);
     const barra = ST.el.querySelectorAll('.barras b')[ST.i]; if (barra) barra.style.width = (p*100)+'%';
-    if (p >= 1) return storyIr(ST.i+1);
+    if (p >= 1) return storyPasso(1);
     ST.raf = requestAnimationFrame(passo);
   };
   ST.raf = requestAnimationFrame(passo);
 }
-function storyPausa(on){ if (!ST) return; ST.pausado = !!on; ST.el.classList.toggle('pausado', !!on); }
+function storyPausa(on){ if (!ST) return; ST.pausado = !!on; ST.el.classList.toggle('pausado', !!on); const v=ST.el.querySelector('video'); if (v) on ? v.pause() : v.play().catch(()=>{}); }
+async function apagarStory(btn){
+  if (!ST) return;
+  if (!btn.dataset.ok){ btn.dataset.ok='1'; btn.textContent='Apagar?'; storyPausa(true); setTimeout(()=>{ if(btn.isConnected){ btn.dataset.ok=''; btn.textContent='🗑'; } }, 3000); return; }
+  const it = ST.gs[ST.g].itens[ST.i];
+  if (await acao(async()=>{ if (DEMO){ demoDB.stories = demoDB.stories.filter(x=>x.id!==it.id); return; } const {error} = await sb.from('stories').delete().eq('id', it.id); if (error) throw error; }, 'Story apagado.')) { fecharStory(); router(); }
+}
 function fecharStory(semHistorico){
   if (!ST) return;
   cancelAnimationFrame(ST.raf); removeEventListener('keydown', ST.tecla); document.removeEventListener('visibilitychange', ST.vis);
   ST.el.remove(); ST = null; document.body.style.overflow='';
   if (!semHistorico && history.state && history.state.story) history.back();
+  document.querySelectorAll('.story').forEach((b,k)=>{ const gr=(window._grupos||[])[k]; if (gr && gr.itens.length && gr.itens.every(storyVisto)) (b.querySelector('.ring')||b).classList.add(gr.meu?'cinza':'x'), gr.meu||b.classList.add('visto'); });
 }
 addEventListener('popstate', ()=>{ if (ST) fecharStory(true); });
 
