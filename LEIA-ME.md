@@ -18,6 +18,9 @@ Sem configuração, o app abre em **modo demonstração**: mostra os dados reais
    - **Project URL**
    - **Publishable key** (ou a chave `anon`). **Nunca** use a `service_role`.
 
+### 1b. Louvor
+No SQL Editor, rode também `supabase/louvor.sql` (músicas e repertórios).
+
 ## 2. Ligar o app no banco
 Abra `app/index.html` num editor de texto e preencha no topo do arquivo:
 ```js
