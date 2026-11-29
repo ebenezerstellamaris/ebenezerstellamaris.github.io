@@ -469,6 +469,25 @@ nav.bar a.centro.on::after{display:none}
 .edf-bts button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer}
 .bb-ir{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--navy);margin-bottom:10px;border-left:4px solid var(--gold)}
 .bb-text .v.alvo{background:#fff3d6;border-radius:6px;box-shadow:0 0 0 3px #fff3d6;transition:background 1s}
+.post-m.car{position:relative;background:#0b2b2b}
+.car-t{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/5;max-height:82vh}
+.car-t::-webkit-scrollbar{display:none}
+.car-i{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;min-height:0}
+.car-i img,.car-i video{width:100%;height:100%;object-fit:contain;display:block;max-height:none}
+.car-n{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;pointer-events:none}
+.car-s{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:var(--navy);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.car-s.e{left:8px}.car-s.d{right:8px}
+.car-dots{display:flex;justify-content:center;gap:5px;padding:9px 0 0}
+.car-dots i{width:6px;height:6px;border-radius:50%;background:#c9d6d2;transition:.2s}
+.car-dots i.on{background:var(--navy);transform:scale(1.15)}
+.pub-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pub-thumbs .pt{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#0b2b2b}
+.pub-thumbs img,.pub-thumbs video{width:100%;height:100%;object-fit:cover;display:block}
+.pub-thumbs .pv{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:22px;text-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none}
+.pub-thumbs .n{position:absolute;top:5px;left:5px;background:var(--navy);color:#fff;font-size:11px;font-weight:800;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.pub-thumbs .rm{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:15px;cursor:pointer}
+.pub-thumbs .mv{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:space-between;padding:0 4px}
+.pub-thumbs .mv button{width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:var(--navy);font-size:17px;line-height:1;cursor:pointer}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -620,7 +639,7 @@ const demoDB = (() => {
     avisos:[{id:1,titulo:'Bem-vindo ao app da Ebenézer!',texto:'Aqui você acompanha cultos, avisos e eventos da igreja, envia pedidos de oração e contribui pelo PIX.',fixado:true,publicado_em:new Date().toISOString()},{id:2,titulo:'Exemplo de aviso',texto:'Os avisos são publicados pela secretaria na área de administração.',fixado:false,publicado_em:new Date(Date.now()-864e5).toISOString()}],
     eventos:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',descricao:'Evento de exemplo — cadastre os eventos reais na área de administração.',data:add(8),horario:'18:00',local:'Templo',visibilidade:'membros'},{id:2,titulo:'Exemplo: Reunião de liderança',descricao:'Só a administração vê.',data:add(3),horario:'20:00',horario_fim:'21:30',local:'Sala 2',visibilidade:'admin'}],
     celulas:[{id:1,nome:'Célula de exemplo',lider:'Nome do líder',dia:'Terça',horario:'19:30',bairro:'Stella Maris',contato:''}],
-    posts:[{id:1,autor_id:'pastor',texto:'Bem-vindos ao novo app da Ebenézer! 🙏\nAqui vocês vão acompanhar tudo o que acontece na nossa igreja.',midia_url:'galeria/culto-adoracao-palavra.jpg',midia_tipo:'imagem',video_link:null,oficial:true,criado_em:new Date(Date.now()-3*3600e3).toISOString()},{id:2,autor_id:'ana',texto:'Que culto abençoado ontem! Glória a Deus.',midia_url:null,midia_tipo:null,video_link:'https://www.instagram.com/p/exemplo/',oficial:false,criado_em:new Date(Date.now()-26*3600e3).toISOString()},{id:3,autor_id:'pastor',texto:'Louvor de domingo',midia_url:null,midia_tipo:null,video_link:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',oficial:true,criado_em:new Date(Date.now()-50*3600e3).toISOString()}],
+    posts:[{id:4,autor_id:'pastor',texto:'Batismo — fotos do domingo 🙌',midia_url:'galeria/santa-ceia-2026-10-04.jpg',midia_tipo:'imagem',midias:[{url:'galeria/santa-ceia-2026-10-04.jpg',tipo:'imagem'},{url:'galeria/culto-oracao-doutrina.jpg',tipo:'imagem'},{url:'galeria/culto-adoracao-palavra.jpg',tipo:'imagem'}],video_link:null,oficial:true,criado_em:new Date(Date.now()-60e3).toISOString()},{id:1,autor_id:'pastor',texto:'Bem-vindos ao novo app da Ebenézer! 🙏\nAqui vocês vão acompanhar tudo o que acontece na nossa igreja.',midia_url:'galeria/culto-adoracao-palavra.jpg',midia_tipo:'imagem',video_link:null,oficial:true,criado_em:new Date(Date.now()-3*3600e3).toISOString()},{id:2,autor_id:'ana',texto:'Que culto abençoado ontem! Glória a Deus.',midia_url:null,midia_tipo:null,video_link:'https://www.instagram.com/p/exemplo/',oficial:false,criado_em:new Date(Date.now()-26*3600e3).toISOString()},{id:3,autor_id:'pastor',texto:'Louvor de domingo',midia_url:null,midia_tipo:null,video_link:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',oficial:true,criado_em:new Date(Date.now()-50*3600e3).toISOString()}],
     curtidas:[{post_id:1,user_id:'ana'},{post_id:1,user_id:'bruno'}],
     comentarios:[{id:1,post_id:1,autor_id:'ana',texto:'Amém! Ficou lindo.',criado_em:new Date(Date.now()-2*3600e3).toISOString()}],
     pessoas:[{id:'pastor',data_nascimento:'1975-12-08',nome:'Pastor (exemplo)',foto_url:'',profissao:'Pastor',empresa:'Igreja Batista Ebenézer',bio:'',bairro:'Stella Maris',cidade:'Salvador',instagram:'ebenezerstellamaris',telefone:'5571900000000',no_diretorio:true,mostrar_whatsapp:true,vinculo:'membro'},{id:'ana',data_nascimento:`1990-${hoje().slice(5)}`,nome:'Ana Exemplo',foto_url:'',profissao:'Advogada',empresa:'Escritório Exemplo',bio:'Direito de família e consumidor.',bairro:'Itapuã',cidade:'Salvador',instagram:'',telefone:'5571900000001',no_diretorio:true,mostrar_whatsapp:false,vinculo:'membro'},{id:'bruno',nome:'Bruno Exemplo',foto_url:'',profissao:'Eletricista',empresa:'',bio:'Instalações residenciais.',bairro:'Stella Maris',cidade:'Salvador',instagram:'',telefone:'5571900000002',no_diretorio:true,mostrar_whatsapp:true,vinculo:'congregado'}],
@@ -1084,7 +1103,7 @@ const ROTAS = {
 
   async publicar(){
     if (!S.user) return `<h2>Nova publicação</h2><div class="card ag-vazio">Entre na sua conta para publicar.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
-    pubArq = null;
+    pubArqs = [];
     return `<div class="bb-top"><a href="#feed">‹</a><h2>Nova publicação</h2></div>
       <div class="card"><form onsubmit="publicarPost(event)">
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${avatarDe(S.perfil?.nome, S.perfil?.foto_url)}<b>${esc(S.perfil?.nome||'Você')}</b></div>
@@ -1093,7 +1112,7 @@ const ROTAS = {
         <div class="pub-bt">
           <label class="cam">${CAMERA} Câmera<input type="file" accept="image/*,video/*" onchange="pubEscolher(this)"></label>
           <label class="cam">${VIDEO} Gravar vídeo<input type="file" accept="video/*" capture="environment" onchange="pubEscolher(this)"></label>
-          <label>${FOTO} Galeria<input type="file" accept="image/*,video/*" onchange="pubEscolher(this)"></label>
+          <label>${FOTO} Galeria<input type="file" accept="image/*,video/*" multiple onchange="pubEscolher(this)"></label>
         </div>
         <p class="small muted" style="margin-top:6px">No iPhone, escolha <b>"Tirar Foto ou Vídeo"</b>. Para usar Retrato, 0,5x ou filtros, tire pela Câmera do celular e depois escolha em <b>Galeria</b>.</p>
         <div style="display:none">
@@ -1101,7 +1120,7 @@ const ROTAS = {
         <label for="pubLink" style="margin-top:12px">Link do YouTube ou do Instagram (opcional)</label><input id="pubLink" inputmode="url" placeholder="https://…">
         <p class="small muted" style="margin-top:4px">YouTube aparece como vídeo no post. Instagram vira o botão "Ver no Instagram".</p>
         ${S.admin ? `<label class="chk"><input type="checkbox" id="pubOf" checked><span>Publicar em nome da igreja<small>Aparece como "Igreja Batista Ebenézer ✓ Oficial" e quem não está logado também vê.</small></span></label>` : ''}
-        <p class="small muted" style="margin-top:10px">Vídeos de até 50 MB. Publique só fotos e vídeos de pessoas que autorizaram.</p>
+        <p class="small muted" style="margin-top:10px">Até 10 fotos ou vídeos (carrossel). Vídeos de até 50 MB. Publique só fotos e vídeos de pessoas que autorizaram.</p>
         <button class="btn btn-navy btn-block" id="pubBtn" style="margin-top:12px">Publicar</button>
       </form></div>`;
   },
@@ -1706,7 +1725,9 @@ const fd = {
   },
   async publicar(row){
     if (DEMO){ demoDB.posts.push({id:++seq, autor_id:fd.uid(), ...row, oficial: !!row.oficial && demoAdmin, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); return; }
-    const {error} = await sb.from('posts').insert(row); if (error) throw error;
+    let {error} = await sb.from('posts').insert(row);
+    if (error && row.midias && /midias/.test(error.message||'')) { delete row.midias; ({error} = await sb.from('posts').insert(row)); }
+    if (error) throw error;
   },
   async curtir(id, on){
     if (DEMO){ demoDB.curtidas = demoDB.curtidas.filter(c=>!(c.post_id===id&&c.user_id===fd.uid())); if(on) demoDB.curtidas.push({post_id:id,user_id:fd.uid()}); return; }
@@ -1759,7 +1780,14 @@ function avatarDe(nome, foto, cls='sm', oficial){
 function postHTML(p){
   const nome = p.oficial ? 'Igreja Batista Ebenézer' : (p.autor_nome || 'Membro');
   const yt = ytId(p.video_link);
-  const midia = p.midia_tipo==='imagem' && p.midia_url ? `<div class="post-m" ondblclick="curtirDuplo(${p.id})"><img src="${esc(p.midia_url)}" alt="" loading="lazy"><span class="cor" id="cor${p.id}">${CORACAO_C}</span></div>`
+  const lista = Array.isArray(p.midias) && p.midias.length > 1 ? p.midias : null;
+  const midia = lista ? `<div class="post-m car" data-id="${p.id}"><div class="car-t" onscroll="carScroll(this)">${lista.map((m,k)=>m.tipo==='video'
+        ? `<div class="car-i"><video src="${esc(m.url)}" playsinline muted loop controls preload="metadata" data-auto="1"></video></div>`
+        : `<div class="car-i" ondblclick="curtirDuplo(${p.id})"><img src="${esc(m.url)}" alt="" loading="${k?'lazy':'eager'}" ${k===0?'onload="carProporcao(this)"':''}></div>`).join('')}</div>
+      <span class="car-n">1/${lista.length}</span><span class="cor" id="cor${p.id}">${CORACAO_C}</span>
+      <button class="car-s e" aria-label="Anterior" onclick="carIr(this,-1)" hidden>‹</button><button class="car-s d" aria-label="Próxima" onclick="carIr(this,1)">›</button></div>
+      <div class="car-dots">${lista.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`
+    : p.midia_tipo==='imagem' && p.midia_url ? `<div class="post-m" ondblclick="curtirDuplo(${p.id})"><img src="${esc(p.midia_url)}" alt="" loading="lazy"><span class="cor" id="cor${p.id}">${CORACAO_C}</span></div>`
     : p.midia_tipo==='video' && p.midia_url ? `<div class="post-m"><video src="${esc(p.midia_url)}" playsinline muted loop controls preload="metadata" data-auto="1"></video></div>`
     : yt ? `<div class="post-m"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Vídeo do YouTube" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
     : p.video_link && !igLink(p.video_link) ? `<div class="post-t"><a href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">▶ ${esc(p.video_link.slice(0,50))}</a></div>` : '';
@@ -1787,6 +1815,18 @@ async function curtirPost(id){
   const b = $('#cur'+id); if (b){ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.innerHTML = (on?CORACAO_C:CORACAO)+`<span>${p.curtidas||''}</span>`; }
   try { await fd.curtir(id, on); } catch(e){ p.curti=!on; p.curtidas += on?-1:1; if(b){ b.classList.toggle('on',!on); b.innerHTML=(!on?CORACAO_C:CORACAO)+`<span>${p.curtidas||''}</span>`; } toast(msgErro(e)); }
 }
+function carProporcao(img){
+  const r = img.naturalWidth / img.naturalHeight; if (!r) return;
+  img.closest('.car-t').style.aspectRatio = String(Math.max(0.8, Math.min(1.91, r)));
+}
+function carScroll(t){
+  const k = Math.round(t.scrollLeft / t.clientWidth), n = t.children.length, box = t.parentElement;
+  box.querySelector('.car-n').textContent = `${k+1}/${n}`;
+  box.querySelector('.car-s.e').hidden = k===0; box.querySelector('.car-s.d').hidden = k===n-1;
+  box.nextElementSibling?.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on', j===k));
+  box.querySelectorAll('video').forEach((v,j)=>{ const vis = t.children[k]?.contains(v); if (!vis && !v.paused) v.pause(); });
+}
+function carIr(b, d){ const t = b.parentElement.querySelector('.car-t'); t.scrollBy({left: d*t.clientWidth, behavior:'smooth'}); }
 function curtirDuplo(id){
   const c = $('#cor'+id); if (c){ c.classList.remove('vai'); void c.offsetWidth; c.classList.add('vai'); }
   if (!window._posts[id]?.curti) curtirPost(id);
@@ -1886,12 +1926,26 @@ async function maisPosts(btn){
     iniciarVideosFeed();
   } catch(e){ btn.disabled=false; btn.textContent='Tentar de novo'; toast(msgErro(e)); }
 }
-let pubArq = null;
+let pubArqs = [];
+const MAX_MIDIAS = 10;
 function pubEscolher(input){
-  const f = input.files?.[0]; input.value=''; if (!f) return;
-  if (/^video\//.test(f.type) && f.size > 50*1024*1024){ toast('Vídeo muito grande (máximo 50 MB). Grave mais curto ou poste no YouTube e cole o link.'); return; }
-  pubArq = f; const url = URL.createObjectURL(f);
-  $('#pubPrev').innerHTML = `<div class="pub-prev">${/^video\//.test(f.type)?`<video src="${url}" controls playsinline></video>`:`<img src="${url}" alt="Prévia">`}<button type="button" aria-label="Remover" onclick="pubArq=null;$('#pubPrev').innerHTML=''">×</button></div>`;
+  const fs = [...(input.files||[])]; input.value=''; if (!fs.length) return;
+  for (const f of fs){
+    if (pubArqs.length >= MAX_MIDIAS){ toast(`Máximo de ${MAX_MIDIAS} fotos/vídeos por publicação.`); break; }
+    if (/^video\//.test(f.type) && f.size > 50*1024*1024){ toast('Vídeo muito grande (máximo 50 MB). Grave mais curto ou poste no YouTube e cole o link.'); continue; }
+    if (!/^(image|video)\//.test(f.type)) continue;
+    pubArqs.push({f, url: URL.createObjectURL(f)});
+  }
+  pubPrevia();
+}
+function pubRemover(k){ pubArqs.splice(k,1); pubPrevia(); }
+function pubMover(k, d){ const j=k+d; if (j<0 || j>=pubArqs.length) return; [pubArqs[k], pubArqs[j]] = [pubArqs[j], pubArqs[k]]; pubPrevia(); }
+function pubPrevia(){
+  const box = $('#pubPrev'); if (!box) return;
+  if (!pubArqs.length){ box.innerHTML=''; return; }
+  if (pubArqs.length === 1){ const {f,url} = pubArqs[0];
+    box.innerHTML = `<div class="pub-prev">${/^video\//.test(f.type)?`<video src="${url}" controls playsinline></video>`:`<img src="${url}" alt="Prévia">`}<button type="button" aria-label="Remover" onclick="pubRemover(0)">×</button></div><p class="small muted" style="margin-top:6px">Quer um carrossel? Toque em Galeria e escolha mais fotos.</p>`; return; }
+  box.innerHTML = `<p class="small" style="margin-top:10px;font-weight:600;color:var(--navy)">Carrossel · ${pubArqs.length} de ${MAX_MIDIAS}</p><div class="pub-thumbs">${pubArqs.map(({f,url},k)=>`<div class="pt">${/^video\//.test(f.type)?`<video src="${url}#t=0.1" muted playsinline preload="metadata"></video><span class="pv">▶</span>`:`<img src="${url}" alt="">`}<span class="n">${k+1}</span><button type="button" class="rm" aria-label="Remover" onclick="pubRemover(${k})">×</button><div class="mv">${k>0?`<button type="button" aria-label="Mover para a esquerda" onclick="pubMover(${k},-1)">‹</button>`:'<i></i>'}${k<pubArqs.length-1?`<button type="button" aria-label="Mover para a direita" onclick="pubMover(${k},1)">›</button>`:'<i></i>'}</div></div>`).join('')}</div>`;
 }
 async function camRapida(input){
   const f = input.files?.[0]; if (!f) return;
@@ -1901,16 +1955,23 @@ async function camRapida(input){
 async function publicarPost(ev){
   ev.preventDefault();
   const texto = $('#pubTexto').value.trim(), link = ($('#pubLink')?.value||'').trim();
-  if (!texto && !pubArq && !link){ toast('Escreva algo ou escolha uma foto ou vídeo.'); return; }
+  if (!texto && !pubArqs.length && !link){ toast('Escreva algo ou escolha uma foto ou vídeo.'); return; }
   if (link && !/^https?:\/\//i.test(link)){ toast('O link precisa começar com https://'); return; }
-  const btn = $('#pubBtn'); btn.disabled = true; btn.textContent = pubArq ? (/^video\//.test(pubArq.type)?'Enviando vídeo…':'Enviando foto…') : 'Publicando…';
+  const btn = $('#pubBtn'); btn.disabled = true; btn.textContent = 'Publicando…';
   const ok = await acao(async()=>{
     const row = { texto, video_link: link || null, oficial: !!$('#pubOf')?.checked };
-    if (pubArq){ row.midia_url = await fd.enviar(pubArq, 'post'); row.midia_tipo = /^video\//.test(pubArq.type) ? 'video' : 'imagem'; }
+    const ms_ = [];
+    for (let k=0; k<pubArqs.length; k++){
+      const f = pubArqs[k].f, video = /^video\//.test(f.type);
+      btn.textContent = pubArqs.length>1 ? `Enviando ${k+1} de ${pubArqs.length}…` : (video?'Enviando vídeo…':'Enviando foto…');
+      ms_.push({url: await fd.enviar(f, 'post'), tipo: video ? 'video' : 'imagem'});
+    }
+    if (ms_.length){ row.midia_url = ms_[0].url; row.midia_tipo = ms_[0].tipo; }
+    if (ms_.length > 1) row.midias = ms_;
     await fd.publicar(row);
   }, 'Publicado! 🙌');
   btn.disabled = false; btn.textContent = 'Publicar';
-  if (ok){ pubArq = null; go('feed'); }
+  if (ok){ pubArqs = []; go('feed'); }
 }
 async function membrosFiltrar(){
   const q = ($('#mbQ')?.value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
