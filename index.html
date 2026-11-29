@@ -426,6 +426,8 @@ nav.bar a.centro.on::after{display:none}
 .mx-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .mx-chip.mud{box-shadow:0 0 0 2px var(--gold)}
 .mx-chip .s{font-size:11px}
+.mx-avisar{border:2px solid #9fd0b4;background:#f4fbf7;margin-top:12px}
+.mx-avisar > b{color:var(--navy);font-size:16px}
 .mx-legenda{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin:2px 0 10px}
 .mx-legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .mx-salvar{position:sticky;bottom:calc(84px + var(--safe-b));z-index:15;box-shadow:0 8px 24px rgba(4,88,90,.3)}
@@ -1892,6 +1894,9 @@ const ROTAS = {
               return `<button type="button" class="mx-chip ${temDisp(p.id,o)?'disp':''} ${on?'on':''} ${mud!==undefined?'mud':''}" data-k="${k}" data-on="${e?'1':'0'}" onclick="mxToggle(this)">${temDisp(p.id,o)?'✓ ':''}${esc(p.nome.split(' ')[0])}${p.funcao?` <span class="s">· ${esc(p.funcao)}</span>`:''}${e&&on?` <span class="s">${ICS[e.status]}</span>`:''}</button>`; }).join('')}</div></div>`; }).join('') : '<div class="card empty">Nenhum culto neste mês. Cadastre os cultos em Administração → Cultos, ou adicione uma data extra abaixo.</div>'}
           <details class="card" style="margin-top:4px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">+ Adicionar data extra (ensaio, evento…)</summary><div class="row2" style="margin-top:8px"><div><label for="mxXd">Data</label><input id="mxXd" type="date" min="${ini}" max="${fim}"></div><div><label for="mxXh">Horário</label><input id="mxXh" type="time"></div></div><button type="button" class="btn btn-line btn-block btn-sm" style="margin-top:10px" onclick="mxExtra()">Adicionar ao mês</button></details>
           <button class="btn btn-navy btn-block mx-salvar" id="mxSalvar" hidden onclick="mxSalvar()">Salvar escala</button>
+          ${porPessoa.length ? `<div class="card mx-avisar"><b>📣 Escala do mês fechada?</b><p class="small muted" style="margin:4px 0 10px">Envie uma mensagem no app para cada pessoa escalada, com os dias dela e o link para ver e confirmar na <b>Minha escala</b>. Ela recebe a notificação no celular.</p>
+            <button class="btn btn-navy btn-block" onclick="mxAvisarApp(this)">Avisar a equipe pelo app (${porPessoa.filter(x=>x.p.user_id).length} ${porPessoa.filter(x=>x.p.user_id).length===1?'pessoa':'pessoas'})</button>
+            ${porPessoa.some(x=>!x.p.user_id) ? `<p class="small muted" style="margin-top:8px">Sem conta no app: ${porPessoa.filter(x=>!x.p.user_id).map(x=>esc(x.p.nome.split(' ')[0])).join(', ')} — para essas, use o WhatsApp abaixo.</p>` : ''}</div>` : ''}
           <section id="mxEnviar"><h2 style="font-size:18px">Enviar no WhatsApp</h2><p class="small muted">Uma mensagem por pessoa com todos os dias dela no mês. Toque em <b>Enviar</b> e depois em enviar no WhatsApp.</p>
             ${porPessoa.length ? `<div class="card">${porPessoa.map(({p,itens})=>{ const f = foneWa(fones[p.id]); const ok=itens.filter(e=>e.status==='confirmado').length;
               return `<div class="esc-row" style="flex-wrap:wrap">${avatar(p,true)}<div style="flex:1;min-width:150px"><b>${esc(p.nome)}</b><div class="small muted">${itens.map(e=>`${ICS[e.status]} ${diaCurto(e.data)} ${turno(e.horario)}`).join(' · ')}</div></div>${f ? `<a class="btn btn-navy btn-sm" target="_blank" rel="noopener" href="https://wa.me/${f}?text=${encodeURIComponent(msgEscalaMes(p, itens, M, toks))}">${I.wa.replace('<svg','<svg width="16" height="16"')} Enviar</a>` : '<span class="small muted">sem WhatsApp</span>'}<span class="small muted" style="width:100%;margin-top:2px">${ok}/${itens.length} confirmado(s)</span></div>`; }).join('')}</div>` : '<div class="card empty">Ninguém escalado neste mês ainda.</div>'}</section>`;
@@ -2793,6 +2798,23 @@ function mxToggle(btn){
   btn.classList.toggle('on', on); btn.classList.toggle('mud', M.mud[k] !== undefined);
   const n = Object.keys(M.mud).length, b = $('#mxSalvar');
   b.hidden = !n; b.textContent = `Salvar escala (${n} ${n>1?'alterações':'alteração'})`;
+}
+async function mxAvisarApp(btn){
+  const M = window._mx || {}; const membros = M.membros || [], escalas = M.escalas || [];
+  const [a,m] = String(M.mes||'').split('-').map(Number);
+  const alvo = membros.filter(p=>p.user_id && p.user_id !== fd.uid() && escalas.some(e=>e.membro_id===p.id));
+  const eu = membros.find(p=>p.user_id === fd.uid());
+  if (!alvo.length) return toast(eu && escalas.some(e=>e.membro_id===eu.id) ? 'Só você está escalado com conta no app.' : 'Ninguém escalado com conta no app neste mês.');
+  btn.disabled = true; const txt0 = btn.textContent; let ok = 0;
+  for (const p of alvo){
+    const dias = escalas.filter(e=>e.membro_id===p.id).sort((x,y)=>(x.data+x.horario).localeCompare(y.data+y.horario));
+    const linhas = dias.map(e=>`• ${diaCurto(e.data)} (${turno(e.horario)})${e.funcao?' — '+e.funcao:''}`).join('\n');
+    const msg = `Paz, ${String(p.nome||'').split(' ')[0]}! 🙏\nA escala do ${M.minNome||'ministério'} de ${MESN[m-1]} está pronta. Seus dias:\n${linhas}\n\nVeja e confirme na sua escala: ${location.origin+location.pathname}#servir`;
+    btn.textContent = `Enviando ${ok+1}/${alvo.length}…`;
+    try { await ms.enviar(p.user_id, msg); ok++; } catch(e){ console.error(e); }
+  }
+  btn.disabled = false; btn.textContent = txt0;
+  toast(ok === alvo.length ? `Mensagem enviada para ${ok} ${ok===1?'pessoa':'pessoas'} 📣` : `Enviado para ${ok} de ${alvo.length}. Tente de novo para os demais.`);
 }
 async function mxSalvar(){
   const M = window._mx; const ops = Object.entries(M.mud||{}); if (!ops.length) return;
