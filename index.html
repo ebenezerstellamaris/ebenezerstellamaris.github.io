@@ -274,6 +274,95 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .vinc input{position:absolute;opacity:0;pointer-events:none}
 .vinc label:has(input:checked){border-color:var(--navy);background:#e3f1ed;box-shadow:0 0 0 1px var(--navy) inset}
 .cad-sec{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:18px 0 2px}
+nav.bar a.centro{position:relative;color:var(--navy);font-weight:600}
+nav.bar a.centro .bola{width:56px;height:56px;margin-top:-30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--navy-2),var(--navy));box-shadow:0 8px 20px rgba(4,88,90,.35),0 0 0 5px rgba(255,255,255,.95);transition:transform .15s}
+nav.bar a.centro .bola svg{width:24px;height:24px}
+nav.bar a.centro:active .bola{transform:scale(.93)}
+nav.bar a.centro.on .bola{background:linear-gradient(145deg,#d6b48b,var(--adm))}
+nav.bar a.centro.on::after{display:none}
+.fd-top{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
+.fd-top img{height:38px;width:auto}
+.fd-top .sp{flex:1}
+.fd-top button,.fd-top a.ib{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:var(--navy);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(4,88,90,.12);text-decoration:none}
+.fd-top svg{width:22px;height:22px}
+.stories{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 12px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:0 0 auto;width:72px;text-align:center;border:0;background:none;cursor:pointer;padding:0}
+.story .ring{width:68px;height:68px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,var(--gold),var(--navy-2),#e4c9a3,var(--navy),var(--gold));margin:0 auto}
+.story .ring i{display:block;width:100%;height:100%;border-radius:50%;border:3px solid #fff;background:#cfe3dd center/cover no-repeat}
+.story span{display:block;font-size:11.5px;margin-top:4px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-novo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.fd-novo .campo{flex:1;background:#f1f6f4;border-radius:999px;padding:11px 14px;color:var(--muted);font-size:14.5px}
+.fd-novo .ft{width:40px;height:40px;border-radius:12px;background:#e3f1ed;color:var(--navy);display:grid;place-items:center}
+.fd-novo .ft svg{width:21px;height:21px}
+.post{background:rgba(255,255,255,.96);border-radius:22px;box-shadow:0 8px 24px rgba(4,88,90,.10);margin-top:14px;overflow:hidden;animation:agIn .35s ease both}
+.post-h{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.post-h .quem{flex:1;min-width:0;line-height:1.2}
+.post-h b{display:block;font-size:14.5px;color:var(--ink)}
+.post-h small{color:var(--muted);font-size:12px}
+.selo{display:inline-flex;align-items:center;gap:3px;background:#e3f1ed;color:var(--navy);font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 7px;margin-left:4px;vertical-align:2px}
+.post-h .mn{border:0;background:none;color:var(--muted);font-size:20px;width:34px;height:34px;border-radius:50%;cursor:pointer}
+.av-of{background:#fff url('icon-192.png') center/80% no-repeat !important;border:2px solid #e3f1ed}
+.post-t{padding:0 14px 12px;white-space:pre-line;font-size:15px;overflow-wrap:anywhere}
+.post-t.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.post-t a{color:var(--navy);font-weight:600}
+.vermais{border:0;background:none;color:var(--muted);font-weight:600;padding:0 14px 10px;cursor:pointer;font-size:14px;margin-top:-8px}
+.post-m{position:relative;background:#0b2b2b;user-select:none;-webkit-user-select:none}
+.post-m img,.post-m video{display:block;width:100%;max-height:82vh;object-fit:contain;margin:0 auto}
+.post-m iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.post-m .cor{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;color:#fff;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
+.post-m .cor.vai{animation:cor .8s ease}
+@keyframes cor{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.15)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
+.post-a{display:flex;align-items:center;gap:4px;padding:6px 8px 10px}
+.post-a button{border:0;background:none;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;cursor:pointer;color:var(--ink);font-weight:600;font-size:14px}
+.post-a button svg{width:25px;height:25px}
+.post-a button.on{color:#e0245e}
+.post-a button.on svg{animation:pulo .35s ease}
+@keyframes pulo{50%{transform:scale(1.3)}}
+.post-a .sp{flex:1}
+.sheet-bg{position:fixed;inset:0;z-index:90;background:rgba(2,22,22,.45);animation:lbIn .2s ease}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:91;max-width:560px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;max-height:78vh;display:flex;flex-direction:column;animation:sheetIn .25s ease;padding-bottom:var(--safe-b)}
+@keyframes sheetIn{from{transform:translateY(40%)}to{transform:none}}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font-weight:700;color:var(--navy)}
+.sheet-h::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:9px;background:#d6e4df}
+.sheet-h button{border:0;background:#f1f6f4;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}
+.sheet-l{overflow-y:auto;padding:4px 16px;flex:1}
+.cm{display:flex;gap:10px;padding:8px 0}
+.cm .bx{flex:1;background:#f1f6f4;border-radius:14px;padding:8px 12px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.cm .bx b{display:block;font-size:13px}
+.cm .bx small{color:var(--muted);font-size:11.5px}
+.cm .x{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;align-self:center}
+.sheet-f{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.sheet-f input{flex:1;border-radius:999px}
+.sheet-f button{border-radius:999px;padding:0 16px}
+.pub-prev{margin-top:10px;border-radius:16px;overflow:hidden;background:#0b2b2b;position:relative}
+.pub-prev img,.pub-prev video{display:block;width:100%;max-height:60vh;object-fit:contain}
+.pub-prev button{position:absolute;top:8px;right:8px;border:0;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer}
+.pub-bt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pub-bt label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:600;color:var(--navy);cursor:pointer;margin:0;font-size:14px}
+.pub-bt label svg{width:19px;height:19px}
+.pub-bt input{display:none}
+.mb-busca{position:relative;margin-bottom:12px}
+.mb-busca input{padding-left:40px;border-radius:999px;background:rgba(255,255,255,.95)}
+.mb-busca svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--muted)}
+.mb-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mb-card{background:rgba(255,255,255,.96);border-radius:20px;padding:16px 10px 14px;text-align:center;text-decoration:none;color:var(--ink);box-shadow:0 6px 18px rgba(4,88,90,.09);display:block;animation:agIn .3s ease both}
+.mb-card .av{width:78px;height:78px;margin-bottom:8px}
+.mb-card b{display:block;font-size:14.5px;line-height:1.2}
+.mb-card .pf{font-size:12.5px;color:var(--navy-2);font-weight:600;margin-top:3px}
+.mb-card .lc{font-size:11.5px;color:var(--muted);margin-top:2px}
+.mb-perfil{text-align:center;padding-top:10px}
+.mb-perfil .av{width:120px;height:120px;font-size:38px;border-width:4px}
+.mb-perfil h2{margin:10px 0 2px}
+.mb-info{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
+.mb-info:last-child{border-bottom:0}
+.mb-info svg{width:20px;height:20px;color:var(--navy-2);flex:none;margin-top:2px}
+.mb-info small{display:block;color:var(--muted);font-size:12px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:12px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--navy)}
+.chk small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
+.foto-ed{display:flex;align-items:center;gap:14px}
+.foto-ed .av{width:84px;height:84px;margin:0;font-size:28px}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -340,6 +429,7 @@ body.home header.top{display:none}
 <script>
 /* ===================== Ícones ===================== */
 const F = {
+  feed:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 3v7h12V6zm0 9v2h8v-2z"/></svg>',
   ministerios:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.9l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/><path d="M4 20.5c1.6-1.7 4.6-2.8 8-2.8s6.4 1.1 8 2.8a.8.8 0 0 1-.6 1.3H4.6a.8.8 0 0 1-.6-1.3z"/></svg>',
   chegar:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5a8 8 0 0 1 8 8c0 5.6-6.6 12-7.3 12.7a1 1 0 0 1-1.4 0C10.6 21.5 4 15.1 4 9.5a8 8 0 0 1 8-8zm0 4.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z"/></svg>',
   escalas:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zM4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9zm11.7 2.3a1 1 0 0 1 0 1.4l-4 4a1 1 0 0 1-1.4 0l-2-2a1 1 0 1 1 1.4-1.4l1.3 1.3 3.3-3.3a1 1 0 0 1 1.4 0z"/></svg>',
@@ -419,6 +509,10 @@ const demoDB = (() => {
     avisos:[{id:1,titulo:'Bem-vindo ao app da Ebenézer!',texto:'Aqui você acompanha cultos, avisos e eventos da igreja, envia pedidos de oração e contribui pelo PIX.',fixado:true,publicado_em:new Date().toISOString()},{id:2,titulo:'Exemplo de aviso',texto:'Os avisos são publicados pela secretaria na área de administração.',fixado:false,publicado_em:new Date(Date.now()-864e5).toISOString()}],
     eventos:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',descricao:'Evento de exemplo — cadastre os eventos reais na área de administração.',data:add(8),horario:'18:00',local:'Templo',visibilidade:'membros'},{id:2,titulo:'Exemplo: Reunião de liderança',descricao:'Só a administração vê.',data:add(3),horario:'20:00',horario_fim:'21:30',local:'Sala 2',visibilidade:'admin'}],
     celulas:[{id:1,nome:'Célula de exemplo',lider:'Nome do líder',dia:'Terça',horario:'19:30',bairro:'Stella Maris',contato:''}],
+    posts:[{id:1,autor_id:'pastor',texto:'Bem-vindos ao novo app da Ebenézer! 🙏\nAqui vocês vão acompanhar tudo o que acontece na nossa igreja.',midia_url:'galeria/culto-adoracao-palavra.jpg',midia_tipo:'imagem',video_link:null,oficial:true,criado_em:new Date(Date.now()-3*3600e3).toISOString()},{id:2,autor_id:'ana',texto:'Que culto abençoado ontem! Glória a Deus.',midia_url:null,midia_tipo:null,video_link:null,oficial:false,criado_em:new Date(Date.now()-26*3600e3).toISOString()},{id:3,autor_id:'pastor',texto:'Louvor de domingo',midia_url:null,midia_tipo:null,video_link:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',oficial:true,criado_em:new Date(Date.now()-50*3600e3).toISOString()}],
+    curtidas:[{post_id:1,user_id:'ana'},{post_id:1,user_id:'bruno'}],
+    comentarios:[{id:1,post_id:1,autor_id:'ana',texto:'Amém! Ficou lindo.',criado_em:new Date(Date.now()-2*3600e3).toISOString()}],
+    pessoas:[{id:'pastor',nome:'Pastor (exemplo)',foto_url:'',profissao:'Pastor',empresa:'Igreja Batista Ebenézer',bio:'',bairro:'Stella Maris',cidade:'Salvador',instagram:'ebenezerstellamaris',telefone:'5571900000000',no_diretorio:true,mostrar_whatsapp:true,vinculo:'membro'},{id:'ana',nome:'Ana Exemplo',foto_url:'',profissao:'Advogada',empresa:'Escritório Exemplo',bio:'Direito de família e consumidor.',bairro:'Itapuã',cidade:'Salvador',instagram:'',telefone:'5571900000001',no_diretorio:true,mostrar_whatsapp:false,vinculo:'membro'},{id:'bruno',nome:'Bruno Exemplo',foto_url:'',profissao:'Eletricista',empresa:'',bio:'Instalações residenciais.',bairro:'Stella Maris',cidade:'Salvador',instagram:'',telefone:'5571900000002',no_diretorio:true,mostrar_whatsapp:true,vinculo:'congregado'}],
     galeria:[{id:1,titulo:'Culto de Adoração e Palavra',data:null,imagem_url:'galeria/culto-adoracao-palavra.jpg',ordem:2},{id:2,titulo:'Culto de Oração e Doutrina',data:null,imagem_url:'galeria/culto-oracao-doutrina.jpg',ordem:1},{id:3,titulo:'Santa Ceia do Senhor',data:'2026-10-04',imagem_url:'galeria/santa-ceia-2026-10-04.jpg',ordem:0}],
     ministerios:[{id:1,nome:'Ministério de Louvor',descricao:'Conduz a igreja em adoração nos cultos.',historico:'Exemplo: Cantata de Natal 2025.',lider:'Líder de exemplo',foto_url:'',ordem:1},{id:2,nome:'Recepção',descricao:'Acolhe quem chega à igreja.',historico:'',lider:'',foto_url:'',ordem:2}],
     ministerio_membros:[{id:1,ministerio_id:1,nome:'Ana Exemplo',funcao:'Vocal',foto_url:'',ordem:1},{id:2,ministerio_id:1,nome:'Bruno Exemplo',funcao:'Violão',foto_url:'',ordem:2},{id:3,ministerio_id:2,nome:'Carla Exemplo',funcao:'Recepção',foto_url:'',ordem:1}],
@@ -608,7 +702,7 @@ async function enviarArquivo(f, pasta, max=800){
   const {error} = await sb.storage.from('fotos').upload(nome, blob, {contentType:'image/jpeg', upsert:false}); if (error) throw error;
   return sb.storage.from('fotos').getPublicUrl(nome).data.publicUrl;
 }
-const iniciais = n => String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const iniciais = n => (String(n||'').replace(/[^\p{L}\s]/gu,' ').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('') || '?').toUpperCase();
 const avatar = (p, sm) => `<div class="av${sm?' sm':''}" ${urlOk(p.foto_url)||String(p.foto_url||'').startsWith('data:image/')?`style="background-image:url('${esc(p.foto_url)}')"`:''}>${p.foto_url?'':esc(iniciais(p.nome))}</div>`;
 const STATUS = {pendente:'Aguardando', confirmado:'Confirmado', recusado:'Não poderá'};
 const foneWa = t => { let d=String(t||'').replace(/\D/g,''); if (d && !d.startsWith('55') && d.length<=11) d='55'+d; return d; };
@@ -646,16 +740,20 @@ function atualizarTopo(){
 }
 
 /* ===================== Navegação ===================== */
-const NAV = [['inicio','Início',I.home],['agenda','Agenda',I.cal],['oracao','Oração',I.pray],['contribuir','Contribuir',I.pix],['mais','Mais',I.more]];
+const GRADE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>';
+const NAV = [['inicio','Início',I.home],['agenda','Agenda',I.cal],['menu','Menu',GRADE,1],['membros','Membros',I.people],['mais','Mais',I.more]];
 function go(r){ location.hash = r; }
 function renderNav(cur){
   const base = cur.split('/')[0];
-  const ativo = ['celulas','sobre','perfil','admin','biblia','louvor','ministerios'].includes(base) ? 'mais' : ['avisos','eventos','chegar','escala'].includes(base) ? 'inicio' : base;
-  document.body.classList.toggle('home', base==='inicio');
-  $('#nav').innerHTML = NAV.map(([k,l,ic]) => `<a href="#${k}" class="${k===ativo?'on':''}">${ic}<span>${l}</span></a>`).join('');
+  const ativo = ['perfil','admin'].includes(base) ? 'mais' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'menu' : ['publicar','escala'].includes(base) ? 'inicio' : base;
+  document.body.classList.toggle('home', base==='inicio' || base==='menu');
+  $('#nav').innerHTML = NAV.map(([k,l,ic,centro]) => centro
+    ? `<a href="#${k}" class="centro ${k===ativo?'on':''}" aria-label="${l}"><span class="bola">${ic}</span><span>${l}</span></a>`
+    : `<a href="#${k}" class="${k===ativo?'on':''}">${ic}<span>${l}</span></a>`).join('');
 }
 async function router(){
   const r = (location.hash.slice(1) || 'inicio');
+  if (typeof fecharSheet==='function') fecharSheet();
   renderNav(r);
   const view = $('#view');
   const fn = ROTAS[r.split('/')[0]] || ROTAS.inicio;
@@ -674,7 +772,7 @@ function proximoCulto(cultos){
 }
 
 const ROTAS = {
-  async inicio(){
+  async menu(){
     const [cultos, avisos, galeria] = await Promise.all([db.list('cultos'), db.list('avisos',{order:'publicado_em',asc:false}), galeriaLista().catch(()=>[])]);
     const p = proximoCulto(cultos);
     const av = [...avisos].sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0)).slice(0,5);
@@ -700,6 +798,9 @@ const ROTAS = {
         ${t('#celulas', F.celulas, 'Células')}
         ${t('#chegar', F.chegar, 'Como<br>Chegar')}
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
+        ${t('#membros', F.celulas, 'Membros')}
+        ${t('#inicio', F.feed, 'Feed')}
+        <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
         ${t('#perfil', F.conta, 'Minha<br>Conta')}
       </div>
       ${av.length ? `<div class="carousel">
@@ -833,6 +934,74 @@ const ROTAS = {
           <p class="small muted" style="margin-top:8px">Favorecido: ${esc(c.pix_nome || c.nome_igreja)}</p>
         </div>
       </div>`;
+  },
+
+  async inicio(){
+    const [posts, galeria, avisos] = await Promise.all([fd.feed(), galeriaLista().catch(()=>[]), db.list('avisos',{order:'publicado_em',asc:false}).catch(()=>[])]);
+    window._posts = {}; posts.forEach(p=>window._posts[p.id]=p);
+    window._gal = galeria;
+    const eu = S.user ? (S.perfil?.nome||'') : '';
+    const fix = avisos.filter(a=>a.fixado).slice(0,2);
+    setTimeout(iniciarVideosFeed, 50);
+    return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
+        ${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
+      ${galeria.length ? `<div class="stories" aria-label="Eventos">${galeria.map((g,i)=>`<button class="story" onclick="abrirGaleria(${i})"><div class="ring"><i style="background-image:url('${esc(g.imagem_url)}')"></i></div><span>${esc(g.titulo||'Evento')}</span></button>`).join('')}</div>` : ''}
+      ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><span class="ft">${FOTO}</span></div>`
+        : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
+      ${fix.map(a=>`<a class="card" href="#avisos" style="display:block;text-decoration:none;margin-top:12px;border-left:4px solid var(--gold)"><span class="tag">📌 Aviso</span><h3 style="margin-top:4px">${esc(a.titulo)}</h3>${a.texto?`<p class="small muted" style="margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(a.texto)}</p>`:''}</a>`).join('')}
+      ${posts.length ? posts.map(postHTML).join('') : `<div class="card ag-vazio" style="margin-top:14px">Ainda não há publicações.${S.user?' Que tal ser o primeiro?':''}</div>`}
+      ${posts.length===15 ? `<button class="btn btn-line btn-block" style="margin-top:14px" data-antes="${esc(posts[posts.length-1].criado_em)}" onclick="maisPosts(this)">Carregar mais</button>` : ''}`;
+  },
+
+  async publicar(){
+    if (!S.user) return `<h2>Nova publicação</h2><div class="card ag-vazio">Entre na sua conta para publicar.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
+    pubArq = null;
+    return `<div class="bb-top"><a href="#inicio">‹</a><h2>Nova publicação</h2></div>
+      <div class="card"><form onsubmit="publicarPost(event)">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${avatarDe(S.perfil?.nome, S.perfil?.foto_url)}<b>${esc(S.perfil?.nome||'Você')}</b></div>
+        <textarea id="pubTexto" maxlength="3000" rows="4" placeholder="O que você quer compartilhar com a igreja?" style="min-height:110px"></textarea>
+        <div id="pubPrev"></div>
+        <div class="pub-bt">
+          <label>${FOTO} Foto<input type="file" accept="image/*" onchange="pubEscolher(this)"></label>
+          <label>${VIDEO} Vídeo<input type="file" accept="video/*" onchange="pubEscolher(this)"></label>
+        </div>
+        <label for="pubLink" style="margin-top:12px">Link do YouTube (opcional)</label><input id="pubLink" inputmode="url" placeholder="https://youtube.com/…">
+        ${S.admin ? `<label class="chk"><input type="checkbox" id="pubOf" checked><span>Publicar em nome da igreja<small>Aparece como "Igreja Batista Ebenézer ✓ Oficial" e quem não está logado também vê.</small></span></label>` : ''}
+        <p class="small muted" style="margin-top:10px">Vídeos de até 50 MB. Publique só fotos e vídeos de pessoas que autorizaram.</p>
+        <button class="btn btn-navy btn-block" id="pubBtn" style="margin-top:12px">Publicar</button>
+      </form></div>`;
+  },
+
+  async membros(r){
+    if (!S.user) return `<h2>Membros</h2><div class="card ag-vazio"><p>A lista de membros é só para quem tem conta no app.</p><a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar ou criar conta</a></div>`;
+    const xs = await fd.diretorio();
+    const id = r.split('/')[1];
+    if (id){
+      const m = xs.find(x=>x.id===id); if (!m) { go('membros'); return ''; }
+      const wa = foneWa(m.whatsapp);
+      const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+      const MALA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
+      return `<div class="bb-top"><a href="#membros">‹</a><h2>Membro</h2></div>
+        <div class="card mb-perfil">${avatarDe(m.nome, m.foto_url, '')}<h2>${esc(m.nome)}</h2>${m.vinculo?`<span class="tag">${VINC[m.vinculo]||''}</span>`:''}
+          ${m.profissao?`<p style="color:var(--navy-2);font-weight:600;margin-top:6px">${esc(m.profissao)}</p>`:''}
+          <div style="margin-top:12px;text-align:left">
+            ${m.empresa?`<div class="mb-info">${MALA}<div><small>Trabalha em / empresa</small>${esc(m.empresa)}</div></div>`:''}
+            ${m.bairro||m.cidade?`<div class="mb-info">${PIN}<div><small>Mora em</small>${esc([m.bairro,m.cidade].filter(Boolean).join(', '))}</div></div>`:''}
+            ${m.bio?`<div class="mb-info">${I.user}<div><small>Sobre</small><span style="white-space:pre-line">${esc(m.bio)}</span></div></div>`:''}
+          </div>
+          <div class="row2" style="margin-top:14px">
+            ${wa?`<a class="btn btn-navy" target="_blank" rel="noopener" href="https://wa.me/${wa}">${I.wa.replace('<svg','<svg width="18" height="18"')} WhatsApp</a>`:''}
+            ${m.instagram?`<a class="btn btn-line" target="_blank" rel="noopener" href="https://instagram.com/${esc(String(m.instagram).replace(/^@/,''))}">${F.insta.replace('<svg','<svg width="18" height="18"')} Instagram</a>`:''}
+          </div>
+        </div>`;
+    }
+    const eu = S.perfil || {};
+    const norm = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+    return `<h2>Membros</h2><p class="muted" style="margin:-4px 0 12px">Conheça os irmãos da Ebenézer e o que cada um faz.</p>
+      ${!eu.no_diretorio ? `<a class="card" href="#perfil" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:12px;border-left:4px solid var(--gold)">${avatarDe(eu.nome, eu.foto_url)}<div style="flex:1"><b style="color:var(--navy)">Apareça aqui também</b><div class="small muted">Coloque sua foto e o que você faz no seu perfil.</div></div><span class="chev">›</span></a>` : ''}
+      <div class="mb-busca">${LUPA}<input id="mbQ" type="search" placeholder="Buscar por nome, profissão ou bairro" oninput="membrosFiltrar()" aria-label="Buscar membros"></div>
+      <div class="mb-grid">${xs.map((m,i)=>`<a class="mb-card" href="#membros/${esc(m.id)}" data-q="${esc(norm([m.nome,m.profissao,m.empresa,m.bairro,m.cidade].join(' ')))}" style="animation-delay:${Math.min(i,10)*30}ms">${avatarDe(m.nome, m.foto_url, '')}<b>${esc(m.nome)}</b>${m.profissao?`<div class="pf">${esc(m.profissao)}</div>`:''}${m.bairro||m.cidade?`<div class="lc">${esc(m.bairro||m.cidade)}</div>`:''}</a>`).join('')}</div>
+      <div class="card ag-vazio" id="mbVazio" ${xs.length?'hidden':''}>${xs.length?'Ninguém encontrado com essa busca.':'Ainda ninguém escolheu aparecer na lista.'}</div>`;
   },
 
   async ministerios(r){
@@ -972,6 +1141,9 @@ const ROTAS = {
 
   async mais(){
     return `<h2>Mais</h2><div class="card link-list">
+      <a href="#perfil"><span class="ic">${I.user}</span>${S.user?'Minha conta e meu perfil':'Entrar / criar conta'}<span class="chev">›</span></a>
+      <a href="#oracao"><span class="ic">${F.oracao}</span>Pedidos de oração<span class="chev">›</span></a>
+      <a href="#contribuir"><span class="ic">${F.pix}</span>Dízimos e ofertas<span class="chev">›</span></a>
       <a href="#biblia"><span class="ic">${F.biblia}</span>Bíblia<span class="chev">›</span></a>
       <a href="#louvor"><span class="ic">${F.louvor}</span>Louvor<span class="chev">›</span></a>
       <a href="#eventos"><span class="ic">${F.eventos}</span>Eventos<span class="chev">›</span></a>
@@ -979,7 +1151,6 @@ const ROTAS = {
       <a href="#chegar"><span class="ic">${F.chegar}</span>Como chegar<span class="chev">›</span></a>
       <a href="#celulas"><span class="ic">${I.people}</span>Células<span class="chev">›</span></a>
       <a href="#sobre"><span class="ic">${I.info}</span>Quem somos e contato<span class="chev">›</span></a>
-      <a href="#perfil"><span class="ic">${I.user}</span>${S.user?'Minha conta':'Entrar / criar conta'}<span class="chev">›</span></a>
       ${S.admin?`<a href="#admin"><span class="ic">${I.shield}</span>Administração<span class="chev">›</span></a>`:''}
       <a href="#" onclick="event.preventDefault();instalar()"><span class="ic">${I.dl}</span>Instalar o app no celular<span class="chev">›</span></a>
       <a href="privacidade.html"><span class="ic">${I.shield}</span>Política de privacidade<span class="chev">›</span></a>
@@ -991,10 +1162,20 @@ const ROTAS = {
       const p = S.perfil || {};
       return `<h2>Minha conta</h2>
         <div class="card"><form onsubmit="salvarPerfil(event)">
+          <div class="foto-ed">${avatarDe(p.nome, p.foto_url, '')}<div><label class="btn btn-line btn-sm" style="display:inline-flex;margin:0;cursor:pointer">${FOTO.replace('<svg','<svg width="17" height="17"')} ${p.foto_url?'Trocar foto':'Colocar foto'}<input type="file" accept="image/*" style="display:none" onchange="trocarAvatar(this)"></label><p class="small muted" style="margin-top:4px">Aparece no feed e na lista de membros.</p></div></div>
+          <div class="cad-sec">Dados pessoais</div>
           <label for="pNome">Nome</label><input id="pNome" required value="${esc(p.nome)}">
           <div class="row2"><div><label for="pTel">WhatsApp</label><input id="pTel" inputmode="tel" value="${esc(p.telefone)}"></div>
           <div><label for="pNasc">Nascimento</label><input id="pNasc" type="date" value="${esc(p.data_nascimento)}"></div></div>
           <label for="pVinc">Você é</label><select id="pVinc"><option value="">—</option>${[['membro','Membro da Ebenézer'],['congregado','Congregado (frequento)'],['visitante','Visitante']].map(([v,l])=>`<option value="${v}" ${p.vinculo===v?'selected':''}>${l}</option>`).join('')}</select>
+          <div class="cad-sec">Perfil para os membros <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(tudo opcional)</span></div>
+          <label for="pProf">O que você faz (profissão)</label><input id="pProf" maxlength="80" value="${esc(p.profissao)}" placeholder="Ex.: Advogada, Eletricista, Estudante">
+          <label for="pEmp">Onde trabalha / sua empresa</label><input id="pEmp" maxlength="80" value="${esc(p.empresa)}" placeholder="Ex.: Padaria Pão da Vida">
+          <label for="pBio">Sobre você e seu trabalho</label><textarea id="pBio" maxlength="400" placeholder="Conte o que você oferece, sua área, como pode ajudar…">${esc(p.bio)}</textarea>
+          <div class="row2"><div><label for="pBairro">Bairro</label><input id="pBairro" maxlength="60" value="${esc(p.bairro)}" placeholder="Ex.: Stella Maris"></div><div><label for="pCidade">Cidade</label><input id="pCidade" maxlength="60" value="${esc(p.cidade)}" placeholder="Salvador"></div></div>
+          <label for="pInsta">Instagram (opcional)</label><input id="pInsta" maxlength="40" value="${esc(p.instagram)}" placeholder="@seuperfil">
+          <label class="chk"><input type="checkbox" id="pDir" ${p.no_diretorio?'checked':''}><span>Aparecer na lista de membros<small>Os irmãos logados no app veem sua foto, nome e o que você preencheu acima.</small></span></label>
+          <label class="chk"><input type="checkbox" id="pZap" ${p.mostrar_whatsapp?'checked':''}><span>Mostrar meu WhatsApp na lista<small>Para os irmãos poderem te chamar. Se desmarcar, só a administração vê.</small></span></label>
           <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button>
         </form></div>
         ${S.admin?`<a class="btn btn-gold btn-block" style="margin-top:12px" href="#admin">${I.shield.replace('<svg','<svg width="18" height="18"')} Administração</a>`:''}
@@ -1237,6 +1418,193 @@ function iniciarCarrossel(){
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches){ tocar(); el.addEventListener('touchstart', ()=>{ clearInterval(carTimer); setTimeout(tocar, 8000); }, {passive:true}); }
 }
 
+/* ===================== Feed e membros: dados ===================== */
+const fd = {
+  uid(){ return DEMO ? (demoUser?.id) : S.user?.id; },
+  pessoa(id){ return demoDB.pessoas.find(p=>p.id===id) || (demoUser && demoUser.id===id ? demoUser : {nome:'Membro'}); },
+  async feed(antes){
+    if (DEMO){
+      const me = fd.uid();
+      return demoDB.posts.filter(p=>(p.oficial||me) && (!antes || p.criado_em < antes)).sort((a,b)=>b.criado_em.localeCompare(a.criado_em)).slice(0,15).map(p=>{ const a=fd.pessoa(p.autor_id); return {...p, autor_nome:a.nome, autor_foto:a.foto_url, curtidas:demoDB.curtidas.filter(c=>c.post_id===p.id).length, curti:!!demoDB.curtidas.find(c=>c.post_id===p.id&&c.user_id===me), comentarios:demoDB.comentarios.filter(c=>c.post_id===p.id).length, meu:p.autor_id===me}; });
+    }
+    const {data,error} = await sb.rpc('feed',{antes:antes||null, limite:15}); if (error) throw error; return data;
+  },
+  async enviar(file, pasta){
+    const ehVideo = /^video\//.test(file.type);
+    if (!ehVideo && !/^image\//.test(file.type)) throw new Error('arquivo não é imagem');
+    if (ehVideo && file.size > 50*1024*1024) throw new Error('video_grande');
+    const blob = ehVideo ? file : await reduzirFoto(file, pasta==='avatar'?600:1440);
+    if (DEMO) return await new Promise(ok=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.readAsDataURL(blob); });
+    const ext = ehVideo ? ((file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4') : 'jpg';
+    const nome = `${S.user.id}/${pasta}-${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
+    const {error} = await sb.storage.from('feed').upload(nome, blob, {contentType: ehVideo ? (file.type||'video/mp4') : 'image/jpeg', upsert:false}); if (error) throw error;
+    return sb.storage.from('feed').getPublicUrl(nome).data.publicUrl;
+  },
+  async publicar(row){
+    if (DEMO){ demoDB.posts.push({id:++seq, autor_id:fd.uid(), ...row, oficial: !!row.oficial && demoAdmin, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); return; }
+    const {error} = await sb.from('posts').insert(row); if (error) throw error;
+  },
+  async curtir(id, on){
+    if (DEMO){ demoDB.curtidas = demoDB.curtidas.filter(c=>!(c.post_id===id&&c.user_id===fd.uid())); if(on) demoDB.curtidas.push({post_id:id,user_id:fd.uid()}); return; }
+    const q = on ? sb.from('curtidas').insert({post_id:id}) : sb.from('curtidas').delete().eq('post_id',id).eq('user_id',S.user.id);
+    const {error} = await q; if (error && !String(error.message).includes('duplicate')) throw error;
+  },
+  async comentarios(id){
+    if (DEMO) return demoDB.comentarios.filter(c=>c.post_id===id).map(c=>{ const a=fd.pessoa(c.autor_id); return {...c, autor_nome:a.nome, autor_foto:a.foto_url, meu:c.autor_id===fd.uid()}; });
+    const {data,error} = await sb.rpc('comentarios_do_post',{p:id}); if (error) throw error; return data;
+  },
+  async comentar(id, texto){
+    if (DEMO){ demoDB.comentarios.push({id:++seq, post_id:id, autor_id:fd.uid(), texto, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); return; }
+    const {error} = await sb.from('comentarios').insert({post_id:id, texto}); if (error) throw error;
+  },
+  async apagar(t, id){
+    if (DEMO){ demoDB[t] = demoDB[t].filter(x=>x.id!==id); return; }
+    const {error} = await sb.from(t).delete().eq('id', id); if (error) throw error;
+  },
+  async diretorio(){
+    if (DEMO) return demoDB.pessoas.filter(p=>p.no_diretorio && p.nome).map(p=>({...p, whatsapp:p.mostrar_whatsapp?p.telefone:null})).sort((a,b)=>a.nome.localeCompare(b.nome));
+    const {data,error} = await sb.rpc('diretorio'); if (error) throw error; return data;
+  }
+};
+const VINC = {membro:'Membro', congregado:'Congregado', visitante:'Visitante'};
+function quandoFoi(iso){
+  const s_ = (Date.now() - new Date(iso).getTime())/1000;
+  if (s_ < 60) return 'agora'; if (s_ < 3600) return `há ${Math.floor(s_/60)} min`; if (s_ < 86400) return `há ${Math.floor(s_/3600)} h`;
+  if (s_ < 7*86400) { const d=Math.floor(s_/86400); return d===1?'ontem':`há ${d} dias`; }
+  const d = new Date(iso); return `${d.getDate()} de ${MESES[d.getMonth()]}${d.getFullYear()!==new Date().getFullYear()?' de '+d.getFullYear():''}`;
+}
+function ytId(u){ const m = String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : null; }
+function linkificar(t){ return esc(t).replace(/(https?:\/\/[^\s<]+)/g, u=>`<a href="${u}" target="_blank" rel="noopener nofollow">${u.length>40?u.slice(0,40)+'…':u}</a>`); }
+const CORACAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9c0 6.1-8 11-8 11z"/></svg>';
+const CORACAO_C = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9c0 6.1-8 11-8 11z"/></svg>';
+const BALAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/></svg>';
+const ENVIAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>';
+const FOTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>';
+const VIDEO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3z"/></svg>';
+const LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+const MAIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+function avatarDe(nome, foto, cls='sm', oficial){
+  if (oficial) return `<div class="av ${cls} av-of" aria-hidden="true"></div>`;
+  const ok = urlOk(foto) || String(foto||'').startsWith('data:image/');
+  return `<div class="av ${cls}" ${ok?`style="background-image:url('${esc(foto)}')"`:''}>${ok?'':esc(iniciais(nome))}</div>`;
+}
+function postHTML(p){
+  const nome = p.oficial ? 'Igreja Batista Ebenézer' : (p.autor_nome || 'Membro');
+  const yt = ytId(p.video_link);
+  const midia = p.midia_tipo==='imagem' && p.midia_url ? `<div class="post-m" ondblclick="curtirDuplo(${p.id})"><img src="${esc(p.midia_url)}" alt="" loading="lazy"><span class="cor" id="cor${p.id}">${CORACAO_C}</span></div>`
+    : p.midia_tipo==='video' && p.midia_url ? `<div class="post-m"><video src="${esc(p.midia_url)}" playsinline muted loop controls preload="metadata" data-auto="1"></video></div>`
+    : yt ? `<div class="post-m"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Vídeo do YouTube" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
+    : p.video_link ? `<div class="post-t"><a href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">▶ ${esc(p.video_link.slice(0,50))}</a></div>` : '';
+  const longo = (p.texto||'').length > 280 || (p.texto||'').split('\n').length > 5;
+  return `<article class="post" id="post${p.id}">
+    <div class="post-h">${avatarDe(nome, p.autor_foto, 'sm', p.oficial)}<div class="quem"><b>${esc(nome)}${p.oficial?'<span class="selo">✓ Oficial</span>':''}</b><small>${quandoFoi(p.criado_em)}</small></div>
+      ${p.meu || S.admin ? `<button class="mn" aria-label="Apagar publicação" onclick="apagarPost(${p.id},this)">⋯</button>` : ''}</div>
+    ${p.texto ? `<div class="post-t ${longo?'clamp':''}">${linkificar(p.texto)}</div>${longo?`<button class="vermais" onclick="this.previousElementSibling.classList.remove('clamp');this.remove()">ver mais</button>`:''}` : ''}
+    ${midia}
+    <div class="post-a">
+      <button class="${p.curti?'on':''}" id="cur${p.id}" aria-label="Curtir" aria-pressed="${p.curti?'true':'false'}" onclick="curtirPost(${p.id})">${p.curti?CORACAO_C:CORACAO}<span>${p.curtidas||''}</span></button>
+      <button aria-label="Comentários" onclick="abrirComentarios(${p.id})">${BALAO}<span id="ncm${p.id}">${p.comentarios||''}</span></button>
+      <span class="sp"></span>
+      <button aria-label="Compartilhar" onclick="compartilharPost(${p.id})">${ENVIAR}</button>
+    </div>
+  </article>`;
+}
+window._posts = {};
+async function curtirPost(id){
+  if (!fd.uid()){ toast('Entre na sua conta para curtir.'); go('perfil'); return; }
+  const p = window._posts[id]; if (!p) return;
+  const on = !p.curti; p.curti = on; p.curtidas = Math.max(0, (+p.curtidas||0) + (on?1:-1));
+  const b = $('#cur'+id); if (b){ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.innerHTML = (on?CORACAO_C:CORACAO)+`<span>${p.curtidas||''}</span>`; }
+  try { await fd.curtir(id, on); } catch(e){ p.curti=!on; p.curtidas += on?-1:1; if(b){ b.classList.toggle('on',!on); b.innerHTML=(!on?CORACAO_C:CORACAO)+`<span>${p.curtidas||''}</span>`; } toast(msgErro(e)); }
+}
+function curtirDuplo(id){
+  const c = $('#cor'+id); if (c){ c.classList.remove('vai'); void c.offsetWidth; c.classList.add('vai'); }
+  if (!window._posts[id]?.curti) curtirPost(id);
+}
+async function apagarPost(id, btn){ if(!confirmar2(btn)) return; if (await acao(()=>fd.apagar('posts',id),'Publicação apagada.')) { $('#post'+id)?.remove(); delete window._posts[id]; } }
+function compartilharApp(){
+  const link = location.origin + location.pathname;
+  if (navigator.share) navigator.share({title:'App da Igreja Batista Ebenézer', text:'Baixe o app da Igreja Batista Ebenézer — Stella Maris:', url:link}).catch(()=>{});
+  else copiar(link, 'Link do app copiado!');
+}
+function compartilharPost(id){
+  const link = location.origin + location.pathname;
+  const p = window._posts[id]; const txt = (p?.texto||'').slice(0,120);
+  if (navigator.share) navigator.share({title:'Igreja Batista Ebenézer', text: txt ? txt+'\n\nVeja no app da Ebenézer:' : 'Veja no app da Ebenézer:', url: link}).catch(()=>{});
+  else copiar(link, 'Link do app copiado!');
+}
+async function abrirComentarios(id){
+  fecharSheet();
+  const bg = document.createElement('div'); bg.className='sheet-bg'; bg.onclick=fecharSheet;
+  const sh = document.createElement('div'); sh.className='sheet'; sh.setAttribute('role','dialog'); sh.setAttribute('aria-label','Comentários');
+  sh.innerHTML = `<div class="sheet-h">Comentários<button aria-label="Fechar" onclick="fecharSheet()">×</button></div><div class="sheet-l" id="cmL"><div class="spin"></div></div>
+    ${fd.uid() ? `<form class="sheet-f" onsubmit="enviarComentario(event,${id})"><input id="cmT" maxlength="1000" placeholder="Escreva um comentário…" autocomplete="off"><button class="btn btn-navy">Enviar</button></form>` : `<div class="sheet-f"><a class="btn btn-navy btn-block" href="#perfil" onclick="fecharSheet()">Entre para comentar</a></div>`}`;
+  document.body.append(bg, sh); document.body.style.overflow='hidden';
+  carregarComentarios(id);
+}
+async function carregarComentarios(id){
+  const L = $('#cmL'); if (!L) return;
+  try {
+    const xs = await fd.comentarios(id);
+    L.innerHTML = xs.length ? xs.map(c=>`<div class="cm">${avatarDe(c.autor_nome, c.autor_foto)}<div class="bx"><b>${esc(c.autor_nome||'Membro')}</b>${linkificar(c.texto)}<br><small>${quandoFoi(c.criado_em)}</small></div>${c.meu||S.admin?`<button class="x" onclick="apagarComentario(${c.id},${id},this)">Apagar</button>`:''}</div>`).join('') : '<div class="ag-vazio">Seja o primeiro a comentar.</div>';
+    L.scrollTop = L.scrollHeight;
+    const n = $('#ncm'+id); if (n) n.textContent = xs.length || '';
+    if (window._posts[id]) window._posts[id].comentarios = xs.length;
+  } catch(e){ L.innerHTML = `<div class="ag-vazio">${esc(msgErro(e))}</div>`; }
+}
+async function enviarComentario(ev, id){
+  ev.preventDefault(); const t = $('#cmT').value.trim(); if (!t) return;
+  const b = ev.target.querySelector('button'); b.disabled = true;
+  if (await acao(()=>fd.comentar(id, t))) { $('#cmT').value=''; await carregarComentarios(id); }
+  b.disabled = false;
+}
+async function apagarComentario(cid, pid, btn){ if(!confirmar2(btn)) return; if (await acao(()=>fd.apagar('comentarios',cid),'Comentário apagado.')) carregarComentarios(pid); }
+function fecharSheet(){ $('.sheet')?.remove(); $('.sheet-bg')?.remove(); document.body.style.overflow=''; }
+let fdObs = null;
+function iniciarVideosFeed(){
+  if (fdObs) fdObs.disconnect();
+  if (!('IntersectionObserver' in window)) return;
+  fdObs = new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target; if (e.isIntersecting && e.intersectionRatio>0.6){ v.play().catch(()=>{}); } else if(!v.paused) v.pause(); }), {threshold:[0,0.6,1]});
+  document.querySelectorAll('video[data-auto]').forEach(v=>fdObs.observe(v));
+}
+async function maisPosts(btn){
+  const ult = btn.dataset.antes; btn.disabled = true; btn.textContent = 'Carregando…';
+  try {
+    const xs = await fd.feed(ult);
+    xs.forEach(p=>window._posts[p.id]=p);
+    btn.insertAdjacentHTML('beforebegin', xs.map(postHTML).join(''));
+    if (xs.length < 15) btn.remove(); else { btn.dataset.antes = xs[xs.length-1].criado_em; btn.disabled=false; btn.textContent='Carregar mais'; }
+    iniciarVideosFeed();
+  } catch(e){ btn.disabled=false; btn.textContent='Tentar de novo'; toast(msgErro(e)); }
+}
+let pubArq = null;
+function pubEscolher(input){
+  const f = input.files?.[0]; input.value=''; if (!f) return;
+  if (/^video\//.test(f.type) && f.size > 50*1024*1024){ toast('Vídeo muito grande (máximo 50 MB). Grave mais curto ou poste no YouTube e cole o link.'); return; }
+  pubArq = f; const url = URL.createObjectURL(f);
+  $('#pubPrev').innerHTML = `<div class="pub-prev">${/^video\//.test(f.type)?`<video src="${url}" controls playsinline></video>`:`<img src="${url}" alt="Prévia">`}<button type="button" aria-label="Remover" onclick="pubArq=null;$('#pubPrev').innerHTML=''">×</button></div>`;
+}
+async function publicarPost(ev){
+  ev.preventDefault();
+  const texto = $('#pubTexto').value.trim(), link = ($('#pubLink')?.value||'').trim();
+  if (!texto && !pubArq && !link){ toast('Escreva algo ou escolha uma foto ou vídeo.'); return; }
+  if (link && !/^https?:\/\//i.test(link)){ toast('O link precisa começar com https://'); return; }
+  const btn = $('#pubBtn'); btn.disabled = true; btn.textContent = pubArq ? (/^video\//.test(pubArq.type)?'Enviando vídeo…':'Enviando foto…') : 'Publicando…';
+  const ok = await acao(async()=>{
+    const row = { texto, video_link: link || null, oficial: !!$('#pubOf')?.checked };
+    if (pubArq){ row.midia_url = await fd.enviar(pubArq, 'post'); row.midia_tipo = /^video\//.test(pubArq.type) ? 'video' : 'imagem'; }
+    await fd.publicar(row);
+  }, 'Publicado! 🙌');
+  btn.disabled = false; btn.textContent = 'Publicar';
+  if (ok){ pubArq = null; go('inicio'); }
+}
+async function membrosFiltrar(){
+  const q = ($('#mbQ')?.value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+  document.querySelectorAll('.mb-card').forEach(c=>{ c.hidden = q && !c.dataset.q.includes(q); });
+  const vis = document.querySelectorAll('.mb-card:not([hidden])').length;
+  $('#mbVazio').hidden = vis>0;
+}
+
 /* ===================== Agenda: estado ===================== */
 function agSet(o){ Object.assign(window._ag, o); router(); }
 function agMes(d){ const [a,m] = window._ag.mes.split('-').map(Number); const x = new Date(a, m-1+d, 1); agSet({mes:`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`, dia:null, passados:false}); }
@@ -1251,46 +1619,48 @@ const fmtCurta = d => { if(!d) return ''; const x=parseDate(d); return `${x.getD
 function galeriaHTML(xs){
   if (!xs.length) return '';
   window._gal = xs;
+  const n = xs.length, voltas = n>1 ? 3 : 1;
+  const card = (g,i,k) => `<button class="gal-card" data-i="${i}" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}" ${k!==1&&voltas>1?'aria-hidden="true" tabindex="-1"':''}><div class="ft"><div class="bg" style="background-image:url('${esc(g.imagem_url)}')"></div><img src="${esc(g.imagem_url)}" alt="${esc(g.titulo||'')}" loading="${k===1&&i<2?'eager':'lazy'}"><span class="zoom" aria-hidden="true">⤢</span></div>${g.titulo||g.data?`<div class="cap">${g.titulo?`<b>${esc(g.titulo)}</b>`:''}${g.data?`<small>${fmtCurta(g.data)}</small>`:''}</div>`:''}</button>`;
+  let html=''; for (let k=0;k<voltas;k++) html += xs.map((g,i)=>card(g,i,voltas>1?k:1)).join('');
   return `<section class="gal" aria-label="Galeria de eventos">
-    <div class="gal-head"><h2>Galeria de Eventos Ebenézer</h2><span class="gal-cont" id="galCont">1/${xs.length}</span></div>
-    <div class="gal-track" id="galTrack">${xs.map((g,i)=>`<button class="gal-card" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}"><div class="ft"><div class="bg" style="background-image:url('${esc(g.imagem_url)}')"></div><img src="${esc(g.imagem_url)}" alt="${esc(g.titulo||'')}" loading="${i<2?'eager':'lazy'}"><span class="zoom" aria-hidden="true">⤢</span></div>${g.titulo||g.data?`<div class="cap">${g.titulo?`<b>${esc(g.titulo)}</b>`:''}${g.data?`<small>${fmtCurta(g.data)}</small>`:''}</div>`:''}</button>`).join('')}</div>
-    ${xs.length>1?`<div class="gal-nav"><button class="seta" id="galPrev" aria-label="Anterior" onclick="galIr(-1)">‹</button><div class="gal-bar"><i id="galBar" style="width:${100/xs.length}%"></i></div><button class="seta" id="galNext" aria-label="Próxima" onclick="galIr(1)">›</button></div>`:''}
+    <div class="gal-head"><h2>Galeria de Eventos Ebenézer</h2><span class="gal-cont" id="galCont">1/${n}</span></div>
+    <div class="gal-track" id="galTrack" data-n="${n}">${html}</div>
+    ${n>1?`<div class="gal-nav"><button class="seta" aria-label="Anterior" onclick="galIr(-1)">‹</button><div class="gal-bar"><i id="galBar" style="width:${100/n}%"></i></div><button class="seta" aria-label="Próxima" onclick="galIr(1)">›</button></div>`:''}
   </section>`;
 }
 let galTimer = null;
 function galAtual(){ const el=$('#galTrack'); if(!el) return 0; const c=el.scrollLeft+el.clientWidth/2; let best=0,bd=1e9; [...el.children].forEach((k,i)=>{ const d=Math.abs(k.offsetLeft+k.offsetWidth/2-c); if(d<bd){bd=d;best=i;} }); return best; }
-function galIr(delta, abs){
-  const el=$('#galTrack'); if(!el) return;
-  const n=el.children.length; const i = abs!=null ? abs : Math.max(0, Math.min(n-1, galAtual()+delta));
-  const k=el.children[i]; el.scrollTo({left:k.offsetLeft - (el.clientWidth-k.offsetWidth)/2, behavior:'smooth'});
-}
+function galCentro(el, i, suave){ const k=el.children[i]; if(!k) return; el.scrollTo({left:k.offsetLeft - (el.clientWidth-k.offsetWidth)/2, behavior: suave?'smooth':'instant'}); }
+function galIr(delta){ const el=$('#galTrack'); if(!el) return; galCentro(el, galAtual()+delta, true); }
 function iniciarGaleria(){
   clearInterval(galTimer);
   const el=$('#galTrack'); if(!el) return;
-  const cards=[...el.children], n=cards.length;
+  const cards=[...el.children], n=+el.dataset.n, loop = cards.length > n;
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let raf=0;
+  if (loop) galCentro(el, n, false); // começa no 1º da volta do meio
+  let raf=0, fimT=0;
   const pinta = () => {
     raf=0;
     const c = el.scrollLeft + el.clientWidth/2;
     cards.forEach(k=>{
-      const d = (k.offsetLeft + k.offsetWidth/2 - c) / k.offsetWidth; // -1..1
+      const d = (k.offsetLeft + k.offsetWidth/2 - c) / k.offsetWidth;
       const a = Math.min(1, Math.abs(d));
       if (!reduz) k.style.transform = `scale(${1-0.12*a}) rotateY(${Math.max(-1,Math.min(1,d))*-14}deg)`;
       k.style.opacity = String(1-0.4*a);
       k.style.zIndex = String(10-Math.round(a*5));
       k.querySelectorAll('.cap,.zoom').forEach(x=>x.style.opacity = String(1-a*1.4));
     });
-    const i = galAtual();
+    const i = galAtual() % n;
     const cont=$('#galCont'); if(cont) cont.textContent = `${i+1}/${n}`;
     const bar=$('#galBar'); if(bar) bar.style.width = `${(i+1)/n*100}%`;
-    const pv=$('#galPrev'), nx=$('#galNext'); if(pv) pv.disabled = i===0; if(nx) nx.disabled = i===n-1;
   };
-  el.addEventListener('scroll', ()=>{ if(!raf) raf=requestAnimationFrame(pinta); }, {passive:true});
+  // ao parar de rolar numa cópia, pula sem animação para o mesmo banner na volta do meio
+  const recentra = () => { if(!loop) return; const i=galAtual(); if (i<n || i>=2*n) { galCentro(el, n + (i % n), false); pinta(); } };
+  el.addEventListener('scroll', ()=>{ if(!raf) raf=requestAnimationFrame(pinta); clearTimeout(fimT); fimT=setTimeout(recentra, 140); }, {passive:true});
   addEventListener('resize', ()=>{ if(!raf) raf=requestAnimationFrame(pinta); });
   pinta();
   if (!reduz && n>1){
-    const tocar = () => { clearInterval(galTimer); galTimer = setInterval(()=>{ if(!document.body.contains(el) || $('.lb')) return; const i=galAtual(); galIr(0, i===n-1?0:i+1); }, 6000); };
+    const tocar = () => { clearInterval(galTimer); galTimer = setInterval(()=>{ if(!document.body.contains(el) || $('.lb') || document.hidden) return; galIr(1); }, 6000); };
     tocar();
     ['touchstart','pointerdown','wheel'].forEach(ev=>el.addEventListener(ev, ()=>{ clearInterval(galTimer); clearTimeout(el._t); el._t=setTimeout(tocar, 10000); }, {passive:true}));
   }
@@ -1357,6 +1727,7 @@ function traduzErro(e){
   if (m.includes('password')) return 'Senha fraca: use pelo menos 8 caracteres.';
   if (m.includes('row-level security') || m.includes('permission')) return 'Você não tem permissão para isso.';
   if (m.includes('timeout') || m.includes('fetch')) return 'Sem conexão. Verifique sua internet.';
+  if (m.includes('video_grande')) return 'Vídeo muito grande (máximo 50 MB).';
   if (m.includes('imagem')) return 'Escolha um arquivo de foto (JPG ou PNG).';
   if (m.includes('payload too large') || m.includes('exceeded')) return 'Foto muito grande.';
   if (m.includes('bible')) return 'Não foi possível abrir a Bíblia agora. Tente novamente.';
@@ -1421,14 +1792,22 @@ async function entrarGoogle(){
   await acao(async()=>{ const {error} = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.origin + location.pathname } }); if(error) throw error; });
 }
 function demoLogin(admin, nome){
-  demoUser = {id:'demo', nome: nome || (admin?'Pastor (demo)':'Membro (demo)')}; demoAdmin = admin;
+  demoUser = {id:'demo', nome: nome || (admin?'Pastor (demo)':'Membro (demo)'), no_diretorio:false}; demoAdmin = admin;
   carregarSessao(); atualizarTopo(); toast('Entrou no modo demonstração'); go(admin?'admin':'inicio');
 }
 async function sair(){ if (!DEMO) await sb.auth.signOut(); demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
+async function trocarAvatar(input){
+  const f = input.files?.[0]; if (!f) return;
+  if (await acao(async()=>{ const url = await fd.enviar(f, 'avatar');
+    if (DEMO){ demoUser.foto_url = url; const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) x.foto_url=url; return; }
+    const {error} = await sb.from('perfis').update({foto_url:url}).eq('id', S.user.id); if (error) throw error; }, 'Foto atualizada!')) { await carregarSessao(); router(); }
+}
 async function salvarPerfil(ev){
   ev.preventDefault();
-  const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null };
-  await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); return; } const {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if(error) throw error; }, 'Dados salvos!');
+  const v_ = id => ($(id)?.value||'').trim() || null;
+  const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null,
+    profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, no_diretorio:!!$('#pDir')?.checked, mostrar_whatsapp:!!$('#pZap')?.checked };
+  await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } const {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if(error) throw error; }, 'Dados salvos!');
   await carregarSessao(); atualizarTopo();
 }
 async function enviarPedido(ev){
