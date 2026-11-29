@@ -385,7 +385,7 @@ async function lvEditar(id){
   $('#m_youtube').value=m.youtube_url||''; $('#m_cifra').value=m.cifra_url||''; $('#m_letra').value=m.letra||'';
   $('#m_btn').textContent='Salvar alterações'; $('#m_form').scrollIntoView({behavior:'smooth'});
 }
-async function lvApagar(t,id){ if(!confirm(t==='musicas'?'Apagar esta música? Ela sai também dos repertórios.':'Apagar este repertório?')) return; if (await acao(()=>lv.apagar(t,id),'Apagado.')) router(); }
+async function lvApagar(t,id,btn){ if(!confirmar2(btn)) return; if (await acao(()=>lv.apagar(t,id),'Apagado.')) router(); }
 function lvFiltrar(q){
   q = q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   document.querySelectorAll('#lvLista .lv-item').forEach(a=>{ a.style.display = a.dataset.busca.includes(q) ? '' : 'none'; });
@@ -722,7 +722,7 @@ const ROTAS = {
           <label>Músicas — marque na ordem em que serão tocadas</label>
           <div style="max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:0 10px">${ms.length ? ms.map(m=>`<label class="lv-check"><input type="checkbox" value="${m.id}" onchange="lvMarcar(this)"> ${esc(m.titulo)}${m.tom?` <span class="lv-tom">${esc(m.tom)}</span>`:''}<span class="ord"></span></label>`).join('') : '<p class="muted small" style="padding:10px 0">Cadastre as músicas abaixo primeiro.</p>'}</div>
           <button class="btn btn-navy btn-block" style="margin-top:14px">Publicar repertório</button></form></div>
-        <section><div class="card">${reps.length ? [...reps].reverse().map(r=>`<div class="list-row"><div style="flex:1"><b>${esc(r.culto||'Culto')}</b> · <span class="small muted">${fmtData(r.data)}</span><div class="small muted">${r.musicas.map(m=>esc(m.titulo)).join(' · ')||'sem músicas'}</div></div><button class="btn btn-danger btn-sm" onclick="lvApagar('repertorios',${r.id})">Apagar</button></div>`).join('') : '<div class="empty">Nenhum repertório ainda.</div>'}</div></section>
+        <section><div class="card">${reps.length ? [...reps].reverse().map(r=>`<div class="list-row"><div style="flex:1"><b>${esc(r.culto||'Culto')}</b> · <span class="small muted">${fmtData(r.data)}</span><div class="small muted">${r.musicas.map(m=>esc(m.titulo)).join(' · ')||'sem músicas'}</div></div><button class="btn btn-danger btn-sm" onclick="lvApagar('repertorios',${r.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nenhum repertório ainda.</div>'}</div></section>
         <section><div class="card" id="m_form"><form onsubmit="lvSalvarMusica(event)"><h3>Música</h3><input type="hidden" id="m_id">
           <label for="m_titulo">Título</label><input id="m_titulo" required>
           <div class="row2"><div><label for="m_artista">Artista / ministério</label><input id="m_artista"></div><div><label for="m_tom">Tom</label><input id="m_tom" placeholder="Ex.: G"></div></div>
@@ -730,7 +730,7 @@ const ROTAS = {
           <label for="m_cifra">Link da cifra ou letra (Cifra Club, Letras…)</label><input id="m_cifra" type="url" placeholder="https://www.cifraclub.com.br/…">
           <label for="m_letra">Letra</label><textarea id="m_letra" style="min-height:180px" placeholder="Cole aqui a letra usada no culto"></textarea>
           <button class="btn btn-navy btn-block" id="m_btn" style="margin-top:14px">Cadastrar música</button></form></div></section>
-        <section><div class="card">${ms.length ? ms.map(m=>`<div class="list-row"><div style="flex:1"><b>${esc(m.titulo)}</b><div class="small muted">${[m.artista,m.tom&&('Tom '+m.tom),m.vezes&&(m.vezes+'× tocada')].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn btn-line btn-sm" onclick="lvEditar(${m.id})">Editar</button><button class="btn btn-danger btn-sm" onclick="lvApagar('musicas',${m.id})">Apagar</button></div>`).join('') : '<div class="empty">Nenhuma música cadastrada.</div>'}</div></section>`;
+        <section><div class="card">${ms.length ? ms.map(m=>`<div class="list-row"><div style="flex:1"><b>${esc(m.titulo)}</b><div class="small muted">${[m.artista,m.tom&&('Tom '+m.tom),m.vezes&&(m.vezes+'× tocada')].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn btn-line btn-sm" onclick="lvEditar(${m.id})">Editar</button><button class="btn btn-danger btn-sm" onclick="lvApagar('musicas',${m.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nenhuma música cadastrada.</div>'}</div></section>`;
     }
     if (aba==='membros'){
       const xs = DEMO ? [{nome:'Membro de exemplo',telefone:'71 90000-0000',criado_em:new Date().toISOString()}] : await db.list('perfis',{order:'nome'});
@@ -771,7 +771,7 @@ function form(t, campos){
   return `<div class="card"><form onsubmit="adicionar(event,'${t}',${esc(JSON.stringify(campos.map(c=>[c[0],c[2]])))})"><h3>Adicionar</h3>${campos.map(inp).join('')}<button class="btn btn-navy btn-block" style="margin-top:14px">Publicar</button></form></div>`;
 }
 function lista(xs, t, fn){
-  return `<section><div class="card">${xs.length ? xs.map(x=>`<div class="list-row"><div style="flex:1">${fn(x)}</div><button class="btn btn-danger btn-sm" onclick="remover('${t}',${x.id})">Apagar</button></div>`).join('') : '<div class="empty">Nada cadastrado.</div>'}</div></section>`;
+  return `<section><div class="card">${xs.length ? xs.map(x=>`<div class="list-row"><div style="flex:1">${fn(x)}</div><button class="btn btn-danger btn-sm" onclick="remover('${t}',${x.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nada cadastrado.</div>'}</div></section>`;
 }
 
 /* ===================== Bíblia (Bíblia Livre, CC BY 3.0 BR) ===================== */
@@ -834,6 +834,14 @@ function iniciarCarrossel(){
 }
 
 /* ===================== Ações ===================== */
+function confirmar2(btn){
+  if (btn && btn.dataset.armado === '1') return true;
+  if (!btn) return true;
+  const orig = btn.textContent;
+  btn.dataset.armado = '1'; btn.textContent = 'Tocar de novo'; btn.style.background = 'var(--danger)'; btn.style.color = '#fff';
+  setTimeout(()=>{ if (document.body.contains(btn)) { btn.dataset.armado=''; btn.textContent=orig; btn.style.background=''; btn.style.color=''; } }, 4000);
+  return false;
+}
 async function acao(fn, ok){
   try { await comTempo(fn()); if (ok) toast(ok); return true; }
   catch(e){ console.error(e); toast(traduzErro(e)); return false; }
@@ -899,7 +907,7 @@ async function adicionar(ev, t, campos){
   if (t==='eventos' && row.descricao===null) row.descricao='';
   if (await acao(()=>db.insert(t,row),'Publicado!')) router();
 }
-async function remover(t,id){ if(!confirm('Apagar este item?')) return; if (await acao(()=>db.remove(t,id),'Apagado.')) router(); }
+async function remover(t,id,btn){ if(!confirmar2(btn)) return; if (await acao(()=>db.remove(t,id),'Apagado.')) router(); }
 async function mudarStatus(id,status){ await acao(()=>db.update('pedidos_oracao',id,{status}),'Status atualizado.'); }
 async function salvarCfg(ev){
   ev.preventDefault();
