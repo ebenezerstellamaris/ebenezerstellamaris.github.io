@@ -425,6 +425,19 @@ nav.bar a.centro.on::after{display:none}
 .mx-legenda{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin:2px 0 10px}
 .mx-legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .mx-salvar{position:sticky;bottom:calc(84px + var(--safe-b));z-index:15;box-shadow:0 8px 24px rgba(4,88,90,.3)}
+.disp-dia{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.disp-dia .dt{flex:none;width:44px;text-align:center;line-height:1.1}
+.disp-dia .dt b{display:block;font-size:21px;color:var(--navy);font-family:Outfit,system-ui,sans-serif}
+.disp-dia .dt span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.disp-dia .nm{flex:1;min-width:0}
+.disp-dia .nm b{display:block;font-size:15px}
+.ampm{position:relative;flex:none;width:58px;height:58px;border-radius:14px;border:2px solid var(--line);background:#f7faf9;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);line-height:1.05;padding:0}
+.ampm b{font-size:17px;font-family:Outfit,system-ui,sans-serif}
+.ampm small{font-size:9.5px;font-weight:700;text-transform:uppercase}
+.ampm i{display:none;position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-style:normal;font-size:11px;font-weight:900;place-items:center;border:2px solid #fff}
+.ampm.on{border-color:var(--ok);background:#e8f7ee;color:#1d7a46}
+.ampm.on i{display:grid}
+.ampm.off{opacity:.35;cursor:default;font-weight:800;font-size:15px}
 .disp-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:11px 14px;margin-bottom:8px;cursor:pointer}
 .disp-it .dt{flex:none;width:52px;text-align:center;line-height:1.1}
 .disp-it .dt b{display:block;font-size:20px;color:var(--navy);font-family:Outfit,system-ui,sans-serif}
@@ -1496,9 +1509,16 @@ const ROTAS = {
     const ocor = cultosDoMes(cultos, V.mes);
     const disp = await esc_.disp([eu.id], ini, fim);
     const tem = o => disp.some(d=>d.data===o.data && hh(d.horario)===o.horario);
-    return topo + `<p class="small muted" style="margin:4px 0 10px">Toque nos cultos em que você <b>pode servir</b>. O líder vê isso na hora de montar a escala.</p>
-      ${ocor.length ? `<div class="row2" style="margin-bottom:10px"><button class="btn btn-line btn-sm" onclick="svTodos(true)">Marcar todos</button><button class="btn btn-line btn-sm" onclick="svTodos(false)">Limpar</button></div>` + ocor.map(o=>{ const x=parseDate(o.data); const on=tem(o);
-        return `<button class="disp-it ${on?'on':''}" data-m="${eu.id}" data-d="${o.data}" data-h="${o.horario}" data-on="${on?'1':'0'}" onclick="svMarcar(this)"><span class="dt"><b>${x.getDate()}</b><span>${DIAS[x.getDay()].slice(0,3)}</span></span><span class="nm"><b>${esc(o.nome)}</b><span class="small muted">${hm(o.horario)}</span></span><span class="ck">${on?'✓ Posso servir':'Não marcado'}</span></button>`; }).join('') : '<div class="card ag-vazio">Não há mais cultos neste mês. Veja o próximo mês.</div>'}`;
+    const porDia = {}; ocor.forEach(o=>{ (porDia[o.data] = porDia[o.data] || []).push(o); });
+    const quadro = (d, lista, rot, nome) => { const hs = lista.map(o=>o.horario);
+      if (!hs.length) return `<span class="ampm off" title="Sem culto de ${nome}">${rot}</span>`;
+      const on = lista.every(tem);
+      return `<button class="ampm ${on?'on':''}" data-m="${eu.id}" data-d="${d}" data-h="${hs.join(',')}" data-on="${on?'1':'0'}" aria-pressed="${on}" aria-label="${nome}: ${on?'posso servir':'não marcado'}" onclick="svMarcar(this)"><b>${rot}</b><small>${nome}</small><i>✓</i></button>`; };
+    return topo + `<p class="small muted" style="margin:4px 0 10px">Marque os dias em que você <b>pode servir</b>: <b>AM</b> = manhã e <b>PM</b> = noite. O líder vê isso na hora de montar a escala.</p>
+      ${ocor.length ? `<div class="row2" style="margin-bottom:10px"><button class="btn btn-line btn-sm" onclick="svTodos(true)">Marcar todos</button><button class="btn btn-line btn-sm" onclick="svTodos(false)">Limpar</button></div>` + Object.keys(porDia).sort().map(d=>{ const x=parseDate(d), lista=porDia[d];
+        const manha = lista.filter(o=>o.horario < '13:00'), noite = lista.filter(o=>o.horario >= '13:00');
+        return `<div class="disp-dia"><span class="dt"><b>${x.getDate()}</b><span>${DIAS[x.getDay()].slice(0,3)}</span></span><span class="nm"><b>${DIAS[x.getDay()]}</b><span class="small muted">${x.getDate()} de ${MESN[x.getMonth()].toLowerCase()}</span></span>${quadro(d, manha, 'AM', 'Manhã')}${quadro(d, noite, 'PM', 'Noite')}</div>`; }).join('')
+      : '<div class="card ag-vazio">Nenhum culto cadastrado neste mês.</div>'}`;
   },
 
   async ministerios(r){
@@ -2708,15 +2728,16 @@ function mdAbrir(id){
 function svMesNav(d){ svSet({mes: somaMes(window._sv.mes, d)}); }
 function svSet(o){ window._sv = {...(window._sv||{}), ...o}; const y=scrollY; router().then(()=>{ if(o.manter) scrollTo(0,y); }); }
 async function svMarcar(btn){
-  const on = btn.dataset.on !== '1';
-  btn.dataset.on = on?'1':'0'; btn.classList.toggle('on', on); btn.querySelector('.ck').textContent = on ? '✓ Posso servir' : 'Não marcado';
-  try { await esc_.marcar(+btn.dataset.m, btn.dataset.d, btn.dataset.h, on); }
-  catch(e){ btn.dataset.on = on?'0':'1'; btn.classList.toggle('on', !on); btn.querySelector('.ck').textContent = !on ? '✓ Posso servir' : 'Não marcado'; toast(traduzErro(e)); }
+  const on = btn.dataset.on !== '1', hs = btn.dataset.h.split(',');
+  const pinta = v => { btn.dataset.on = v?'1':'0'; btn.classList.toggle('on', v); btn.setAttribute('aria-pressed', v); };
+  pinta(on);
+  try { for (const h of hs) await esc_.marcar(+btn.dataset.m, btn.dataset.d, h, on); }
+  catch(e){ pinta(!on); toast(traduzErro(e)); }
 }
 async function svTodos(on){
-  const bs = [...document.querySelectorAll('.disp-it')].filter(b=>(b.dataset.on==='1')!==on);
+  const bs = [...document.querySelectorAll('button.ampm')].filter(b=>(b.dataset.on==='1')!==on);
   for (const b of bs) await svMarcar(b);
-  toast(on ? 'Todos os cultos marcados.' : 'Marcações limpas.');
+  toast(on ? 'Todos os dias marcados.' : 'Marcações limpas.');
 }
 async function svResponder(id, sim){ if (await acao(()=>esc_.responder(id, sim), sim ? 'Presença confirmada 🙏' : 'Resposta registrada.')) svSet({manter:true}); }
 
