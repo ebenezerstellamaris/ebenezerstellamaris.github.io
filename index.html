@@ -65,6 +65,10 @@ html[data-tema="escuro"] .wheel .wc::after{background:linear-gradient(180deg,#18
 html[data-tema="escuro"] .bar{background:rgba(16,24,22,.96);border-color:#24312d}
 .conta-top{position:relative}
 .adm-selo{position:absolute;bottom:12px;right:12px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:999px;background:var(--adm);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.3px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.bloq-home{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);margin-top:14px;border-color:var(--gold)}
+.bloq-home>span{font-size:24px}
+.bloq-home b{display:block;color:var(--navy)}
+.bloq-home small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 .tema-op{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-top:12px}
 .tema-op span{flex:1;font-weight:600}
 .tema-op button{width:30px;height:30px;border-radius:50%;padding:0;cursor:pointer;border:2px solid var(--line);outline:none}
@@ -1309,11 +1313,13 @@ async function carregarSessao(){
 }
 // área de membros: feed, membros, mensagens, aniversariantes e EBD
 function ehMembro(){ return !!S.user && (S.admin || S.lider?.length || S.acesso === 'membro'); }
-const SO_MEMBROS = ['feed','membros','mensagens','grupo','aniversarios','ebd','publicar'];
+// Quem ainda não é membro aprovado só vê estas telas; o resto pede cadastro + aprovação
+const PUBLICAS = ['inicio','menu','mais','perfil','agenda','louvor','biblia','chegar','sobre','historia','eventos'];
+const liberada = base => PUBLICAS.includes(base) || ehMembro() || (base==='servir' && S.equipes?.length);
 function telaBloqueada(){
-  if (!S.user) return `<div class="card bloq"><div class="bloq-ic">🔒</div><b>Área dos membros</b><p>Entre na sua conta para ver o feed, os irmãos, as mensagens e a EBD.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
-  if (S.acesso === 'visitante') return `<div class="card bloq"><div class="bloq-ic">🙏</div><b>Que bom ter você conosco!</b><p>Esta área é exclusiva para os membros da Igreja Ebenézer. Você continua tendo acesso aos avisos, eventos, horários dos cultos, Bíblia e pedidos de oração.</p><p class="small muted">Se você é membro, fale com a secretaria ou com o pastor para liberar seu acesso.</p><a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
-  return `<div class="card bloq"><div class="bloq-ic">⏳</div><b>Cadastro recebido!</b><p>Seu acesso à área de membros está <b>aguardando liberação</b> da administração da igreja. Assim que for liberado, você recebe um aviso.</p><p class="small muted">Enquanto isso, você já pode ver avisos, eventos, horários dos cultos, Bíblia e enviar pedidos de oração.</p>${cartaoPush('bloq')}<a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
+  if (!S.user) return `<div class="card bloq"><div class="bloq-ic">🔒</div><b>Área dos membros</b><p>Esta parte do app é exclusiva para os membros da Igreja Ebenézer. Crie sua conta (ou entre) e aguarde a aprovação da administração para ver todo o app.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a><a class="btn btn-line btn-block" style="margin-top:8px" href="#inicio">Voltar ao início</a></div>`;
+  if (S.acesso === 'visitante') return `<div class="card bloq"><div class="bloq-ic">🙏</div><b>Que bom ter você conosco!</b><p>Esta área é exclusiva para os membros da Igreja Ebenézer. Você continua vendo a agenda, o louvor, a Bíblia, a galeria de eventos, como chegar, quem somos e a nossa história.</p><p class="small muted">Se você é membro, fale com a secretaria ou com o pastor para liberar seu acesso.</p><a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
+  return `<div class="card bloq"><div class="bloq-ic">⏳</div><b>Cadastro recebido!</b><p>Seu acesso à área de membros está <b>aguardando liberação</b> da administração da igreja. Assim que for liberado, você recebe um aviso.</p><p class="small muted">Enquanto isso, você continua vendo a agenda, o louvor, a Bíblia, a galeria de eventos, como chegar, quem somos e a nossa história.</p>${cartaoPush('bloq')}<a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
 }
 async function carregarCfg(){ const r = await db.list('configuracoes'); S.cfg = r[0] || {};
   if (!S.cfg.pix_chave && CFG.PIX?.chave) Object.assign(S.cfg, {pix_chave: CFG.PIX.chave, pix_nome: CFG.PIX.nome, pix_cidade: CFG.PIX.cidade}); }
@@ -1425,7 +1431,7 @@ async function router(){
   renderNav(r);
   const view = $('#view');
   const base = r.split('/')[0];
-  const fn = SO_MEMBROS.includes(base) && !ehMembro() ? async()=>telaBloqueada() : (ROTAS[base] || ROTAS.inicio);
+  const fn = ROTAS[base] && !liberada(base) ? async()=>telaBloqueada() : (ROTAS[base] || ROTAS.inicio);
   try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user) setTimeout(()=>{ if (!exigirNascimento() && !window._anivChecado && ehMembro()){ window._anivChecado = true; avisoAniversario(); } }, 1200); }
   catch(e){ console.error(e); view.innerHTML = `<div class="card empty">Não foi possível carregar agora. Verifique sua internet e tente de novo.</div>`; }
 }
@@ -1459,10 +1465,10 @@ const ROTAS = {
         ${t('#agenda', F.agenda, 'Agenda')}
         ${t('#louvor', F.louvor, 'Louvor')}
         ${t('#biblia', F.biblia, 'Bíblia')}
-        ${t('#oracao', F.oracao, 'Pedidos de<br>Oração')}
-        ${t('#contribuir', F.pix, 'Dízimos e<br>Ofertas')}
-        ${t('#avisos', F.avisos, 'Avisos')}
-        ${t('#ministerios', F.ministerios, 'Ministérios')}
+        ${ehMembro() ? t('#oracao', F.oracao, 'Pedidos de<br>Oração') : ''}
+        ${ehMembro() ? t('#contribuir', F.pix, 'Dízimos e<br>Ofertas') : ''}
+        ${ehMembro() ? t('#avisos', F.avisos, 'Avisos') : `<a class="tile" href="#" onclick="event.preventDefault();document.querySelector('.gal')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="ic">${F.eventos}</span>Galeria de<br>Eventos</a>`}
+        ${ehMembro() ? t('#ministerios', F.ministerios, 'Ministérios') : ''}
         ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
         ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
         ${t('#chegar', F.chegar, 'Como<br>Chegar')}
@@ -1473,7 +1479,8 @@ const ROTAS = {
         <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
         ${ehMembro() ? t('#ebd', F.ebd, 'EBD') : ''}
       </div>
-      ${av.length ? `<div class="carousel">
+      ${!ehMembro() ? `<a class="card bloq-home" href="${S.user?'#mais':'#perfil'}"><span>🔒</span><div><b>${!S.user ? 'É membro da Ebenézer? Crie sua conta' : S.acesso==='visitante' ? 'Área exclusiva para membros' : 'Cadastro aguardando aprovação'}</b><small>${!S.user ? 'Depois da aprovação da administração você vê o feed, os irmãos, avisos, mensagens, EBD e muito mais.' : S.acesso==='visitante' ? 'Se você é membro, fale com a secretaria para liberar seu acesso.' : 'Assim que um administrador aprovar, o app inteiro fica liberado para você.'}</small></div></a>` : ''}
+      ${av.length && ehMembro() ? `<div class="carousel">
         <div class="slides" id="slides">
           ${av.map(a=>`<a class="slide aviso" href="#avisos"><span class="k">${a.fixado?'DESTAQUE':'AVISO'}</span><h3>${esc(a.titulo)}</h3>${avisoQuando(a)?`<p style="font-weight:700;margin:2px 0 4px">${avisoQuando(a)}</p>`:''}${a.texto?`<p>${esc(a.texto)}</p>`:''}<span class="mais">Ver avisos ›</span></a>`).join('')}
         </div>
@@ -1997,15 +2004,15 @@ const ROTAS = {
       ${ehMembro() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>
       <a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
       <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>` : ''}
-      <a href="#servir"><span class="ic">${F.escalas}</span>Minhas escalas e disponibilidade<span class="chev">›</span></a>
-      <a href="#oracao"><span class="ic">${F.oracao}</span>Pedidos de oração<span class="chev">›</span></a>
-      <a href="#contribuir"><span class="ic">${F.pix}</span>Dízimos e ofertas<span class="chev">›</span></a>
+      ${liberada('servir') ? `<a href="#servir"><span class="ic">${F.escalas}</span>Minhas escalas e disponibilidade<span class="chev">›</span></a>` : ''}
+      ${ehMembro() ? `<a href="#oracao"><span class="ic">${F.oracao}</span>Pedidos de oração<span class="chev">›</span></a>
+      <a href="#contribuir"><span class="ic">${F.pix}</span>Dízimos e ofertas<span class="chev">›</span></a>` : ''}
       <a href="#biblia"><span class="ic">${F.biblia}</span>Bíblia<span class="chev">›</span></a>
       <a href="#louvor"><span class="ic">${F.louvor}</span>Louvor<span class="chev">›</span></a>
       <a href="#eventos"><span class="ic">${F.eventos}</span>Eventos<span class="chev">›</span></a>
-      <a href="#ministerios"><span class="ic">${F.ministerios}</span>Ministérios<span class="chev">›</span></a>
+      ${ehMembro() ? `<a href="#ministerios"><span class="ic">${F.ministerios}</span>Ministérios<span class="chev">›</span></a>` : ''}
       <a href="#chegar"><span class="ic">${F.chegar}</span>Como chegar<span class="chev">›</span></a>
-      <a href="#celulas"><span class="ic">${I.people}</span>Células<span class="chev">›</span></a>
+      ${ehMembro() ? `<a href="#celulas"><span class="ic">${I.people}</span>Células<span class="chev">›</span></a>` : ''}
       <a href="#sobre"><span class="ic">${I.info}</span>Quem somos e contato<span class="chev">›</span></a>
       ${S.admin||S.lider?.length?`<a href="#admin"><span class="ic">${I.shield}</span>${S.admin?'Administração':'Administração do ministério'}<span class="chev">›</span></a>`:''}
       <a href="#" onclick="event.preventDefault();instalar()"><span class="ic">${I.dl}</span>Instalar o app no celular<span class="chev">›</span></a>
