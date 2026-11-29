@@ -620,13 +620,12 @@ const ROTAS = {
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
         ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
       </div>
-      <div class="carousel">
+      ${av.length ? `<div class="carousel">
         <div class="slides" id="slides">
           ${av.map(a=>`<a class="slide aviso" href="#avisos"><span class="k">${a.fixado?'DESTAQUE':'AVISO'}</span><h3>${esc(a.titulo)}</h3>${a.texto?`<p>${esc(a.texto)}</p>`:''}<span class="mais">Ver avisos ›</span></a>`).join('')}
-          <div class="slide cover" style="background-image:url('${esc(capa)}')"><div class="txt"><p>Até aqui nos ajudou o Senhor.</p><small>1 SAMUEL 7:12</small></div></div>
         </div>
-        ${av.length ? `<div class="dots" id="dots">${[...av,0].map((_,i)=>`<button aria-label="Slide ${i+1}" class="${i===0?'on':''}" onclick="irSlide(${i})"></button>`).join('')}</div>` : ''}
-      </div>
+        ${av.length>1 ? `<div class="dots" id="dots">${av.map((_,i)=>`<button aria-label="Slide ${i+1}" class="${i===0?'on':''}" onclick="irSlide(${i})"></button>`).join('')}</div>` : ''}
+      </div>` : ''}
       ${galeriaHTML(galeria)}
       <p class="tagline">Ebenézer — pedra de ajuda</p>
       <section class="install" id="installBox"><div class="card" style="display:flex;gap:12px;align-items:center"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center">${I.dl}</span><div style="flex:1"><b>Instale o app</b><div class="small muted">Acesso rápido pela tela inicial</div></div><button class="btn btn-navy btn-sm" onclick="instalar()">Instalar</button></div></section>`;
