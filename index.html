@@ -184,7 +184,7 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .bb-top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:8px 0 10px}
 .bb-top h2{margin:0;flex:1;font-size:20px}
 .bb-top button,.bb-top a{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:38px;height:38px;display:grid;place-items:center;font-weight:700;color:var(--navy);text-decoration:none;cursor:pointer;padding:0 8px}
-.bb-text{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 22px;font-family:Georgia,'Times New Roman',serif;color:#20302b}
+.bb-text{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 22px;font-family:Georgia,'Times New Roman',serif;color:var(--ink)}
 .bb-text .v{display:inline;cursor:pointer;border-radius:4px;transition:background .15s}
 .bb-text .v.sel{background:#fbe9b7;box-shadow:0 0 0 2px #fbe9b7}
 .bb-text sup{font-family:Inter,system-ui,sans-serif;font-size:.62em;font-weight:700;color:var(--navy-2);margin:0 3px 0 6px;vertical-align:.45em}
@@ -192,6 +192,21 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .bb-nav a{flex:1}
 .bb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:30;display:none;gap:8px;background:var(--navy);padding:8px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .bb-bar.show{display:flex}
+.bb-bar{flex-direction:column;align-items:stretch;width:max-content;max-width:calc(100vw - 24px)}
+.bb-bar .bb-acts{display:flex;gap:8px;justify-content:center}
+.bb-cores{display:flex;gap:10px;justify-content:center;align-items:center;padding:4px 4px 2px}
+.bb-bar .bb-cores button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.85);flex:none}
+.bb-cores .tira[hidden]{display:none!important}
+.bb-bar .bb-cores button.tira{background:transparent;color:#fff;font-size:15px;display:grid;place-items:center}
+.bb-text .v.g-am{background:#fff176}.bb-text .v.g-vd{background:#a5ec9d}.bb-text .v.g-az{background:#b5d3ff}.bb-text .v.g-rs{background:#ffbfdc}.bb-text .v.g-lj{background:#ffcb8c}.bb-text .v.g-rx{background:#d5c6ff}
+.bb-text .v[class*="g-"]{color:#1d2621;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.bb-text .v[class*="g-"] sup{color:#1d2621;opacity:.7}
+.bb-text .v.sel[class*="g-"]{box-shadow:0 0 0 2px var(--navy)}
+html[data-tema="escuro"] .bb-text .v.sel:not([class*="g-"]){background:#3a3420;box-shadow:0 0 0 2px #3a3420}
+.grf-l a{display:block;padding:12px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.grf-l a:last-child{border-bottom:0}
+.grf-l b{display:block;font-size:13px;color:var(--navy);margin-bottom:3px}
+.grf-l span{display:table;margin-top:4px;padding:2px 5px;border-radius:4px;color:#1d2621;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.6}
 .bb-bar button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:11px;padding:10px 14px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
 .bb-vdd{background:linear-gradient(140deg,var(--navy-2),var(--navy));color:#fff;border:0}
 .bb-vdd .k{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.16em}
@@ -1889,22 +1904,33 @@ const ROTAS = {
         <p class="muted small" style="margin-bottom:10px">Escolha o capítulo</p>
         <div class="bb-caps">${Array.from({length:L[2]},(_,i)=>`<a class="${lidos[L[0]+':'+(i+1)]?'lido':''}" href="#biblia/ler/${L[0]}/${i+1}">${i+1}</a>`).join('')}</div>`;
     }
+    if (modo === 'grifos'){
+      await grifosBaixarTodos();
+      const g = lsGet('bb:grifos',{}); const ks = Object.keys(g).map(k=>{ const [id,c,v]=k.split(':'); return {id, c:+c, v:+v, cor:g[k]}; }).filter(x=>livro(x.id))
+        .sort((a,b)=>LIVROS.findIndex(l=>l[0]===a.id)-LIVROS.findIndex(l=>l[0]===b.id) || a.c-b.c || a.v-b.v);
+      const caps = [...new Set(ks.map(x=>x.id+':'+x.c))];
+      const blocos = await Promise.all(caps.map(async k=>{ const [id,c]=k.split(':'); const vs = await capitulo(id, +c).catch(()=>[]); const xs = ks.filter(x=>x.id===id && x.c===+c);
+        return `<a href="#biblia/ler/${id}/${c}/${xs[0].v}"><b>${esc(livro(id)[1])} ${c}:${xs.map(x=>x.v).join(', ')}</b>${xs.map(x=>`<span style="background:${(GRIFO_CORES[x.cor]||GRIFO_CORES.am)[0]}"><sup>${x.v}</sup> ${esc((vs.find(y=>y[0]===x.v)||[0,''])[1])}</span>`).join(' ')}</a>`; }));
+      return `<div class="bb-top"><a href="#biblia">‹</a><h2>Meus grifos</h2></div>
+        ${blocos.length ? `<div class="card grf-l">${blocos.join('')}</div>` : '<div class="card ag-vazio">Você ainda não grifou nenhum versículo.<br><span class="small muted">Abra um capítulo e toque no versículo.</span></div>'}`;
+    }
     if (modo === 'ler'){
       const L = livro(parts[2]); const cap = +parts[3]; if (!L || !cap) { go('biblia'); return ''; }
       const alvo = +parts[4] || 0;
       if (alvo) setTimeout(()=>{ const v = document.querySelector(`#bbText .v[data-v="${alvo}"]`); if (v){ v.classList.add('alvo'); v.scrollIntoView({behavior:'smooth', block:'center'}); } }, 250);
       const vs = await capitulo(L[0], cap);
       bbAtual = [L[0], cap, vs];
+      const grf = await grifosCap(L[0], cap);
       lsSet('bb:ultimo', [L[0], cap]);
       const lidos = lsGet('bb:lidos',{}); lidos[L[0]+':'+cap]=1; lsSet('bb:lidos', lidos);
       const idx = LIVROS.indexOf(L);
       const ant = cap>1 ? [L[0],cap-1] : idx>0 ? [LIVROS[idx-1][0], LIVROS[idx-1][2]] : null;
       const prox = cap<L[2] ? [L[0],cap+1] : idx<LIVROS.length-1 ? [LIVROS[idx+1][0],1] : null;
       return `<div class="bb-top"><a href="#biblia/livro/${L[0]}">‹</a><h2>${esc(L[1])} ${cap}</h2><button onclick="bbFonte(-2)" aria-label="Diminuir letra">A−</button><button onclick="bbFonte(2)" aria-label="Aumentar letra">A+</button></div>
-        <div class="bb-text" id="bbText" style="font-size:${lsGet('bb:fonte',18)}px;line-height:1.75">${vs.map(([n,t])=>`<span class="v" data-v="${n}" onclick="bbToggle(this)"><sup>${n}</sup>${esc(t)}</span> `).join('')}</div>
+        <div class="bb-text" id="bbText" style="font-size:${lsGet('bb:fonte',18)}px;line-height:1.75">${vs.map(([n,t])=>`<span class="v${grf[n]?' g-'+grf[n]:''}" data-v="${n}" onclick="bbToggle(this)"><sup>${n}</sup>${esc(t)}</span> `).join('')}</div>
         <div class="bb-nav">${ant?`<a class="btn btn-line" href="#biblia/ler/${ant[0]}/${ant[1]}">‹ Anterior</a>`:'<span style="flex:1"></span>'}${prox?`<a class="btn btn-navy" href="#biblia/ler/${prox[0]}/${prox[1]}">Próximo ›</a>`:'<span style="flex:1"></span>'}</div>
-        <p class="bb-fonte">Toque no versículo para copiar ou compartilhar.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
-        <div class="bb-bar" id="bbBar"><button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div>`;
+        <p class="bb-fonte">Toque no versículo para grifar, copiar ou compartilhar.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
+        <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts"><button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
     }
     const test = modo === 'nt' ? 'nt' : 'at';
     const lista = test==='nt' ? LIVROS.slice(39) : LIVROS.slice(0,39);
@@ -1913,6 +1939,7 @@ const ROTAS = {
     return `<h2>Bíblia Sagrada</h2>
       ${vdd ? `<a class="card bb-vdd" style="display:block;text-decoration:none" href="#biblia/ler/${vdd.id}/${vdd.cap}"><span class="k">VERSÍCULO DO DIA</span><p>“${esc(vdd.texto)}”</p><small>${esc(vdd.ref)}</small></a>` : ''}
       ${ult && livro(ult[0]) ? `<a class="card" href="#biblia/ler/${ult[0]}/${ult[1]}" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${F.biblia.replace('<svg','<svg width="22" height="22"')}</span><div style="flex:1"><b style="color:var(--navy)">Continuar lendo</b><div class="small muted">${esc(livro(ult[0])[1])} ${ult[1]}</div></div><span class="chev">›</span></a>` : ''}
+      ${Object.keys(lsGet('bb:grifos',{})).length ? `<a class="card" href="#biblia/grifos" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span style="width:40px;height:40px;border-radius:12px;background:#fff176;display:grid;place-items:center;font-size:20px">🖍️</span><div style="flex:1"><b style="color:var(--navy)">Meus grifos</b><div class="small muted">${Object.keys(lsGet('bb:grifos',{})).length} versículos grifados</div></div><span class="chev">›</span></a>` : ''}
       <div class="mb-busca" style="margin-top:14px">${LUPA}<input id="bbQ" type="search" placeholder="Buscar livro ou passagem (ex.: João 3:16, Sl 23)" oninput="bbBuscar(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();bbIrPrimeiro()}" aria-label="Buscar na Bíblia" autocomplete="off"></div>
       <div id="bbRes"></div>
       <section style="margin-top:16px" id="bbListas"><div class="bb-seg"><button class="${test==='at'?'on':''}" onclick="go('biblia/at')">Antigo Testamento</button><button class="${test==='nt'?'on':''}" onclick="go('biblia/nt')">Novo Testamento</button></div>
@@ -2316,12 +2343,46 @@ function bbToggle(el){
   const n = +el.dataset.v; el.classList.toggle('sel');
   bbSel.has(n) ? bbSel.delete(n) : bbSel.add(n);
   $('#bbBar').classList.toggle('show', bbSel.size>0);
+  const t = $('#bbTira'); if (t) t.hidden = ![...bbSel].some(v=>document.querySelector(`#bbText .v[data-v="${v}"][class*="g-"]`));
 }
 function bbTextoSel(){
   const [id,cap,vs] = bbAtual; const ns = [...bbSel].sort((a,b)=>a-b);
   const txt = ns.map(n=>(ns.length>1?n+' ':'')+vs.find(x=>x[0]===n)[1]).join(' ');
   const faixa = ns.length===1 ? ns[0] : (ns[ns.length-1]-ns[0]===ns.length-1 ? ns[0]+'-'+ns[ns.length-1] : ns.join(','));
   return `"${txt}"\n— ${livro(id)[1]} ${cap}:${faixa} (Bíblia Livre)`;
+}
+/* ---- Grifos (cores nos versículos) ---- */
+const GRIFO_CORES = {am:['#fff176','amarelo'], vd:['#a5ec9d','verde'], az:['#b5d3ff','azul'], rs:['#ffbfdc','rosa'], lj:['#ffcb8c','laranja'], rx:['#d5c6ff','lilás']};
+const grifoSync = () => !DEMO && S.user && !window._semGrifos;
+async function grifosCap(id, cap){
+  const g = lsGet('bb:grifos',{}), pre = id+':'+cap+':';
+  if (grifoSync()){
+    try {
+      const {data, error} = await sb.from('biblia_grifos').select('verso,cor').eq('livro', id).eq('cap', cap);
+      if (error){ if (/biblia_grifos/.test(error.message||'')) window._semGrifos = true; }
+      else { Object.keys(g).filter(k=>k.startsWith(pre)).forEach(k=>delete g[k]); data.forEach(x=>{ g[pre+x.verso] = x.cor; }); lsSet('bb:grifos', g); }
+    } catch(e){}
+  }
+  const out = {}; Object.keys(g).filter(k=>k.startsWith(pre)).forEach(k=>{ out[+k.slice(pre.length)] = g[k]; }); return out;
+}
+async function grifosBaixarTodos(){
+  if (!grifoSync()) return;
+  try { const {data, error} = await sb.from('biblia_grifos').select('livro,cap,verso,cor').limit(5000); if (error) return;
+    const g = {}; data.forEach(x=>{ g[x.livro+':'+x.cap+':'+x.verso] = x.cor; }); lsSet('bb:grifos', g); } catch(e){}
+}
+async function bbGrifar(cor){
+  if (!bbAtual || !bbSel.size) return;
+  const [id, cap] = bbAtual, ns = [...bbSel], g = lsGet('bb:grifos',{});
+  ns.forEach(n=>{ const k = id+':'+cap+':'+n; if (cor) g[k] = cor; else delete g[k];
+    const el = document.querySelector(`#bbText .v[data-v="${n}"]`); if (el){ el.className = el.className.replace(/\bg-\w+/g,'').trim(); if (cor) el.classList.add('g-'+cor); } });
+  lsSet('bb:grifos', g); bbLimpar();
+  if (grifoSync()){
+    try {
+      if (cor){ const {error} = await sb.from('biblia_grifos').upsert(ns.map(n=>({user_id:S.user.id, livro:id, cap, verso:n, cor})), {onConflict:'user_id,livro,cap,verso'}); if (error && /biblia_grifos/.test(error.message||'')) window._semGrifos = true; }
+      else await sb.from('biblia_grifos').delete().eq('livro', id).eq('cap', cap).in('verso', ns);
+    } catch(e){}
+  }
+  try { navigator.vibrate?.(15); } catch(e){}
 }
 function bbLimpar(){ bbSel.clear(); document.querySelectorAll('.bb-text .v.sel').forEach(e=>e.classList.remove('sel')); $('#bbBar')?.classList.remove('show'); }
 function bbCopiar(){ copiar(bbTextoSel(),'Versículo copiado!'); bbLimpar(); }
