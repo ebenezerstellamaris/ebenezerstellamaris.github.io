@@ -490,6 +490,12 @@ nav.bar a.centro.on::after{display:none}
 .pub-thumbs .rm{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:15px;cursor:pointer}
 .pub-thumbs .mv{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:space-between;padding:0 4px}
 .pub-thumbs .mv button{width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:var(--navy);font-size:17px;line-height:1;cursor:pointer}
+.enc-l{max-height:38vh;overflow-y:auto}
+.enc-i{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;margin:0;font-weight:500}
+.enc-i input{position:absolute;opacity:0;pointer-events:none}
+.enc-i span{flex:1}
+.enc-i i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.enc-i:has(input:checked) i{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 3px #fff}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -884,7 +890,7 @@ function atualizarTopo(){
 
 /* ===================== Navegação ===================== */
 const GRADE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>';
-const FEED_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.2v2.1M7.6 2.6l1.1 1.7M16.4 2.6l-1.1 1.7M5 6l1.6.9M19 6l-1.6.9"/><path d="M12 6.6c-.9 0-1.5.7-1.7 1.6l-1.5 6.1-3 2.9 2.1 3.6 4.1-3.4z"/><path d="M12 6.6c.9 0 1.5.7 1.7 1.6l1.5 6.1 3 2.9-2.1 3.6-4.1-3.4z"/><path d="M8 22.2l-1.5-2.4M16 22.2l1.5-2.4"/></svg>';
+const FEED_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.5-5A8.5 8.5 0 1 1 21 12z"/><path d="M12 15.2s-3.2-1.9-3.2-4.1a1.8 1.8 0 0 1 3.2-1.1 1.8 1.8 0 0 1 3.2 1.1c0 2.2-3.2 4.1-3.2 4.1z" fill="currentColor" stroke="none"/></svg>';
 const NAV = [['feed','Feed',FEED_IC],['agenda','Agenda',I.cal],['inicio','Início',GRADE,1],['membros','Membros',I.people],['mais','Mais',I.more]];
 function go(r){ if (location.hash.slice(1) === r) router(); else location.hash = r; }
 document.addEventListener('click', e=>{ const a=e.target.closest && e.target.closest('nav.bar a[href="#feed"]'); if (a && location.hash==='#feed'){ e.preventDefault(); router(); } });
@@ -1805,7 +1811,7 @@ function postHTML(p){
       <button class="${p.curti?'on':''}" id="cur${p.id}" aria-label="Amém (curtir)" aria-pressed="${p.curti?'true':'false'}" onclick="curtirPost(${p.id})">${p.curti?CORACAO_C:CORACAO}<span>${p.curtidas||''}</span></button>
       <button aria-label="Comentários" onclick="abrirComentarios(${p.id})">${BALAO}<span id="ncm${p.id}">${p.comentarios||''}</span></button>
       <span class="sp"></span>
-      <button aria-label="Compartilhar" onclick="compartilharPost(${p.id})">${ENVIAR}</button>
+      <button aria-label="Encaminhar" onclick="compartilharPost(${p.id})">${ENVIAR}</button>
     </div>
   </article>`;
 }
@@ -1878,7 +1884,34 @@ function compartilharApp(){
   if (navigator.share) navigator.share({title:'App da Igreja Batista Ebenézer', text:'Baixe o app da Igreja Batista Ebenézer — Stella Maris:', url:link}).catch(()=>{});
   else copiar(link, 'Link do app copiado!');
 }
-function compartilharPost(id){
+async function compartilharPost(id){
+  const p = window._posts[id]; if (!p) return;
+  if (!fd.uid()) return compartilharFora(id);
+  abrirSheet('Encaminhar', `<div class="sheet-l" style="padding-bottom:16px">
+    <div class="mb-busca" style="margin:4px 0 8px">${LUPA}<input id="enQ" type="search" placeholder="Buscar irmão" oninput="encFiltrar()" autocomplete="off"></div>
+    <div id="enL" class="enc-l"><div class="spin"></div></div>
+    <textarea id="enT" rows="2" maxlength="500" placeholder="Escreva algo (opcional)" style="margin-top:8px;min-height:56px"></textarea>
+    <button class="btn btn-navy btn-block" id="enBtn" style="margin-top:10px" disabled onclick="encEnviar(${id})">Enviar</button>
+    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="compartilharFora(${id})">${ENVIAR.replace('<svg','<svg width="17" height="17"')} Compartilhar fora do app (WhatsApp…)</button></div>`);
+  const [cs, dir] = await Promise.all([ms.conversas().catch(()=>[]), fd.diretorio().catch(()=>[])]);
+  const vistos = new Set(), lista = [];
+  cs.forEach(c=>{ if(!vistos.has(c.outro)){ vistos.add(c.outro); lista.push({id:c.outro, nome:c.nome, foto:c.foto_url}); } });
+  dir.forEach(m=>{ if(m.id!==fd.uid() && !vistos.has(m.id)){ vistos.add(m.id); lista.push({id:m.id, nome:m.nome, foto:m.foto_url}); } });
+  const L = $('#enL'); if (!L) return;
+  L.innerHTML = lista.length ? lista.map(x=>`<label class="enc-i" data-q="${esc(String(x.nome||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase())}"><input type="checkbox" value="${esc(x.id)}" onchange="$('#enBtn').disabled=!document.querySelector('#enL input:checked')">${avatarDe(x.nome, x.foto, 'sm')}<span>${esc(x.nome)}</span><i></i></label>`).join('')
+    : '<p class="small muted" style="padding:10px 0">Ainda não há irmãos para encaminhar. Converse com alguém em Membros, ou compartilhe fora do app.</p>';
+}
+function encFiltrar(){ const q = ($('#enQ').value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); document.querySelectorAll('.enc-i').forEach(l=>l.hidden = q && !l.dataset.q.includes(q)); }
+async function encEnviar(id){
+  const p = window._posts[id]; const alvo = [...document.querySelectorAll('#enL input:checked')].map(i=>i.value); if (!alvo.length) return;
+  const autor = p.oficial ? 'Igreja Batista Ebenézer' : (p.autor_nome||'um irmão');
+  const extra = ($('#enT').value||'').trim();
+  const txt = `${extra ? extra+'\n\n' : ''}📌 Publicação de ${autor} no feed:\n“${String(p.texto||'(foto/vídeo)').slice(0,280)}${(p.texto||'').length>280?'…':''}”${p.midia_url?'\n'+p.midia_url:''}\n\nVeja no app: ${location.origin+location.pathname}#feed`;
+  const b = $('#enBtn'); b.disabled = true; b.textContent = 'Enviando…';
+  if (await acao(async()=>{ for (const u of alvo) await ms.enviar(u, txt); }, alvo.length>1 ? `Encaminhado para ${alvo.length} irmãos!` : 'Encaminhado!')) fecharSheet();
+  else { b.disabled = false; b.textContent = 'Enviar'; }
+}
+function compartilharFora(id){
   const link = location.origin + location.pathname;
   const p = window._posts[id]; const txt = (p?.texto||'').slice(0,120);
   if (navigator.share) navigator.share({title:'Igreja Batista Ebenézer', text: txt ? txt+'\n\nVeja no app da Ebenézer:' : 'Veja no app da Ebenézer:', url: link}).catch(()=>{});
