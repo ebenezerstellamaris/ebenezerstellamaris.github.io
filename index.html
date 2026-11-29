@@ -443,6 +443,9 @@ nav.bar a.centro.on::after{display:none}
 .ampm i{display:none;position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-style:normal;font-size:11px;font-weight:900;place-items:center;border:2px solid #fff}
 .ampm.on{border-color:var(--ok);background:#e8f7ee;color:#1d7a46}
 .ampm.on i{display:grid}
+.ampm.ens{width:124px;border-color:#e5cf9e;background:#fffaf0}
+.ampm.ens.on{border-color:var(--ok);background:#e8f7ee}
+.ampm.ens b{font-size:20px}
 .ampm.off{opacity:.35;cursor:default;font-weight:800;font-size:15px}
 .disp-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:11px 14px;margin-bottom:8px;cursor:pointer}
 .disp-it .dt{flex:none;width:52px;text-align:center;line-height:1.1}
@@ -1626,11 +1629,11 @@ const ROTAS = {
       const pid = Object.fromEntries(min.membros.map(p=>[p.id,p]));
       const dias = [...new Set(escalas.map(e=>e.data+'|'+turno(e.horario)))];
       return topo + (dias.length ? dias.map(k=>{ const [d,t]=k.split('|'); const xs=escalas.filter(e=>e.data===d && turno(e.horario)===t);
-        return `<div class="esc-dia"><p class="day-head" style="margin:0 0 6px">${fmtData(d)} · ${t==='manhã'?'☀️ Manhã':'🌙 Noite'}</p><div class="card">${xs.map(e=>{ const p=pid[e.membro_id]||{nome:'—'}; const minha = e.membro_id===eu.id;
+        return `<div class="esc-dia"><p class="day-head" style="margin:0 0 6px">${fmtData(d)} · ${({ensaio:'🎸 Ensaio','manhã':'☀️ Manhã',noite:'🌙 Noite'})[t]}</p><div class="card">${xs.map(e=>{ const p=pid[e.membro_id]||{nome:'—'}; const minha = e.membro_id===eu.id;
           return `<div class="sv-esc ${minha?'eu':''}">${avatar(p,true)}<div style="flex:1;min-width:0"><b>${esc(p.nome)}${minha?' (você)':''}</b><div class="small muted">${esc(e.funcao||p.funcao||'')}</div></div><span class="st ${e.status}">${STATUS[e.status]}</span></div>
             ${minha && e.data>=hoje() ? `<div class="row2" style="margin:6px 0 4px"><button class="btn btn-navy btn-sm" onclick="svResponder(${e.id},true)">✅ Confirmo</button><button class="btn btn-line btn-sm" onclick="svResponder(${e.id},false)">Não poderei</button></div>` : ''}`; }).join('')}</div></div>`; }).join('') : '<div class="card ag-vazio">A escala deste mês ainda não foi publicada.</div>');
     }
-    const ocor = cultosDoMes(cultos, V.mes);
+    const ocor = ocorMin(min, cultos, V.mes);
     const disp = await esc_.disp([eu.id], ini, fim);
     const tem = o => disp.some(d=>d.data===o.data && hh(d.horario)===o.horario);
     const porDia = {}; ocor.forEach(o=>{ (porDia[o.data] = porDia[o.data] || []).push(o); });
@@ -1638,10 +1641,11 @@ const ROTAS = {
       if (!hs.length) return `<span class="ampm off" title="Sem culto de ${nome}">${rot}</span>`;
       const on = lista.every(tem);
       return `<button class="ampm ${on?'on':''}" data-m="${eu.id}" data-d="${d}" data-h="${hs.join(',')}" data-on="${on?'1':'0'}" aria-pressed="${on}" aria-label="${nome}: ${on?'posso servir':'não marcado'}" onclick="svMarcar(this)"><b>${rot}</b><small>${nome}</small><i>✓</i></button>`; };
-    return topo + `<p class="small muted" style="margin:4px 0 10px">Marque os dias em que você <b>pode servir</b>: <b>AM</b> = manhã e <b>PM</b> = noite. O líder vê isso na hora de montar a escala.</p>
+    return topo + `<p class="small muted" style="margin:4px 0 10px">Marque os dias em que você <b>pode servir</b>: <b>AM</b> = manhã e <b>PM</b> = noite${/louvor/i.test(min?.nome||'')?'; no sábado, <b>🎸</b> = ensaio':''}. O líder vê isso na hora de montar a escala.</p>
       ${ocor.length ? `<div class="row2" style="margin-bottom:10px"><button class="btn btn-line btn-sm" onclick="svTodos(true)">Marcar todos</button><button class="btn btn-line btn-sm" onclick="svTodos(false)">Limpar</button></div>` + Object.keys(porDia).sort().map(d=>{ const x=parseDate(d), lista=porDia[d];
-        const manha = lista.filter(o=>o.horario < '13:00'), noite = lista.filter(o=>o.horario >= '13:00');
-        return `<div class="disp-dia"><span class="dt"><b>${x.getDate()}</b><span>${DIAS[x.getDay()].slice(0,3)}</span></span><span class="nm"><b>${DIAS[x.getDay()]}</b><span class="small muted">${x.getDate()} de ${MESN[x.getMonth()].toLowerCase()}</span></span>${quadro(d, manha, 'AM', 'Manhã')}${quadro(d, noite, 'PM', 'Noite')}</div>`; }).join('')
+        const ens = lista.filter(o=>o.horario === ENSAIO), resto = lista.filter(o=>o.horario !== ENSAIO);
+        const manha = resto.filter(o=>o.horario < '13:00'), noite = resto.filter(o=>o.horario >= '13:00');
+        return `<div class="disp-dia ${ens.length?'ens':''}"><span class="dt"><b>${x.getDate()}</b><span>${DIAS[x.getDay()].slice(0,3)}</span></span><span class="nm"><b>${DIAS[x.getDay()]}</b><span class="small muted">${x.getDate()} de ${MESN[x.getMonth()].toLowerCase()}${ens.length?' · ensaio':''}</span></span>${ens.length ? quadro(d, ens, '🎸', 'Ensaio').replace('class="ampm','class="ampm ens') : quadro(d, manha, 'AM', 'Manhã')+quadro(d, noite, 'PM', 'Noite')}</div>`; }).join('')
       : '<div class="card ag-vazio">Nenhum culto cadastrado neste mês.</div>'}`;
   },
 
@@ -1991,7 +1995,7 @@ const ROTAS = {
         const [a,mm] = M.mes.split('-').map(Number), ini = `${M.mes}-01`, fim = `${M.mes}-${String(new Date(a,mm,0).getDate()).padStart(2,'0')}`;
         const [escalas, disp, fones, toks] = await Promise.all([esc_.escalasMes(M.min, ini, fim), esc_.disp(min.membros.map(p=>p.id), ini, fim), mn.contatos(), mn.tokens()]);
         M.escalas = escalas;
-        const ocor = cultosDoMes(cultos, M.mes);
+        const ocor = ocorMin(min, cultos, M.mes);
         const chave = o => o.data+'|'+o.horario;
         const vistos = new Set(ocor.map(chave));
         [...escalas.map(e=>({data:e.data, horario:hh(e.horario), nome:'Data extra'})), ...(M.extras||[]).filter(x=>x.data>=ini && x.data<=fim)].forEach(o=>{ if(!vistos.has(chave(o))){ vistos.add(chave(o)); ocor.push(o); } });
@@ -3053,6 +3057,15 @@ const esc_ = {
 };
 const hh = h => String(h||'').slice(0,5);
 // Cultos do mês (a partir de hoje, se for o mês atual)
+// Louvor: só sábado (ensaio, sem horário) e domingo de manhã e à noite
+function ocorMin(min, cultos, mes){
+  if (!/louvor/i.test(min?.nome||'')) return cultosDoMes(cultos, mes);
+  const [a,m] = mes.split('-').map(Number), ult = new Date(a,m,0).getDate(), hj = hoje(), out = [];
+  for (let k=1;k<=ult;k++){ const d = `${mes}-${String(k).padStart(2,'0')}`; if (d < hj) continue; const wd = new Date(a,m-1,k).getDay();
+    if (wd === 6) out.push({data:d, horario:ENSAIO, nome:'Ensaio'});
+    if (wd === 0){ out.push({data:d, horario:'09:00', nome:'Culto da manhã'}); out.push({data:d, horario:'18:00', nome:'Culto da noite'}); } }
+  return out;
+}
 function cultosDoMes(cultos, mes, desdeHoje=true){
   const [a,m] = mes.split('-').map(Number), ult = new Date(a,m,0).getDate(), hj = hoje(), out=[];
   for (let k=1;k<=ult;k++){ const d=`${mes}-${String(k).padStart(2,'0')}`; if (desdeHoje && d<hj) continue; const wd=new Date(a,m-1,k).getDay();
@@ -3127,8 +3140,9 @@ function mxExtra(){
   const d = $('#mxXd').value, h = $('#mxXh').value; if (!d || !h){ toast('Escolha a data e o horário.'); return; }
   const M = window._mx; M.extras = [...(M.extras||[]), {data:d, horario:h, nome:'Data extra'}]; router();
 }
-const turno = h => (String(h||'').slice(0,5) < '13:00' ? 'manhã' : 'noite');
-const Turno = h => turno(h)==='manhã' ? '☀️ Manhã' : '🌙 Noite';
+const ENSAIO = '00:01';   // horário-marcador do ensaio de sábado (sem horário)
+const turno = h => { const x = String(h||'').slice(0,5); return x === ENSAIO ? 'ensaio' : x < '13:00' ? 'manhã' : 'noite'; };
+const Turno = h => ({ensaio:'🎸 Ensaio', 'manhã':'☀️ Manhã', noite:'🌙 Noite'})[turno(h)];
 function msgEscalaMes(p, itens, M, toks){
   const [a,m] = M.mes.split('-').map(Number);
   const linhas = itens.map(e=>`• ${diaCurto(e.data)} (${turno(e.horario)})${e.funcao?' — '+e.funcao:''}${!p.user_id && toks[e.id] ? '\n   Confirmar: '+linkEscala(toks[e.id]) : ''}`).join('\n');

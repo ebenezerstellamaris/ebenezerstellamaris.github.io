@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
     ]);
     if (mm?.user_id) {
       const d = new Date(e.data + "T12:00:00");
-      const quando = `${DIAS[d.getDay()]}, ${e.data.slice(8, 10)}/${e.data.slice(5, 7)}${e.horario ? (e.horario.slice(0, 5) < "13:00" ? " (manhã)" : " (noite)") : ""}`;
+      const quando = `${DIAS[d.getDay()]}, ${e.data.slice(8, 10)}/${e.data.slice(5, 7)}${e.horario ? (e.horario.slice(0, 5) === "00:01" ? " (ensaio)" : e.horario.slice(0, 5) < "13:00" ? " (manhã)" : " (noite)") : ""}`;
       await enviar([mm.user_id], {
         title: "Você foi escalado 🙌",
         body: `${mi?.nome || "Ministério"}${e.funcao ? " · " + e.funcao : ""} — ${quando}. Toque para confirmar.`,
