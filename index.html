@@ -562,6 +562,16 @@ nav.bar a.centro.on::after{display:none}
 .nt-ok.sim{background:#e3f4ea;color:#1d7a46}.nt-ok.nao{background:#eef1f5;color:#5b6675}
 .emb-av{border:2px solid #f0c46a;background:#fffaf0;margin-bottom:12px}
 .emb-av b{color:var(--navy)}
+.nt-sec{font-weight:800;color:var(--navy);font-size:14px;margin:6px 0 0}
+.nt-msg{text-decoration:none;color:var(--ink);position:relative}
+.nt-txt{display:block;color:var(--ink);opacity:.85;margin-top:2px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nt-dot{width:10px;height:10px;border-radius:50%;background:#0095f6;flex:none}
+.msg-ban{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);width:min(94vw,520px);z-index:250;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-radius:18px;box-shadow:0 10px 30px rgba(4,40,40,.25);display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.msg-ban.on{transform:translate(-50%,0)}
+.msg-ban .mb-t{flex:1;min-width:0}
+.msg-ban .mb-t b{display:block;color:var(--navy);font-size:14.5px}
+.msg-ban .mb-t span{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-ban button{border:0;background:none;font-size:16px;color:var(--muted);padding:6px;cursor:pointer}
 .fid-lock{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#04585a,#023f41);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px;text-align:center}
 .fid-lock .fid-logo{width:210px;filter:brightness(0) invert(1);opacity:.95;margin-bottom:26px}
 .fid-lock .fid-ic{color:#fff;font-size:52px;margin-bottom:4px}
@@ -666,7 +676,7 @@ body.home header.top{display:none}
   <main id="view"><div class="spin"></div></main>
 </div>
 
-<button class="sino" id="sino" hidden aria-label="Notificações de novos cadastros" onclick="abrirNotificacoesAdm()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="sinoN" hidden></b></button>
+<button class="sino" id="sino" hidden aria-label="Notificações" onclick="abrirNotificacoesAdm()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="sinoN" hidden></b></button>
 <nav class="bar"><div class="in" id="nav"></div></nav>
 <div class="toast" id="toast"></div>
 
@@ -1016,25 +1026,62 @@ async function pendentesAdm(){
     const {data:ps} = await sb.from('perfis').select('id,nome,foto_url,telefone,data_nascimento,vinculo,criado_em').in('id', ids); return ps||[]; }
   catch(e){ return []; }
 }
+async function notifsMsgs(){
+  if (!S.user || !ehMembro()) return [];
+  try { return (await ms.conversas()).filter(c=>!c.eu_enviei && +c.nao_lidas>0); } catch(e){ return []; }
+}
 async function atualizarSino(){
   const b = $('#sino'); if (!b) return;
-  if (!S.admin){ b.hidden = true; return; }
-  const xs = await pendentesAdm(); window._pendAdm = xs;
-  if (!S.admin){ b.hidden = true; return; }
-  b.hidden = false; const n = $('#sinoN'); n.hidden = !xs.length; n.textContent = xs.length > 9 ? '9+' : xs.length;
-  b.classList.toggle('tem', !!xs.length);
+  if (!S.user){ b.hidden = true; return; }
+  const [msgs, pend] = await Promise.all([notifsMsgs(), pendentesAdm()]);
+  window._pendAdm = pend; window._msgsNovas = msgs;
+  if (!S.user){ b.hidden = true; return; }
+  const total = msgs.reduce((a,c)=>a+(+c.nao_lidas||0),0) + pend.length;
+  b.hidden = false; const n = $('#sinoN'); n.hidden = !total; n.textContent = total > 9 ? '9+' : total;
+  b.classList.toggle('tem', !!total);
 }
 async function abrirNotificacoesAdm(){
-  const xs = await pendentesAdm(); window._pendAdm = xs;
+  const [xs, msgs] = await Promise.all([pendentesAdm(), notifsMsgs()]); window._pendAdm = xs;
   window._adPessoas = Object.assign(window._adPessoas||{}, Object.fromEntries(xs.map(p=>[p.id,p])));
   const VINC = {membro:'diz ser membro', congregado:'diz ser congregado', visitante:'diz ser visitante'};
-  abrirSheet('Notificações', `<div class="sheet-l nt-lista" style="padding-bottom:14px">
-    ${xs.length ? `<p class="small muted" style="margin:-2px 0 6px">Novos cadastros aguardando você</p>${xs.map(p=>`<div class="nt" id="nt-${esc(p.id)}">${avatarDe(p.nome, p.foto_url, 'sm')}
+  const htmlMsgs = msgs.map(c=>`<a class="nt nt-msg" href="#mensagens/${esc(c.outro)}" onclick="fecharSheet()">${avatarDe(c.nome, c.foto_url, 'sm')}
+      <div class="nt-t"><b>${esc(c.nome||'Um irmão')}</b> te enviou ${+c.nao_lidas>1?`${c.nao_lidas} mensagens`:'uma mensagem'}:<span class="nt-txt">“${esc(String(c.ultima||'').slice(0,140))}”</span><small>${quandoFoi(c.quando)}</small></div><span class="nt-dot"></span></a>`).join('');
+  const htmlCad = xs.map(p=>`<div class="nt" id="nt-${esc(p.id)}">${avatarDe(p.nome, p.foto_url, 'sm')}
       <div class="nt-t"><b>${esc(p.nome||'Alguém')}</b> se cadastrou e quer entrar como membro.<small>${quandoFoi(p.criado_em)}${p.vinculo?' · '+VINC[p.vinculo]:''}${p.telefone?' · '+esc(p.telefone):''}</small></div>
-      <div class="nt-b"><button class="btn btn-navy btn-sm" onclick="decidirAcesso('${esc(p.id)}',true,this)">Aprovar</button><button class="btn btn-line btn-sm" onclick="decidirAcesso('${esc(p.id)}',false,this)">Recusar</button></div></div>`).join('')}`
-      : `<div class="ag-vazio" style="padding:26px 10px">🔔<br>Nenhum cadastro novo aguardando.<br><span class="small muted">Quando alguém se cadastrar, aparece aqui.</span></div>`}
-    <a class="btn btn-line btn-block" style="margin-top:10px" href="#admin/membros" onclick="fecharSheet()">Ver todos os membros</a></div>`);
+      <div class="nt-b"><button class="btn btn-navy btn-sm" onclick="decidirAcesso('${esc(p.id)}',true,this)">Aprovar</button><button class="btn btn-line btn-sm" onclick="decidirAcesso('${esc(p.id)}',false,this)">Recusar</button></div></div>`).join('');
+  abrirSheet('Notificações', `<div class="sheet-l nt-lista" style="padding-bottom:14px">
+    ${htmlMsgs ? `<p class="nt-sec">💬 Mensagens novas</p>${htmlMsgs}` : ''}
+    ${htmlCad ? `<p class="nt-sec">👋 Novos cadastros aguardando você</p>${htmlCad}` : ''}
+    ${!htmlMsgs && !htmlCad ? `<div class="ag-vazio" style="padding:26px 10px">🔔<br>Nenhuma notificação nova.<br><span class="small muted">Mensagens recebidas${S.admin?' e novos cadastros':''} aparecem aqui.</span></div>` : ''}
+    ${S.admin ? `<a class="btn btn-line btn-block" style="margin-top:10px" href="#admin/membros" onclick="fecharSheet()">Ver todos os membros</a>` : `<a class="btn btn-line btn-block" style="margin-top:10px" href="#mensagens" onclick="fecharSheet()">Ver todas as mensagens</a>`}</div>`);
 }
+
+/* ---- aviso no topo quando chega mensagem com o app aberto ---- */
+const _msgVistas = {}; let _msgPrimeira = true;
+async function checarMensagensNovas(){
+  if (!S.user || !ehMembro() || document.visibilityState !== 'visible') return;
+  let cs; try { cs = await ms.conversas(); } catch(e){ return; }
+  for (const c of cs){
+    if (c.eu_enviei || !(+c.nao_lidas)) { _msgVistas[c.outro] = c.quando; continue; }
+    const antes = _msgVistas[c.outro]; _msgVistas[c.outro] = c.quando;
+    if (_msgPrimeira || antes === c.quando) continue;
+    if (location.hash === '#mensagens/'+c.outro) continue;   // já está na conversa
+    bannerMensagem(c);
+  }
+  _msgPrimeira = false; atualizarSino();
+}
+function bannerMensagem(c){
+  document.querySelector('.msg-ban')?.remove();
+  const el = document.createElement('div'); el.className = 'msg-ban'; el.setAttribute('role','alert');
+  el.innerHTML = `${avatarDe(c.nome, c.foto_url, 'sm')}<div class="mb-t"><b>${esc(c.nome||'Nova mensagem')}</b><span>${esc(String(c.ultima||'').slice(0,120))}</span></div><button aria-label="Fechar" onclick="event.stopPropagation();this.parentElement.remove()">✕</button>`;
+  el.onclick = () => { el.remove(); go('mensagens/'+c.outro); };
+  document.body.append(el); requestAnimationFrame(()=>el.classList.add('on'));
+  try { navigator.vibrate?.(60); } catch(e){}
+  setTimeout(()=>{ el.classList.remove('on'); setTimeout(()=>el.remove(), 400); }, 6000);
+}
+setInterval(checarMensagensNovas, 15000);
+document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible') setTimeout(checarMensagensNovas, 800); });
+
 async function decidirAcesso(uid, aprovar, btn){
   const linha = btn?.closest('.nt'); linha?.querySelectorAll('button').forEach(b=>b.disabled=true);
   const p = window._adPessoas?.[uid], nome = String(p?.nome||'').split(' ')[0] || 'Pessoa';
@@ -1066,6 +1113,7 @@ function renderNav(cur){
   const ativo = ['perfil','admin','servir','mensagens'].includes(base) ? 'mais' : ['aniversarios','ebd'].includes(base) ? 'inicio' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
   document.body.classList.toggle('home', base==='inicio' || base==='menu' || base==='feed');
   document.body.classList.toggle('pg-inicio', base==='inicio' || base==='menu');
+  if ((base==='inicio' || base==='menu') && S.user) setTimeout(atualizarSino, 100);
   $('#nav').innerHTML = NAV.map(([k,l,ic,centro]) => centro
     ? `<a href="#${k}" class="centro ${k===ativo?'on':''}" aria-label="${l}"><span class="bola">${ic}</span><span>${l}</span></a>`
     : `<a href="#${k}" class="${k===ativo?'on':''}">${ic}<span>${l}</span></a>`).join('');
@@ -2315,6 +2363,7 @@ const ms = {
   async lidas(outro){
     if (DEMO){ demoDB.mensagens.forEach(m=>{ if(m.de===outro&&m.para===fd.uid()) m.lida_em=new Date().toISOString(); }); return; }
     await sb.rpc('marcar_lidas', {outro});
+    setTimeout(atualizarSino, 300);
   },
   async pessoa(id){
     if (DEMO){ const p=fd.pessoa(id); return {id, nome:p.nome, foto_url:p.foto_url}; }
@@ -3354,6 +3403,7 @@ async function renovarPush(){
     });
   }
   try { await comTempo(Promise.all([carregarCfg(), carregarSessao()])); } catch(e){ console.error(e); S.cfg = S.cfg || {}; }
+  setTimeout(checarMensagensNovas, 2500);
   fidSuportado().then(ok => { window._fidOk = ok; if (ok) fidTrancar(); if (location.hash==='#mais') router(); });
   atualizarTopo();
   window.addEventListener('hashchange', router);
