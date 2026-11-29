@@ -508,6 +508,15 @@ nav.bar a.centro.on::after{display:none}
 .mb-info-l .bio{font-size:13px;color:var(--ink);opacity:.8;margin-top:7px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-top:1px solid var(--line);padding-top:7px}
 .mb-wa{flex:none;width:40px;height:40px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(37,211,102,.35);margin-top:14px}
 .mb-wa svg{width:23px;height:23px}
+.fd-avisos{background:rgba(255,255,255,.96);border-radius:18px;box-shadow:0 6px 18px rgba(4,88,90,.08);margin-bottom:12px;overflow:hidden}
+.fd-aviso{display:flex;align-items:center;gap:12px;padding:11px 14px;text-decoration:none;color:var(--ink)}
+.fd-aviso+.fd-aviso{border-top:1px solid var(--line)}
+.fd-aviso .ic{flex:none;width:36px;height:36px;border-radius:12px;background:#fff3e0;color:var(--adm);display:grid;place-items:center}
+.fd-aviso .ic svg{width:20px;height:20px}
+.fd-aviso .tx{flex:1;min-width:0;border-left:1.5px solid var(--line);padding-left:12px}
+.fd-aviso .tx b{display:block;font-size:14.5px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-aviso .tx small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-aviso .chev{color:var(--muted)}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -1109,14 +1118,15 @@ const ROTAS = {
     window._posts = {}; posts.forEach(p=>window._posts[p.id]=p);
     window._gal = galeria;
     const eu = S.user ? (S.perfil?.nome||'') : '';
-    const fix = avisos.filter(a=>a.fixado).slice(0,2);
+    const semana = Date.now() - 7*864e5;
+    const fix = avisos.filter(a=>a.publicado_em && new Date(a.publicado_em).getTime() >= semana).sort((a,b)=>(b.fixado?1:0)-(a.fixado?1:0) || String(b.publicado_em).localeCompare(String(a.publicado_em))).slice(0,3);
     setTimeout(iniciarVideosFeed, 50);
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
         <button aria-label="Atualizar o feed" onclick="atualizarFeed(this)">${RECARREGAR}</button>${S.user?`<a class="ib" href="#mensagens" aria-label="Mensagens" style="position:relative">${BALAO}${naoLidasN?`<span class="badge dot">${naoLidasN}</span>`:''}</a>`:''}${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
       ${storiesHTML(montarGrupos(galeria, sts))}
+      ${fix.length ? `<div class="fd-avisos">${fix.map(a=>`<a class="fd-aviso" href="#avisos"><span class="ic">${F.avisos}</span><span class="tx"><b>${esc(a.titulo)}</b>${a.texto?`<small>${esc(a.texto)}</small>`:''}</span><span class="chev">›</span></a>`).join('')}</div>` : ''}
       ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" ${CAM_FOTO} style="display:none" onchange="camRapida(this)"></label></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
-      ${fix.map(a=>`<a class="card" href="#avisos" style="display:block;text-decoration:none;margin-top:12px;border-left:4px solid var(--gold)"><span class="tag">📌 Aviso</span><h3 style="margin-top:4px">${esc(a.titulo)}</h3>${a.texto?`<p class="small muted" style="margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(a.texto)}</p>`:''}</a>`).join('')}
       ${posts.length ? posts.map((p,i)=>postHTML(p) + (i===2 && S.cfg?.instagram ? `<a class="card ig-siga" href="https://instagram.com/${esc(S.cfg.instagram)}" target="_blank" rel="noopener"><span class="ig-ic">${F.insta}</span><div style="flex:1"><b>Siga @${esc(S.cfg.instagram)}</b><div class="small muted">Acompanhe todas as novidades da igreja no Instagram.</div></div><span class="btn btn-navy btn-sm">Seguir</span></a>` : '')).join('') : `<div class="card ag-vazio" style="margin-top:14px">Ainda não há publicações.${S.user?' Que tal ser o primeiro?':''}</div>`}
       ${posts.length===15 ? `<button class="btn btn-line btn-block" style="margin-top:14px" data-antes="${esc(posts[posts.length-1].criado_em)}" onclick="maisPosts(this)">Carregar mais</button>` : ''}`;
   },
