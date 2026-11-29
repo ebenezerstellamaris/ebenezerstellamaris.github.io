@@ -170,7 +170,7 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .lv-check input{width:20px;height:20px;flex:none}
 .lv-check .ord{margin-left:auto;font-weight:700;color:var(--navy)}
 .mn-card{display:block;text-decoration:none;color:var(--ink);padding:0;overflow:hidden}
-.mn-capa{height:130px;background:linear-gradient(140deg,var(--navy-2),var(--navy)) center/cover no-repeat;display:grid;place-items:center;color:rgba(255,255,255,.55)}
+.mn-capa{aspect-ratio:1.9/1;background:linear-gradient(140deg,var(--navy-2),var(--navy)) center 20%/cover no-repeat;display:grid;place-items:center;color:rgba(255,255,255,.55)}
 .mn-capa svg{width:46px;height:46px}
 .mn-body{padding:14px 16px}
 .mn-equipe{display:flex;flex-direction:column}
@@ -1605,7 +1605,7 @@ const ROTAS = {
     if (id){
       const m = mins.find(x=>x.id===id); if (!m) { go('ministerios'); return ''; }
       return `<div class="bb-top"><a href="#ministerios">‹</a><h2>${esc(m.nome)}</h2></div>
-        <div class="card mn-card"><div class="mn-capa" ${urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/')?`style="background-image:url('${esc(m.foto_url)}');height:190px"`:''}>${m.foto_url?'':F.ministerios}</div>
+        <div class="card mn-card"><div class="mn-capa" ${urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/')?`style="background-image:url('${esc(m.foto_url)}')"`:''}>${m.foto_url?'':F.ministerios}</div>
         <div class="mn-body">${m.lider?`<p class="small muted">Liderança: <b style="color:var(--navy)">${esc(m.lider)}</b></p>`:''}
         ${m.descricao?`<h3 style="margin-top:8px">O que fazemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.descricao)}</p>`:''}
         ${m.historico?`<h3 style="margin-top:14px">O que já fizemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.historico)}</p>`:''}</div></div>
