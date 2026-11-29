@@ -77,6 +77,24 @@ Deno.serve(async (req) => {
   } else if (tipo === "avisos") {
     const { data: a } = await sb.from("avisos").select("titulo,texto").eq("id", id).single();
     if (a) await enviar(null, { title: "📢 " + a.titulo, body: corta(a.texto || "Novo aviso da igreja"), url: "#avisos", tag: "aviso" });
+  } else if (tipo === "ebd_aulas") {
+    const { data: a } = await sb.from("ebd_aulas").select("id,titulo,descricao,autor_id").eq("id", id).single();
+    if (a) await enviar(null, { title: "📖 Nova aula na EBD", body: corta(a.titulo + (a.descricao ? " — " + a.descricao : "")), url: "#ebd/" + a.id, tag: "ebd-" + a.id }, a.autor_id ? [a.autor_id] : []);
+  } else if (tipo === "ebd_comentarios") {
+    const { data: k } = await sb.from("ebd_comentarios").select("aula_id,autor_id,texto").eq("id", id).single();
+    if (!k) return new Response("ok");
+    const [{ data: a }, { data: p }] = await Promise.all([
+      sb.from("ebd_aulas").select("id,titulo,autor_id").eq("id", k.aula_id).single(),
+      sb.from("perfis").select("nome").eq("id", k.autor_id).single(),
+    ]);
+    if (!a) return new Response("ok");
+    if (a.autor_id && a.autor_id !== k.autor_id) {
+      await enviar([a.autor_id], { title: `❓ Nova dúvida em "${corta(a.titulo, 50)}"`, body: `${primeiro(p?.nome)}: ${corta(k.texto)}`, url: "#ebd/" + a.id, tag: "ebd-duv-" + a.id });
+    } else {
+      const { data: outros } = await sb.from("ebd_comentarios").select("autor_id").eq("aula_id", a.id).neq("autor_id", k.autor_id);
+      const ids = [...new Set((outros || []).map((o) => o.autor_id))];
+      if (ids.length) await enviar(ids, { title: `💬 O professor respondeu em "${corta(a.titulo, 50)}"`, body: corta(k.texto), url: "#ebd/" + a.id, tag: "ebd-duv-" + a.id });
+    }
   } else if (tipo === "cadastro") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
     const { data: ads } = await sb.from("admins").select("user_id");

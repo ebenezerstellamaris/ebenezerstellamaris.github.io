@@ -482,7 +482,12 @@ nav.bar a.centro.on::after{display:none}
 .push-card .ic{font-size:26px}
 .bolha small{display:block;font-size:10.5px;opacity:.65;margin-top:2px;text-align:right}
 .chat-f[hidden],.chat-rec[hidden],.chat-f button[hidden]{display:none}
-.bolha.eu{cursor:pointer}
+.msg-w{position:relative;display:flex;justify-content:flex-end;align-self:stretch}
+.msg-w .bolha{position:relative;z-index:1;transition:transform .22s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.msg-acts{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:6px;opacity:0;transition:opacity .2s}
+.msg-w.aberta .msg-acts{opacity:1}
+.msg-acts button{width:44px;height:44px;border-radius:50%;border:0;font-size:18px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.ma-ed{background:#e8f2fb}.ma-del{background:#fdecee}
 .msg-prev{background:#f3f7f6;border-radius:12px;padding:10px 12px;margin-bottom:10px;white-space:pre-line;font-size:14px}
 .chat-rec{display:flex;align-items:center;gap:10px;padding-top:8px}
 .chat-rec .rec-x{border:0;background:#fdecee;border-radius:50%;width:46px;height:46px;font-size:19px;cursor:pointer}
@@ -550,6 +555,16 @@ nav.bar a.centro.on::after{display:none}
 .mb-info-l .bio{font-size:13px;color:var(--ink);opacity:.8;margin-top:7px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-top:1px solid var(--line);padding-top:7px}
 .mb-wa{flex:none;width:40px;height:40px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;box-shadow:0 3px 10px rgba(37,211,102,.35);margin-top:14px}
 .mb-wa svg{width:23px;height:23px}
+.fd-av-h{display:flex;justify-content:space-between;align-items:baseline;margin:2px 4px 8px}
+.fd-av-h b{color:var(--navy);font-size:15px}
+.fd-avs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;margin:0 -2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fd-avs::-webkit-scrollbar{display:none}
+.fd-av{flex:0 0 78%;max-width:320px;scroll-snap-align:start;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 6px 18px rgba(4,88,90,.08);text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:3px;border-left:4px solid var(--gold);min-height:96px}
+.fd-av.fix{border-left-color:var(--adm, #e07a1f)}
+.fd-av-k{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:var(--muted)}
+.fd-av b{font-size:15px;color:var(--navy);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fd-av small{font-size:13px;color:var(--ink);opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fd-av-d{margin-top:auto;font-size:11.5px;color:var(--muted);padding-top:4px}
 .fd-avisos{background:rgba(255,255,255,.96);border-radius:18px;box-shadow:0 6px 18px rgba(4,88,90,.08);margin-bottom:12px;overflow:hidden}
 .fd-aviso{display:flex;align-items:center;gap:12px;padding:11px 14px;text-decoration:none;color:var(--ink)}
 .fd-aviso+.fd-aviso{border-top:1px solid var(--line)}
@@ -562,6 +577,53 @@ nav.bar a.centro.on::after{display:none}
 .conta-top{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
 .conta-top .av{width:64px;height:64px;margin:0;font-size:22px}
 .conta-top b{display:block;font-size:17px}
+.ebd-lista{display:flex;flex-direction:column;gap:14px}
+.ebd-card{display:block;padding:0;overflow:hidden;text-decoration:none;color:var(--ink)}
+.ebd-capa{aspect-ratio:16/9;background:#dfeeea center/cover no-repeat;position:relative}
+.ebd-capa.g{aspect-ratio:16/9}
+.ebd-capa.vazia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#04585a,#0b7a72);color:#fff;text-align:center;padding:18px}
+.ebd-capa.vazia span{font-size:40px}
+.ebd-capa.vazia b{font-size:17px;max-width:90%}
+.ebd-play{position:absolute;inset:0;margin:auto;width:56px;height:40px;border-radius:12px;background:rgba(255,0,0,.88);color:#fff;display:grid;place-items:center;font-size:20px}
+.ebd-cb{padding:12px 16px 4px}
+.ebd-tit{display:block;font-size:17px;color:var(--navy);line-height:1.3}
+.ebd-tit.g{font-size:22px;margin:0 0 10px}
+.ebd-desc{margin:4px 0 0;font-size:14px;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ebd-meta{font-size:12.5px;color:var(--muted);margin-top:6px}
+.ebd-rod{display:flex;align-items:center;gap:12px;padding:10px 0 12px;border-top:1px solid var(--line);margin-top:10px}
+.ebd-tags{flex:1;display:flex;gap:8px;font-size:15px}
+.ebd-cnt{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.ebd-cnt svg{width:20px;height:20px}
+.ebd-aula{padding:0;overflow:hidden}
+.ebd-autor{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ebd-autor b{display:block;font-size:14.5px}
+.ebd-autor small{display:block;font-size:12px}
+.ebd-dfull{white-space:pre-line;margin:0 0 8px;font-size:15px;line-height:1.5}
+.ebd-yt{aspect-ratio:16/9;margin:4px 16px 8px;border-radius:14px;overflow:hidden;background:#000}
+.ebd-yt iframe{width:100%;height:100%;border:0}
+.ebd-sec{font-size:15px;color:var(--navy);margin:8px 0 8px}
+.ebd-arq{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;text-decoration:none;color:var(--ink);background:#fbfdfc}
+.ebd-arq.col{flex-direction:column;align-items:stretch}
+.ebd-arq video{width:100%;border-radius:10px;background:#000;max-height:60vh}
+.ebd-arq .ebd-img{width:100%;border-radius:10px}
+.ebd-ai{font-size:24px;flex:none}
+.ebd-an{flex:1;min-width:0}
+.ebd-an b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ebd-an audio{width:100%;height:36px;margin-top:6px}
+.ebd-ac{padding:6px 10px 10px;border-top:1px solid var(--line);margin-top:6px}
+.ebd-duv{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ebd-duv.prof .ebd-dt p{background:#eef7f3;border-radius:10px;padding:6px 9px}
+.ebd-dt{flex:1;min-width:0}
+.ebd-dt b{font-size:14px}
+.ebd-dt p{margin:2px 0;white-space:pre-line;font-size:14.5px}
+.ebd-pb{font-size:10.5px;background:var(--navy);color:#fff;border-radius:99px;padding:2px 7px;vertical-align:1px;margin-left:4px}
+.ebd-dx{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;align-self:flex-start;padding:4px}
+.ebd-dform{display:flex;gap:8px;align-items:flex-end;padding-top:10px}
+.ebd-dform textarea{flex:1;border-radius:16px;resize:none}
+.ebd-dform button{border-radius:999px;width:46px;height:46px;padding:0;display:grid;place-items:center}
+.ebd-capa-in{display:grid;place-items:center;aspect-ratio:16/9;border:2px dashed var(--line);border-radius:16px;background:#f7faf9 center/cover no-repeat;text-align:center;color:var(--muted);cursor:pointer;font-weight:600;margin:4px 0 6px}
+.ebd-capa-in.tem span{display:none}
+.adm-prof{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .ebd-hero{display:flex;align-items:center;gap:14px;border-radius:22px;padding:18px;margin-bottom:12px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#2f8a80 0%,var(--navy-2) 40%,var(--navy) 100%);box-shadow:0 10px 26px rgba(4,88,90,.22)}
 .ebd-hero .ic{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.15);display:grid;place-items:center;flex:none}
 .ebd-hero .ic svg{width:30px;height:30px}
@@ -813,7 +875,9 @@ const demoDB = (() => {
     ministerio_membros:[{id:1,ministerio_id:1,nome:'Ana Exemplo',funcao:'Vocal',foto_url:'',ordem:1},{id:2,ministerio_id:1,nome:'Bruno Exemplo',funcao:'Violão',foto_url:'',ordem:2},{id:3,ministerio_id:2,nome:'Carla Exemplo',funcao:'Recepção',foto_url:'',ordem:1}],
     ministerio_membros_contato:[{membro_id:1,telefone:'5571900000001'},{membro_id:2,telefone:'5571900000002'}],
     ministerio_lideres:[],
-    materiais:[{id:1,ministerio_id:3,titulo:'Lição 1 — A criação',descricao:'Estudo de Gênesis 1 e 2.',turma:'Adultos',arquivo_url:'privacidade.html',arquivo_nome:'licao1.pdf',tipo:'pdf',tamanho:850000,criado_em:new Date(Date.now()-2*864e5).toISOString(),autor_id:'pastor'}],
+    materiais:[{id:1,aula_id:1,ministerio_id:3,titulo:'Lição 1 — A criação',descricao:'Estudo de Gênesis 1 e 2.',turma:'Adultos',arquivo_url:'privacidade.html',arquivo_nome:'licao1.pdf',tipo:'pdf',tamanho:850000,criado_em:new Date(Date.now()-2*864e5).toISOString(),autor_id:'pastor'}],
+    ebd_aulas:[{id:1,ministerio_id:3,titulo:'Lição 1 — A criação',descricao:'Estudo de Gênesis 1 e 2: Deus cria todas as coisas pela Sua palavra.',capa_url:'',youtube_url:'',autor_id:'pastor',criado_em:new Date(Date.now()-2*864e5).toISOString()}],
+    ebd_curtidas:[], ebd_comentarios:[],
     mensagens:[{id:1,de:'ana',para:'demo',texto:'Oi, irmão! Seja bem-vindo ao app 🙏',criado_em:new Date(Date.now()-5*3600e3).toISOString(),lida_em:null}],
     disponibilidade:[],
     escalas:[{id:1,ministerio_id:1,membro_id:1,data:add(1),horario:'09:00',funcao:'Vocal',observacao:'',status:'pendente',token:'demo-token-1'},{id:2,ministerio_id:1,membro_id:2,data:add(1),horario:'09:00',funcao:'Violão',observacao:'',status:'confirmado',token:'demo-token-2'}],
@@ -1348,12 +1412,14 @@ const ROTAS = {
     window._gal = galeria;
     const eu = S.user ? (S.perfil?.nome||'') : '';
     const semana = Date.now() - 7*864e5;
-    const fix = avisos.filter(a=>a.publicado_em && new Date(a.publicado_em).getTime() >= semana).sort((a,b)=>(b.fixado?1:0)-(a.fixado?1:0) || String(b.publicado_em).localeCompare(String(a.publicado_em))).slice(0,3);
+    const mesAtras = Date.now() - 31*864e5;
+    const fix = avisos.filter(a=>a.fixado || (a.publicado_em && new Date(a.publicado_em).getTime() >= mesAtras)).sort((a,b)=>(b.fixado?1:0)-(a.fixado?1:0) || String(b.publicado_em).localeCompare(String(a.publicado_em))).slice(0,20);
+    const daSemana = a => a.publicado_em && new Date(a.publicado_em).getTime() >= semana;
     setTimeout(iniciarVideosFeed, 50);
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
         <button aria-label="Atualizar o feed" onclick="atualizarFeed(this)">${RECARREGAR}</button>${S.user?`<a class="ib" href="#mensagens" aria-label="Mensagens" style="position:relative">${BALAO}<span class="badge dot msg-n" id="fdMsgN" ${naoLidasN?'':'hidden'}>${naoLidasN>99?'99+':naoLidasN}</span></a>`:''}${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
       ${storiesHTML(montarGrupos(galeria, sts))}
-      ${fix.length ? `<div class="fd-avisos">${fix.map(a=>`<a class="fd-aviso" href="#avisos"><span class="ic">${F.avisos}</span><span class="tx"><b>${esc(a.titulo)}</b>${a.texto?`<small>${esc(a.texto)}</small>`:''}</span><span class="chev">›</span></a>`).join('')}</div>` : ''}
+      ${fix.length ? `<div class="fd-av-h"><b>📢 Avisos</b><span class="small muted">${fix.length>1?'deslize para o lado ›':''}</span></div><div class="fd-avs">${fix.map(a=>`<a class="fd-av ${a.fixado?'fix':''}" href="#avisos"><span class="fd-av-k">${a.fixado?'📌 Destaque':daSemana(a)?'🆕 Desta semana':'Este mês'}</span><b>${esc(a.titulo)}</b>${a.texto?`<small>${esc(a.texto)}</small>`:''}<span class="fd-av-d">${a.publicado_em?fmtCurta(String(a.publicado_em).slice(0,10)):''}</span></a>`).join('')}</div>` : ''}
       ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" ${CAM_FOTO} style="display:none" onchange="camRapida(this)"></label></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
       ${posts.length ? posts.map((p,i)=>postHTML(p) + (i===2 && S.cfg?.instagram ? `<a class="card ig-siga" href="https://instagram.com/${esc(S.cfg.instagram)}" target="_blank" rel="noopener"><span class="ig-ic">${F.insta}</span><div style="flex:1"><b>Siga @${esc(S.cfg.instagram)}</b><div class="small muted">Acompanhe todas as novidades da igreja no Instagram.</div></div><span class="btn btn-navy btn-sm">Seguir</span></a>` : '')).join('') : `<div class="card ag-vazio" style="margin-top:14px">Ainda não há publicações.${S.user?' Que tal ser o primeiro?':''}</div>`}
@@ -1422,41 +1488,31 @@ const ROTAS = {
       <div class="card ag-vazio" id="mbVazio" ${xs.length?'hidden':''}>${xs.length?'Ninguém encontrado com essa busca.':'Ainda não há membros cadastrados.'}</div>`;
   },
 
-  async ebd(){
-    if (!S.user) return `<h2>EBD</h2><div class="card ag-vazio">Entre na sua conta para ver os materiais da Escola Bíblica.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
+  async ebd(r){
+    if (!S.user) return `<h2>EBD</h2><div class="card ag-vazio">Entre na sua conta para ver as aulas da Escola Bíblica.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
     const min = await ebdMinisterio();
     if (!min) return `<h2>EBD</h2><div class="card ag-vazio">A área da EBD ainda não foi ativada.</div>`;
-    const xs = await ebdLista(min.id);
-    if (xs === null) return `<h2>EBD</h2><div class="card ag-vazio">A área da EBD ainda não foi ativada no banco de dados.</div>`;
     const pode = S.admin || S.lider.includes(min.id);
-    window._ebdTurma = '';
-    const turmas = [...new Set(xs.map(x=>x.turma).filter(Boolean))].sort();
+    const sub = (r||'').split('/')[1];
+    if (sub === 'nova' && pode) return ebdFormHTML(min.id);
+    const xs = await eb.aulas(min.id);
+    if (xs === null) return `<h2>EBD</h2><div class="card ag-vazio">A área da EBD ainda não foi ativada no banco de dados.</div>`;
+    window._ebd = Object.fromEntries(xs.map(a=>[a.id,a]));
+    if (sub){ const a = window._ebd[+sub]; if (!a){ go('ebd'); return ''; } setTimeout(()=>ebdCarregarDuvidas(a.id), 0); return ebdAulaHTML(a); }
     const norm = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-    const abrir = x => x.tipo==='audio' ? `<audio controls preload="none" src="${esc(x.arquivo_url)}"></audio>`
-      : x.tipo==='video' ? `<video controls playsinline preload="metadata" src="${esc(x.arquivo_url)}"></video>`
-      : x.tipo==='imagem' ? `<a href="${esc(x.arquivo_url)}" target="_blank" rel="noopener"><img class="ebd-img" src="${esc(x.arquivo_url)}" alt="${esc(x.titulo)}" loading="lazy"></a>`
-      : `<a class="btn btn-navy btn-sm" href="${esc(x.arquivo_url)}" target="_blank" rel="noopener">${x.tipo==='pdf'?'Abrir PDF':'Abrir arquivo'}</a>`;
-    return `<div class="ebd-hero"><span class="ic">${F.ebd}</span><div><h2 style="margin:0;color:#fff">EBD</h2><p>Escola Bíblica Dominical · materiais de estudo</p></div></div>
-      ${pode ? `<details class="card ebd-env" ${xs.length?'':'open'}><summary>+ Enviar material</summary><form onsubmit="ebdEnviar(event,${min.id})" style="margin-top:10px">
-          <label class="btn btn-line btn-block" style="margin:0;cursor:pointer">📎 Escolher arquivos (PDF, imagem, áudio, vídeo, Word…)<input type="file" multiple hidden accept=".pdf,image/*,audio/*,video/*,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" onchange="ebdEscolher(this)"></label>
-          <div id="ebdSel"></div>
-          <label for="ebdTit">Título</label><input id="ebdTit" maxlength="160" placeholder="Ex.: Lição 3 — Os patriarcas">
-          
-          <label for="ebdDesc">Descrição (opcional)</label><textarea id="ebdDesc" maxlength="1000" placeholder="Texto-base, data da aula, observações…"></textarea>
-          <p class="small muted" style="margin-top:6px">Até 50 MB por arquivo. Pode enviar vários de uma vez.</p>
-          <button class="btn btn-navy btn-block" id="ebdBtn" style="margin-top:10px">Enviar para a EBD</button></form></details>` : ''}
-      <div class="mb-busca" style="margin-top:12px">${LUPA}<input id="ebdQ" type="search" placeholder="Buscar material" oninput="ebdFiltrar()" autocomplete="off"></div>
-      
-      <div class="ebd-lista">${xs.map(x=>{ const T = TIPOS_EBD[x.tipo]||TIPOS_EBD.doc;
-        return `<div class="card ebd-it" data-q="${esc(norm([x.titulo,x.descricao,x.turma,x.arquivo_nome].join(' ')))}" data-t="${esc(x.turma||'')}">
-          <div class="ebd-h"><span class="ebd-tipo" style="background:${T[1]}1a;color:${T[1]}">${T[2]}<small>${T[0]}</small></span><div style="flex:1;min-width:0"><b>${esc(x.titulo)}</b><div class="small muted">${[fmtCurta(String(x.criado_em).slice(0,10)), tamanhoTxt(x.tamanho)].filter(Boolean).map(esc).join(' · ')}</div></div>
-          ${x.posso_editar ? `<button class="btn btn-danger btn-sm" onclick="ebdApagar(${x.id},this)" aria-label="Apagar">🗑</button>` : ''}</div>
-          ${x.descricao ? `<p class="small" style="margin-top:8px;white-space:pre-line">${esc(x.descricao)}</p>` : ''}
-          <div class="ebd-acao">${abrir(x)}</div>
-          ${x.autor_nome ? `<p class="small muted" style="margin-top:6px">Enviado por ${esc(x.autor_nome)}</p>` : ''}
-        </div>`; }).join('')}</div>
-      <div class="card ag-vazio" id="ebdVazio" ${xs.length?'hidden':''}>${xs.length ? 'Nenhum material encontrado.' : 'Ainda não há materiais publicados.'}</div>`;
+    return `<div class="ebd-hero"><span class="ic">${F.ebd}</span><div><h2 style="margin:0;color:#fff">EBD</h2><p>Escola Bíblica Dominical · aulas e materiais</p></div></div>
+      ${pode ? `<a class="btn btn-navy btn-block" href="#ebd/nova" style="margin-bottom:12px">+ Nova aula</a>` : ''}
+      ${xs.length ? `<div class="mb-busca">${LUPA}<input id="ebdQ" type="search" placeholder="Buscar aula" oninput="ebdFiltrar()" autocomplete="off"></div>` : ''}
+      <div class="ebd-lista">${xs.map(a=>`<a class="card ebd-card" href="#ebd/${a.id}" data-q="${esc(norm([a.titulo,a.descricao,a.autor_nome].join(' ')))}">
+          ${ebdCapa(a)}
+          <div class="ebd-cb"><b class="ebd-tit">${esc(a.titulo)}</b>
+            ${a.descricao ? `<p class="ebd-desc">${esc(a.descricao)}</p>` : ''}
+            <div class="ebd-meta">${a.autor_nome?`Prof. ${esc(String(a.autor_nome).split(' ').slice(0,2).join(' '))} · `:''}${fmtCurta(String(a.criado_em).slice(0,10))}</div>
+            <div class="ebd-rod"><span class="ebd-tags">${ebdTags(a)}</span><span class="ebd-cnt">${a.curti?CORACAO_C:CORACAO}<b>${+a.curtidas||''}</b></span><span class="ebd-cnt">${BALAO}<b>${+a.comentarios||''}</b></span></div>
+          </div></a>`).join('')}</div>
+      <div class="card ag-vazio" id="ebdVazio" ${xs.length?'hidden':''}>${xs.length ? 'Nenhuma aula encontrada.' : 'Ainda não há aulas publicadas.'}</div>`;
   },
+
 
   async aniversarios(){
     if (!S.user) return `<h2>Aniversariantes</h2><div class="card ag-vazio">Entre na sua conta para ver os aniversariantes da igreja.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
@@ -2472,8 +2528,37 @@ async function pararAudio(enviar){
   });
   await atualizarChat(r.outro, true);
 }
+/* segurar 1 s = opções; arrastar para a esquerda = lápis e lixeira */
+(function(){
+  let alvo=null, x0=0, y0=0, dx=0, timer=null, arrastando=false, longo=false;
+  const fecharAbertos = (exceto) => document.querySelectorAll('.msg-w.aberta').forEach(w=>{ if (w!==exceto){ w.classList.remove('aberta'); w.querySelector('.bolha').style.transform=''; } });
+  const inicio = (e) => {
+    const b = e.target.closest && e.target.closest('.msg-w .bolha'); if (!b || e.target.closest('audio')) { if (!(e.target.closest && e.target.closest('.msg-acts'))) fecharAbertos(); return; }
+    const t = e.touches ? e.touches[0] : e; alvo = b; x0 = t.clientX; y0 = t.clientY; dx = 0; arrastando = false; longo = false;
+    clearTimeout(timer); timer = setTimeout(()=>{ if (!arrastando && alvo && !longo){ longo = true; try{navigator.vibrate?.(25);}catch(_){} fecharAbertos(); opcoesMsg(null, +alvo.dataset.id); } }, 700);
+  };
+  const mover = (e) => {
+    if (!alvo) return; const t = e.touches ? e.touches[0] : e; const mx = t.clientX - x0, my = t.clientY - y0;
+    if (!arrastando && (Math.abs(mx) > 8 || Math.abs(my) > 8)){ clearTimeout(timer); if (Math.abs(mx) > Math.abs(my) && mx < 0){ arrastando = true; fecharAbertos(alvo.parentElement); } else { alvo = null; return; } }
+    if (arrastando){ dx = Math.max(-120, Math.min(0, mx + (alvo.parentElement.classList.contains('aberta') ? -100 : 0))); alvo.style.transition='none'; alvo.style.transform = `translateX(${dx}px)`; if (e.cancelable) e.preventDefault(); }
+  };
+  const fim = (e) => {
+    clearTimeout(timer); if (longo && e && e.cancelable) e.preventDefault();  // evita o toque fantasma fechar a janela
+    if (!alvo) return; const w = alvo.parentElement;
+    if (arrastando){ alvo.style.transition=''; const abrir = dx < -45; w.classList.toggle('aberta', abrir); alvo.style.transform = abrir ? 'translateX(-100px)' : ''; }
+    alvo = null;
+  };
+  document.addEventListener('touchstart', inicio, {passive:true});
+  document.addEventListener('touchmove', mover, {passive:false});
+  document.addEventListener('touchend', fim, {passive:false}); document.addEventListener('touchcancel', fim);
+  document.addEventListener('mousedown', e=>{ if (e.button===0) inicio(e); });
+  document.addEventListener('mousemove', e=>{ if (alvo && e.buttons) mover(e); });
+  document.addEventListener('mouseup', fim);
+  document.addEventListener('contextmenu', e=>{ const b = e.target.closest && e.target.closest('.msg-w .bolha'); if (!b) return; e.preventDefault();
+    clearTimeout(timer); if (!longo && !arrastando){ longo = true; fecharAbertos(); opcoesMsg(null, +b.dataset.id); } alvo = null; });
+})();
 function opcoesMsg(ev, id){
-  if (ev.target.closest('audio, a')) return;
+  if (ev && ev.target.closest('audio, a')) return;
   const m = window._chatMsgs?.[id]; if (!m) return;
   abrirSheet('Mensagem', `<div class="sheet-l" style="padding-bottom:14px">
     ${!m.audio_path ? `<p class="msg-prev">${esc(m.texto.slice(0,200))}</p>
@@ -2522,7 +2607,7 @@ async function atualizarChat(outro, rolar){
   if (!rolar && [...L.querySelectorAll('audio')].some(a=>!a.paused)) return;   // não interrompe áudio tocando
   if (L.dataset.k === chave && !rolar) return; L.dataset.k = chave;
   for (const m of xs) if (m.audio_path) m._url = await urlAudio(m.audio_path);
-  L.innerHTML = xs.length ? xs.map(m=>`<div class="bolha ${m.de===me?'eu':''} ${m.audio_path?'aud':''}" ${m.de===me?`onclick="opcoesMsg(event,${m.id})"`:''}>${m.audio_path ? `<div class="aud-p"><span class="aud-ic">🎤</span><audio controls preload="metadata" src="${esc(m._url||'')}"></audio>${m.audio_seg?`<small class="aud-s">${Math.floor(m.audio_seg/60)}:${String(m.audio_seg%60).padStart(2,'0')}</small>`:''}</div>` : `<span>${linkificar(m.texto)}</span>`}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}${m.de===me?tiques(m):''}</small></div>`).join('') : '<div class="ag-vazio">Comece a conversa com uma mensagem.</div>';
+  L.innerHTML = xs.length ? xs.map(m=>`${m.de===me?`<div class="msg-w" data-id="${m.id}"><div class="msg-acts">${!m.audio_path?`<button class="ma-ed" aria-label="Editar" onclick="editarMsg(${m.id})">✏️</button>`:''}<button class="ma-del" aria-label="Apagar" onclick="apagarMsg(${m.id})">🗑️</button></div>`:''}<div class="bolha ${m.de===me?'eu':''} ${m.audio_path?'aud':''}" ${m.de===me?`data-id="${m.id}"`:''}>${m.audio_path ? `<div class="aud-p"><span class="aud-ic">🎤</span><audio controls preload="metadata" src="${esc(m._url||'')}"></audio>${m.audio_seg?`<small class="aud-s">${Math.floor(m.audio_seg/60)}:${String(m.audio_seg%60).padStart(2,'0')}</small>`:''}</div>` : `<span>${linkificar(m.texto)}</span>`}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}${m.de===me?tiques(m):''}</small></div>${m.de===me?'</div>':''}`).join('') : '<div class="ag-vazio">Comece a conversa com uma mensagem.</div>';
   if (rolar || perto) L.scrollTop = L.scrollHeight;
   if (xs.some(m=>m.para===me && !m.lida_em)) ms.lidas(outro);
 }
@@ -2693,51 +2778,157 @@ function tipoArquivo(f){
 }
 const tamanhoTxt = b => !b ? '' : b < 1048576 ? Math.max(1,Math.round(b/1024))+' KB' : (b/1048576).toFixed(1).replace('.',',')+' MB';
 async function ebdMinisterio(){ const {mins} = await mn.tudo(hoje()); return mins.find(m=>/^ebd|escola b[ií]blica/i.test(m.nome)); }
-async function ebdLista(mid){
-  if (DEMO) return demoDB.materiais.filter(x=>x.ministerio_id===mid).sort((a,b)=>b.criado_em.localeCompare(a.criado_em)).map(x=>({...x, autor_nome: fd.pessoa(x.autor_id).nome, posso_editar: S.admin || S.lider.includes(mid)}));
-  const {data,error} = await sb.rpc('materiais_lista', {m: mid}); if (error) return null; return data;
+const eb = {
+  async aulas(mid){
+    if (DEMO){ const me = fd.uid(); return (demoDB.ebd_aulas||[]).filter(a=>a.ministerio_id===mid).sort((a,b)=>b.criado_em.localeCompare(a.criado_em)).map(a=>{ const au = fd.pessoa(a.autor_id);
+      return {...a, autor_nome: au.nome, autor_foto: au.foto_url, curtidas: demoDB.ebd_curtidas.filter(c=>c.aula_id===a.id).length, curti: demoDB.ebd_curtidas.some(c=>c.aula_id===a.id&&c.user_id===me),
+        comentarios: demoDB.ebd_comentarios.filter(c=>c.aula_id===a.id).length, arquivos: demoDB.materiais.filter(x=>x.aula_id===a.id).map(x=>({id:x.id, url:x.arquivo_url, nome:x.arquivo_nome, tipo:x.tipo, tamanho:x.tamanho})), posso_editar: S.admin || S.lider.includes(mid)}; }); }
+    const {data, error} = await sb.rpc('ebd_aulas_lista', {m: mid}); if (error) return null; return data;
+  },
+  async curtir(id, on){
+    if (DEMO){ demoDB.ebd_curtidas = demoDB.ebd_curtidas.filter(c=>!(c.aula_id===id&&c.user_id===fd.uid())); if (on) demoDB.ebd_curtidas.push({aula_id:id,user_id:fd.uid()}); return {curti:on, total: demoDB.ebd_curtidas.filter(c=>c.aula_id===id).length}; }
+    const {data, error} = await sb.rpc('ebd_curtir', {a:id, quero:on}); if (error) throw error; return data && data[0];
+  },
+  async duvidas(id){
+    if (DEMO){ const me = fd.uid(); return demoDB.ebd_comentarios.filter(c=>c.aula_id===id).map(c=>{ const au = fd.pessoa(c.autor_id); return {...c, autor_nome: au.nome, autor_foto: au.foto_url, professor: demoDB.ministerio_lideres.some(l=>l.user_id===c.autor_id), posso_apagar: c.autor_id===me || S.admin}; }); }
+    const {data, error} = await sb.rpc('ebd_duvidas', {a:id}); if (error) throw error; return data||[];
+  },
+  async duvidar(id, texto){
+    if (DEMO){ demoDB.ebd_comentarios.push({id:++seq, aula_id:id, autor_id:fd.uid(), texto, criado_em:new Date().toISOString()}); return; }
+    const {error} = await sb.from('ebd_comentarios').insert({aula_id:id, texto}); if (error) throw error;
+  },
+  async apagarDuvida(id){
+    if (DEMO){ demoDB.ebd_comentarios = demoDB.ebd_comentarios.filter(c=>c.id!==id); return; }
+    const {error} = await sb.from('ebd_comentarios').delete().eq('id', id); if (error) throw error;
+  },
+  async enviarArquivo(f){
+    if (DEMO) return URL.createObjectURL(f);
+    const limpo = f.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_').slice(-80);
+    const nome = `${S.user.id}/${Date.now()}-${limpo}`;
+    const {error} = await sb.storage.from('materiais').upload(nome, f, {contentType: f.type || 'application/octet-stream', upsert:false}); if (error) throw error;
+    return sb.storage.from('materiais').getPublicUrl(nome).data.publicUrl;
+  }
+};
+function ebdCapa(a, grande){
+  const img = a.capa_url || (a.arquivos||[]).find(x=>x.tipo==='imagem')?.url;
+  const yt = ytId(a.youtube_url);
+  const fundo = img || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
+  return fundo ? `<div class="ebd-capa ${grande?'g':''}" style="background-image:url('${esc(fundo)}')">${yt && !img ? '<span class="ebd-play">▶</span>' : ''}</div>`
+    : `<div class="ebd-capa vazia ${grande?'g':''}"><span>📖</span><b>${esc(a.titulo)}</b></div>`;
 }
-let ebdArqs = [];
+function ebdTags(a){
+  const n = {}; (a.arquivos||[]).forEach(x=>{ n[x.tipo] = (n[x.tipo]||0)+1; });
+  const t = Object.entries(n).map(([k,v])=>`<span title="${TIPOS_EBD[k]?.[0]||''}">${TIPOS_EBD[k]?.[2]||'📄'}${v>1?v:''}</span>`);
+  if (ytId(a.youtube_url)) t.push('<span title="Vídeo no YouTube">▶️</span>');
+  return t.join('');
+}
+function ebdAulaHTML(a){
+  const yt = ytId(a.youtube_url);
+  const arq = x => x.tipo==='audio' ? `<div class="ebd-arq"><span class="ebd-ai">🎧</span><div class="ebd-an"><b>${esc(x.nome||'Áudio')}</b><audio controls preload="none" src="${esc(x.url)}"></audio></div></div>`
+    : x.tipo==='video' ? `<div class="ebd-arq col"><div class="ebd-an"><b>🎬 ${esc(x.nome||'Vídeo')}</b></div><video controls playsinline preload="metadata" src="${esc(x.url)}"></video></div>`
+    : x.tipo==='imagem' ? `<a class="ebd-arq col" href="${esc(x.url)}" target="_blank" rel="noopener"><img class="ebd-img" src="${esc(x.url)}" alt="${esc(x.nome||'')}" loading="lazy"></a>`
+    : `<a class="ebd-arq" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="ebd-ai">${TIPOS_EBD[x.tipo]?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD[x.tipo]?.[0]||'Arquivo'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><span class="btn btn-line btn-sm">Abrir</span></a>`;
+  return `<div class="bb-top"><a href="#ebd">‹</a><h2>EBD</h2></div>
+    <article class="card ebd-aula">
+      ${ebdCapa(a, true)}
+      <div class="ebd-cb"><h2 class="ebd-tit g">${esc(a.titulo)}</h2>
+        <div class="ebd-autor">${avatarDe(a.autor_nome, a.autor_foto, 'sm')}<div><b>${esc(a.autor_nome||'Professor(a)')}</b><small class="muted">Professor(a) · ${fmtCurta(String(a.criado_em).slice(0,10))}</small></div></div>
+        ${a.descricao ? `<p class="ebd-dfull">${linkificar(a.descricao)}</p>` : ''}
+      </div>
+      ${yt ? `<div class="ebd-yt"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Gravação da aula" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : ''}
+      ${(a.arquivos||[]).length ? `<div class="ebd-cb"><h3 class="ebd-sec">Materiais da aula</h3>${a.arquivos.map(arq).join('')}</div>` : ''}
+      <div class="post-a ebd-ac"><button class="${a.curti?'on':''}" id="ebc${a.id}" aria-label="Curtir a aula" onclick="ebdCurtir(${a.id})">${a.curti?CORACAO_C:CORACAO}<span>${+a.curtidas||''}</span></button><span class="small muted" style="flex:1">${+a.curtidas?`${a.curtidas} ${+a.curtidas===1?'curtida':'curtidas'}`:'Curta esta aula'}</span>
+        ${a.posso_editar ? `<button aria-label="Apagar a aula" onclick="ebdApagarAula(${a.id},this)">🗑️</button>` : ''}</div>
+    </article>
+    <section><h2 style="font-size:19px">❓ Dúvidas <small class="muted" id="ebdNd" style="font-size:14px;font-weight:600"></small></h2>
+      <div class="card"><div id="ebdDuv"><div class="spin"></div></div>
+        <form class="ebd-dform" onsubmit="ebdEnviarDuvida(event,${a.id})"><textarea id="ebdDt" maxlength="1000" rows="2" placeholder="Escreva sua dúvida sobre a aula…"></textarea><button class="btn btn-navy" aria-label="Enviar dúvida">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form>
+      </div></section>`;
+}
+async function ebdCarregarDuvidas(id){
+  const box = $('#ebdDuv'); if (!box) return;
+  let xs; try { xs = await eb.duvidas(id); } catch(e){ box.innerHTML = `<p class="small muted">${esc(traduzErro(e))}</p>`; return; }
+  const n = $('#ebdNd'); if (n) n.textContent = xs.length ? `(${xs.length})` : '';
+  box.innerHTML = xs.length ? xs.map(c=>`<div class="ebd-duv ${c.professor?'prof':''}">${avatarDe(c.autor_nome, c.autor_foto, 'sm')}<div class="ebd-dt"><b>${esc(c.autor_nome||'Membro')}${c.professor?' <span class="ebd-pb">Professor(a)</span>':''}</b><p>${linkificar(c.texto)}</p><small class="muted">${quandoFoi(c.criado_em)}</small></div>${c.posso_apagar?`<button class="ebd-dx" aria-label="Apagar" onclick="ebdApagarDuvida(${c.id},${id},this)">✕</button>`:''}</div>`).join('')
+    : '<p class="small muted" style="padding:6px 2px 10px">Nenhuma dúvida ainda. Pergunte aqui que o(a) professor(a) responde.</p>';
+}
+async function ebdEnviarDuvida(ev, id){
+  ev.preventDefault(); const t = $('#ebdDt'); const v = (t.value||'').trim(); if (!v) return;
+  const b = ev.target.querySelector('button'); b.disabled = true;
+  if (await acao(()=>eb.duvidar(id, v), 'Dúvida enviada!')){ t.value = ''; await ebdCarregarDuvidas(id); const a = window._ebd?.[id]; if (a) a.comentarios = (+a.comentarios||0)+1; }
+  b.disabled = false;
+}
+async function ebdApagarDuvida(cid, id, btn){ if (!confirmar2(btn)) return; if (await acao(()=>eb.apagarDuvida(cid), 'Apagada.')) ebdCarregarDuvidas(id); }
+async function ebdCurtir(id){
+  const a = window._ebd?.[id]; if (!a || a._c) return; a._c = true;
+  const on = !a.curti; const pinta = () => { const b = $('#ebc'+id); if (b){ b.classList.toggle('on', !!a.curti); b.innerHTML = (a.curti?CORACAO_C:CORACAO)+`<span>${+a.curtidas||''}</span>`; const t = b.nextElementSibling; if (t) t.textContent = +a.curtidas ? `${a.curtidas} ${+a.curtidas===1?'curtida':'curtidas'}` : 'Curta esta aula'; } };
+  const antes = {curti:a.curti, curtidas:+a.curtidas||0}; a.curti = on; a.curtidas = Math.max(0, antes.curtidas + (on?1:-1)); pinta();
+  try { const r = await eb.curtir(id, on); if (r){ a.curti = !!r.curti; a.curtidas = +r.total||0; pinta(); } } catch(e){ Object.assign(a, antes); pinta(); toast(traduzErro(e)); }
+  finally { a._c = false; }
+}
+async function ebdApagarAula(id, btn){ if (!confirmar2(btn)) return;
+  if (await acao(async()=>{ if (DEMO){ demoDB.ebd_aulas = demoDB.ebd_aulas.filter(x=>x.id!==id); return; } const {error} = await sb.from('ebd_aulas').delete().eq('id', id); if (error) throw error; }, 'Aula apagada.')) go('ebd'); }
+function ebdFiltrar(){
+  const q = ($('#ebdQ')?.value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  let n = 0; document.querySelectorAll('.ebd-card').forEach(el=>{ const ok = !q || el.dataset.q.includes(q); el.hidden = !ok; if (ok) n++; });
+  $('#ebdVazio').hidden = n>0;
+}
+/* ---- nova aula (professores) ---- */
+let ebdArqs = [], ebdCapaArq = null;
+function ebdFormHTML(mid){
+  ebdArqs = []; ebdCapaArq = null;
+  return `<div class="bb-top"><a href="#ebd">‹</a><h2>Nova aula</h2></div>
+    <div class="card"><form onsubmit="ebdPublicar(event,${mid})">
+      <label>Capa da aula</label>
+      <label class="ebd-capa-in" id="ebdCapaPrev"><span>🖼️<br>Toque para escolher a capa<br><small>(opcional — se não tiver, usamos a primeira imagem ou o vídeo)</small></span><input type="file" accept="image/*" hidden onchange="ebdEscolherCapa(this)"></label>
+      <label for="ebdTit">Título *</label><input id="ebdTit" maxlength="160" required placeholder="Ex.: Lição 3 — Os patriarcas">
+      <label for="ebdDesc">Descrição breve</label><textarea id="ebdDesc" maxlength="1500" rows="3" placeholder="Do que se tratou a aula, texto-base…"></textarea>
+      <label>Materiais (PDF, imagens, áudios, vídeos, Word…)</label>
+      <label class="btn btn-line btn-block" style="margin:0;cursor:pointer">📎 Escolher arquivos<input type="file" multiple hidden accept=".pdf,image/*,audio/*,video/*,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" onchange="ebdEscolher(this)"></label>
+      <div id="ebdSel"></div>
+      <label for="ebdYt">Link do YouTube com a gravação (opcional)</label><input id="ebdYt" inputmode="url" placeholder="https://youtube.com/…">
+      <p class="small muted" style="margin-top:6px">Até 50 MB por arquivo.</p>
+      <button class="btn btn-navy btn-block" id="ebdBtn" style="margin-top:12px">Publicar aula</button>
+    </form></div>`;
+}
+function ebdEscolherCapa(input){
+  const f = input.files?.[0]; input.value=''; if (!f) return;
+  if (!/^image\//.test(f.type)) return toast('Escolha uma imagem para a capa.');
+  ebdCapaArq = f; const box = $('#ebdCapaPrev'); if (box){ box.style.backgroundImage = `url('${URL.createObjectURL(f)}')`; box.classList.add('tem'); }
+}
 function ebdEscolher(input){
   const fs = [...(input.files||[])]; input.value='';
   for (const f of fs){ if (f.size > 50*1024*1024){ toast(`"${f.name}" passa de 50 MB.`); continue; } ebdArqs.push(f); }
+  ebdListaSel();
+}
+function ebdListaSel(){
   const box = $('#ebdSel'); if (!box) return;
-  box.innerHTML = ebdArqs.map((f,k)=>`<div class="ebd-sel"><span>${TIPOS_EBD[tipoArquivo(f)][2]}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span><small class="muted">${tamanhoTxt(f.size)}</small><button type="button" onclick="ebdArqs.splice(${k},1);ebdEscolher({files:[]})" aria-label="Remover">×</button></div>`).join('');
-  if (ebdArqs.length===1 && !$('#ebdTit').value) $('#ebdTit').value = ebdArqs[0].name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
+  box.innerHTML = ebdArqs.map((f,k)=>`<div class="ebd-sel"><span>${TIPOS_EBD[tipoArquivo(f)][2]}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span><small class="muted">${tamanhoTxt(f.size)}</small><button type="button" onclick="ebdArqs.splice(${k},1);ebdListaSel()" aria-label="Remover">✕</button></div>`).join('');
 }
-async function ebdEnviar(ev, mid){
+async function ebdPublicar(ev, mid){
   ev.preventDefault();
-  if (!ebdArqs.length){ toast('Escolha pelo menos um arquivo.'); return; }
-  const titulo = $('#ebdTit').value.trim(), descricao = $('#ebdDesc').value.trim() || null;
+  const titulo = $('#ebdTit').value.trim(), descricao = $('#ebdDesc').value.trim() || null, yt = $('#ebdYt').value.trim() || null;
+  if (!titulo) return toast('Coloque o título da aula.');
+  if (yt && !ytId(yt)) return toast('O link do YouTube não parece válido.');
   const b = $('#ebdBtn'); b.disabled = true;
+  let novaId = null;
   const ok = await acao(async()=>{
+    b.textContent = 'Enviando capa…';
+    const capa_url = ebdCapaArq ? await eb.enviarArquivo(ebdCapaArq) : null;
+    const row = {ministerio_id: mid, titulo, descricao, capa_url, youtube_url: yt};
+    if (DEMO){ novaId = ++seq; demoDB.ebd_aulas.push({id:novaId, ...row, autor_id: fd.uid(), criado_em: new Date().toISOString()}); }
+    else { const {data, error} = await sb.from('ebd_aulas').insert(row).select('id').single(); if (error) throw error; novaId = data.id; }
     for (let k=0;k<ebdArqs.length;k++){
-      const f = ebdArqs[k]; b.textContent = ebdArqs.length>1 ? `Enviando ${k+1} de ${ebdArqs.length}…` : 'Enviando…';
-      const tipo = tipoArquivo(f), tit = (ebdArqs.length>1 || !titulo) ? (titulo ? `${titulo} (${k+1})` : f.name.replace(/\.[^.]+$/,'')) : titulo;
-      let url;
-      if (DEMO) url = URL.createObjectURL(f);
-      else {
-        const limpo = f.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_').slice(-80);
-        const nome = `${S.user.id}/${Date.now()}-${limpo}`;
-        const {error} = await sb.storage.from('materiais').upload(nome, f, {contentType: f.type || 'application/octet-stream', upsert:false}); if (error) throw error;
-        url = sb.storage.from('materiais').getPublicUrl(nome).data.publicUrl;
-      }
-      const row = {ministerio_id: mid, titulo: tit, descricao, arquivo_url: url, arquivo_nome: f.name, tipo, tamanho: f.size};
-      if (DEMO) demoDB.materiais.push({id:++seq, ...row, autor_id: fd.uid(), criado_em: new Date().toISOString()});
-      else { const {error} = await sb.from('materiais').insert(row); if (error) throw error; }
+      const f = ebdArqs[k]; b.textContent = `Enviando arquivo ${k+1} de ${ebdArqs.length}…`;
+      const url = await eb.enviarArquivo(f);
+      const m = {ministerio_id: mid, aula_id: novaId, titulo: f.name.replace(/\.[^.]+$/,'').slice(0,160) || titulo, arquivo_url: url, arquivo_nome: f.name, tipo: tipoArquivo(f), tamanho: f.size};
+      if (DEMO) demoDB.materiais.push({id:++seq, ...m, autor_id: fd.uid(), criado_em: new Date().toISOString()});
+      else { const {error} = await sb.from('materiais').insert(m); if (error) throw error; }
     }
-  }, ebdArqs.length>1 ? `${ebdArqs.length} materiais enviados!` : 'Material enviado!');
-  b.disabled = false; b.textContent = 'Enviar para a EBD';
-  if (ok){ ebdArqs = []; router(); }
+  }, 'Aula publicada! 📖');
+  b.disabled = false; b.textContent = 'Publicar aula';
+  if (ok){ ebdArqs = []; ebdCapaArq = null; go('ebd/'+novaId); }
 }
-async function ebdApagar(id, btn){ if (!confirmar2(btn)) return;
-  if (await acao(async()=>{ if (DEMO){ demoDB.materiais = demoDB.materiais.filter(x=>x.id!==id); return; } const {error} = await sb.from('materiais').delete().eq('id', id); if (error) throw error; }, 'Material apagado.')) router(); }
-function ebdFiltrar(){
-  const q = ($('#ebdQ')?.value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(), t = window._ebdTurma || '';
-  let n = 0; document.querySelectorAll('.ebd-it').forEach(el=>{ const ok = (!q || el.dataset.q.includes(q)) && (!t || el.dataset.t===t); el.hidden = !ok; if (ok) n++; });
-  $('#ebdVazio').hidden = n>0;
-}
-function ebdTurma(btn){ window._ebdTurma = btn.dataset.t; document.querySelectorAll('.ebd-chip').forEach(b=>b.classList.toggle('on', b===btn)); ebdFiltrar(); }
 
 /* ===================== Escala do mês e disponibilidade: dados ===================== */
 const MESN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -3310,12 +3501,31 @@ async function adAcesso(uid, status){
   }, status==='membro' ? `${String(p?.nome||'Acesso').split(' ')[0]} agora é membro no app!` : status==='visitante' ? 'Marcado como visitante.' : 'Voltou para aguardando.');
   if (ok){ fecharSheet(); atualizarSino(); router(); }
 }
+async function ebdProfessorEstado(uid){
+  const box = $('#admProf'); if (!box) return;
+  const min = await ebdMinisterio(); if (!min){ box.innerHTML = ''; return; }
+  let eh = false;
+  if (DEMO) eh = demoDB.ministerio_lideres.some(l=>l.ministerio_id===min.id && l.user_id===uid);
+  else { const {data} = await sb.from('ministerio_lideres').select('user_id').eq('ministerio_id', min.id).eq('user_id', uid); eh = !!(data||[]).length; }
+  box.innerHTML = `<label class="chk" style="margin:0"><input type="checkbox" ${eh?'checked':''} onchange="ebdProfessor('${esc(uid)}',${min.id},this)"><span>📖 Professor(a) da EBD<small>Pode publicar aulas e materiais na EBD e responder às dúvidas.</small></span></label>`;
+}
+async function ebdProfessor(uid, mid, cb){
+  const on = cb.checked; cb.disabled = true;
+  const ok = await acao(async()=>{
+    if (DEMO){ demoDB.ministerio_lideres = demoDB.ministerio_lideres.filter(l=>!(l.ministerio_id===mid&&l.user_id===uid)); if (on) demoDB.ministerio_lideres.push({ministerio_id:mid,user_id:uid}); return; }
+    if (on){ const {error} = await sb.from('ministerio_lideres').insert({ministerio_id:mid, user_id:uid}); if (error && !/duplicate/.test(error.message||'')) throw error; }
+    else { const {error} = await sb.from('ministerio_lideres').delete().eq('ministerio_id', mid).eq('user_id', uid); if (error) throw error; }
+  }, on ? 'Agora é professor(a) da EBD 📖' : 'Removido(a) dos professores da EBD.');
+  cb.disabled = false; if (!ok) cb.checked = !on;
+}
 function adAcessoMenu(uid){
+  setTimeout(()=>ebdProfessorEstado(uid), 50);
   const p = window._adPessoas?.[uid];
   abrirSheet('Acesso de '+String(p?.nome||'').split(' ')[0], `<div class="sheet-l" style="padding-bottom:16px">
     <p class="small muted" style="margin-bottom:10px"><b>Membro</b> vê tudo: feed, membros, mensagens, aniversariantes e EBD. <b>Visitante</b> vê só avisos, eventos, cultos, Bíblia e pedidos de oração.</p>
     <button class="btn btn-navy btn-block" onclick="adAcesso('${esc(uid)}','membro')">Aprovar como membro (acesso completo)</button>
-    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="adAcesso('${esc(uid)}','visitante')">Recusar — fica como visitante</button></div>`);
+    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="adAcesso('${esc(uid)}','visitante')">Recusar — fica como visitante</button>
+    <div class="adm-prof" id="admProf"><span class="small muted">Carregando…</span></div></div>`);
 }
 // ícone do instrumento/função na equipe dos ministérios
 function instrumento(f){
