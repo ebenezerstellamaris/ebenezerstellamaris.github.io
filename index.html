@@ -517,6 +517,29 @@ nav.bar a.centro.on::after{display:none}
 .fd-aviso .tx b{display:block;font-size:14.5px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fd-aviso .tx small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fd-aviso .chev{color:var(--muted)}
+.conta-top{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
+.conta-top .av{width:64px;height:64px;margin:0;font-size:22px}
+.conta-top b{display:block;font-size:17px}
+.ebd-hero{display:flex;align-items:center;gap:14px;border-radius:22px;padding:18px;margin-bottom:12px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#2f8a80 0%,var(--navy-2) 40%,var(--navy) 100%);box-shadow:0 10px 26px rgba(4,88,90,.22)}
+.ebd-hero .ic{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.15);display:grid;place-items:center;flex:none}
+.ebd-hero .ic svg{width:30px;height:30px}
+.ebd-hero p{opacity:.85;font-size:13.5px;margin-top:2px}
+.ebd-env summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.ebd-sel{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ebd-sel button{border:0;background:#f1f6f4;border-radius:50%;width:26px;height:26px;cursor:pointer}
+.ebd-chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
+.ebd-chips::-webkit-scrollbar{display:none}
+.ebd-chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer}
+.ebd-chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.ebd-lista{display:flex;flex-direction:column;gap:10px}
+.ebd-it{margin:0 !important}
+.ebd-h{display:flex;align-items:center;gap:12px}
+.ebd-tipo{flex:none;width:52px;height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;line-height:1}
+.ebd-tipo small{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+.ebd-h b{display:block;font-size:15px;line-height:1.25}
+.ebd-acao{margin-top:10px}
+.ebd-acao audio,.ebd-acao video{width:100%;border-radius:12px}
+.ebd-img{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#f1f6f4;display:block}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -583,6 +606,7 @@ body.home header.top{display:none}
 <script>
 /* ===================== Ícones ===================== */
 const F = {
+  ebd:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1.5 8.2 12 13.4l8.5-4.2V15h2V8.2zM5.5 12.2v3.6c0 1.9 2.9 3.7 6.5 3.7s6.5-1.8 6.5-3.7v-3.6L12 15.4z"/></svg>',
   msg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 1 7.8 13.5L21 21l-4.6-1.2A9 9 0 1 1 12 3zM8 10.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>',
   bolo:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.9 1.2 1.4 2.1 1.4 2.9A1.4 1.4 0 0 1 12 6.3a1.4 1.4 0 0 1-1.4-1.4c0-.8.5-1.7 1.4-2.9zM11 7.5h2V10h5a3 3 0 0 1 3 3v1.3c-.8.6-1.6.9-2.4.9-1.6 0-2.4-1.2-3.6-1.2S13.6 15.2 12 15.2 9.6 14 8.4 14 6.4 15.2 4.8 15.2c-.7 0-1.3-.2-1.8-.5V13a3 3 0 0 1 3-3h5zM3 16.6c.6.2 1.2.3 1.8.3 1.6 0 2.4-1.2 3.6-1.2s2 1.2 3.6 1.2 2.4-1.2 3.6-1.2 2 1.2 3.6 1.2c.9 0 1.7-.2 2.4-.6V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
   feed:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 3v7h12V6zm0 9v2h8v-2z"/></svg>',
@@ -675,10 +699,11 @@ const demoDB = (() => {
     comentarios:[{id:1,post_id:1,autor_id:'ana',texto:'Amém! Ficou lindo.',criado_em:new Date(Date.now()-2*3600e3).toISOString()}],
     pessoas:[{id:'pastor',data_nascimento:'1975-12-08',nome:'Pastor (exemplo)',foto_url:'',profissao:'Pastor',empresa:'Igreja Batista Ebenézer',bio:'',bairro:'Stella Maris',cidade:'Salvador',instagram:'ebenezerstellamaris',telefone:'5571900000000',no_diretorio:true,mostrar_whatsapp:true,vinculo:'membro'},{id:'ana',data_nascimento:`1990-${hoje().slice(5)}`,nome:'Ana Exemplo',foto_url:'',profissao:'Advogada',empresa:'Escritório Exemplo',bio:'Direito de família e consumidor.',bairro:'Itapuã',cidade:'Salvador',instagram:'',telefone:'5571900000001',no_diretorio:true,mostrar_whatsapp:false,vinculo:'membro'},{id:'bruno',nome:'Bruno Exemplo',foto_url:'',profissao:'Eletricista',empresa:'',bio:'Instalações residenciais.',bairro:'Stella Maris',cidade:'Salvador',instagram:'',telefone:'5571900000002',no_diretorio:true,mostrar_whatsapp:true,vinculo:'congregado'}],
     galeria:[{id:1,titulo:'Culto de Adoração e Palavra',data:null,imagem_url:'galeria/culto-adoracao-palavra.jpg',ordem:2},{id:2,titulo:'Culto de Oração e Doutrina',data:null,imagem_url:'galeria/culto-oracao-doutrina.jpg',ordem:1},{id:3,titulo:'Santa Ceia do Senhor',data:'2026-10-04',imagem_url:'galeria/santa-ceia-2026-10-04.jpg',ordem:0}],
-    ministerios:[{id:1,nome:'Ministério de Louvor',descricao:'Conduz a igreja em adoração nos cultos.',historico:'Exemplo: Cantata de Natal 2025.',lider:'Líder de exemplo',foto_url:'',ordem:1},{id:2,nome:'Recepção',descricao:'Acolhe quem chega à igreja.',historico:'',lider:'',foto_url:'',ordem:2}],
+    ministerios:[{id:3,nome:'EBD — Escola Bíblica Dominical',descricao:'Estudo da Palavra aos domingos.',historico:'',lider:'',foto_url:'',ordem:3},{id:1,nome:'Ministério de Louvor',descricao:'Conduz a igreja em adoração nos cultos.',historico:'Exemplo: Cantata de Natal 2025.',lider:'Líder de exemplo',foto_url:'',ordem:1},{id:2,nome:'Recepção',descricao:'Acolhe quem chega à igreja.',historico:'',lider:'',foto_url:'',ordem:2}],
     ministerio_membros:[{id:1,ministerio_id:1,nome:'Ana Exemplo',funcao:'Vocal',foto_url:'',ordem:1},{id:2,ministerio_id:1,nome:'Bruno Exemplo',funcao:'Violão',foto_url:'',ordem:2},{id:3,ministerio_id:2,nome:'Carla Exemplo',funcao:'Recepção',foto_url:'',ordem:1}],
     ministerio_membros_contato:[{membro_id:1,telefone:'5571900000001'},{membro_id:2,telefone:'5571900000002'}],
     ministerio_lideres:[],
+    materiais:[{id:1,ministerio_id:3,titulo:'Lição 1 — A criação',descricao:'Estudo de Gênesis 1 e 2.',turma:'Adultos',arquivo_url:'privacidade.html',arquivo_nome:'licao1.pdf',tipo:'pdf',tamanho:850000,criado_em:new Date(Date.now()-2*864e5).toISOString(),autor_id:'pastor'}],
     mensagens:[{id:1,de:'ana',para:'demo',texto:'Oi, irmão! Seja bem-vindo ao app 🙏',criado_em:new Date(Date.now()-5*3600e3).toISOString(),lida_em:null}],
     disponibilidade:[],
     escalas:[{id:1,ministerio_id:1,membro_id:1,data:add(1),horario:'09:00',funcao:'Vocal',observacao:'',status:'pendente',token:'demo-token-1'},{id:2,ministerio_id:1,membro_id:2,data:add(1),horario:'09:00',funcao:'Violão',observacao:'',status:'confirmado',token:'demo-token-2'}],
@@ -914,14 +939,14 @@ function atualizarTopo(){
 /* ===================== Navegação ===================== */
 const GRADE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>';
 const FEED_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.5-5A8.5 8.5 0 1 1 21 12z"/><path d="M12 15.2s-3.2-1.9-3.2-4.1a1.8 1.8 0 0 1 3.2-1.1 1.8 1.8 0 0 1 3.2 1.1c0 2.2-3.2 4.1-3.2 4.1z" fill="currentColor" stroke="none"/></svg>';
-const NAV = [['feed','Feed',FEED_IC],['agenda','Agenda',I.cal],['inicio','Início',GRADE,1],['membros','Membros',I.people],['mais','Mais',I.more]];
+const NAV = [['feed','Feed',FEED_IC],['agenda','Agenda',I.cal],['inicio','Início',GRADE,1],['membros','Membros',I.people],['mais','Conta',I.user]];
 function go(r){ if (location.hash.slice(1) === r) router(); else location.hash = r; }
 document.addEventListener('click', e=>{ const a=e.target.closest && e.target.closest('nav.bar a[href="#feed"]'); if (a && location.hash==='#feed'){ e.preventDefault(); router(); } });
 let feedVisto = Date.now();
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible' && location.hash==='#feed' && Date.now()-feedVisto > 30000 && !$('.sheet') && !$('.lb')) router(); if (document.visibilityState==='hidden') feedVisto = Date.now(); });
 function renderNav(cur){
   const base = cur.split('/')[0];
-  const ativo = ['perfil','admin','servir','mensagens'].includes(base) ? 'mais' : base==='aniversarios' ? 'inicio' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
+  const ativo = ['perfil','admin','servir','mensagens'].includes(base) ? 'mais' : ['aniversarios','ebd'].includes(base) ? 'inicio' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
   document.body.classList.toggle('home', base==='inicio' || base==='menu' || base==='feed');
   $('#nav').innerHTML = NAV.map(([k,l,ic,centro]) => centro
     ? `<a href="#${k}" class="centro ${k===ativo?'on':''}" aria-label="${l}"><span class="bola">${ic}</span><span>${l}</span></a>`
@@ -977,7 +1002,7 @@ const ROTAS = {
         ${t('#membros', F.celulas, 'Membros')}
         ${t('#servir', F.escalas, 'Minhas<br>Escalas')}
         <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
-        ${t('#perfil', F.conta, 'Minha<br>Conta')}
+        ${t('#ebd', F.ebd, 'EBD')}
       </div>
       ${av.length ? `<div class="carousel">
         <div class="slides" id="slides">
@@ -1194,6 +1219,42 @@ const ROTAS = {
       <div class="card ag-vazio" id="mbVazio" ${xs.length?'hidden':''}>${xs.length?'Ninguém encontrado com essa busca.':'Ainda ninguém escolheu aparecer na lista.'}</div>`;
   },
 
+  async ebd(){
+    if (!S.user) return `<h2>EBD</h2><div class="card ag-vazio">Entre na sua conta para ver os materiais da Escola Bíblica.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
+    const min = await ebdMinisterio();
+    if (!min) return `<h2>EBD</h2><div class="card ag-vazio">A área da EBD ainda não foi ativada.</div>`;
+    const xs = await ebdLista(min.id);
+    if (xs === null) return `<h2>EBD</h2><div class="card ag-vazio">A área da EBD ainda não foi ativada no banco de dados.</div>`;
+    const pode = S.admin || S.lider.includes(min.id);
+    window._ebdTurma = '';
+    const turmas = [...new Set(xs.map(x=>x.turma).filter(Boolean))].sort();
+    const norm = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+    const abrir = x => x.tipo==='audio' ? `<audio controls preload="none" src="${esc(x.arquivo_url)}"></audio>`
+      : x.tipo==='video' ? `<video controls playsinline preload="metadata" src="${esc(x.arquivo_url)}"></video>`
+      : x.tipo==='imagem' ? `<a href="${esc(x.arquivo_url)}" target="_blank" rel="noopener"><img class="ebd-img" src="${esc(x.arquivo_url)}" alt="${esc(x.titulo)}" loading="lazy"></a>`
+      : `<a class="btn btn-navy btn-sm" href="${esc(x.arquivo_url)}" target="_blank" rel="noopener">${x.tipo==='pdf'?'Abrir PDF':'Abrir arquivo'}</a>`;
+    return `<div class="ebd-hero"><span class="ic">${F.ebd}</span><div><h2 style="margin:0;color:#fff">EBD</h2><p>Escola Bíblica Dominical · materiais de estudo</p></div></div>
+      ${pode ? `<details class="card ebd-env" ${xs.length?'':'open'}><summary>+ Enviar material</summary><form onsubmit="ebdEnviar(event,${min.id})" style="margin-top:10px">
+          <label class="btn btn-line btn-block" style="margin:0;cursor:pointer">📎 Escolher arquivos (PDF, imagem, áudio, vídeo, Word…)<input type="file" multiple hidden accept=".pdf,image/*,audio/*,video/*,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" onchange="ebdEscolher(this)"></label>
+          <div id="ebdSel"></div>
+          <label for="ebdTit">Título</label><input id="ebdTit" maxlength="160" placeholder="Ex.: Lição 3 — Os patriarcas">
+          <label for="ebdTurma">Classe / turma</label><input id="ebdTurma" maxlength="80" list="ebdTurmas" placeholder="Ex.: Adultos, Jovens, Crianças"><datalist id="ebdTurmas">${turmas.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+          <label for="ebdDesc">Descrição (opcional)</label><textarea id="ebdDesc" maxlength="1000" placeholder="Texto-base, data da aula, observações…"></textarea>
+          <p class="small muted" style="margin-top:6px">Até 50 MB por arquivo. Pode enviar vários de uma vez.</p>
+          <button class="btn btn-navy btn-block" id="ebdBtn" style="margin-top:10px">Enviar para a EBD</button></form></details>` : ''}
+      <div class="mb-busca" style="margin-top:12px">${LUPA}<input id="ebdQ" type="search" placeholder="Buscar material" oninput="ebdFiltrar()" autocomplete="off"></div>
+      ${turmas.length ? `<div class="ebd-chips"><button class="ebd-chip on" data-t="" onclick="ebdTurma(this)">Todas</button>${turmas.map(t=>`<button class="ebd-chip" data-t="${esc(t)}" onclick="ebdTurma(this)">${esc(t)}</button>`).join('')}</div>` : ''}
+      <div class="ebd-lista">${xs.map(x=>{ const T = TIPOS_EBD[x.tipo]||TIPOS_EBD.doc;
+        return `<div class="card ebd-it" data-q="${esc(norm([x.titulo,x.descricao,x.turma,x.arquivo_nome].join(' ')))}" data-t="${esc(x.turma||'')}">
+          <div class="ebd-h"><span class="ebd-tipo" style="background:${T[1]}1a;color:${T[1]}">${T[2]}<small>${T[0]}</small></span><div style="flex:1;min-width:0"><b>${esc(x.titulo)}</b><div class="small muted">${[x.turma, fmtCurta(String(x.criado_em).slice(0,10)), tamanhoTxt(x.tamanho)].filter(Boolean).map(esc).join(' · ')}</div></div>
+          ${x.posso_editar ? `<button class="btn btn-danger btn-sm" onclick="ebdApagar(${x.id},this)" aria-label="Apagar">🗑</button>` : ''}</div>
+          ${x.descricao ? `<p class="small" style="margin-top:8px;white-space:pre-line">${esc(x.descricao)}</p>` : ''}
+          <div class="ebd-acao">${abrir(x)}</div>
+          ${x.autor_nome ? `<p class="small muted" style="margin-top:6px">Enviado por ${esc(x.autor_nome)}</p>` : ''}
+        </div>`; }).join('')}</div>
+      <div class="card ag-vazio" id="ebdVazio" ${xs.length?'hidden':''}>${xs.length ? 'Nenhum material encontrado.' : 'Ainda não há materiais publicados.'}</div>`;
+  },
+
   async aniversarios(){
     if (!S.user) return `<h2>Aniversariantes</h2><div class="card ag-vazio">Entre na sua conta para ver os aniversariantes da igreja.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
     const A = window._an = {mes: new Date().getMonth()+1, ...(window._an||{})};
@@ -1399,8 +1460,11 @@ const ROTAS = {
   },
 
   async mais(){
-    return `<h2>Mais</h2><div class="card link-list">
-      <a href="#perfil"><span class="ic">${I.user}</span>${S.user?'Minha conta e meu perfil':'Entrar / criar conta'}<span class="chev">›</span></a>
+    const eu = S.perfil || {};
+    const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '')}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span></div></a>`
+      : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Entre na sua conta</b><p class="small muted" style="margin:4px 0 10px">Para publicar no feed, falar com os irmãos e ver suas escalas.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
+    return `<h2>Conta</h2>${topo}<div class="card link-list" style="margin-top:12px">
+      <a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>
       <a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
       <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>
       <a href="#servir"><span class="ic">${F.escalas}</span>Minhas escalas e disponibilidade<span class="chev">›</span></a>
@@ -2204,6 +2268,64 @@ async function enviarParabens(ev){
   b.disabled = false;
   if (ok){ fecharSheet(); if (location.hash==='#feed' || location.hash==='#aniversarios') router(); }
 }
+
+/* ===================== EBD: materiais ===================== */
+const TIPOS_EBD = {pdf:['PDF','#c0392b','📕'], imagem:['Imagem','#2e86c1','🖼️'], audio:['Áudio','#8e44ad','🎧'], video:['Vídeo','#d35400','🎬'], doc:['Documento','#16a085','📄']};
+function tipoArquivo(f){
+  const t = f.type||'', n = (f.name||'').toLowerCase();
+  if (t==='application/pdf' || n.endsWith('.pdf')) return 'pdf';
+  if (t.startsWith('image/')) return 'imagem';
+  if (t.startsWith('audio/') || /\.(mp3|m4a|aac|ogg|wav)$/.test(n)) return 'audio';
+  if (t.startsWith('video/')) return 'video';
+  return 'doc';
+}
+const tamanhoTxt = b => !b ? '' : b < 1048576 ? Math.max(1,Math.round(b/1024))+' KB' : (b/1048576).toFixed(1).replace('.',',')+' MB';
+async function ebdMinisterio(){ const {mins} = await mn.tudo(hoje()); return mins.find(m=>/^ebd|escola b[ií]blica/i.test(m.nome)); }
+async function ebdLista(mid){
+  if (DEMO) return demoDB.materiais.filter(x=>x.ministerio_id===mid).sort((a,b)=>b.criado_em.localeCompare(a.criado_em)).map(x=>({...x, autor_nome: fd.pessoa(x.autor_id).nome, posso_editar: S.admin || S.lider.includes(mid)}));
+  const {data,error} = await sb.rpc('materiais_lista', {m: mid}); if (error) return null; return data;
+}
+let ebdArqs = [];
+function ebdEscolher(input){
+  const fs = [...(input.files||[])]; input.value='';
+  for (const f of fs){ if (f.size > 50*1024*1024){ toast(`"${f.name}" passa de 50 MB.`); continue; } ebdArqs.push(f); }
+  const box = $('#ebdSel'); if (!box) return;
+  box.innerHTML = ebdArqs.map((f,k)=>`<div class="ebd-sel"><span>${TIPOS_EBD[tipoArquivo(f)][2]}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span><small class="muted">${tamanhoTxt(f.size)}</small><button type="button" onclick="ebdArqs.splice(${k},1);ebdEscolher({files:[]})" aria-label="Remover">×</button></div>`).join('');
+  if (ebdArqs.length===1 && !$('#ebdTit').value) $('#ebdTit').value = ebdArqs[0].name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
+}
+async function ebdEnviar(ev, mid){
+  ev.preventDefault();
+  if (!ebdArqs.length){ toast('Escolha pelo menos um arquivo.'); return; }
+  const titulo = $('#ebdTit').value.trim(), turma = $('#ebdTurma').value.trim() || null, descricao = $('#ebdDesc').value.trim() || null;
+  const b = $('#ebdBtn'); b.disabled = true;
+  const ok = await acao(async()=>{
+    for (let k=0;k<ebdArqs.length;k++){
+      const f = ebdArqs[k]; b.textContent = ebdArqs.length>1 ? `Enviando ${k+1} de ${ebdArqs.length}…` : 'Enviando…';
+      const tipo = tipoArquivo(f), tit = (ebdArqs.length>1 || !titulo) ? (titulo ? `${titulo} (${k+1})` : f.name.replace(/\.[^.]+$/,'')) : titulo;
+      let url;
+      if (DEMO) url = URL.createObjectURL(f);
+      else {
+        const limpo = f.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.\-]+/g,'_').slice(-80);
+        const nome = `${S.user.id}/${Date.now()}-${limpo}`;
+        const {error} = await sb.storage.from('materiais').upload(nome, f, {contentType: f.type || 'application/octet-stream', upsert:false}); if (error) throw error;
+        url = sb.storage.from('materiais').getPublicUrl(nome).data.publicUrl;
+      }
+      const row = {ministerio_id: mid, titulo: tit, descricao, turma, arquivo_url: url, arquivo_nome: f.name, tipo, tamanho: f.size};
+      if (DEMO) demoDB.materiais.push({id:++seq, ...row, autor_id: fd.uid(), criado_em: new Date().toISOString()});
+      else { const {error} = await sb.from('materiais').insert(row); if (error) throw error; }
+    }
+  }, ebdArqs.length>1 ? `${ebdArqs.length} materiais enviados!` : 'Material enviado!');
+  b.disabled = false; b.textContent = 'Enviar para a EBD';
+  if (ok){ ebdArqs = []; router(); }
+}
+async function ebdApagar(id, btn){ if (!confirmar2(btn)) return;
+  if (await acao(async()=>{ if (DEMO){ demoDB.materiais = demoDB.materiais.filter(x=>x.id!==id); return; } const {error} = await sb.from('materiais').delete().eq('id', id); if (error) throw error; }, 'Material apagado.')) router(); }
+function ebdFiltrar(){
+  const q = ($('#ebdQ')?.value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(), t = window._ebdTurma || '';
+  let n = 0; document.querySelectorAll('.ebd-it').forEach(el=>{ const ok = (!q || el.dataset.q.includes(q)) && (!t || el.dataset.t===t); el.hidden = !ok; if (ok) n++; });
+  $('#ebdVazio').hidden = n>0;
+}
+function ebdTurma(btn){ window._ebdTurma = btn.dataset.t; document.querySelectorAll('.ebd-chip').forEach(b=>b.classList.toggle('on', b===btn)); ebdFiltrar(); }
 
 /* ===================== Escala do mês e disponibilidade: dados ===================== */
 const MESN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
