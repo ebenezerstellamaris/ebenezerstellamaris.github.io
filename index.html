@@ -215,6 +215,7 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .mn-tx b{display:block;font-size:15px}
 .av{width:72px;height:72px;border-radius:50%;margin:0 auto 6px;background:var(--sage) center/cover no-repeat;display:grid;place-items:center;color:var(--navy);font-weight:700;font-size:22px;border:3px solid #fff;box-shadow:0 3px 10px rgba(4,88,90,.15)}
 .av.sm{width:40px;height:40px;font-size:15px;margin:0;border-width:2px;flex:none}
+.av.xs{width:30px;height:30px;font-size:11px;margin:0;border-width:1.5px;flex:none}
 .st{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;flex:none}
 .st.pendente{background:var(--tint-warn);color:#8a5a00}.st.confirmado{background:var(--tint-ok);color:var(--ok)}.st.recusado{background:#fde4e6;color:var(--danger)}
 .map-box{border-radius:18px;overflow:hidden;border:1px solid var(--line);height:240px;background:var(--sage)}
@@ -519,6 +520,25 @@ nav.bar a.centro.on::after{display:none}
 .push-card .ic{font-size:26px}
 .bolha small{display:block;font-size:10.5px;opacity:.65;margin-top:2px;text-align:right}
 .chat-f[hidden],.chat-rec[hidden],.chat-f button[hidden]{display:none}
+.gr-novo{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.gr-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--sage);font-size:17px;flex:none}
+.bolha .autor{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:1px}
+.gr-msg{display:flex;align-items:flex-end;gap:6px;align-self:flex-start;max-width:86%}
+.gr-msg .bolha{max-width:100%}
+.gr-msg .av{flex:none}
+.bb-top .gr-top{flex:1;min-width:0;cursor:pointer;background:none;border:0;box-shadow:none;padding:0;text-align:left;color:var(--ink);backdrop-filter:none}
+.gr-top h2{font-size:18px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-top small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-esc{max-height:46vh;overflow-y:auto;border:1px solid var(--line);border-radius:14px;margin-top:8px}
+.gr-esc label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);margin:0;font-weight:500;cursor:pointer}
+.gr-esc label:last-child{border-bottom:0}
+.gr-esc input{width:20px;height:20px;flex:none;accent-color:var(--navy)}
+.gr-esc label span{flex:1;min-width:0}
+.gr-p{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.gr-p:last-child{border-bottom:0}
+.gr-p b{flex:1;min-width:0;font-weight:600}
+.gr-tag{font-size:11px;font-weight:700;color:var(--navy);background:var(--sage);border-radius:999px;padding:2px 8px}
+.gr-p button{border:0;background:none;font-size:18px;cursor:pointer;padding:4px 6px}
 .msg-w{position:relative;display:flex;justify-content:flex-end;align-self:stretch}
 .msg-w .bolha{position:relative;z-index:1;transition:transform .22s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .msg-acts{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:6px;opacity:0;transition:opacity .2s}
@@ -1041,6 +1061,9 @@ const demoDB = (() => {
     materiais:[{id:1,aula_id:1,ministerio_id:3,titulo:'Lição 1 — A criação',descricao:'Estudo de Gênesis 1 e 2.',turma:'Adultos',arquivo_url:'privacidade.html',arquivo_nome:'licao1.pdf',tipo:'pdf',tamanho:850000,criado_em:new Date(Date.now()-2*864e5).toISOString(),autor_id:'pastor'}],
     ebd_aulas:[{id:1,ministerio_id:3,titulo:'Lição 1 — A criação',descricao:'Estudo de Gênesis 1 e 2: Deus cria todas as coisas pela Sua palavra.',capa_url:'',youtube_url:'',autor_id:'pastor',criado_em:new Date(Date.now()-2*864e5).toISOString()}],
     ebd_curtidas:[], ebd_comentarios:[],
+    grupos:[{id:1,nome:'Ministério de Louvor',foto_url:'',criado_em:new Date(Date.now()-86400e3).toISOString()}],
+    grupo_membros:[{grupo_id:1,user_id:'demo',admin:false,lido_em:new Date(Date.now()-86400e3).toISOString()},{grupo_id:1,user_id:'ana',admin:true,lido_em:new Date().toISOString()},{grupo_id:1,user_id:'pastor',admin:false,lido_em:new Date().toISOString()}],
+    grupo_mensagens:[{id:1,grupo_id:1,de:'ana',texto:'Paz, pessoal! Ensaio sábado às 15h 🎸',criado_em:new Date(Date.now()-2*3600e3).toISOString()}],
     mensagens:[{id:1,de:'ana',para:'demo',texto:'Oi, irmão! Seja bem-vindo ao app 🙏',criado_em:new Date(Date.now()-5*3600e3).toISOString(),lida_em:null}],
     disponibilidade:[],
     escalas:[{id:1,ministerio_id:1,membro_id:1,data:add(1),horario:'09:00',funcao:'Vocal',observacao:'',status:'pendente',token:'demo-token-1'},{id:2,ministerio_id:1,membro_id:2,data:add(1),horario:'09:00',funcao:'Violão',observacao:'',status:'confirmado',token:'demo-token-2'}],
@@ -1269,7 +1292,7 @@ async function carregarSessao(){
 }
 // área de membros: feed, membros, mensagens, aniversariantes e EBD
 function ehMembro(){ return !!S.user && (S.admin || S.lider?.length || S.acesso === 'membro'); }
-const SO_MEMBROS = ['feed','membros','mensagens','aniversarios','ebd','publicar'];
+const SO_MEMBROS = ['feed','membros','mensagens','grupo','aniversarios','ebd','publicar'];
 function telaBloqueada(){
   if (!S.user) return `<div class="card bloq"><div class="bloq-ic">🔒</div><b>Área dos membros</b><p>Entre na sua conta para ver o feed, os irmãos, as mensagens e a EBD.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
   if (S.acesso === 'visitante') return `<div class="card bloq"><div class="bloq-ic">🙏</div><b>Que bom ter você conosco!</b><p>Esta área é exclusiva para os membros da Igreja Ebenézer. Você continua tendo acesso aos avisos, eventos, horários dos cultos, Bíblia e pedidos de oração.</p><p class="small muted">Se você é membro, fale com a secretaria ou com o pastor para liberar seu acesso.</p><a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
@@ -1288,7 +1311,7 @@ async function pendentesAdm(){
 }
 async function notifsMsgs(){
   if (!S.user || !ehMembro()) return [];
-  try { return (await ms.conversas()).filter(c=>!c.eu_enviei && +c.nao_lidas>0); } catch(e){ return []; }
+  try { return (await conversasETodos()).filter(c=>!c.eu_enviei && +c.nao_lidas>0); } catch(e){ return []; }
 }
 async function atualizarSino(){
   const b = $('#sino'); if (!b) return;
@@ -1305,8 +1328,8 @@ async function abrirNotificacoesAdm(){
   const [xs, msgs] = await Promise.all([pendentesAdm(), notifsMsgs()]); window._pendAdm = xs;
   window._adPessoas = Object.assign(window._adPessoas||{}, Object.fromEntries(xs.map(p=>[p.id,p])));
   const VINC = {membro:'diz ser membro', congregado:'diz ser congregado', visitante:'diz ser visitante'};
-  const htmlMsgs = msgs.map(c=>`<a class="nt nt-msg" href="#mensagens/${esc(c.outro)}" onclick="fecharSheet()">${avatarDe(c.nome, c.foto_url, 'sm')}
-      <div class="nt-t"><b>${esc(c.nome||'Um irmão')}</b> te enviou ${+c.nao_lidas>1?`${c.nao_lidas} mensagens`:'uma mensagem'}:<span class="nt-txt">“${esc(String(c.ultima||'').slice(0,140))}”</span><small>${quandoFoi(c.quando)}</small></div><span class="nt-dot"></span></a>`).join('');
+  const htmlMsgs = msgs.map(c=>`<a class="nt nt-msg" href="#${esc(c.link)}" onclick="fecharSheet()">${avatarDe(c.nome, c.foto_url, 'sm')}
+      <div class="nt-t">${c.grupo ? `👥 <b>${esc(c.nome)}</b>: ${+c.nao_lidas>1?`${c.nao_lidas} mensagens novas`:'mensagem nova'} no grupo:` : `<b>${esc(c.nome||'Um irmão')}</b> te enviou ${+c.nao_lidas>1?`${c.nao_lidas} mensagens`:'uma mensagem'}:`}<span class="nt-txt">“${esc(String(c.ultima||'').slice(0,140))}”</span><small>${quandoFoi(c.quando)}</small></div><span class="nt-dot"></span></a>`).join('');
   const htmlCad = xs.map(p=>`<div class="nt" id="nt-${esc(p.id)}">${avatarDe(p.nome, p.foto_url, 'sm')}
       <div class="nt-t"><b>${esc(p.nome||'Alguém')}</b> se cadastrou e quer entrar como membro.<small>${quandoFoi(p.criado_em)}${p.vinculo?' · '+VINC[p.vinculo]:''}${p.telefone?' · '+esc(p.telefone):''}</small></div>
       <div class="nt-b"><button class="btn btn-navy btn-sm" onclick="decidirAcesso('${esc(p.id)}',true,this)">Aprovar</button><button class="btn btn-line btn-sm" onclick="decidirAcesso('${esc(p.id)}',false,this)">Recusar</button></div></div>`).join('');
@@ -1321,12 +1344,12 @@ async function abrirNotificacoesAdm(){
 const _msgVistas = {}; let _msgPrimeira = true;
 async function checarMensagensNovas(){
   if (!S.user || !ehMembro() || document.visibilityState !== 'visible') return;
-  let cs; try { cs = await ms.conversas(); } catch(e){ return; }
+  let cs; try { cs = await conversasETodos(); } catch(e){ return; }
   for (const c of cs){
-    if (c.eu_enviei || !(+c.nao_lidas)) { _msgVistas[c.outro] = c.quando; continue; }
-    const antes = _msgVistas[c.outro]; _msgVistas[c.outro] = c.quando;
+    if (c.eu_enviei || !(+c.nao_lidas)) { _msgVistas[c.link] = c.quando; continue; }
+    const antes = _msgVistas[c.link]; _msgVistas[c.link] = c.quando;
     if (_msgPrimeira || antes === c.quando) continue;
-    if (location.hash === '#mensagens/'+c.outro) continue;   // já está na conversa
+    if (location.hash === '#'+c.link) continue;   // já está na conversa
     bannerMensagem(c);
   }
   _msgPrimeira = false; atualizarSino();
@@ -1334,8 +1357,8 @@ async function checarMensagensNovas(){
 function bannerMensagem(c){
   document.querySelector('.msg-ban')?.remove();
   const el = document.createElement('div'); el.className = 'msg-ban'; el.setAttribute('role','alert');
-  el.innerHTML = `${avatarDe(c.nome, c.foto_url, 'sm')}<div class="mb-t"><b>${esc(c.nome||'Nova mensagem')}</b><span>${esc(String(c.ultima||'').slice(0,120))}</span></div><button aria-label="Fechar" onclick="event.stopPropagation();this.parentElement.remove()">✕</button>`;
-  el.onclick = () => { el.remove(); go('mensagens/'+c.outro); };
+  el.innerHTML = `${avatarDe(c.nome, c.foto_url, 'sm')}<div class="mb-t"><b>${c.grupo?'👥 ':''}${esc(c.nome||'Nova mensagem')}</b><span>${esc(String(c.ultima||'').slice(0,120))}</span></div><button aria-label="Fechar" onclick="event.stopPropagation();this.parentElement.remove()">✕</button>`;
+  el.onclick = () => { el.remove(); go(c.link || 'mensagens/'+c.outro); };
   document.body.append(el); requestAnimationFrame(()=>el.classList.add('on'));
   try { navigator.vibrate?.(60); } catch(e){}
   setTimeout(()=>{ el.classList.remove('on'); setTimeout(()=>el.remove(), 400); }, 6000);
@@ -1371,7 +1394,7 @@ let feedVisto = Date.now();
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible' && location.hash==='#feed' && Date.now()-feedVisto > 30000 && !$('.sheet') && !$('.lb')) router(); if (document.visibilityState==='hidden') feedVisto = Date.now(); });
 function renderNav(cur){
   const base = cur.split('/')[0];
-  const ativo = ['perfil','admin','servir','mensagens'].includes(base) ? 'mais' : ['aniversarios','ebd'].includes(base) ? 'inicio' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
+  const ativo = ['perfil','admin','servir','mensagens','grupo'].includes(base) ? 'mais' : ['aniversarios','ebd'].includes(base) ? 'inicio' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
   document.body.classList.toggle('home', base==='inicio' || base==='menu' || base==='feed');
   document.body.classList.toggle('pg-inicio', base==='inicio' || base==='menu');
   if ((base==='inicio' || base==='menu' || base==='feed') && S.user) setTimeout(atualizarSino, 100);
@@ -1709,10 +1732,24 @@ const ROTAS = {
         <form class="chat-f" id="chatF" onsubmit="enviarMsg(event,'${esc(outro)}')"><input id="chatT" maxlength="2000" placeholder="Mensagem…" autocomplete="off" oninput="chatModo()"><button type="button" class="btn btn-navy chat-mic" id="chatMic" aria-label="Gravar mensagem de voz" onclick="gravarAudio('${esc(outro)}')">${MIC}</button><button class="btn btn-navy" id="chatEnv" aria-label="Enviar" hidden>${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form>
         <div class="chat-rec" id="chatRec" hidden><button type="button" class="rec-x" onclick="pararAudio(false)" aria-label="Cancelar gravação">🗑️</button><span class="rec-dot"></span><b id="recT">0:00</b><span class="small muted" style="flex:1">Gravando…</span><button type="button" class="btn btn-navy rec-ok" onclick="pararAudio(true)" aria-label="Enviar áudio">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></div></div>`;
     }
-    const cs = await ms.conversas();
-    return `<h2>Mensagens</h2><p class="muted" style="margin:-4px 0 12px">Conversas privadas com os irmãos. Só você e a outra pessoa leem.</p>${cartaoPush('msg')}
-      ${cs.length ? `<div class="card">${cs.map(c=>`<a class="list-row conv" href="#mensagens/${esc(c.outro)}" style="align-items:center;text-decoration:none;color:var(--ink)">${avatarDe(c.nome, c.foto_url, 'sm')}<div style="flex:1;min-width:0"><b>${esc(c.nome)}</b><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.eu_enviei?tiques({lida_em:c.lida, entregue_em:c.entregue}, true)+'Você: ':''}${esc(c.ultima)}</div></div><div style="text-align:right"><div class="small muted">${quandoFoi(c.quando)}</div>${+c.nao_lidas?`<span class="badge">${c.nao_lidas}</span>`:''}</div></a>`).join('')}</div>` : '<div class="card ag-vazio">Nenhuma conversa ainda.</div>'}
+    const cs = await conversasETodos();
+    return `<h2>Mensagens</h2><p class="muted" style="margin:-4px 0 12px">Conversas com os irmãos e grupos. Só quem está na conversa lê.</p>${cartaoPush('msg')}
+      <button class="btn btn-line btn-block gr-novo" onclick="novoGrupo()"><span class="gr-ic">👥</span>Novo grupo</button>
+      ${cs.length ? `<div class="card">${cs.map(c=>`<a class="list-row conv" href="#${esc(c.link)}" style="align-items:center;text-decoration:none;color:var(--ink)">${c.grupo && !c.foto_url ? '<span class="gr-ic">👥</span>' : avatarDe(c.nome, c.foto_url, 'sm')}<div style="flex:1;min-width:0"><b>${c.grupo&&c.foto_url?'👥 ':''}${esc(c.nome)}</b><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.grupo ? esc(c.ultima) : `${c.eu_enviei?tiques({lida_em:c.lida, entregue_em:c.entregue}, true)+'Você: ':''}${esc(c.ultima)}`}</div></div><div style="text-align:right"><div class="small muted">${quandoFoi(c.quando)}</div>${+c.nao_lidas?`<span class="badge">${c.nao_lidas}</span>`:''}</div></a>`).join('')}</div>` : '<div class="card ag-vazio">Nenhuma conversa ainda.</div>'}
       <a class="btn btn-line btn-block" style="margin-top:12px" href="#membros">Nova conversa: escolher um irmão em Membros</a>`;
+  },
+
+  async grupo(r){
+    clearInterval(chatTimer);
+    if (!S.user) { go('perfil'); return ''; }
+    const g = +r.split('/')[1];
+    const gs = await gr.lista(); const G = gs.find(x=>x.id===g);
+    if (!G) return `<h2>Grupo</h2><div class="card ag-vazio">Você não está neste grupo (ou ele foi apagado).<a class="btn btn-line btn-block" style="margin-top:12px" href="#mensagens">Voltar para Mensagens</a></div>`;
+    window._grupo = G;
+    setTimeout(async()=>{ await atualizarGrupo(g, true); chatTimer = setInterval(()=>atualizarGrupo(g), 8000); }, 0);
+    return `<div class="chat"><div class="bb-top"><a href="#mensagens">‹</a>${G.foto_url ? avatarDe(G.nome, G.foto_url, 'sm') : '<span class="gr-ic">👥</span>'}<button class="gr-top" onclick="infoGrupo(${g})"><h2>${esc(G.nome)}</h2><small>${G.n_membros} participantes · toque para ver</small></button></div>
+      <div class="chat-l" id="chatL"><div class="spin"></div></div>
+      <form class="chat-f" id="chatF" onsubmit="enviarMsgGrupo(event,${g})"><input id="chatT" maxlength="2000" placeholder="Mensagem para o grupo…" autocomplete="off"><button class="btn btn-navy" id="chatEnv" aria-label="Enviar">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form></div>`;
   },
 
   async servir(embutido){
@@ -2687,13 +2724,72 @@ const ms = {
     const {data} = await sb.rpc('perfil_basico', {u:id}); return data && data[0] || {id, nome:'Membro'};
   }
 };
+/* ---- Grupos ---- */
+const gr = {
+  async lista(){
+    if (!fd.uid()) return [];
+    if (DEMO){ const me=fd.uid();
+      return demoDB.grupo_membros.filter(x=>x.user_id===me).map(eu=>{ const g=demoDB.grupos.find(z=>z.id===eu.grupo_id); if(!g) return null;
+        const xs=demoDB.grupo_mensagens.filter(m=>m.grupo_id===g.id).sort((a,b)=>a.criado_em.localeCompare(b.criado_em)), u=xs[xs.length-1];
+        return {id:g.id, nome:g.nome, foto_url:g.foto_url, n_membros:demoDB.grupo_membros.filter(x=>x.grupo_id===g.id).length, sou_admin:eu.admin,
+          ultima:u?.texto||null, ultima_de:u?.de||null, ultima_nome:u?fd.pessoa(u.de).nome:null, quando:u?.criado_em||g.criado_em, nao_lidas:xs.filter(m=>m.de!==me && m.criado_em>eu.lido_em).length}; }).filter(Boolean); }
+    if (window._semGrupos) return [];
+    const {data,error} = await sb.rpc('meus_grupos'); if (error){ if (/meus_grupos/.test(error.message||'')) window._semGrupos = true; return []; } return data||[];
+  },
+  async conversa(g){
+    if (DEMO) return demoDB.grupo_mensagens.filter(m=>m.grupo_id===g).map(m=>({...m, nome:fd.pessoa(m.de).nome, foto_url:fd.pessoa(m.de).foto_url})).sort((a,b)=>a.criado_em.localeCompare(b.criado_em));
+    const {data,error} = await sb.rpc('grupo_conversa', {p_grupo:g}); if (error) throw error; return data||[];
+  },
+  async enviar(g, texto){
+    if (DEMO){ demoDB.grupo_mensagens.push({id:++seq, grupo_id:g, de:fd.uid(), texto, criado_em:new Date().toISOString()}); return; }
+    const {error} = await sb.from('grupo_mensagens').insert({grupo_id:g, texto}); if (error) throw error;
+  },
+  async criar(nome, ids){
+    if (DEMO){ const id=++seq; demoDB.grupos.push({id, nome, foto_url:'', criado_em:new Date().toISOString()}); const t=new Date().toISOString();
+      demoDB.grupo_membros.push({grupo_id:id,user_id:fd.uid(),admin:true,lido_em:t}, ...ids.map(u=>({grupo_id:id,user_id:u,admin:false,lido_em:t}))); return id; }
+    const {data,error} = await sb.rpc('criar_grupo', {p_nome:nome, p_membros:ids}); if (error) throw error; return data;
+  },
+  async info(g){
+    if (DEMO) return demoDB.grupo_membros.filter(x=>x.grupo_id===g).map(x=>({user_id:x.user_id, nome:fd.pessoa(x.user_id).nome, foto_url:fd.pessoa(x.user_id).foto_url, admin:x.admin})).sort((a,b)=>(b.admin-a.admin)||String(a.nome).localeCompare(b.nome));
+    const {data,error} = await sb.rpc('grupo_info', {p_grupo:g}); if (error) throw error; return data||[];
+  },
+  async adicionar(g, ids){
+    if (DEMO){ const t=new Date().toISOString(); ids.forEach(u=>{ if(!demoDB.grupo_membros.some(x=>x.grupo_id===g&&x.user_id===u)) demoDB.grupo_membros.push({grupo_id:g,user_id:u,admin:false,lido_em:t}); }); return; }
+    const {error} = await sb.rpc('grupo_adicionar', {p_grupo:g, p_membros:ids}); if (error) throw error;
+  },
+  async remover(g, u){
+    if (DEMO){ demoDB.grupo_membros = demoDB.grupo_membros.filter(x=>!(x.grupo_id===g&&x.user_id===u)); if (!demoDB.grupo_membros.some(x=>x.grupo_id===g)) demoDB.grupos = demoDB.grupos.filter(z=>z.id!==g); else if (!demoDB.grupo_membros.some(x=>x.grupo_id===g&&x.admin)) demoDB.grupo_membros.find(x=>x.grupo_id===g).admin=true; return; }
+    const {error} = await sb.rpc('grupo_remover', {p_grupo:g, p_user:u}); if (error) throw error;
+  },
+  async editar(g, nome, foto){
+    if (DEMO){ const z=demoDB.grupos.find(x=>x.id===g); if (z){ z.nome=nome||z.nome; z.foto_url=foto; } return; }
+    const {error} = await sb.rpc('grupo_editar', {p_grupo:g, p_nome:nome, p_foto:foto||null}); if (error) throw error;
+  },
+  async admin(g, u, on){
+    if (DEMO){ const x=demoDB.grupo_membros.find(z=>z.grupo_id===g&&z.user_id===u); if (x) x.admin=on; return; }
+    const {error} = await sb.rpc('grupo_tornar_admin', {p_grupo:g, p_user:u, p_admin:on}); if (error) throw error;
+  },
+  async lido(g){
+    if (DEMO){ const x=demoDB.grupo_membros.find(z=>z.grupo_id===g&&z.user_id===fd.uid()); if (x) x.lido_em=new Date().toISOString(); return; }
+    await sb.rpc('grupo_lido', {p_grupo:g}).catch?.(()=>{});
+    setTimeout(atualizarSino, 300);
+  }
+};
+const primeiroN = n => String(n||'').trim().split(/\s+/)[0] || 'Alguém';
+// grupo no formato das conversas (lista, sino e aviso no topo)
+const grItem = g => ({grupo:true, gid:g.id, link:'grupo/'+g.id, nome:g.nome, foto_url:g.foto_url, ultima:g.ultima ? (g.ultima_de===fd.uid() ? 'Você: ' : primeiroN(g.ultima_nome)+': ')+g.ultima : 'Grupo criado', quando:g.quando, eu_enviei:g.ultima_de===fd.uid(), nao_lidas:+g.nao_lidas||0, n_membros:g.n_membros});
+async function conversasETodos(){
+  const [cs, gs] = await Promise.all([ms.conversas().catch(()=>[]), gr.lista().catch(()=>[])]);
+  return [...cs.map(c=>({...c, link:'mensagens/'+c.outro})), ...gs.map(grItem)].sort((a,b)=>String(b.quando).localeCompare(String(a.quando)));
+}
+
 // ✓ enviada · ✓✓ recebida · ✓✓ azul visualizada (como no WhatsApp)
 function tiques(m, lista){
   const st = m.lida_em ? 'lida' : m.entregue_em ? 'recebida' : 'enviada';
   const um = '<path d="M2.5 8.6l3.3 3.2L12.6 4.4"/>', dois = '<path d="M1 8.6l3.3 3.2L11 4.4"/><path d="M7.4 11.5l.5.3L14.8 4.4"/>';
   return `<span class="tq ${st}${lista?' l':''}" title="${{enviada:'Enviada',recebida:'Recebida',lida:'Visualizada'}[st]}"><svg viewBox="0 0 16 16" width="16" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${st==='enviada'?um:dois}</svg></span>`;
 }
-async function naoLidas(){ ms.entregues().catch(()=>{}); try { return (await ms.conversas()).reduce((a,c)=>a+(+c.nao_lidas||0),0); } catch(e){ return 0; } }
+async function naoLidas(){ ms.entregues().catch(()=>{}); try { return (await conversasETodos()).reduce((a,c)=>a+(+c.nao_lidas||0),0); } catch(e){ return 0; } }
 let chatTimer = null;
 const MIC = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>';
 function chatModo(){ const t = ($('#chatT')?.value||'').trim(); const m=$('#chatMic'), e=$('#chatEnv'); if (m && e){ m.hidden = !!t; e.hidden = !t; } }
@@ -2787,22 +2883,24 @@ function editarMsg(id){
 async function salvarEdicaoMsg(id){
   const t = ($('#edMsg')?.value||'').trim(); if (!t) return toast('A mensagem não pode ficar vazia.');
   const ok = await acao(async()=>{
-    if (DEMO){ const x = demoDB.mensagens.find(z=>z.id===id); if (x){ x.texto = t; x.editado_em = new Date().toISOString(); } return; }
-    const {data, error} = await sb.from('mensagens').update({texto:t}).eq('id', id).select('id'); if (error) throw error;
+    const T = window._chatTabela || 'mensagens';
+    if (DEMO){ const x = demoDB[T].find(z=>z.id===id); if (x){ x.texto = t; x.editado_em = new Date().toISOString(); } return; }
+    const {data, error} = await sb.from(T).update({texto:t}).eq('id', id).select('id'); if (error) throw error;
     if (!data || !data.length) throw new Error('prazo_edicao');
   }, 'Mensagem editada.');
-  if (ok){ fecharSheet(); atualizarChat(window._chatOutro, false); }
+  if (ok){ fecharSheet(); window._chatRecarregar ? window._chatRecarregar() : atualizarChat(window._chatOutro, false); }
 }
 async function apagarMsg(id, certeza){
   const m = window._chatMsgs?.[id]; if (!m) return;
-  if (!certeza) return abrirSheet('Apagar?', `<div class="sheet-l" style="padding-bottom:14px"><p>${m.audio_path?'Este áudio':'Esta mensagem'} vai sumir para você e para a outra pessoa.</p>
+  if (!certeza) return abrirSheet('Apagar?', `<div class="sheet-l" style="padding-bottom:14px"><p>${m.audio_path?'Este áudio':'Esta mensagem'} vai sumir para ${window._chatTabela==='grupo_mensagens'?'todos do grupo':'você e para a outra pessoa'}.</p>
     <div class="row2" style="margin-top:12px"><button class="btn btn-line" onclick="fecharSheet()">Cancelar</button><button class="btn btn-navy" style="background:var(--danger);border-color:var(--danger)" onclick="apagarMsg(${id},true)">Apagar</button></div></div>`);
   const ok = await acao(async()=>{
-    if (DEMO){ demoDB.mensagens = demoDB.mensagens.filter(z=>z.id!==id); return; }
-    const {error} = await sb.from('mensagens').delete().eq('id', id); if (error) throw error;
+    const T = window._chatTabela || 'mensagens';
+    if (DEMO){ demoDB[T] = demoDB[T].filter(z=>z.id!==id); return; }
+    const {error} = await sb.from(T).delete().eq('id', id); if (error) throw error;
     if (m.audio_path) await sb.storage.from('audios').remove([m.audio_path]).catch(()=>{});
   }, 'Mensagem apagada.');
-  if (ok){ fecharSheet(); atualizarChat(window._chatOutro, false); }
+  if (ok){ fecharSheet(); window._chatRecarregar ? window._chatRecarregar() : atualizarChat(window._chatOutro, false); }
 }
 async function enviarMsg(ev, outro){
   ev.preventDefault(); const i=$('#chatT'); const t=i.value.trim(); if(!t) return;
@@ -2810,12 +2908,100 @@ async function enviarMsg(ev, outro){
   try { await ms.enviar(outro, t); await atualizarChat(outro, true); } catch(e){ i.value=t; toast(traduzErro(e)); }
   b.disabled=false; i.focus();
 }
+async function enviarMsgGrupo(ev, g){
+  ev.preventDefault(); const i=$('#chatT'); const t=i.value.trim(); if(!t) return;
+  i.value=''; const b=$('#chatEnv'); b.disabled=true;
+  try { await gr.enviar(g, t); await atualizarGrupo(g, true); } catch(e){ i.value=t; toast(traduzErro(e)); }
+  b.disabled=false; i.focus();
+}
+async function atualizarGrupo(g, rolar){
+  const L = $('#chatL'); if (!L || !location.hash.startsWith('#grupo/')) { clearInterval(chatTimer); return; }
+  const perto = L.scrollHeight - L.scrollTop - L.clientHeight < 80;
+  const xs = await gr.conversa(g).catch(()=>null); if (!xs) return;
+  const me = fd.uid();
+  window._chatMsgs = Object.fromEntries(xs.map(m=>[m.id,m])); window._chatTabela = 'grupo_mensagens'; window._chatRecarregar = () => atualizarGrupo(g, false);
+  const chave = xs.map(m=>m.id+(m.editado_em||'')+m.texto.length).join(',') + '|' + Math.floor(Date.now()/60000);
+  if (L.dataset.k === chave && !rolar) return; L.dataset.k = chave;
+  L.innerHTML = xs.length ? xs.map((m,k)=>{ const ant = xs[k-1], seguido = ant && ant.de===m.de && (new Date(m.criado_em)-new Date(ant.criado_em)) < 5*60e3;
+    if (m.de===me) return `<div class="msg-w" data-id="${m.id}"><div class="msg-acts">${podeEditar(m)?`<button class="ma-ed" aria-label="Editar" onclick="editarMsg(${m.id})">✏️</button>`:''}<button class="ma-del" aria-label="Apagar" onclick="apagarMsg(${m.id})">🗑️</button></div><div class="bolha eu" data-id="${m.id}"><span>${linkificar(m.texto)}</span><small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}</small></div></div>`;
+    return `<div class="gr-msg">${seguido ? '<span style="width:32px;flex:none"></span>' : `<a href="#membros/${esc(m.de)}" aria-label="${esc(m.nome||'')}">${avatarDe(m.nome, m.foto_url, 'xs')}</a>`}<div class="bolha">${seguido?'':`<b class="autor">${esc(m.nome||'Membro')}</b>`}<span>${linkificar(m.texto)}</span><small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}</small></div></div>`; }).join('')
+    : '<div class="ag-vazio">Grupo criado! Mande a primeira mensagem. 👋</div>';
+  if (rolar || perto) L.scrollTop = L.scrollHeight;
+  const G = window._grupo; if (xs.some(m=>m.de!==me) ) gr.lido(g);
+}
+async function escolherPessoas(excluir){
+  const ps = (await fd.diretorio().catch(()=>[])).filter(p=>p.id && p.id!==fd.uid() && !excluir.includes(p.id));
+  window._grEsc = ps;
+  return `<input id="grBusca" placeholder="Buscar pessoa…" oninput="grFiltrar(this.value)" style="margin-top:6px">
+    <div class="gr-esc" id="grEsc">${ps.length ? ps.map(p=>`<label data-n="${esc(String(p.nome||'').toLowerCase())}"><input type="checkbox" value="${esc(p.id)}" onchange="grContar()">${avatarDe(p.nome, p.foto_url, 'xs')}<span>${esc(p.nome)}</span></label>`).join('') : '<div class="ag-vazio" style="padding:16px">Ninguém para adicionar.</div>'}</div>`;
+}
+function grFiltrar(q){ q=String(q||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); document.querySelectorAll('#grEsc label').forEach(l=>{ l.hidden = q && !l.dataset.n.normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q); }); }
+const grMarcados = () => [...document.querySelectorAll('#grEsc input:checked')].map(i=>i.value);
+function grContar(){ const n = grMarcados().length, b = $('#grOk'); if (b) b.textContent = b.dataset.t + (n ? ` (${n})` : ''); }
+async function novoGrupo(){
+  abrirSheet('Novo grupo', `<div class="sheet-l" style="padding-bottom:14px"><div class="spin"></div></div>`);
+  const lista = await escolherPessoas([]);
+  const box = document.querySelector('.sheet .sheet-l'); if (!box) return;
+  box.innerHTML = `<label for="grNome" style="margin-top:0">Nome do grupo</label><input id="grNome" maxlength="60" placeholder="Ex.: Ministério de Louvor">
+    <label style="margin-top:12px">Quem vai participar</label>${lista}
+    <button class="btn btn-navy btn-block" id="grOk" data-t="Criar grupo" style="margin-top:12px" onclick="criarGrupo(this)">Criar grupo</button>`;
+  setTimeout(()=>$('#grNome')?.focus(), 100);
+}
+async function criarGrupo(btn){
+  const nome = ($('#grNome')?.value||'').trim(), ids = grMarcados();
+  if (!nome) return toast('Dê um nome ao grupo.');
+  if (!ids.length) return toast('Escolha pelo menos uma pessoa.');
+  btn.disabled = true; let id = null;
+  const ok = await acao(async()=>{ id = await gr.criar(nome, ids); }, 'Grupo criado! 👥');
+  btn.disabled = false;
+  if (ok && id){ fecharSheet(); go('grupo/'+id); }
+}
+async function infoGrupo(g){
+  const G = (await gr.lista()).find(x=>x.id===g); if (!G) return go('mensagens');
+  const ps = await gr.info(g).catch(()=>[]), me = fd.uid(), adm = G.sou_admin;
+  window._grInfo = ps;
+  abrirSheet(G.nome, `<div class="sheet-l" style="padding-bottom:14px">
+    ${adm ? `<label for="grNomeEd" style="margin-top:0">Nome do grupo</label><div style="display:flex;gap:8px"><input id="grNomeEd" maxlength="60" value="${esc(G.nome)}" style="flex:1"><button class="btn btn-navy btn-sm" onclick="renomearGrupo(${g})">Salvar</button></div>
+      <label class="btn btn-line btn-sm" style="display:inline-flex;margin-top:8px;cursor:pointer">📷 ${G.foto_url?'Trocar':'Colocar'} foto do grupo<input type="file" accept="image/*" hidden onchange="fotoGrupo(${g}, this)"></label>` : ''}
+    <p class="small muted" style="margin:12px 0 4px">${ps.length} participantes</p>
+    <div>${ps.map(p=>`<div class="gr-p">${avatarDe(p.nome, p.foto_url, 'xs')}<b>${esc(p.nome||'Membro')}${p.user_id===me?' (você)':''}</b>${p.admin?'<span class="gr-tag">admin</span>':''}
+      ${adm && p.user_id!==me ? `<button aria-label="${p.admin?'Tirar admin':'Tornar admin'}" title="${p.admin?'Tirar admin':'Tornar admin'}" onclick="adminGrupo(${g},'${esc(p.user_id)}',${!p.admin})">${p.admin?'⬇️':'⭐'}</button><button aria-label="Remover do grupo" title="Remover do grupo" onclick="removerDoGrupo(${g},'${esc(p.user_id)}',this)">✖️</button>` : ''}</div>`).join('')}</div>
+    ${adm ? `<button class="btn btn-line btn-block" style="margin-top:12px" onclick="adicionarAoGrupo(${g})">➕ Adicionar pessoas</button>` : '<p class="small muted" style="margin-top:10px">Só os administradores do grupo adicionam ou removem pessoas.</p>'}
+    <button class="btn btn-line btn-block" style="margin-top:8px;color:var(--danger);border-color:#f0c2c6" onclick="sairDoGrupo(${g},this)">🚪 Sair do grupo</button></div>`);
+}
+async function renomearGrupo(g){ const n=($('#grNomeEd')?.value||'').trim(); if (!n) return toast('Dê um nome ao grupo.');
+  if (await acao(()=>gr.editar(g, n, window._grupo?.foto_url||null), 'Nome salvo.')){ fecharSheet(); router(); } }
+async function fotoGrupo(g, input){
+  let url = null; const ok = await acao(async()=>{ url = await enviarFoto(input, 'grupos', 500); if (!url) throw new Error('Não foi possível enviar a foto.'); await gr.editar(g, window._grupo?.nome, url); }, 'Foto do grupo atualizada.');
+  if (ok){ fecharSheet(); router(); }
+}
+async function adminGrupo(g, u, on){ if (await acao(()=>gr.admin(g, u, on), on?'Agora é admin do grupo.':'Não é mais admin.')) infoGrupo(g); }
+async function removerDoGrupo(g, u, btn){
+  if (!confirmar2(btn)) return;
+  if (await acao(()=>gr.remover(g, u), 'Removido do grupo.')) infoGrupo(g);
+}
+async function sairDoGrupo(g, btn){
+  if (!confirmar2(btn)) return;
+  if (await acao(()=>gr.remover(g, fd.uid()), 'Você saiu do grupo.')){ fecharSheet(); go('mensagens'); }
+}
+async function adicionarAoGrupo(g){
+  const ja = (window._grInfo||[]).map(p=>p.user_id);
+  abrirSheet('Adicionar pessoas', `<div class="sheet-l" style="padding-bottom:14px"><div class="spin"></div></div>`);
+  const lista = await escolherPessoas(ja);
+  const box = document.querySelector('.sheet .sheet-l'); if (!box) return;
+  box.innerHTML = `${lista}<button class="btn btn-navy btn-block" id="grOk" data-t="Adicionar" style="margin-top:12px" onclick="confirmarAdicionar(${g}, this)">Adicionar</button>`;
+}
+async function confirmarAdicionar(g, btn){
+  const ids = grMarcados(); if (!ids.length) return toast('Escolha pelo menos uma pessoa.');
+  btn.disabled = true; const ok = await acao(()=>gr.adicionar(g, ids), `${ids.length} ${ids.length>1?'pessoas adicionadas':'pessoa adicionada'}.`); btn.disabled = false;
+  if (ok){ fecharSheet(); router(); }
+}
 async function atualizarChat(outro, rolar){
   const L = $('#chatL'); if (!L) { clearInterval(chatTimer); return; }
   const perto = L.scrollHeight - L.scrollTop - L.clientHeight < 80;
   const xs = await ms.conversa(outro).catch(()=>null); if (!xs) return;
   const me = fd.uid();
-  window._chatMsgs = Object.fromEntries(xs.map(m=>[m.id,m])); window._chatOutro = outro;
+  window._chatMsgs = Object.fromEntries(xs.map(m=>[m.id,m])); window._chatOutro = outro; window._chatTabela = 'mensagens'; window._chatRecarregar = null;
   const chave = xs.map(m=>m.id+(m.lida_em?'l':'')+(m.entregue_em?'e':'')+(m.editado_em||'')+m.texto.length).join(',') + '|' + Math.floor(Date.now()/60000);
   if (!rolar && [...L.querySelectorAll('audio')].some(a=>!a.paused)) return;   // não interrompe áudio tocando
   if (L.dataset.k === chave && !rolar) return; L.dataset.k = chave;
@@ -3565,6 +3751,7 @@ function traduzErro(e){
   const m = (e?.message||'').toLowerCase();
   if (m.includes('cadastro_duplicado')){ const [,em,pr] = String(e.message).split('|'); setTimeout(()=>avisoDuplicado(em, pr==='google', true), 50); return 'Você já tem um cadastro no app.'; }
   if (m.includes('so_membros')) return 'Disponível só para membros liberados.';
+  if (m.includes('so_admin_grupo')) return 'Só o administrador do grupo pode fazer isso.';
   if (m.includes('prazo_edicao')) return 'O prazo de 2 minutos para editar já passou.';
   if (m.includes('invalid login')) return 'E-mail ou senha incorretos.';
   if (m.includes('email not confirmed')) return 'Confirme seu e-mail pelo link que enviamos.';

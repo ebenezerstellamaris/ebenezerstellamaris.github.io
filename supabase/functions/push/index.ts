@@ -57,6 +57,23 @@ Deno.serve(async (req) => {
       tag: "msg-" + m.de,
     });
     if (ok.size) await sb.from("mensagens").update({ entregue_em: new Date().toISOString() }).eq("id", m.id).is("entregue_em", null);
+  } else if (tipo === "grupo_mensagens") {
+    const { data: m } = await sb.from("grupo_mensagens").select("id,grupo_id,de,texto").eq("id", id).single();
+    if (!m) return new Response("ok");
+    const [{ data: g }, { data: ms }, { data: p }] = await Promise.all([
+      sb.from("grupos").select("nome").eq("id", m.grupo_id).single(),
+      sb.from("grupo_membros").select("user_id").eq("grupo_id", m.grupo_id),
+      sb.from("perfis").select("nome").eq("id", m.de).single(),
+    ]);
+    const alvos = (ms || []).map((x) => x.user_id).filter((u) => u !== m.de);
+    if (alvos.length) {
+      await enviar(alvos, {
+        title: "👥 " + (g?.nome || "Grupo"),
+        body: corta(primeiro(p?.nome) + ": " + m.texto),
+        url: "#grupo/" + m.grupo_id,
+        tag: "grupo-" + m.grupo_id,
+      });
+    }
   } else if (tipo === "escalas") {
     const { data: e } = await sb.from("escalas").select("data,horario,funcao,ministerio_id,membro_id").eq("id", id).single();
     if (!e) return new Response("ok");
