@@ -343,6 +343,7 @@ nav.bar a.centro.on::after{display:none}
 .pub-bt label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:600;color:var(--navy);cursor:pointer;margin:0;font-size:14px}
 .pub-bt label svg{width:19px;height:19px}
 .pub-bt input{display:none}
+.pub-bt label.cam{background:var(--navy);color:#fff;border-color:var(--navy)}
 .mb-busca{position:relative;margin-bottom:12px}
 .mb-busca input{padding-left:40px;border-radius:999px;background:rgba(255,255,255,.95)}
 .mb-busca svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--muted)}
@@ -953,7 +954,7 @@ const ROTAS = {
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
         ${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
       ${galeria.length ? `<div class="stories" aria-label="Eventos">${galeria.map((g,i)=>`<button class="story" onclick="abrirGaleria(${i})"><div class="ring"><i style="background-image:url('${esc(g.imagem_url)}')"></i></div><span>${esc(g.titulo||'Evento')}</span></button>`).join('')}</div>` : ''}
-      ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><span class="ft">${FOTO}</span></div>`
+      ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" accept="image/*" capture="environment" style="display:none" onchange="camRapida(this)"></label></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
       ${fix.map(a=>`<a class="card" href="#avisos" style="display:block;text-decoration:none;margin-top:12px;border-left:4px solid var(--gold)"><span class="tag">📌 Aviso</span><h3 style="margin-top:4px">${esc(a.titulo)}</h3>${a.texto?`<p class="small muted" style="margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(a.texto)}</p>`:''}</a>`).join('')}
       ${posts.length ? posts.map((p,i)=>postHTML(p) + (i===2 && S.cfg?.instagram ? `<a class="card ig-siga" href="https://instagram.com/${esc(S.cfg.instagram)}" target="_blank" rel="noopener"><span class="ig-ic">${F.insta}</span><div style="flex:1"><b>Siga @${esc(S.cfg.instagram)}</b><div class="small muted">Acompanhe todas as novidades da igreja no Instagram.</div></div><span class="btn btn-navy btn-sm">Seguir</span></a>` : '')).join('') : `<div class="card ag-vazio" style="margin-top:14px">Ainda não há publicações.${S.user?' Que tal ser o primeiro?':''}</div>`}
@@ -971,8 +972,9 @@ const ROTAS = {
         <textarea id="pubTexto" maxlength="3000" rows="4" placeholder="O que você quer compartilhar com a igreja?" style="min-height:110px"></textarea>
         <div id="pubPrev"></div>
         <div class="pub-bt">
-          <label>${FOTO} Foto<input type="file" accept="image/*" onchange="pubEscolher(this)"></label>
-          <label>${VIDEO} Vídeo<input type="file" accept="video/*" onchange="pubEscolher(this)"></label>
+          <label class="cam">${CAMERA} Tirar foto<input type="file" accept="image/*" capture="environment" onchange="pubEscolher(this)"></label>
+          <label class="cam">${VIDEO} Gravar vídeo<input type="file" accept="video/*" capture="environment" onchange="pubEscolher(this)"></label>
+          <label>${FOTO} Galeria<input type="file" accept="image/*,video/*" onchange="pubEscolher(this)"></label>
         </div>
         <label for="pubLink" style="margin-top:12px">Link do YouTube ou do Instagram (opcional)</label><input id="pubLink" inputmode="url" placeholder="https://…">
         <p class="small muted" style="margin-top:4px">YouTube aparece como vídeo no post. Instagram vira o botão "Ver no Instagram".</p>
@@ -1490,6 +1492,7 @@ const CORACAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const CORACAO_C = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9c0 6.1-8 11-8 11z"/></svg>';
 const BALAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/></svg>';
 const ENVIAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>';
+const CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
 const FOTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>';
 const VIDEO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3z"/></svg>';
 const LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
@@ -1596,6 +1599,11 @@ function pubEscolher(input){
   if (/^video\//.test(f.type) && f.size > 50*1024*1024){ toast('Vídeo muito grande (máximo 50 MB). Grave mais curto ou poste no YouTube e cole o link.'); return; }
   pubArq = f; const url = URL.createObjectURL(f);
   $('#pubPrev').innerHTML = `<div class="pub-prev">${/^video\//.test(f.type)?`<video src="${url}" controls playsinline></video>`:`<img src="${url}" alt="Prévia">`}<button type="button" aria-label="Remover" onclick="pubArq=null;$('#pubPrev').innerHTML=''">×</button></div>`;
+}
+async function camRapida(input){
+  const f = input.files?.[0]; if (!f) return;
+  await new Promise(ok=>{ window.addEventListener('hashchange', ok, {once:true}); go('publicar'); });
+  setTimeout(()=>{ const i = {files:[f], value:''}; pubEscolher(i); $('#pubTexto')?.focus(); }, 350);
 }
 async function publicarPost(ev){
   ev.preventDefault();
