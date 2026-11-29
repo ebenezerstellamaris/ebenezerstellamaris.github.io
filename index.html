@@ -692,6 +692,29 @@ nav.bar a.centro.on::after{display:none}
 .fid-lock p{opacity:.85;margin-bottom:14px}
 .fid-lock .btn{min-width:220px}
 .fid-sair{background:none;border:0;color:#fff;opacity:.75;margin-top:10px;font-size:14px;text-decoration:underline;cursor:pointer}
+.btn-red{background:#d92d3a;color:#fff;border:0;font-weight:800}
+.mx-lembrar{border:2px solid #f3b3b8;background:#fff6f6;margin-top:12px}
+.mx-lembrar > b{color:#b3202c;font-size:16px}
+.fid-login{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 18px;margin-bottom:14px}
+.fid-login .av{width:72px;height:72px;font-size:24px;margin:0}
+.fid-login b{font-size:18px;color:var(--navy)}
+.fid-outro{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;cursor:pointer;margin-top:2px}
+.hist-hero{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#04585a,#0b7a72);color:#fff;border-radius:22px;padding:18px;margin-bottom:14px}
+.hist-hero .ic{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.15);display:grid;place-items:center;flex:none}
+.hist-hero .ic svg{width:30px;height:30px}
+.hist-hero p{margin:2px 0 0;opacity:.85;font-size:14px}
+.hist{position:relative;padding-left:26px}
+.hist::before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:3px;border-radius:3px;background:linear-gradient(var(--gold),var(--navy))}
+.hist-it{position:relative;margin-bottom:18px;animation:histIn .45s both}
+@keyframes histIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hist-dot{position:absolute;left:-23px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid var(--gold);box-shadow:0 0 0 3px rgba(197,160,89,.25)}
+.hist-it.fim .hist-dot{border-color:var(--navy)}
+.hist-ano{font-family:Outfit,system-ui,sans-serif;font-weight:800;color:var(--navy);font-size:17px;margin-bottom:6px}
+.hist-card{padding:0;overflow:hidden}
+.hist-card img{width:100%;display:block;max-height:340px;object-fit:cover;cursor:zoom-in}
+.hist-tx{padding:12px 16px 14px}
+.hist-tx b{font-size:16px;color:var(--navy)}
+.hist-tx p{margin:4px 0 0;white-space:pre-line}
 .bloq{text-align:center;padding:26px 20px}
 .bloq .bloq-ic{font-size:42px;margin-bottom:6px}
 .bloq b{display:block;color:var(--navy);font-size:19px;margin-bottom:6px}
@@ -811,6 +834,7 @@ const F = {
   avisos:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3.5a1 1 0 0 1 1.5.9v15.2a1 1 0 0 1-1.5.9L13.5 17H11l.9 3.6a1 1 0 0 1-1 1.4H9a1 1 0 0 1-1-.8L7 17H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3h8.5z"/><path d="M21.5 9.5a2.5 2.5 0 0 1 0 5z"/></svg>',
   celulas:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="3.5"/><circle cx="5" cy="9" r="2.6"/><circle cx="19" cy="9" r="2.6"/><path d="M12 12c3.6 0 6 2.2 6 5v2.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V17c0-2.8 2.4-5 6-5zM4.5 13.2c.2 0 .5 0 .7.1A6.3 6.3 0 0 0 4.5 17v3H1.5a.5.5 0 0 1-.5-.5v-2.1c0-2.4 1.6-4.2 3.5-4.2zm15 0c1.9 0 3.5 1.8 3.5 4.2v2.1a.5.5 0 0 1-.5.5h-3V17a6.3 6.3 0 0 0-.7-3.7z"/></svg>',
   eventos:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5.5l-2.5 4-2.5-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm8 2.5-1.3 2.7-3 .4 2.2 2.1-.5 3L12 12.3l2.6 1.4-.5-3 2.2-2.1-3-.4z"/></svg>',
+  historia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   sobre:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 1.5h2V4h2.5v2H13v2.2l7.5 5.3V22h-6v-4.5a2.5 2.5 0 0 0-5 0V22h-6v-8.5L11 8.2V6H8.5V4H11z"/></svg>',
   insta:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6zM17.6 5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>',
   conta:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M12 13.5c4.7 0 8.5 2.9 8.5 6.5v.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V20c0-3.6 3.8-6.5 8.5-6.5z"/></svg>'
@@ -881,6 +905,7 @@ const demoDB = (() => {
   return {
     configuracoes:[{id:1,nome_igreja:'Igreja Batista Ebenézer em Stella Maris',endereco:'Avenida Stella, 1681, Stella Maris, Salvador Bahia',maps_url:'https://www.google.com/maps/search/?api=1&query=Igreja+Batista+Eben%C3%A9zer+Stella+Maris+Salvador',instagram:'ebenezerstellamaris',whatsapp:'5571900000000',pix_chave:'exemplo@ebenezer.com.br',pix_nome:'IGREJA BATISTA EBENEZER',pix_cidade:'SALVADOR',sobre:'Somos uma igreja batista em Stella Maris, Salvador. Um lugar acolhedor para você e sua família adorarem a Deus, crescerem na Palavra e viverem em comunhão.',missao:'"Até aqui nos ajudou o Senhor." — 1 Samuel 7:12'}],
     cultos:[{id:1,dia_semana:0,horario:'09:00',nome:'Culto da manhã'},{id:2,dia_semana:0,horario:'10:00',nome:'EBD — Escola Bíblica Dominical'},{id:3,dia_semana:0,horario:'18:00',nome:'Culto da noite'},{id:4,dia_semana:3,horario:'14:30',nome:'Culto de quarta'},{id:5,dia_semana:4,horario:'19:30',nome:'Culto de quinta'}],
+    historia:[{id:1,ano:2024,mes:null,titulo:'Nosso primeiro espaço',texto:'Em 2024 a Igreja Batista Ebenézer começou a se reunir no primeiro espaço alugado para sediar a nossa igreja.',foto_url:'galeria/historia-2024.jpg'}],
     avisos:[{id:1,titulo:'Bem-vindo ao app da Ebenézer!',texto:'Aqui você acompanha cultos, avisos e eventos da igreja, envia pedidos de oração e contribui pelo PIX.',fixado:true,publicado_em:new Date().toISOString()},{id:2,titulo:'Exemplo de aviso',texto:'Os avisos são publicados pela secretaria na área de administração.',fixado:false,publicado_em:new Date(Date.now()-864e5).toISOString()}],
     eventos:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',descricao:'Evento de exemplo — cadastre os eventos reais na área de administração.',data:add(8),horario:'18:00',local:'Templo',visibilidade:'membros'},{id:2,titulo:'Exemplo: Reunião de liderança',descricao:'Só a administração vê.',data:add(3),horario:'20:00',horario_fim:'21:30',local:'Sala 2',visibilidade:'admin'}],
     celulas:[{id:1,nome:'Célula de exemplo',lider:'Nome do líder',dia:'Terça',horario:'19:30',bairro:'Stella Maris',contato:''}],
@@ -1282,6 +1307,7 @@ const ROTAS = {
         ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
         ${t('#chegar', F.chegar, 'Como<br>Chegar')}
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
+        ${t('#historia', F.historia, 'Nossa<br>História')}
         ${ehMembro() ? t('#membros', F.celulas, 'Membros') : ''}
         ${ehMembro() || S.equipes?.length ? t('#servir', F.escalas, 'Minhas<br>Escalas') : ''}
         <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
@@ -1745,10 +1771,24 @@ const ROTAS = {
       </div>`).join('') : '<div class="card empty">Nenhuma célula cadastrada ainda.</div>'}`;
   },
 
+  async historia(){
+    let xs = [];
+    try { xs = await db.list('historia', {order:'ano'}); } catch(e){ xs = []; }
+    xs.sort((a,b)=> a.ano-b.ano || (a.mes||0)-(b.mes||0) || a.id-b.id);
+    const MES = ['','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    return `<div class="hist-hero"><span class="ic">${F.historia}</span><div><h2 style="margin:0;color:#fff">Nossa história</h2><p>Como Deus tem conduzido a Igreja Batista Ebenézer até aqui</p></div></div>
+      ${S.admin ? `<a class="btn btn-line btn-block" href="#admin/historia" style="margin-bottom:12px">+ Adicionar momento</a>` : ''}
+      ${xs.length ? `<div class="hist">${xs.map((h,k)=>`<div class="hist-it" style="animation-delay:${k*60}ms"><span class="hist-dot"></span>
+          <div class="hist-ano">${h.mes?MES[h.mes]+' de ':''}${h.ano}</div>
+          <div class="card hist-card">${h.foto_url?`<img src="${esc(h.foto_url)}" alt="${esc(h.titulo)}" loading="lazy" onclick="window.open(this.src,'_blank')">`:''}<div class="hist-tx"><b>${esc(h.titulo)}</b>${h.texto?`<p>${linkificar(h.texto)}</p>`:''}</div></div></div>`).join('')}
+          <div class="hist-it fim"><span class="hist-dot"></span><div class="hist-ano">Hoje</div><div class="card hist-card"><div class="hist-tx"><b>E a história continua… 🙏</b><p>“Até aqui nos ajudou o Senhor.” — 1 Samuel 7:12</p></div></div></div></div>`
+        : '<div class="card ag-vazio">A linha do tempo ainda está sendo montada.</div>'}`;
+  },
+
   async sobre(){
     const c = S.cfg;
     return `<h2>Quem somos</h2>
-      <div class="card">${c.missao?`<p class="verse" style="margin-bottom:12px">${esc(c.missao)}</p>`:''}<p style="white-space:pre-line">${esc(c.sobre||'')}</p></div>
+      <div class="card">${c.missao?`<p class="verse" style="margin-bottom:12px">${esc(c.missao)}</p>`:''}<p style="white-space:pre-line">${esc(c.sobre||'')}</p><a class="btn btn-line btn-block" style="margin-top:12px" href="#historia">🕰️ Ver nossa história</a></div>
       <section><h2>Onde estamos</h2>
         <div class="card"><p>${esc(c.endereco||'')}</p>${c.maps_url?`<a class="btn btn-navy btn-block" style="margin-top:12px" target="_blank" rel="noopener" href="${esc(c.maps_url)}">Abrir no mapa</a>`:''}</div>
       </section>
@@ -1764,7 +1804,6 @@ const ROTAS = {
       : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Entre na sua conta</b><p class="small muted" style="margin:4px 0 10px">Para publicar no feed, falar com os irmãos e ver suas escalas.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
     const aviso = S.user && !ehMembro() ? `<div class="card acesso-st ${S.acesso}">${S.acesso==='visitante' ? '🙏 Você está cadastrado como <b>visitante</b>.' : '⏳ Seu acesso de membro está <b>aguardando liberação</b> da administração.'}</div>` : '';
     return `<h2>Conta</h2>${topo}${aviso}<div class="card link-list" style="margin-top:12px">
-      ${S.user && window._fidOk ? (fidLigado() ? `<a href="#" onclick="event.preventDefault();desativarFaceId()"><span class="ic">🔒</span>Abrir o app com ${fidNome()}<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativado ✓</span></a>` : `<a href="#" onclick="event.preventDefault();ativarFaceId()"><span class="ic">🔓</span>Abrir o app com ${fidNome()}<span class="chev">›</span></a>`) : ''}
       ${S.user ? (pushEstado()==='ligado' ? `<a href="#" onclick="event.preventDefault();desativarNotificacoes()"><span class="ic">🔔</span>Notificações no celular<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativadas ✓</span></a>` : pushEstado()==='sem-suporte' ? '' : `<a href="#" onclick="event.preventDefault();ativarNotificacoes()"><span class="ic">🔕</span>Ativar notificações no celular<span class="chev">›</span></a>`) : ''}
       ${ehMembro() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>
       <a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
@@ -1812,6 +1851,7 @@ const ROTAS = {
     }
     const modo = r.split('/')[1] || 'entrar';
     return `<h2>${modo==='criar'?'Criar conta':modo==='senha'?'Recuperar senha':'Entrar'}</h2>
+      ${modo!=='senha' ? fidBotaoLogin() : ''}
       ${modo!=='senha' && navEmbutido() ? `<div class="card emb-av"><b>⚠️ Abra no navegador para entrar com o Google</b><p class="small" style="margin:4px 0 8px">Você abriu o app por dentro do WhatsApp/Instagram, e o Google não permite entrar por aqui. Toque em <b>•••</b> ou <b>⋮</b> e escolha <b>Abrir no ${ehIOS?'Safari':'Chrome'}</b>, ou copie o link e cole no navegador. Se preferir, crie uma conta com e-mail e senha logo abaixo.</p><button type="button" class="btn btn-line btn-sm" onclick="copiarLinkApp()">Copiar link do app</button></div>` : ''}${modo!=='senha' && (CFG.GOOGLE_LOGIN || DEMO)?`<div id="gBtn" style="min-height:46px;display:flex;justify-content:center"></div><button class="btn btn-line btn-block" id="gBtnAlt" style="padding:13px;font-size:15px;${CFG.GOOGLE_CLIENT_ID&&!DEMO?'display:none':''}" onclick="entrarGoogle()">${GOOGLE_SVG} Continuar com Google</button>${CFG.GOOGLE_CLIENT_ID&&!DEMO?`<p class="small" id="gAltLink" style="text-align:center;margin-top:6px"><a href="#" onclick="event.preventDefault();entrarGoogle()" style="color:var(--muted)">Não funcionou? Entrar pela página do Google</a></p>`:''}
       <div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12.5px"><span style="flex:1;height:1px;background:var(--line)"></span>ou com e-mail<span style="flex:1;height:1px;background:var(--line)"></span></div>`:''}
       <div class="card"><form onsubmit="authSubmit(event,'${modo}')" novalidate>
@@ -1840,7 +1880,7 @@ const ROTAS = {
   async admin(r){
     if (!S.admin && !S.lider.length) return `<div class="card empty">Área restrita à administração.</div>`;
     const aba = r.split('/')[1] || (S.admin ? 'pedidos' : 'escalas');
-    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['pedidos','Pedidos'],['avisos','Avisos'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['config','Igreja e PIX']];
+    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['pedidos','Pedidos'],['avisos','Avisos'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['historia','História'],['config','Igreja e PIX']];
     let corpo = '';
     if (aba==='pedidos'){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
@@ -1848,6 +1888,12 @@ const ROTAS = {
         <p style="margin:6px 0 10px;white-space:pre-line">${esc(p.pedido)}</p>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select style="width:auto" onchange="mudarStatus(${p.id},this.value)">${['novo','orando','respondido'].map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${({novo:'Recebido',orando:'Em oração',respondido:'Respondido'})[s]}</option>`).join('')}</select>
         ${p.perfis?.telefone?`<a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(String(p.perfis.telefone).replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum pedido recebido.</div>';
+    }
+    if (aba==='historia'){
+      const xs = (await db.list('historia', {order:'ano'})).sort((a,b)=> a.ano-b.ano || (a.mes||0)-(b.mes||0) || a.id-b.id);
+      corpo = `<p class="small muted" style="margin-bottom:8px">Cada momento aparece na linha do tempo em <a href="#historia">Nossa história</a>, em ordem de data.</p>` +
+        form('historia',[['ano','Ano','number',1],['mes','Mês (opcional, de 1 a 12)','number'],['titulo','Título','text',1],['texto','O que aconteceu','textarea'],['foto_url','Foto (opcional)','img']]) +
+        lista(xs,'historia',h=>`<div style="display:flex;gap:10px;align-items:center">${h.foto_url?`<span class="av-mini" style="background-image:url('${esc(h.foto_url)}');border-radius:10px"></span>`:''}<div><b>${esc(h.titulo)}</b><div class="small muted">${h.mes?String(h.mes).padStart(2,'0')+'/':''}${h.ano}</div></div></div>`);
     }
     if (aba==='avisos'){
       const xs = await db.list('avisos',{order:'publicado_em',asc:false});
@@ -1970,6 +2016,8 @@ const ROTAS = {
               return `<button type="button" class="mx-chip ${temDisp(p.id,o)?'disp':''} ${on?'on':''} ${mud!==undefined?'mud':''}" data-k="${k}" data-on="${e?'1':'0'}" onclick="mxToggle(this)">${temDisp(p.id,o)?'✓ ':''}${esc(p.nome.split(' ')[0])}${p.funcao?` <span class="s">· ${esc(p.funcao)}</span>`:''}${e&&on?` <span class="s">${ICS[e.status]}</span>`:''}</button>`; }).join('')}</div></div>`; }).join('') : '<div class="card empty">Nenhum culto neste mês. Cadastre os cultos em Administração → Cultos, ou adicione uma data extra abaixo.</div>'}
           <details class="card" style="margin-top:4px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">+ Adicionar data extra (ensaio, evento…)</summary><div class="row2" style="margin-top:8px"><div><label for="mxXd">Data</label><input id="mxXd" type="date" min="${ini}" max="${fim}"></div><div><label for="mxXh">Horário</label><input id="mxXh" type="time"></div></div><button type="button" class="btn btn-line btn-block btn-sm" style="margin-top:10px" onclick="mxExtra()">Adicionar ao mês</button></details>
           <button class="btn btn-navy btn-block mx-salvar" id="mxSalvar" hidden onclick="mxSalvar()">Salvar escala</button>
+          <div class="card mx-lembrar"><b>🔔 Equipe ainda não marcou?</b><p class="small muted" style="margin:4px 0 10px">Mande no chat do app um lembrete para todos do ${esc(M.minNome||'ministério')} marcarem a disponibilidade (AM/PM) de ${esc(MESN[+String(M.mes).split('-')[1]-1]||'')}.</p>
+            <button class="btn btn-red btn-block" onclick="mxLembrarDisp(this)">Lembrar a equipe de marcar a disponibilidade</button></div>
           ${porPessoa.length ? `<div class="card mx-avisar"><b>📣 Escala do mês fechada?</b><p class="small muted" style="margin:4px 0 10px">Envie uma mensagem no app para cada pessoa escalada, com os dias dela e o link para ver e confirmar na <b>Minha escala</b>. Ela recebe a notificação no celular.</p>
             <button class="btn btn-navy btn-block" onclick="mxAvisarApp(this)">Avisar a equipe pelo app (${porPessoa.filter(x=>x.p.user_id).length} ${porPessoa.filter(x=>x.p.user_id).length===1?'pessoa':'pessoas'})</button>
             ${porPessoa.some(x=>!x.p.user_id) ? `<p class="small muted" style="margin-top:8px">Sem conta no app: ${porPessoa.filter(x=>!x.p.user_id).map(x=>esc(x.p.nome.split(' ')[0])).join(', ')} — para essas, use o WhatsApp abaixo.</p>` : ''}</div>` : ''}
@@ -3032,6 +3080,19 @@ function mxToggle(btn){
   const n = Object.keys(M.mud).length, b = $('#mxSalvar');
   b.hidden = !n; b.textContent = `Salvar escala (${n} ${n>1?'alterações':'alteração'})`;
 }
+async function mxLembrarDisp(btn){
+  const M = window._mx || {}; const membros = (M.membros || []).filter(p=>p.user_id && p.user_id !== fd.uid());
+  if (!membros.length) return toast('Ninguém da equipe tem conta no app ainda.');
+  const mesN = MESN[+String(M.mes).split('-')[1]-1] || 'este mês';
+  btn.disabled = true; const t0 = btn.textContent; let ok = 0;
+  for (const p of membros){
+    btn.textContent = `Enviando ${ok+1}/${membros.length}…`;
+    const msg = `Paz, ${String(p.nome||'').split(' ')[0]}! 🙏\nLembrete do ${M.minNome||'ministério'}: marque sua disponibilidade de ${mesN} (☀️ AM = manhã / 🌙 PM = noite) na Agenda → Minha escala, para eu organizar a escala.\n\n${location.origin+location.pathname}#servir`;
+    try { await ms.enviar(p.user_id, msg); ok++; } catch(e){ console.error(e); }
+  }
+  btn.disabled = false; btn.textContent = t0;
+  toast(ok === membros.length ? `Lembrete enviado para ${ok} ${ok===1?'pessoa':'pessoas'} 🔔` : `Enviado para ${ok} de ${membros.length}.`);
+}
 async function mxAvisarApp(btn){
   const M = window._mx || {}; const membros = M.membros || [], escalas = M.escalas || [];
   const [a,m] = String(M.mes||'').split('-').map(Number);
@@ -3467,7 +3528,7 @@ function demoLogin(admin, nome){
   const meu = novo ? null : demoDB.ministerio_membros.find(m=>m.id===(lider?1:2)); if (meu) meu.user_id='demo';
   carregarSessao(); atualizarTopo(); toast('Entrou no modo demonstração'); go(admin||lider?'admin':'inicio');
 }
-async function sair(){ try { window.google?.accounts?.id?.disableAutoSelect(); } catch(e){} if (!DEMO) await sb.auth.signOut(); demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
+async function sair(){ try { window.google?.accounts?.id?.disableAutoSelect(); } catch(e){} if (!(await fidGuardarAoSair())) { if (!DEMO) await sb.auth.signOut(); } demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
 async function trocarAvatar(input){
   const orig = input.files?.[0]; input.value=''; if (!orig) return;
   if (!/^image\//.test(orig.type)) { toast('Escolha uma foto.'); return; }
@@ -3692,6 +3753,46 @@ async function fidSuportado(){
 }
 const b64e = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+// Ao SAIR da conta: guarda a sessão protegida pelo Face ID/digital para entrar de volta sem senha
+async function fidGuardarAoSair(){
+  if (!S.user || !(window._fidOk ?? await fidSuportado())) return false;
+  try {
+    let d = fidDados();
+    if (!d || d.uid !== S.user.id || !d.id){
+      const cred = await navigator.credentials.create({publicKey:{
+        challenge: rnd(32), rp:{name:'Igreja Ebenézer'},
+        user:{id: new TextEncoder().encode(S.user.id).slice(0,64), name: S.user.email || 'membro', displayName: S.perfil?.nome || 'Membro'},
+        pubKeyCredParams:[{type:'public-key', alg:-7},{type:'public-key', alg:-257}],
+        authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged'},
+        timeout: 60000, attestation:'none'}});
+      d = {uid:S.user.id, id:b64e(cred.rawId)};
+    }
+    d.nome = S.perfil?.nome || ''; d.foto = S.perfil?.foto_url || '';
+    if (DEMO){ d.rt = 'demo'; d.demoAdmin = demoAdmin; localStorage.setItem(FID_KEY, JSON.stringify(d)); return true; }
+    const {data} = await sb.auth.getSession(); const rt = data?.session?.refresh_token; if (!rt) return false;
+    d.rt = rt; localStorage.setItem(FID_KEY, JSON.stringify(d));
+    await sb.auth.signOut({scope:'local'});   // sai só deste aparelho; a sessão guardada continua válida
+    return true;
+  } catch(e){ return false; }   // cancelou ou não tem biometria: sai normalmente
+}
+async function fidEntrar(){
+  const d = fidDados(); if (!d?.rt) return;
+  try {
+    const id = Uint8Array.from(atob(d.id.replace(/-/g,'+').replace(/_/g,'/') + '='.repeat((4-d.id.length%4)%4)), c=>c.charCodeAt(0));
+    await navigator.credentials.get({publicKey:{challenge: rnd(32), allowCredentials:[{type:'public-key', id}], userVerification:'required', timeout:60000}});
+  } catch(e){ return; }
+  if (DEMO){ demoLogin(!!d.demoAdmin); delete d.rt; localStorage.setItem(FID_KEY, JSON.stringify(d)); return; }
+  const {error} = await sb.auth.refreshSession({refresh_token: d.rt});
+  delete d.rt; localStorage.setItem(FID_KEY, JSON.stringify(d));
+  if (error){ toast('Entre com sua senha desta vez.'); router(); return; }
+  await carregarSessao(); atualizarTopo(); toast(`Bem-vindo(a) de volta${d.nome?', '+d.nome.split(' ')[0]:''}! 🙏`); go('inicio');
+}
+function fidBotaoLogin(){
+  const d = fidDados(); if (!d?.rt || !window._fidOk) return '';
+  return `<div class="card fid-login"><div class="fid-av">${avatarDe(d.nome||'', d.foto||'', '')}</div><b>${esc(d.nome ? 'Olá, '+d.nome.split(' ')[0]+'!' : 'Bem-vindo(a) de volta!')}</b>
+    <button class="btn btn-navy btn-block" onclick="fidEntrar()">${ehIOS?'🙂 Entrar com Face ID':'👆 Entrar com digital / rosto'}</button>
+    <button class="fid-outro" onclick="try{localStorage.removeItem('${FID_KEY}')}catch(e){};router()">Entrar com outra conta</button></div>`;
+}
 async function ativarFaceId(){
   if (!S.user) return go('perfil');
   if (!await fidSuportado()) return toast('Este aparelho não tem Face ID ou digital disponível para o app.');
@@ -3736,7 +3837,7 @@ async function fidUsarSenha(){
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') fidOcultoEm = Date.now();
-  else if (fidLigado() && fidOcultoEm && Date.now() - fidOcultoEm > 2*60*1000){ fidAberto = false; fidTrancar(); }
+  /* o app não pede mais Face ID ao voltar: só para entrar depois de sair da conta */
 });
 function pushSuportado(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!CFG.VAPID_PUBLICA; }
 function pushEstado(){
@@ -3813,7 +3914,7 @@ async function renovarPush(){
   }
   try { await comTempo(Promise.all([carregarCfg(), carregarSessao()])); } catch(e){ console.error(e); S.cfg = S.cfg || {}; }
   setTimeout(checarMensagensNovas, 2500);
-  fidSuportado().then(ok => { window._fidOk = ok; if (ok) fidTrancar(); if (location.hash==='#mais') router(); });
+  fidSuportado().then(ok => { window._fidOk = ok; if (ok && !S.user && location.hash.startsWith('#perfil')) router(); });
   atualizarTopo();
   window.addEventListener('hashchange', router);
   router();
