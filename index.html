@@ -941,7 +941,7 @@ const ROTAS = {
     if (aba==='galeria'){
       const xs = await galeriaLista().catch(()=>null);
       corpo = xs===null ? `<div class="card empty">A galeria ainda não foi ativada no banco de dados (falta rodar o arquivo galeria.sql no Supabase).</div>` : `<div class="card"><form onsubmit="galSalvar(event)"><h3>Publicar fotos e banners</h3>
-          <p class="small muted">Aparecem na tela inicial em "Momentos da Ebenézer", com rolagem para os lados. Pode escolher várias imagens de uma vez.</p>
+          <p class="small muted">Aparecem na tela inicial em "Galeria de Eventos Ebenézer", com rolagem para os lados. Pode escolher várias imagens de uma vez.</p>
           <label for="g_fotos">Imagens</label><input id="g_fotos" type="file" accept="image/*" multiple required>
           <label for="g_titulo">Título (opcional)</label><input id="g_titulo" placeholder="Ex.: Culto de Ação de Graças">
           <label for="g_data">Data do evento (opcional)</label><input id="g_data" type="date">
@@ -1106,7 +1106,7 @@ function galeriaHTML(xs){
   if (!xs.length) return '';
   window._gal = xs;
   return `<section class="gal" aria-label="Galeria de eventos">
-    <div class="gal-head"><div><div class="k">Galeria</div><h2>Momentos da Ebenézer</h2></div><span class="gal-cont" id="galCont">1/${xs.length}</span></div>
+    <div class="gal-head"><h2>Galeria de Eventos Ebenézer</h2><span class="gal-cont" id="galCont">1/${xs.length}</span></div>
     <div class="gal-track" id="galTrack">${xs.map((g,i)=>`<button class="gal-card" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}"><div class="ft"><div class="bg" style="background-image:url('${esc(g.imagem_url)}')"></div><img src="${esc(g.imagem_url)}" alt="${esc(g.titulo||'')}" loading="${i<2?'eager':'lazy'}"><span class="zoom" aria-hidden="true">⤢</span></div>${g.titulo||g.data?`<div class="cap">${g.titulo?`<b>${esc(g.titulo)}</b>`:''}${g.data?`<small>${fmtCurta(g.data)}</small>`:''}</div>`:''}</button>`).join('')}</div>
     ${xs.length>1?`<div class="gal-nav"><button class="seta" id="galPrev" aria-label="Anterior" onclick="galIr(-1)">‹</button><div class="gal-bar"><i id="galBar" style="width:${100/xs.length}%"></i></div><button class="seta" id="galNext" aria-label="Próxima" onclick="galIr(1)">›</button></div>`:''}
   </section>`;
