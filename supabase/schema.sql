@@ -162,6 +162,15 @@ begin
   end loop;
 end $$;
 
+-- eventos: os marcados como 'admin' só a administração vê (ver agenda.sql)
+alter table public.eventos add column if not exists visibilidade text not null default 'membros';
+alter table public.eventos add column if not exists horario_fim time;
+drop policy if exists eventos_ler on public.eventos;
+drop policy if exists eventos_ler_anon on public.eventos;
+drop policy if exists eventos_ler_logado on public.eventos;
+create policy eventos_ler_anon on public.eventos for select to anon using (visibilidade = 'membros');
+create policy eventos_ler_logado on public.eventos for select to authenticated using (visibilidade = 'membros' or (select public.is_admin()));
+
 -- pedidos de oração: membro envia e vê os seus; admin vê todos e muda status
 drop policy if exists pedidos_inserir on public.pedidos_oracao;
 create policy pedidos_inserir on public.pedidos_oracao

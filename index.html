@@ -29,7 +29,7 @@ window.APP_CONFIG = {
 :root{
   --navy:#045859; --navy-2:#0d6e6e; --gold:#c8a57e; --gold-soft:#dcebe6;
   --bg:#e9f1ee; --card:#ffffff; --ink:#1d2621; --muted:#6c7570; --line:#d6e4df; --sage:#d6e8e5;
-  --ok:#2f7d4f; --danger:#b4232c; --radius:18px;
+  --adm:#9a7240; --ok:#2f7d4f; --danger:#b4232c; --radius:18px;
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -204,6 +204,54 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .gal-admin .it{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:var(--sage) center/cover no-repeat}
 .gal-admin .it .t{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font-size:11px;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7));line-height:1.2}
 .gal-admin .it button{position:absolute;top:6px;right:6px;padding:4px 8px;font-size:11px}
+.ag-mes{display:flex;align-items:center;justify-content:space-between;padding:12px 8px}
+.ag-mes button.nav{width:42px;height:42px;border-radius:50%;border:0;background:var(--sage);color:var(--navy);font-size:22px;cursor:pointer}
+.ag-mes .t{text-align:center}
+.ag-mes .t b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:21px;color:var(--navy);text-transform:capitalize}
+.ag-mes .t a{font-size:12.5px;font-weight:600;color:var(--gold);cursor:pointer;text-decoration:none}
+.ag-quem{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.ag-quem button{border-radius:14px;padding:11px 8px;font-weight:700;font-size:14px;cursor:pointer;border:2px solid var(--navy);background:transparent;color:var(--navy);display:flex;align-items:center;justify-content:center;gap:7px}
+.ag-quem button.adm{border-color:var(--adm);color:var(--adm)}
+.ag-quem button.on{background:var(--navy);color:#fff}
+.ag-quem button.adm.on{background:var(--adm);color:#fff}
+.ag-quem svg{width:17px;height:17px}
+.ag-modo{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.7);border-radius:14px;padding:4px;margin:4px 0 14px;border:1px solid rgba(255,255,255,.9)}
+.ag-modo button{border:0;background:transparent;border-radius:11px;padding:9px;font-weight:600;color:var(--muted);cursor:pointer;display:flex;gap:7px;align-items:center;justify-content:center}
+.ag-modo button.on{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(4,88,90,.12)}
+.ag-modo svg{width:17px;height:17px}
+.ag-dia{display:flex;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.94);box-shadow:0 8px 22px rgba(4,88,90,.10);margin-bottom:12px;animation:agIn .35s ease both}
+@keyframes agIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ag-dia.passou{opacity:.55}
+.ag-dia.hoje{box-shadow:0 0 0 2px var(--gold),0 8px 22px rgba(4,88,90,.14)}
+.ag-data{flex:0 0 78px;background:linear-gradient(165deg,var(--navy-2),var(--navy));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 4px;text-align:center}
+.ag-dia.adm .ag-data{background:linear-gradient(165deg,#b98f5c,var(--adm))}
+.ag-data b{font-family:Outfit,system-ui,sans-serif;font-size:32px;line-height:1}
+.ag-data span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.92}
+.ag-data small{font-size:10.5px;opacity:.8;margin-top:3px}
+.ag-itens{flex:1;min-width:0;padding:6px 14px}
+.ag-it{padding:10px 0;border-bottom:1px solid var(--line)}
+.ag-it:last-child{border-bottom:0}
+.ag-it h3{font-size:16px;line-height:1.25;margin:0}
+.ag-it .tag2{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--navy-2);margin-top:2px}
+.ag-dia.adm .ag-it .tag2{color:var(--adm)}
+.ag-it .ln{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);margin-top:3px}
+.ag-it .ln svg{width:15px;height:15px;flex:none}
+.ag-it .ln a{color:var(--navy);text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-it .ds{font-size:13.5px;margin-top:4px;white-space:pre-line}
+.cal{background:rgba(255,255,255,.94);border-radius:20px;padding:12px 10px;box-shadow:0 8px 22px rgba(4,88,90,.10)}
+.cal-h,.cal-g{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.cal-h span{font-size:11.5px;font-weight:700;color:var(--muted);padding:4px 0 8px}
+.cal-g button{aspect-ratio:1/1;border:0;background:transparent;border-radius:12px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14.5px}
+.cal-g button.fora{visibility:hidden}
+.cal-g button.passou{color:#a8b3ae}
+.cal-g button.hoje{box-shadow:inset 0 0 0 2px var(--gold)}
+.cal-g button.sel{background:var(--navy);color:#fff}
+.cal.adm .cal-g button.sel{background:var(--adm)}
+.cal-g i{display:flex;gap:2px;height:5px}
+.cal-g i b{width:5px;height:5px;border-radius:50%;background:var(--navy-2)}
+.cal.adm .cal-g i b{background:var(--adm)}
+.cal-g button.sel i b{background:#fff}
+.ag-vazio{text-align:center;padding:26px 10px;color:var(--muted)}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -347,7 +395,7 @@ const demoDB = (() => {
     configuracoes:[{id:1,nome_igreja:'Igreja Batista Ebenézer em Stella Maris',endereco:'Av. Mãe Stella de Oxóssi, 1681 — Stella Maris, Salvador - BA, 41620-395',maps_url:'https://www.google.com/maps/search/?api=1&query=Igreja+Batista+Eben%C3%A9zer+Stella+Maris+Salvador',instagram:'ebenezerstellamaris',whatsapp:'5571900000000',pix_chave:'exemplo@ebenezer.com.br',pix_nome:'IGREJA BATISTA EBENEZER',pix_cidade:'SALVADOR',sobre:'Somos uma igreja batista em Stella Maris, Salvador. Um lugar acolhedor para você e sua família adorarem a Deus, crescerem na Palavra e viverem em comunhão.',missao:'"Até aqui nos ajudou o Senhor." — 1 Samuel 7:12'}],
     cultos:[{id:1,dia_semana:0,horario:'09:00',nome:'Culto da manhã'},{id:2,dia_semana:0,horario:'10:00',nome:'EBD — Escola Bíblica Dominical'},{id:3,dia_semana:0,horario:'18:00',nome:'Culto da noite'},{id:4,dia_semana:3,horario:'14:30',nome:'Culto de quarta'},{id:5,dia_semana:4,horario:'19:30',nome:'Culto de quinta'}],
     avisos:[{id:1,titulo:'Bem-vindo ao app da Ebenézer!',texto:'Aqui você acompanha cultos, avisos e eventos da igreja, envia pedidos de oração e contribui pelo PIX.',fixado:true,publicado_em:new Date().toISOString()},{id:2,titulo:'Exemplo de aviso',texto:'Os avisos são publicados pela secretaria na área de administração.',fixado:false,publicado_em:new Date(Date.now()-864e5).toISOString()}],
-    eventos:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',descricao:'Evento de exemplo — cadastre os eventos reais na área de administração.',data:add(8),horario:'18:00',local:'Templo'}],
+    eventos:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',descricao:'Evento de exemplo — cadastre os eventos reais na área de administração.',data:add(8),horario:'18:00',local:'Templo',visibilidade:'membros'},{id:2,titulo:'Exemplo: Reunião de liderança',descricao:'Só a administração vê.',data:add(3),horario:'20:00',horario_fim:'21:30',local:'Sala 2',visibilidade:'admin'}],
     celulas:[{id:1,nome:'Célula de exemplo',lider:'Nome do líder',dia:'Terça',horario:'19:30',bairro:'Stella Maris',contato:''}],
     galeria:[{id:1,titulo:'Culto de Adoração e Palavra',data:null,imagem_url:'galeria/culto-adoracao-palavra.jpg',ordem:2},{id:2,titulo:'Culto de Oração e Doutrina',data:null,imagem_url:'galeria/culto-oracao-doutrina.jpg',ordem:1},{id:3,titulo:'Santa Ceia do Senhor',data:'2026-10-04',imagem_url:'galeria/santa-ceia-2026-10-04.jpg',ordem:0}],
     ministerios:[{id:1,nome:'Ministério de Louvor',descricao:'Conduz a igreja em adoração nos cultos.',historico:'Exemplo: Cantata de Natal 2025.',lider:'Líder de exemplo',foto_url:'',ordem:1},{id:2,nome:'Recepção',descricao:'Acolhe quem chega à igreja.',historico:'',lider:'',foto_url:'',ordem:2}],
@@ -650,20 +698,70 @@ const ROTAS = {
   },
 
   async eventos(){
-    const eventos = await db.list('eventos',{order:'data', filter: DEMO ? {fn:e=>e.data>=hoje()} : {op:'gte',col:'data',val:hoje()}});
+    const eventos = (await db.list('eventos',{order:'data', filter: DEMO ? {fn:e=>e.data>=hoje()} : {op:'gte',col:'data',val:hoje()}})).filter(e=>(e.visibilidade||'membros')==='membros');
     return `<h2>Eventos</h2><div class="card">${eventos.length ? eventos.map(eventoRow).join('') : '<div class="empty">Nenhum evento agendado.</div>'}</div>`;
   },
 
   async agenda(r){
-    const [cultos, eventos] = await Promise.all([db.list('cultos'), db.list('eventos',{order:'data', filter: DEMO ? {fn:e=>e.data>=hoje()} : {op:'gte',col:'data',val:hoje()}})]);
-    const porDia = [0,1,2,3,4,5,6].map(d=>({d, itens: cultos.filter(c=>c.dia_semana===d).sort((a,b)=>a.horario>b.horario?1:-1)})).filter(x=>x.itens.length);
-    return `
-      <h2>Programação semanal</h2>
-      <div class="card">${porDia.map(x=>`<div class="day-head">${DIAS[x.d]}</div>${x.itens.map(c=>`<div style="display:flex;justify-content:space-between;padding:6px 0"><span>${esc(c.nome)}</span><b style="color:var(--navy)">${hm(c.horario)}</b></div>`).join('')}`).join('') || '<div class="empty">Programação em breve.</div>'}</div>
-      <section><h2>Eventos</h2>
-        <div class="card">${eventos.length ? eventos.map(eventoRow).join('') : '<div class="empty">Nenhum evento agendado.</div>'}</div>
-      </section>`;
+    const A = window._ag || (window._ag = {mes: hoje().slice(0,7), modo:'lista', quem:'membros', dia:null});
+    if (A.quem==='admin' && !S.admin) A.quem='membros';
+    const [ano, mes] = A.mes.split('-').map(Number);
+    const ini = `${A.mes}-01`, ult = new Date(ano, mes, 0).getDate(), fim = `${A.mes}-${String(ult).padStart(2,'0')}`;
+    const [cultos, evs, escalasMes] = await Promise.all([
+      db.list('cultos'),
+      DEMO ? Promise.resolve(demoDB.eventos.filter(e=>e.data>=ini && e.data<=fim && (S.admin || (e.visibilidade||'membros')==='membros')))
+           : sb.from('eventos').select('*').gte('data',ini).lte('data',fim).order('data').order('horario').then(x=>{ if(x.error) throw x.error; return x.data; }),
+      S.admin && A.quem==='admin' ? mn.tudo(ini, true).then(x=>x.escalas.filter(e=>e.data<=fim)).catch(()=>[]) : Promise.resolve([])
+    ]);
+    const adm = A.quem==='admin';
+    const dias = {};
+    const add_ = (d, it) => (dias[d] = dias[d] || []).push(it);
+    for (let k=1;k<=ult;k++){
+      const d = `${A.mes}-${String(k).padStart(2,'0')}`, wd = new Date(ano, mes-1, k).getDay();
+      if (!adm) cultos.filter(c=>c.dia_semana===wd).forEach(c=>add_(d,{tipo:'Culto', titulo:c.nome, h:c.horario}));
+    }
+    evs.filter(e=>(e.visibilidade||'membros')===(adm?'admin':'membros')).forEach(e=>add_(e.data,{tipo: adm?'Administração':'Evento', titulo:e.titulo, h:e.horario, hf:e.horario_fim, local:e.local, desc:e.descricao}));
+    if (adm){
+      const g = {};
+      escalasMes.forEach(e=>{ const k=e.data+'|'+e.ministerio_id+'|'+(e.horario||''); (g[k]=g[k]||{d:e.data, min:e.min?.nome||'Ministério', h:e.horario, xs:[]}).xs.push(e); });
+      Object.values(g).forEach(x=>{ const ok=x.xs.filter(e=>e.status==='confirmado').length, rec=x.xs.filter(e=>e.status==='recusado').length;
+        add_(x.d,{tipo:'Escala', titulo:'Escala · '+x.min, h:x.h, desc: x.xs.map(e=>`${e.status==='confirmado'?'✅':e.status==='recusado'?'❌':'⏳'} ${e.pessoa?.nome||'—'}`).join('\n'), esc:`${ok}/${x.xs.length} confirmados${rec?` · ${rec} não poderão`:''}`}); });
+    }
+    Object.values(dias).forEach(xs=>xs.sort((a,b)=>String(a.h||'99').localeCompare(String(b.h||'99'))));
+    const hj = hoje(), MESN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    const ICN = {cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>', clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>', tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>', list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>', people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.6-4-5.2"/></svg>', shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>'};
+    const it = x => `<div class="ag-it"><h3>${esc(x.titulo)}</h3><div class="tag2">${ICN.tag.replace('<svg','<svg width="13" height="13"')} ${esc(x.tipo)}${x.esc?` · ${esc(x.esc)}`:''}</div>
+      ${x.h?`<div class="ln">${ICN.clock} ${hm(x.h)}${x.hf?' – '+hm(x.hf):''}</div>`:''}
+      ${x.local?`<div class="ln">${ICN.pin} <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.local+' Salvador BA')}">${esc(x.local)}</a></div>`:''}
+      ${x.desc?`<div class="ds ${x.tipo==='Escala'?'':'muted'}">${esc(x.desc)}</div>`:''}</div>`;
+    const cartao = (d, xs, n) => { const dt=parseDate(d); return `<div class="ag-dia ${adm?'adm':''} ${d<hj?'passou':''} ${d===hj?'hoje':''}" style="animation-delay:${Math.min(n,8)*40}ms"><div class="ag-data"><b>${dt.getDate()}</b><span>${MESES[dt.getMonth()]}</span><small>${d===hj?'HOJE':DIAS[dt.getDay()].slice(0,3).toUpperCase()}</small></div><div class="ag-itens">${xs.map(it).join('')}</div></div>`; };
+    const chaves = Object.keys(dias).sort();
+    let corpo;
+    if (A.modo==='cal'){
+      const prim = new Date(ano, mes-1, 1).getDay();
+      const sel = A.dia && A.dia.startsWith(A.mes) ? A.dia : (hj.startsWith(A.mes) ? hj : null);
+      const cel = [];
+      for (let k=0;k<prim;k++) cel.push('<button class="fora" tabindex="-1" aria-hidden="true"></button>');
+      for (let k=1;k<=ult;k++){ const d=`${A.mes}-${String(k).padStart(2,'0')}`, n=(dias[d]||[]).length;
+        cel.push(`<button class="${d<hj?'passou':''} ${d===hj?'hoje':''} ${d===sel?'sel':''}" onclick="agDia('${d}')" aria-label="${k} de ${MESN[mes-1]}${n?`, ${n} ${n>1?'itens':'item'}`:''}">${k}<i>${'<b></b>'.repeat(Math.min(n,3))}</i></button>`); }
+      corpo = `<div class="cal ${adm?'adm':''}"><div class="cal-h">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-g">${cel.join('')}</div></div>
+        <div style="margin-top:14px">${sel ? (dias[sel] ? cartao(sel, dias[sel], 0) : `<div class="ag-vazio">Nada marcado para ${parseDate(sel).getDate()} de ${MESN[mes-1]}.</div>`) : '<div class="ag-vazio">Toque num dia para ver a programação.</div>'}</div>`;
+    } else {
+      const corte = A.mes===hj.slice(0,7) && !A.passados ? hj : '';
+      const vis = chaves.filter(d=>d>=corte), ocultos = chaves.length - vis.length;
+      corpo = (ocultos ? `<button class="btn btn-line btn-block btn-sm" style="margin-bottom:12px" onclick="agSet({passados:true})">Mostrar ${ocultos} ${ocultos>1?'dias que já passaram':'dia que já passou'}</button>` : '')
+        + (vis.length ? vis.map((d,n)=>cartao(d, dias[d], n)).join('') : `<div class="card ag-vazio">${adm?'Nenhuma reunião ou escala pela frente neste mês.':'Nada mais marcado neste mês.'}</div>`);
+    }
+    return `<h2>Agenda</h2>
+      ${S.admin ? `<div class="ag-quem"><button class="${!adm?'on':''}" onclick="agSet({quem:'membros'})">${ICN.people} Membros</button><button class="adm ${adm?'on':''}" onclick="agSet({quem:'admin'})">${ICN.shield} Administração</button></div>` : ''}
+      <div class="card" style="padding:4px 6px 10px">
+        <div class="ag-mes"><button class="nav" aria-label="Mês anterior" onclick="agMes(-1)">‹</button><div class="t"><b>${MESN[mes-1]} ${ano}</b>${A.mes!==hj.slice(0,7)?`<a onclick="agSet({mes:'${hj.slice(0,7)}',dia:null})">Voltar ao mês atual</a>`:`<span class="small muted">${adm?'Só a administração vê':'Programação da igreja'}</span>`}</div><button class="nav" aria-label="Próximo mês" onclick="agMes(1)">›</button></div>
+        ${S.admin ? `<a class="btn ${adm?'btn-gold':'btn-navy'} btn-block btn-sm" href="#admin/eventos">+ ${adm?'Reunião / compromisso da administração':'Programação'}</a>` : ''}
+      </div>
+      <div class="ag-modo"><button class="${A.modo!=='cal'?'on':''}" onclick="agSet({modo:'lista'})">${ICN.list} Lista</button><button class="${A.modo==='cal'?'on':''}" onclick="agSet({modo:'cal'})">${ICN.cal} Calendário</button></div>
+      ${corpo}`;
   },
+
 
   async oracao(){
     const c = S.cfg;
@@ -917,7 +1015,7 @@ const ROTAS = {
     }
     if (aba==='eventos'){
       const xs = await db.list('eventos',{order:'data',asc:false});
-      corpo = form('eventos',[['titulo','Título','text',1],['data','Data','date',1],['horario','Horário','time'],['local','Local','text'],['descricao','Descrição','textarea']]) + lista(xs,'eventos',e=>`<b>${esc(e.titulo)}</b><div class="small muted">${fmtData(e.data)} ${hm(e.horario)}</div>`);
+      corpo = form('eventos',[['titulo','Título','text',1],['visibilidade','Quem vê','vis',1],['data','Data','date',1],['horario','Início','time'],['horario_fim','Término','time'],['local','Local','text'],['descricao','Descrição','textarea']]) + lista(xs,'eventos',e=>`<b>${esc(e.titulo)}</b> ${e.visibilidade==='admin'?'<span class="tag" style="background:#f3e7d6;color:var(--adm)">Só adm</span>':''}<div class="small muted">${fmtData(e.data)} ${hm(e.horario)}${e.horario_fim?' – '+hm(e.horario_fim):''}</div>`);
     }
     if (aba==='cultos'){
       const xs = await db.list('cultos');
@@ -1041,6 +1139,7 @@ function eventoRow(e){
 function form(t, campos){
   const inp = ([k,l,tipo,req]) => tipo==='textarea' ? `<label for="f_${k}">${l}</label><textarea id="f_${k}" ${req?'required':''}></textarea>`
     : tipo==='check' ? `<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="f_${k}" type="checkbox" style="width:auto"> ${l}</label>`
+    : tipo==='vis' ? `<label for="f_${k}">${l}</label><select id="f_${k}"><option value="membros">Todos os membros veem</option><option value="admin">Só a administração vê</option></select>`
     : tipo==='dia' ? `<label for="f_${k}">${l}</label><select id="f_${k}">${DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>`
     : `<label for="f_${k}">${l}</label><input id="f_${k}" type="${tipo}" ${req?'required':''}>`;
   return `<div class="card"><form onsubmit="adicionar(event,'${t}',${esc(JSON.stringify(campos.map(c=>[c[0],c[2]])))})"><h3>Adicionar</h3>${campos.map(inp).join('')}<button class="btn btn-navy btn-block" style="margin-top:14px">Publicar</button></form></div>`;
@@ -1107,6 +1206,11 @@ function iniciarCarrossel(){
   const tocar = () => { clearInterval(carTimer); carTimer = setInterval(()=>{ if(!document.body.contains(el)) return clearInterval(carTimer); irSlide((atual()+1)%n); }, 5000); };
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches){ tocar(); el.addEventListener('touchstart', ()=>{ clearInterval(carTimer); setTimeout(tocar, 8000); }, {passive:true}); }
 }
+
+/* ===================== Agenda: estado ===================== */
+function agSet(o){ Object.assign(window._ag, o); router(); }
+function agMes(d){ const [a,m] = window._ag.mes.split('-').map(Number); const x = new Date(a, m-1+d, 1); agSet({mes:`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`, dia:null, passados:false}); }
+function agDia(d){ window._ag.dia = d; const y = scrollY; router().then(()=>scrollTo(0,y)); }
 
 /* ===================== Galeria de eventos ===================== */
 async function galeriaLista(){
