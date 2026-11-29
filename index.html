@@ -467,6 +467,8 @@ nav.bar a.centro.on::after{display:none}
 .edf-ctrl input{flex:1;accent-color:var(--gold);border:0;padding:0;background:none}
 .edf-bts{display:flex;justify-content:center;gap:10px;padding:6px 14px 18px;flex-wrap:wrap}
 .edf-bts button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer}
+.bb-ir{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--navy);margin-bottom:10px;border-left:4px solid var(--gold)}
+.bb-text .v.alvo{background:#fff3d6;border-radius:6px;box-shadow:0 0 0 3px #fff3d6;transition:background 1s}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -1289,6 +1291,8 @@ const ROTAS = {
     }
     if (modo === 'ler'){
       const L = livro(parts[2]); const cap = +parts[3]; if (!L || !cap) { go('biblia'); return ''; }
+      const alvo = +parts[4] || 0;
+      if (alvo) setTimeout(()=>{ const v = document.querySelector(`#bbText .v[data-v="${alvo}"]`); if (v){ v.classList.add('alvo'); v.scrollIntoView({behavior:'smooth', block:'center'}); } }, 250);
       const vs = await capitulo(L[0], cap);
       bbAtual = [L[0], cap, vs];
       lsSet('bb:ultimo', [L[0], cap]);
@@ -1309,7 +1313,9 @@ const ROTAS = {
     return `<h2>Bíblia Sagrada</h2>
       ${vdd ? `<a class="card bb-vdd" style="display:block;text-decoration:none" href="#biblia/ler/${vdd.id}/${vdd.cap}"><span class="k">VERSÍCULO DO DIA</span><p>“${esc(vdd.texto)}”</p><small>${esc(vdd.ref)}</small></a>` : ''}
       ${ult && livro(ult[0]) ? `<a class="card" href="#biblia/ler/${ult[0]}/${ult[1]}" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${F.biblia.replace('<svg','<svg width="22" height="22"')}</span><div style="flex:1"><b style="color:var(--navy)">Continuar lendo</b><div class="small muted">${esc(livro(ult[0])[1])} ${ult[1]}</div></div><span class="chev">›</span></a>` : ''}
-      <section style="margin-top:16px"><div class="bb-seg"><button class="${test==='at'?'on':''}" onclick="go('biblia/at')">Antigo Testamento</button><button class="${test==='nt'?'on':''}" onclick="go('biblia/nt')">Novo Testamento</button></div>
+      <div class="mb-busca" style="margin-top:14px">${LUPA}<input id="bbQ" type="search" placeholder="Buscar livro ou passagem (ex.: João 3:16, Sl 23)" oninput="bbBuscar(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();bbIrPrimeiro()}" aria-label="Buscar na Bíblia" autocomplete="off"></div>
+      <div id="bbRes"></div>
+      <section style="margin-top:16px" id="bbListas"><div class="bb-seg"><button class="${test==='at'?'on':''}" onclick="go('biblia/at')">Antigo Testamento</button><button class="${test==='nt'?'on':''}" onclick="go('biblia/nt')">Novo Testamento</button></div>
       <div class="card bb-books">${lista.map(l=>`<a href="#biblia/livro/${l[0]}">${esc(l[1])}<small>${l[2]} cap. ›</small></a>`).join('')}</div></section>
       <p class="bb-fonte">Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>`;
   },
@@ -1590,6 +1596,34 @@ function lista(xs, t, fn){
 }
 
 /* ===================== Bíblia (Bíblia Livre, CC BY 3.0 BR) ===================== */
+const ABREV = {GEN:'gn',EXO:'ex',LEV:'lv',NUM:'nm',DEU:'dt',JOS:'js',JDG:'jz',RUT:'rt','1SA':'1sm','2SA':'2sm','1KI':'1rs','2KI':'2rs','1CH':'1cr','2CH':'2cr',EZR:'ed',NEH:'ne',EST:'et',JOB:'jo',PSA:'sl',PRO:'pv',ECC:'ec',SNG:'ct',ISA:'is',JER:'jr',LAM:'lm',EZK:'ez',DAN:'dn',HOS:'os',JOL:'jl',AMO:'am',OBA:'ob',JON:'jn',MIC:'mq',NAM:'na',HAB:'hc',ZEP:'sf',HAG:'ag',ZEC:'zc',MAL:'ml',MAT:'mt',MRK:'mc',LUK:'lc',JHN:'jo',ACT:'at',ROM:'rm','1CO':'1co','2CO':'2co',GAL:'gl',EPH:'ef',PHP:'fp',COL:'cl','1TH':'1ts','2TH':'2ts','1TI':'1tm','2TI':'2tm',TIT:'tt',PHM:'fm',HEB:'hb',JAS:'tg','1PE':'1pe','2PE':'2pe','1JN':'1jo','2JN':'2jo','3JN':'3jo',JUD:'jd',REV:'ap'};
+const ALT = {PHP:['fil','filip'],PHM:['flm'],JHN:['joa'],PSA:['sal'],PRO:['prov'],REV:['apoc'],EZK:['eze'],JDG:['juiz']};
+const normB = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,'');
+function bbAchar(q){
+  const m = String(q||'').trim().match(/^(\d?\s*[^\d:.,]+?)\s*(?:(\d+)\s*(?:[:.,\s]\s*(\d+))?)?\s*$/);
+  if (!m) return {livros:[], cap:0, vers:0};
+  const nb = normB(m[1]); if (!nb) return {livros:[], cap:0, vers:0};
+  const pts = LIVROS.map(l=>{ const n = normB(l[1]), ab = ABREV[l[0]];
+    let p = 0;
+    const comAcento = /[óÓ]/.test(m[1]);
+    if (nb==='jo' && l[0]==='JHN' && !comAcento) p = 101;
+    else if (nb==='jo' && l[0]==='JOB' && comAcento) p = 101;
+    else if ((ALT[l[0]]||[]).includes(nb)) p = 92;
+    else if (n === nb) p = 100; else if (ab === nb) p = 90; else if (n.startsWith(nb)) p = 60 - n.length/10; else if (n.includes(nb) && nb.length>2) p = 30;
+    return [l,p]; }).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  return {livros: pts, cap: +m[2]||0, vers: +m[3]||0};
+}
+function bbBuscar(q){
+  const res = $('#bbRes'), listas = $('#bbListas'); if (!res) return;
+  if (!q.trim()){ res.innerHTML=''; listas.hidden=false; return; }
+  const {livros, cap, vers} = bbAchar(q);
+  listas.hidden = true;
+  if (!livros.length){ res.innerHTML = '<div class="card ag-vazio">Nenhum livro encontrado.</div>'; return; }
+  const L = livros[0], c = Math.min(cap, L[2]);
+  res.innerHTML = (c ? `<a class="card bb-ir" id="bbPrimeiro" href="#biblia/ler/${L[0]}/${c}${vers?'/'+vers:''}"><span>📖 Abrir <b>${esc(L[1])} ${c}${vers?':'+vers:''}</b></span><span class="chev">›</span></a>` : '')
+    + `<div class="card bb-books">${livros.slice(0,12).map((l,i)=>`<a ${!c&&i===0?'id="bbPrimeiro"':''} href="#biblia/livro/${l[0]}">${esc(l[1])}<small>${l[2]} cap. ›</small></a>`).join('')}</div>`;
+}
+function bbIrPrimeiro(){ const a = $('#bbPrimeiro'); if (a) location.hash = a.getAttribute('href').slice(1); }
 const LIVROS = [
  ['GEN','Gênesis',50],['EXO','Êxodo',40],['LEV','Levítico',27],['NUM','Números',36],['DEU','Deuteronômio',34],['JOS','Josué',24],['JDG','Juízes',21],['RUT','Rute',4],['1SA','1 Samuel',31],['2SA','2 Samuel',24],['1KI','1 Reis',22],['2KI','2 Reis',25],['1CH','1 Crônicas',29],['2CH','2 Crônicas',36],['EZR','Esdras',10],['NEH','Neemias',13],['EST','Ester',10],['JOB','Jó',42],['PSA','Salmos',150],['PRO','Provérbios',31],['ECC','Eclesiastes',12],['SNG','Cânticos',8],['ISA','Isaías',66],['JER','Jeremias',52],['LAM','Lamentações',5],['EZK','Ezequiel',48],['DAN','Daniel',12],['HOS','Oséias',14],['JOL','Joel',3],['AMO','Amós',9],['OBA','Obadias',1],['JON','Jonas',4],['MIC','Miquéias',7],['NAM','Naum',3],['HAB','Habacuque',3],['ZEP','Sofonias',3],['HAG','Ageu',2],['ZEC','Zacarias',14],['MAL','Malaquias',4],
  ['MAT','Mateus',28],['MRK','Marcos',16],['LUK','Lucas',24],['JHN','João',21],['ACT','Atos',28],['ROM','Romanos',16],['1CO','1 Coríntios',16],['2CO','2 Coríntios',13],['GAL','Gálatas',6],['EPH','Efésios',6],['PHP','Filipenses',4],['COL','Colossenses',4],['1TH','1 Tessalonicenses',5],['2TH','2 Tessalonicenses',3],['1TI','1 Timóteo',6],['2TI','2 Timóteo',4],['TIT','Tito',3],['PHM','Filemom',1],['HEB','Hebreus',13],['JAS','Tiago',5],['1PE','1 Pedro',5],['2PE','2 Pedro',3],['1JN','1 João',5],['2JN','2 João',1],['3JN','3 João',1],['JUD','Judas',1],['REV','Apocalipse',22]
