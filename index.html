@@ -193,12 +193,12 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .gal-admin .it button{position:absolute;top:6px;right:6px;padding:4px 8px;font-size:11px}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
-.home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 0 4px;position:relative}
+.home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
 .home-brand img{width:78px;height:78px;border-radius:20px;box-shadow:0 8px 22px rgba(4,88,90,.18)}
 .home-brand small{margin-top:12px;color:var(--muted);font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
 .home-brand b{font-family:Outfit,system-ui,sans-serif;font-size:34px;font-weight:800;color:var(--navy);line-height:1;letter-spacing:-.01em}
 .home-brand span{font-family:Outfit,system-ui,sans-serif;font-size:24px;font-weight:500;color:var(--navy-2);line-height:1.1}
-.home-brand .logo-home{width:min(280px,74%);height:auto;border-radius:0;box-shadow:none;margin-top:34px}
+.home-brand .logo-home{width:min(280px,74%);height:auto;border-radius:0;box-shadow:none;margin-top:16px}
 .home-brand .user-btn{position:absolute;right:0;top:8px;padding:6px 12px;font-size:12.5px}
 .next-pill{display:inline-flex;gap:6px;align-items:center;background:var(--sage);color:var(--navy);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;margin-top:8px;text-decoration:none}
 .grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -245,7 +245,6 @@ body.home header.top{display:none}
   <header class="top">
     <div class="brand">
       <img class="logo-h" src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris">
-      <button class="user-btn" id="userBtn" onclick="go('perfil')">Entrar</button>
     </div>
   </header>
   <main id="view"><div class="spin"></div></main>
@@ -558,7 +557,7 @@ async function carregarSessao(){
 async function carregarCfg(){ const r = await db.list('configuracoes'); S.cfg = r[0] || {}; }
 
 function atualizarTopo(){
-  const b = $('#userBtn');
+  const b = $('#userBtn'); if (!b) return;
   b.textContent = S.user ? (S.perfil?.nome?.split(' ')[0] || 'Minha conta') : 'Entrar';
 }
 
@@ -600,7 +599,6 @@ const ROTAS = {
     const t = (href, ic, txt, ext) => `<a class="tile" href="${href}" ${ext?'target="_blank" rel="noopener"':''}><span class="ic">${ic}</span>${txt}</a>`;
     return `
       <div class="home-brand">
-        <button class="user-btn" onclick="go('perfil')">${S.user ? esc((S.perfil?.nome||'Conta').split(' ')[0]) : 'Entrar'}</button>
         <img class="logo-home" src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris">
       </div>
       <div class="welcome"><h2>${S.user && S.perfil?.nome ? 'Olá, '+esc(S.perfil.nome.split(' ')[0])+'!' : 'Bem-vindo!'}</h2><p>Que bom ter você aqui.</p>
@@ -614,11 +612,11 @@ const ROTAS = {
         ${t('#contribuir', F.pix, 'Dízimos e<br>Ofertas')}
         ${t('#avisos', F.avisos, 'Avisos')}
         ${t('#ministerios', F.ministerios, 'Ministérios')}
-        ${t('#perfil', F.conta, 'Minha<br>Conta')}
+        ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
         ${t('#celulas', F.celulas, 'Células')}
         ${t('#chegar', F.chegar, 'Como<br>Chegar')}
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
-        ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
+        ${t('#perfil', F.conta, 'Minha<br>Conta')}
       </div>
       ${av.length ? `<div class="carousel">
         <div class="slides" id="slides">
