@@ -461,6 +461,7 @@ const ROTAS = {
       <a href="#perfil"><span class="ic">${I.user}</span>${S.user?'Minha conta':'Entrar / criar conta'}<span class="chev">›</span></a>
       ${S.admin?`<a href="#admin"><span class="ic">${I.shield}</span>Administração<span class="chev">›</span></a>`:''}
       <a href="#" onclick="event.preventDefault();instalar()"><span class="ic">${I.dl}</span>Instalar o app no celular<span class="chev">›</span></a>
+      <a href="privacidade.html"><span class="ic">${I.shield}</span>Política de privacidade<span class="chev">›</span></a>
     </div>`;
   },
 
@@ -492,6 +493,7 @@ const ROTAS = {
         ${modo!=='entrar'?`<a href="#perfil">Já tenho conta</a>`:`<a href="#perfil/criar">Criar conta</a>`}
         ${modo==='entrar'?`<a href="#perfil/senha">Esqueci a senha</a>`:''}
       </div>
+      ${modo==='criar'?`<p class="small muted" style="margin-top:12px">Ao criar a conta, você concorda com a <a href="privacidade.html">Política de privacidade</a>.</p>`:''}
       ${DEMO?`<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><p class="small muted">Modo demonstração:</p><div class="row2" style="margin-top:8px"><button class="btn btn-line btn-sm" onclick="demoLogin(false)">Entrar como membro</button><button class="btn btn-gold btn-sm" onclick="demoLogin(true)">Entrar como admin</button></div>`:''}
       </div>`;
   },
