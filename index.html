@@ -546,6 +546,17 @@ nav.bar a.centro.on::after{display:none}
 .ebd-acao{margin-top:10px}
 .ebd-acao audio,.ebd-acao video{width:100%;border-radius:12px}
 .ebd-img{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#f1f6f4;display:block}
+.sino{position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:max(14px, calc(50% - 266px));z-index:40;border:0;background:rgba(255,255,255,.8);color:var(--navy);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(4,88,90,.12);flex:0 0 auto}
+.sino[hidden],.sino b[hidden]{display:none}
+.sino.tem{animation:sinoBalanca 2.4s ease-in-out infinite}
+.sino b{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ed4956;color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+@keyframes sinoBalanca{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(14deg)}94%{transform:rotate(-12deg)}97%{transform:rotate(6deg)}}
+.nt{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.nt .nt-t{flex:1;min-width:150px;font-size:14.5px;line-height:1.35}
+.nt .nt-t small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.nt .nt-b{display:flex;gap:6px;margin-left:auto}
+.nt-ok{font-size:12.5px;font-weight:800;padding:6px 10px;border-radius:99px}
+.nt-ok.sim{background:#e3f4ea;color:#1d7a46}.nt-ok.nao{background:#eef1f5;color:#5b6675}
 .bloq{text-align:center;padding:26px 20px}
 .bloq .bloq-ic{font-size:42px;margin-bottom:6px}
 .bloq b{display:block;color:var(--navy);font-size:19px;margin-bottom:6px}
@@ -637,6 +648,7 @@ body.home header.top{display:none}
   <main id="view"><div class="spin"></div></main>
 </div>
 
+<button class="sino" id="sino" hidden aria-label="Notificações de novos cadastros" onclick="abrirNotificacoesAdm()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="sinoN" hidden></b></button>
 <nav class="bar"><div class="in" id="nav"></div></nav>
 <div class="toast" id="toast"></div>
 
@@ -978,7 +990,47 @@ function telaBloqueada(){
 async function carregarCfg(){ const r = await db.list('configuracoes'); S.cfg = r[0] || {};
   if (!S.cfg.pix_chave && CFG.PIX?.chave) Object.assign(S.cfg, {pix_chave: CFG.PIX.chave, pix_nome: CFG.PIX.nome, pix_cidade: CFG.PIX.cidade}); }
 
+async function pendentesAdm(){
+  if (!S.admin) return [];
+  if (DEMO) return [...demoDB.pessoas, demoUser].filter(p=>p && p.acesso==='pendente').map(p=>({...p, criado_em: p.criado_em || new Date(Date.now()-36e5).toISOString()}));
+  try { const {data, error} = await sb.rpc('admin_pendentes'); if (!error) return data||[];
+    const acs = await acessosLista(); const ids = Object.keys(acs).filter(k=>acs[k]==='pendente'); if (!ids.length) return [];
+    const {data:ps} = await sb.from('perfis').select('id,nome,foto_url,telefone,data_nascimento,vinculo,criado_em').in('id', ids); return ps||[]; }
+  catch(e){ return []; }
+}
+async function atualizarSino(){
+  const b = $('#sino'); if (!b) return;
+  if (!S.admin){ b.hidden = true; return; }
+  const xs = await pendentesAdm(); window._pendAdm = xs;
+  if (!S.admin){ b.hidden = true; return; }
+  b.hidden = false; const n = $('#sinoN'); n.hidden = !xs.length; n.textContent = xs.length > 9 ? '9+' : xs.length;
+  b.classList.toggle('tem', !!xs.length);
+}
+async function abrirNotificacoesAdm(){
+  const xs = await pendentesAdm(); window._pendAdm = xs;
+  window._adPessoas = Object.assign(window._adPessoas||{}, Object.fromEntries(xs.map(p=>[p.id,p])));
+  const VINC = {membro:'diz ser membro', congregado:'diz ser congregado', visitante:'diz ser visitante'};
+  abrirSheet('Notificações', `<div class="sheet-l nt-lista" style="padding-bottom:14px">
+    ${xs.length ? `<p class="small muted" style="margin:-2px 0 6px">Novos cadastros aguardando você</p>${xs.map(p=>`<div class="nt" id="nt-${esc(p.id)}">${avatarDe(p.nome, p.foto_url, 'sm')}
+      <div class="nt-t"><b>${esc(p.nome||'Alguém')}</b> se cadastrou e quer entrar como membro.<small>${quandoFoi(p.criado_em)}${p.vinculo?' · '+VINC[p.vinculo]:''}${p.telefone?' · '+esc(p.telefone):''}</small></div>
+      <div class="nt-b"><button class="btn btn-navy btn-sm" onclick="decidirAcesso('${esc(p.id)}',true,this)">Aprovar</button><button class="btn btn-line btn-sm" onclick="decidirAcesso('${esc(p.id)}',false,this)">Recusar</button></div></div>`).join('')}`
+      : `<div class="ag-vazio" style="padding:26px 10px">🔔<br>Nenhum cadastro novo aguardando.<br><span class="small muted">Quando alguém se cadastrar, aparece aqui.</span></div>`}
+    <a class="btn btn-line btn-block" style="margin-top:10px" href="#admin/membros" onclick="fecharSheet()">Ver todos os membros</a></div>`);
+}
+async function decidirAcesso(uid, aprovar, btn){
+  const linha = btn?.closest('.nt'); linha?.querySelectorAll('button').forEach(b=>b.disabled=true);
+  const p = window._adPessoas?.[uid], nome = String(p?.nome||'').split(' ')[0] || 'Pessoa';
+  const ok = await acao(async()=>{
+    if (DEMO){ const x = demoDB.pessoas.find(z=>z.id===uid) || (demoUser?.id===uid ? demoUser : null); if (x) x.acesso = aprovar?'membro':'visitante'; return; }
+    const {error} = await sb.rpc('admin_definir_acesso', {u: uid, s: aprovar?'membro':'visitante'}); if (error) throw error;
+  }, aprovar ? `${nome} aprovado como membro ✅` : `${nome} ficou como visitante.`);
+  if (ok){
+    if (linha){ linha.querySelector('.nt-b').innerHTML = `<span class="nt-ok ${aprovar?'sim':'nao'}">${aprovar?'Aprovado':'Visitante'}</span>`; }
+    atualizarSino(); if (location.hash.startsWith('#admin')) setTimeout(()=>{ if (!$('.sheet')) router(); }, 300);
+  } else linha?.querySelectorAll('button').forEach(b=>b.disabled=false);
+}
 function atualizarTopo(){
+  atualizarSino();
   const b = $('#userBtn'); if (!b) return;
   b.textContent = S.user ? (S.perfil?.nome?.split(' ')[0] || 'Minha conta') : 'Entrar';
 }
@@ -1742,9 +1794,9 @@ const ROTAS = {
       const info = m => `${esc(m.telefone||'')}${m.data_nascimento?' · aniversário '+esc(m.data_nascimento.slice(8,10)+'/'+m.data_nascimento.slice(5,7)):''}${m.vinculo?' · diz ser '+esc(VINC[m.vinculo]||'').toLowerCase():''}`;
       const pend = xs.filter(m=>m.id && st(m.id)==='pendente');
       const BADGE = {membro:'<span class="ac-b membro">Membro</span>', visitante:'<span class="ac-b visitante">Visitante</span>', pendente:'<span class="ac-b pendente">Aguardando</span>'};
-      corpo = `${pend.length ? `<div class="card ac-pend"><b class="ac-t">⏳ Aguardando liberação (${pend.length})</b><p class="small muted" style="margin:2px 0 6px">Libere quem é da igreja. Visitantes veem só avisos, eventos, cultos e Bíblia.</p>
+      corpo = `${pend.length ? `<div class="card ac-pend"><b class="ac-t">⏳ Aguardando liberação (${pend.length})</b><p class="small muted" style="margin:2px 0 6px">Aprove quem é da igreja. Quem for recusado fica como <b>visitante</b> (vê só avisos, eventos, cultos e Bíblia).</p>
           ${pend.map(m=>`<div class="list-row" style="flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:170px"><b>${esc(m.nome||'(sem nome)')}</b><div class="small muted">${info(m)}</div></div>
-            <div style="display:flex;gap:6px"><button class="btn btn-navy btn-sm" onclick="adAcesso('${esc(m.id)}','membro')">✅ Liberar como membro</button><button class="btn btn-line btn-sm" onclick="adAcesso('${esc(m.id)}','visitante')">Visitante</button></div></div>`).join('')}</div>` : ''}
+            <div style="display:flex;gap:6px"><button class="btn btn-navy btn-sm" onclick="adAcesso('${esc(m.id)}','membro')">Aprovar</button><button class="btn btn-line btn-sm" onclick="adAcesso('${esc(m.id)}','visitante')">Recusar</button></div></div>`).join('')}</div>` : ''}
         <div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s) · toque em <b>Ministérios</b> para colocar a pessoa numa equipe</p>${xs.filter(m=>!m.id || st(m.id)!=='pendente').map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(m.nome||'(sem nome)')}</b> ${m.id?BADGE[st(m.id)]:''}${minsDe(m.id).length?`<div class="small" style="color:var(--navy-2);font-weight:600">${minsDe(m.id).map(esc).join(' · ')}</div>`:''}<div class="small muted">${info(m)}</div></div>${m.id?`<div style="display:flex;gap:6px"><button class="btn btn-line btn-sm" onclick="adAcessoMenu('${esc(m.id)}')">Acesso</button><button class="btn btn-line btn-sm" onclick="adMinisterios('${esc(m.id)}')">Ministérios</button></div>`:''}</div>`).join('')}</div>`;
     }
 
@@ -1908,6 +1960,12 @@ const fd = {
   },
   async curtir(id, on){
     if (DEMO){ demoDB.curtidas = demoDB.curtidas.filter(c=>!(c.post_id===id&&c.user_id===fd.uid())); if(on) demoDB.curtidas.push({post_id:id,user_id:fd.uid()}); return; }
+    if (!window._semCurtidaRpc){
+      const {data, error} = await sb.rpc('curtida', {p:id, quero:on});
+      if (!error) return data && data[0];
+      if (!/curtida/.test(error.message||'') || /so_membros/.test(error.message||'')) throw error;
+      window._semCurtidaRpc = true;
+    }
     const q = on ? sb.from('curtidas').insert({post_id:id}) : sb.from('curtidas').delete().eq('post_id',id).eq('user_id',S.user.id);
     const {error} = await q; if (error && !String(error.message).includes('duplicate')) throw error;
   },
@@ -1991,9 +2049,14 @@ window._posts = {};
 async function curtirPost(id){
   if (!fd.uid()){ toast('Entre na sua conta para curtir.'); go('perfil'); return; }
   const p = window._posts[id]; if (!p) return;
-  const on = !p.curti; p.curti = on; p.curtidas = Math.max(0, (+p.curtidas||0) + (on?1:-1));
-  const b = $('#cur'+id); if (b){ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.innerHTML = (on?CORACAO_C:CORACAO)+`<span>${p.curtidas||''}</span>`; }
-  try { await fd.curtir(id, on); } catch(e){ p.curti=!on; p.curtidas += on?-1:1; if(b){ b.classList.toggle('on',!on); b.innerHTML=(!on?CORACAO_C:CORACAO)+`<span>${p.curtidas||''}</span>`; } toast(msgErro(e)); }
+  if (p._curtindo) return;            // evita toques repetidos enquanto salva
+  p._curtindo = true;
+  const pinta = () => { const b = $('#cur'+id); if (b){ b.classList.toggle('on',!!p.curti); b.setAttribute('aria-pressed',!!p.curti); b.innerHTML = (p.curti?CORACAO_C:CORACAO)+`<span>${+p.curtidas||''}</span>`; } };
+  const antes = {curti: !!p.curti, curtidas: +p.curtidas||0}, on = !antes.curti;
+  p.curti = on; p.curtidas = Math.max(0, antes.curtidas + (on?1:-1)); pinta();
+  try { const r = await fd.curtir(id, on); if (r){ p.curti = !!r.curti; p.curtidas = +r.total||0; pinta(); } }
+  catch(e){ Object.assign(p, antes); pinta(); toast(traduzErro(e)); }
+  finally { p._curtindo = false; }
 }
 function carProporcao(img){
   const r = img.naturalWidth / img.naturalHeight; if (!r) return;
@@ -2106,7 +2169,7 @@ async function carregarComentarios(id){
     L.scrollTop = L.scrollHeight;
     const n = $('#ncm'+id); if (n) n.textContent = xs.length || '';
     if (window._posts[id]) window._posts[id].comentarios = xs.length;
-  } catch(e){ L.innerHTML = `<div class="ag-vazio">${esc(msgErro(e))}</div>`; }
+  } catch(e){ L.innerHTML = `<div class="ag-vazio">${esc(traduzErro(e))}</div>`; }
 }
 async function enviarComentario(ev, id){
   ev.preventDefault(); const t = $('#cmT').value.trim(); if (!t) return;
@@ -2131,7 +2194,7 @@ async function maisPosts(btn){
     btn.insertAdjacentHTML('beforebegin', xs.map(postHTML).join(''));
     if (xs.length < 15) btn.remove(); else { btn.dataset.antes = xs[xs.length-1].criado_em; btn.disabled=false; btn.textContent='Carregar mais'; }
     iniciarVideosFeed();
-  } catch(e){ btn.disabled=false; btn.textContent='Tentar de novo'; toast(msgErro(e)); }
+  } catch(e){ btn.disabled=false; btn.textContent='Tentar de novo'; toast(traduzErro(e)); }
 }
 let pubArqs = [];
 const MAX_MIDIAS = 10;
@@ -2233,7 +2296,7 @@ let chatTimer = null;
 async function enviarMsg(ev, outro){
   ev.preventDefault(); const i=$('#chatT'); const t=i.value.trim(); if(!t) return;
   i.value=''; const b=ev.target.querySelector('button'); b.disabled=true;
-  try { await ms.enviar(outro, t); await atualizarChat(outro, true); } catch(e){ i.value=t; toast(msgErro(e)); }
+  try { await ms.enviar(outro, t); await atualizarChat(outro, true); } catch(e){ i.value=t; toast(traduzErro(e)); }
   b.disabled=false; i.focus();
 }
 async function atualizarChat(outro, rolar){
@@ -2263,6 +2326,29 @@ function exigirNascimento(){
     <button class="btn btn-navy btn-block" id="nascBtn" style="margin-top:12px" onclick="salvarNascObrig(${faltaNasc},${faltaVinc})">Salvar</button></div>`;
   document.body.append(bg, sh); document.body.style.overflow='hidden';
   return true;
+}
+async function contaParecida(nome, tel, nasc){
+  if (DEMO) return (window._demoDup && (tel||'').replace(/\D/g,'').endsWith('91698009')) ? {email:'la•••@gmail.com', google:true} : null;
+  try { const {data, error} = await sb.rpc('verificar_cadastro', {p_nome: nome||'', p_tel: tel||'', p_nasc: nasc||null}); if (error) return null; return data && data[0] || null; }
+  catch(e){ return null; }
+}
+function avisoDuplicado(email, google, logado){
+  document.querySelectorAll('.nasc-obrig').forEach(x=>x.remove()); document.body.style.overflow='';
+  abrirSheet('Você já tem cadastro', `<div class="sheet-l" style="padding-bottom:16px;text-align:center">
+    <div style="font-size:40px">👋</div>
+    <p style="margin-top:6px">Encontramos um cadastro seu no app${email?` com o e-mail <b>${esc(email)}</b>`:''}${google?' (entrando com o <b>Google</b>)':''}.</p>
+    <p class="small muted" style="margin-top:8px">Para não ficar com duas contas, entre com esse cadastro. ${google?'Toque em <b>Continuar com Google</b> e escolha esse e-mail.':'Se esqueceu a senha, use <b>Esqueci minha senha</b>.'}</p>
+    ${logado
+      ? `<button class="btn btn-navy btn-block" style="margin-top:14px" onclick="trocarParaContaCerta()">Sair e entrar com o cadastro certo</button>`
+      : `<button class="btn btn-navy btn-block" style="margin-top:14px" onclick="fecharSheet();go('perfil/entrar')">Ir para Entrar</button>`}</div>`);
+}
+async function trocarParaContaCerta(){
+  if (!DEMO){
+    const p = S.perfil || {};
+    try { await sb.rpc('descartar_conta_repetida', {p_nome: p.nome||'', p_tel: p.telefone||'', p_nasc: p.data_nascimento||null}); } catch(e){}
+    try { await sb.auth.signOut(); } catch(e){}
+  } else { demoUser = null; }
+  fecharSheet(); await carregarSessao(); atualizarTopo(); go('perfil');
 }
 async function salvarNascObrig(faltaNasc=true, faltaVinc=false){
   const row = {};
@@ -2523,7 +2609,7 @@ async function svMarcar(btn){
   const on = btn.dataset.on !== '1';
   btn.dataset.on = on?'1':'0'; btn.classList.toggle('on', on); btn.querySelector('.ck').textContent = on ? '✓ Posso servir' : 'Não marcado';
   try { await esc_.marcar(+btn.dataset.m, btn.dataset.d, btn.dataset.h, on); }
-  catch(e){ btn.dataset.on = on?'0':'1'; btn.classList.toggle('on', !on); btn.querySelector('.ck').textContent = !on ? '✓ Posso servir' : 'Não marcado'; toast(msgErro(e)); }
+  catch(e){ btn.dataset.on = on?'0':'1'; btn.classList.toggle('on', !on); btn.querySelector('.ck').textContent = !on ? '✓ Posso servir' : 'Não marcado'; toast(traduzErro(e)); }
 }
 async function svTodos(on){
   const bs = [...document.querySelectorAll('.disp-it')].filter(b=>(b.dataset.on==='1')!==on);
@@ -2771,6 +2857,8 @@ async function acao(fn, ok){
 }
 function traduzErro(e){
   const m = (e?.message||'').toLowerCase();
+  if (m.includes('cadastro_duplicado')){ const [,em,pr] = String(e.message).split('|'); setTimeout(()=>avisoDuplicado(em, pr==='google', true), 50); return 'Você já tem um cadastro no app.'; }
+  if (m.includes('so_membros')) return 'Disponível só para membros liberados.';
   if (m.includes('invalid login')) return 'E-mail ou senha incorretos.';
   if (m.includes('email not confirmed')) return 'Confirme seu e-mail pelo link que enviamos.';
   if (m.includes('already registered')) return 'Este e-mail já tem conta. Use "Entrar".';
@@ -2829,6 +2917,9 @@ async function authSubmit(ev, modo){
   if (modo==='entrar'){
     if (await acao(async()=>{ const {error} = await sb.auth.signInWithPassword({email, password:senha}); if(error) throw error; }, 'Bem-vindo!')) { await carregarSessao(); atualizarTopo(); go('inicio'); }
   } else if (modo==='criar'){
+    { const nv0 = window._rodaMexeu ? rodaValor() : null;
+      const dup = await contaParecida($('#aNome').value.trim(), $('#aTel').value.trim(), nv0 ? `${nv0.a}-${String(nv0.m).padStart(2,'0')}-${String(nv0.d).padStart(2,'0')}` : null);
+      if (dup){ avisoDuplicado(dup.email, dup.google, false); return; } }
     await acao(async()=>{
       const nv = window._rodaMexeu ? rodaValor() : null;
       const {data, error} = await sb.auth.signUp({email, password:senha, options:{ data:{ nome:$('#aNome').value.trim(), telefone:$('#aTel').value.trim(), data_nascimento: nv ? `${nv.a}-${String(nv.m).padStart(2,'0')}-${String(nv.d).padStart(2,'0')}` : '', vinculo: document.querySelector('input[name=aVinc]:checked')?.value || '' }, emailRedirectTo: location.origin + location.pathname }});
@@ -2962,14 +3053,14 @@ async function adAcesso(uid, status){
     if (DEMO){ const x = demoDB.pessoas.find(z=>z.id===uid) || (demoUser?.id===uid ? demoUser : null); if (x) x.acesso = status; return; }
     const {error} = await sb.rpc('admin_definir_acesso', {u: uid, s: status}); if (error) throw error;
   }, status==='membro' ? `${String(p?.nome||'Acesso').split(' ')[0]} agora é membro no app!` : status==='visitante' ? 'Marcado como visitante.' : 'Voltou para aguardando.');
-  if (ok){ fecharSheet(); router(); }
+  if (ok){ fecharSheet(); atualizarSino(); router(); }
 }
 function adAcessoMenu(uid){
   const p = window._adPessoas?.[uid];
   abrirSheet('Acesso de '+String(p?.nome||'').split(' ')[0], `<div class="sheet-l" style="padding-bottom:16px">
     <p class="small muted" style="margin-bottom:10px"><b>Membro</b> vê tudo: feed, membros, mensagens, aniversariantes e EBD. <b>Visitante</b> vê só avisos, eventos, cultos, Bíblia e pedidos de oração.</p>
-    <button class="btn btn-navy btn-block" onclick="adAcesso('${esc(uid)}','membro')">✅ Membro (acesso completo)</button>
-    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="adAcesso('${esc(uid)}','visitante')">Visitante (acesso básico)</button></div>`);
+    <button class="btn btn-navy btn-block" onclick="adAcesso('${esc(uid)}','membro')">Aprovar como membro (acesso completo)</button>
+    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="adAcesso('${esc(uid)}','visitante')">Recusar — fica como visitante</button></div>`);
 }
 function adMinisterios(uid){
   const p = window._adPessoas[uid]; const mins = window._adMins||[];
