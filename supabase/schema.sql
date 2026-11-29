@@ -42,7 +42,7 @@ begin
   insert into public.perfis (id, nome, telefone)
   values (
     new.id,
-    coalesce(new.raw_user_meta_data->>'nome', ''),
+    coalesce(new.raw_user_meta_data->>'nome', new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', ''),
     new.raw_user_meta_data->>'telefone'
   );
   return new;
