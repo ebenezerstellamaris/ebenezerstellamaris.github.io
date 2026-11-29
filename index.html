@@ -732,6 +732,9 @@ nav.bar a.centro.on::after{display:none}
 .btn-red{background:#d92d3a;color:#fff;border:0;font-weight:800}
 .mx-lembrar{border:2px solid #f3b3b8;background:var(--tint-bad);margin-top:12px}
 .mx-lembrar > b{color:#b3202c;font-size:16px}
+.mx-col{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+html[data-tema="escuro"] .mx-lembrar{border-color:#6b2a30}
+html[data-tema="escuro"] .mx-lembrar > b{color:#ff9aa2}
 .fid-login{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 18px;margin-bottom:14px}
 .fid-login .av{width:72px;height:72px;font-size:24px;margin:0}
 .fid-login b{font-size:18px;color:var(--navy)}
@@ -2057,7 +2060,12 @@ const ROTAS = {
           <details class="card" style="margin-top:4px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">+ Adicionar data extra (ensaio, evento…)</summary><div class="row2" style="margin-top:8px"><div><label for="mxXd">Data</label><input id="mxXd" type="date" min="${ini}" max="${fim}"></div><div><label for="mxXh">Horário</label><input id="mxXh" type="time"></div></div><button type="button" class="btn btn-line btn-block btn-sm" style="margin-top:10px" onclick="mxExtra()">Adicionar ao mês</button></details>
           <button class="btn btn-navy btn-block mx-salvar" id="mxSalvar" hidden onclick="mxSalvar()">Salvar escala</button>
           <div class="card mx-lembrar"><b>🔔 Equipe ainda não marcou?</b><p class="small muted" style="margin:4px 0 10px">Mande no chat do app um lembrete para todos do ${esc(M.minNome||'ministério')} marcarem a disponibilidade (AM/PM) de ${esc(MESN[+String(M.mes).split('-')[1]-1]||'')}.</p>
-            <button class="btn btn-red btn-block" onclick="mxLembrarDisp(this)">Lembrar a equipe de marcar a disponibilidade</button></div>
+            <button class="btn btn-red btn-block" onclick="mxLembrarDisp(this)">Lembrar a equipe de marcar a disponibilidade</button>
+            <button class="btn btn-line btn-block" style="margin-top:8px" onclick="mxAbrirColetiva()">✉️ Escrever mensagem para todo o ${esc(M.minNome||'ministério')}</button>
+            <div id="mxColetiva" class="mx-col" hidden><label for="mxColTxt">Mensagem para todos (${(M.membros||[]).filter(p=>p.user_id && p.user_id!==fd.uid()).length} com conta no app)</label>
+              <textarea id="mxColTxt" rows="4" maxlength="1500" placeholder="Ex.: Pessoal, ensaio sábado às 15h. Tragam as cifras novas! 🙏"></textarea>
+              <div class="row2" style="margin-top:8px"><button class="btn btn-line" onclick="mxAbrirColetiva(false)">Cancelar</button><button class="btn btn-navy" onclick="mxEnviarColetiva(this)">Enviar para todos</button></div>
+              <p class="small muted" style="margin-top:6px">Cada pessoa recebe no chat do app, com notificação no celular.</p></div></div>
           ${porPessoa.length ? `<div class="card mx-avisar"><b>📣 Escala do mês fechada?</b><p class="small muted" style="margin:4px 0 10px">Envie uma mensagem no app para cada pessoa escalada, com os dias dela e o link para ver e confirmar na <b>Minha escala</b>. Ela recebe a notificação no celular.</p>
             <button class="btn btn-navy btn-block" onclick="mxAvisarApp(this)">Avisar a equipe pelo app (${porPessoa.filter(x=>x.p.user_id).length} ${porPessoa.filter(x=>x.p.user_id).length===1?'pessoa':'pessoas'})</button>
             ${porPessoa.some(x=>!x.p.user_id) ? `<p class="small muted" style="margin-top:8px">Sem conta no app: ${porPessoa.filter(x=>!x.p.user_id).map(x=>esc(x.p.nome.split(' ')[0])).join(', ')} — para essas, use o WhatsApp abaixo.</p>` : ''}</div>` : ''}
@@ -3141,6 +3149,25 @@ async function mxLembrarDisp(btn){
   }
   btn.disabled = false; btn.textContent = t0;
   toast(ok === membros.length ? `Lembrete enviado para ${ok} ${ok===1?'pessoa':'pessoas'} 🔔` : `Enviado para ${ok} de ${membros.length}.`);
+}
+function mxAbrirColetiva(abrir=true){
+  const c = $('#mxColetiva'); if (!c) return; c.hidden = !abrir;
+  if (abrir){ $('#mxColTxt').focus(); c.scrollIntoView({behavior:'smooth', block:'center'}); }
+}
+async function mxEnviarColetiva(btn){
+  const M = window._mx || {}; const txt = ($('#mxColTxt').value||'').trim();
+  if (!txt) return toast('Escreva a mensagem primeiro.');
+  const membros = (M.membros || []).filter(p=>p.user_id && p.user_id !== fd.uid());
+  const unicos = [...new Map(membros.map(p=>[p.user_id,p])).values()];
+  if (!unicos.length) return toast('Ninguém da equipe tem conta no app ainda.');
+  btn.disabled = true; const t0 = btn.textContent; let ok = 0;
+  for (const p of unicos){
+    btn.textContent = `Enviando ${ok+1}/${unicos.length}…`;
+    try { await ms.enviar(p.user_id, `📣 ${M.minNome||'Ministério'}\n${txt}`); ok++; } catch(e){ console.error(e); }
+  }
+  btn.disabled = false; btn.textContent = t0;
+  if (ok === unicos.length){ $('#mxColTxt').value=''; mxAbrirColetiva(false); toast(`Mensagem enviada para ${ok} ${ok===1?'pessoa':'pessoas'} 📣`); }
+  else toast(`Enviado para ${ok} de ${unicos.length}. Tente de novo.`);
 }
 async function mxAvisarApp(btn){
   const M = window._mx || {}; const membros = M.membros || [], escalas = M.escalas || [];
