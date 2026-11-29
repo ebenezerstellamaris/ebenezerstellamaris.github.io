@@ -20,6 +20,7 @@
 window.APP_CONFIG = {
   SUPABASE_URL: "https://jrkeqwldnsaadhbyjidi.supabase.co",
   SUPABASE_KEY: "sb_publishable_34e__FDKi2OF44e3UbtLmQ_5jMl3N_d",   // chave "publishable" ou "anon" — NUNCA a service_role
+  PIX: { chave: "59008317000117", nome: "IGREJA BATISTA EBENEZER", cidade: "SALVADOR", cnpj: "59.008.317/0001-17", banco: "Banco do Brasil" },
   GOOGLE_CLIENT_ID: "883018034995-bj8vm0l8psni2iuj72kij256sdlmgfjc.apps.googleusercontent.com",   // ID do cliente OAuth "Web" do Google Cloud (termina em .apps.googleusercontent.com) — ativa o login de um toque
   GOOGLE_LOGIN: true    // login com Google ativo (Google Cloud: projeto "App Ebenezer", conta igrejaebenezermaris@gmail.com)
 };
@@ -795,7 +796,8 @@ async function carregarSessao(){
     } catch(e){}
   }
 }
-async function carregarCfg(){ const r = await db.list('configuracoes'); S.cfg = r[0] || {}; }
+async function carregarCfg(){ const r = await db.list('configuracoes'); S.cfg = r[0] || {};
+  if (!S.cfg.pix_chave && CFG.PIX?.chave) Object.assign(S.cfg, {pix_chave: CFG.PIX.chave, pix_nome: CFG.PIX.nome, pix_cidade: CFG.PIX.cidade}); }
 
 function atualizarTopo(){
   const b = $('#userBtn'); if (!b) return;
@@ -996,9 +998,10 @@ const ROTAS = {
         <input id="valor" inputmode="decimal" placeholder="Ex.: 50,00" oninput="atualizarPix()">`}
         <button class="btn btn-navy btn-block" style="margin-top:12px" onclick="copiar(window._pix,'Código PIX copiado! Cole no app do banco.')">${I.copy} PIX Copia e Cola</button>
         <div style="margin-top:14px;text-align:left">
-          <label>Chave PIX</label>
-          <div style="display:flex;gap:8px;align-items:center"><div class="key" style="flex:1">${esc(c.pix_chave)}</div><button class="btn btn-line btn-sm" onclick="copiar(${esc(JSON.stringify(c.pix_chave))},'Chave copiada!')">Copiar</button></div>
-          <p class="small muted" style="margin-top:8px">Favorecido: ${esc(c.pix_nome || c.nome_igreja)}</p>
+          <label>Chave PIX${/^\d{14}$/.test(c.pix_chave)?' (CNPJ)':''}</label>
+          <div style="display:flex;gap:8px;align-items:center"><div class="key" style="flex:1">${esc(/^\d{14}$/.test(c.pix_chave) ? c.pix_chave.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5') : c.pix_chave)}</div><button class="btn btn-line btn-sm" onclick="copiar(${esc(JSON.stringify(c.pix_chave))},'Chave copiada!')">Copiar</button></div>
+          <p class="small muted" style="margin-top:8px">Favorecido: <b>${esc(c.nome_igreja || c.pix_nome)}</b>${c.pix_chave===CFG.PIX?.chave && CFG.PIX?.banco ? ' · '+esc(CFG.PIX.banco) : ''}</p>
+          <p class="small muted" style="margin-top:4px">Confira esse nome no app do seu banco antes de confirmar.</p>
         </div>
       </div>`;
   },
