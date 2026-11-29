@@ -2557,17 +2557,19 @@ async function pararAudio(enviar){
   document.addEventListener('contextmenu', e=>{ const b = e.target.closest && e.target.closest('.msg-w .bolha'); if (!b) return; e.preventDefault();
     clearTimeout(timer); if (!longo && !arrastando){ longo = true; fecharAbertos(); opcoesMsg(null, +b.dataset.id); } alvo = null; });
 })();
+const podeEditar = m => !m.audio_path && (Date.now() - new Date(m.criado_em).getTime()) < 2*60*1000;
 function opcoesMsg(ev, id){
   if (ev && ev.target.closest('audio, a')) return;
   const m = window._chatMsgs?.[id]; if (!m) return;
   abrirSheet('Mensagem', `<div class="sheet-l" style="padding-bottom:14px">
     ${!m.audio_path ? `<p class="msg-prev">${esc(m.texto.slice(0,200))}</p>
-    <button class="btn btn-line btn-block" onclick="editarMsg(${id})">✏️ Editar mensagem</button>
+    ${podeEditar(m) ? `<button class="btn btn-line btn-block" onclick="editarMsg(${id})">✏️ Editar mensagem</button>` : `<p class="small muted" style="margin:-2px 0 8px">✏️ Só dá para editar até 2 minutos depois de enviar.</p>`}
     <button class="btn btn-line btn-block" style="margin-top:8px" onclick="copiar(${esc(JSON.stringify(m.texto))},'Mensagem copiada!');fecharSheet()">📋 Copiar</button>` : ''}
     <button class="btn btn-line btn-block" style="margin-top:8px;color:var(--danger);border-color:#f0c2c6" onclick="apagarMsg(${id})">🗑️ Apagar ${m.audio_path?'áudio':'mensagem'}</button></div>`);
 }
 function editarMsg(id){
   const m = window._chatMsgs?.[id]; if (!m) return;
+  if (!podeEditar(m)){ toast('O prazo de 2 minutos para editar já passou. Você ainda pode apagar.'); return; }
   abrirSheet('Editar mensagem', `<div class="sheet-l" style="padding-bottom:14px"><textarea id="edMsg" maxlength="2000" rows="4" style="width:100%">${esc(m.texto)}</textarea>
     <button class="btn btn-navy btn-block" style="margin-top:10px" onclick="salvarEdicaoMsg(${id})">Salvar</button></div>`);
   setTimeout(()=>{ const t=$('#edMsg'); t?.focus(); t?.setSelectionRange(t.value.length, t.value.length); }, 100);
@@ -2576,7 +2578,8 @@ async function salvarEdicaoMsg(id){
   const t = ($('#edMsg')?.value||'').trim(); if (!t) return toast('A mensagem não pode ficar vazia.');
   const ok = await acao(async()=>{
     if (DEMO){ const x = demoDB.mensagens.find(z=>z.id===id); if (x){ x.texto = t; x.editado_em = new Date().toISOString(); } return; }
-    const {error} = await sb.from('mensagens').update({texto:t}).eq('id', id); if (error) throw error;
+    const {data, error} = await sb.from('mensagens').update({texto:t}).eq('id', id).select('id'); if (error) throw error;
+    if (!data || !data.length) throw new Error('prazo_edicao');
   }, 'Mensagem editada.');
   if (ok){ fecharSheet(); atualizarChat(window._chatOutro, false); }
 }
@@ -2607,7 +2610,7 @@ async function atualizarChat(outro, rolar){
   if (!rolar && [...L.querySelectorAll('audio')].some(a=>!a.paused)) return;   // não interrompe áudio tocando
   if (L.dataset.k === chave && !rolar) return; L.dataset.k = chave;
   for (const m of xs) if (m.audio_path) m._url = await urlAudio(m.audio_path);
-  L.innerHTML = xs.length ? xs.map(m=>`${m.de===me?`<div class="msg-w" data-id="${m.id}"><div class="msg-acts">${!m.audio_path?`<button class="ma-ed" aria-label="Editar" onclick="editarMsg(${m.id})">✏️</button>`:''}<button class="ma-del" aria-label="Apagar" onclick="apagarMsg(${m.id})">🗑️</button></div>`:''}<div class="bolha ${m.de===me?'eu':''} ${m.audio_path?'aud':''}" ${m.de===me?`data-id="${m.id}"`:''}>${m.audio_path ? `<div class="aud-p"><span class="aud-ic">🎤</span><audio controls preload="metadata" src="${esc(m._url||'')}"></audio>${m.audio_seg?`<small class="aud-s">${Math.floor(m.audio_seg/60)}:${String(m.audio_seg%60).padStart(2,'0')}</small>`:''}</div>` : `<span>${linkificar(m.texto)}</span>`}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}${m.de===me?tiques(m):''}</small></div>${m.de===me?'</div>':''}`).join('') : '<div class="ag-vazio">Comece a conversa com uma mensagem.</div>';
+  L.innerHTML = xs.length ? xs.map(m=>`${m.de===me?`<div class="msg-w" data-id="${m.id}"><div class="msg-acts">${podeEditar(m)?`<button class="ma-ed" aria-label="Editar" onclick="editarMsg(${m.id})">✏️</button>`:''}<button class="ma-del" aria-label="Apagar" onclick="apagarMsg(${m.id})">🗑️</button></div>`:''}<div class="bolha ${m.de===me?'eu':''} ${m.audio_path?'aud':''}" ${m.de===me?`data-id="${m.id}"`:''}>${m.audio_path ? `<div class="aud-p"><span class="aud-ic">🎤</span><audio controls preload="metadata" src="${esc(m._url||'')}"></audio>${m.audio_seg?`<small class="aud-s">${Math.floor(m.audio_seg/60)}:${String(m.audio_seg%60).padStart(2,'0')}</small>`:''}</div>` : `<span>${linkificar(m.texto)}</span>`}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}${m.de===me?tiques(m):''}</small></div>${m.de===me?'</div>':''}`).join('') : '<div class="ag-vazio">Comece a conversa com uma mensagem.</div>';
   if (rolar || perto) L.scrollTop = L.scrollHeight;
   if (xs.some(m=>m.para===me && !m.lida_em)) ms.lidas(outro);
 }
@@ -3305,6 +3308,7 @@ function traduzErro(e){
   const m = (e?.message||'').toLowerCase();
   if (m.includes('cadastro_duplicado')){ const [,em,pr] = String(e.message).split('|'); setTimeout(()=>avisoDuplicado(em, pr==='google', true), 50); return 'Você já tem um cadastro no app.'; }
   if (m.includes('so_membros')) return 'Disponível só para membros liberados.';
+  if (m.includes('prazo_edicao')) return 'O prazo de 2 minutos para editar já passou.';
   if (m.includes('invalid login')) return 'E-mail ou senha incorretos.';
   if (m.includes('email not confirmed')) return 'Confirme seu e-mail pelo link que enviamos.';
   if (m.includes('already registered')) return 'Este e-mail já tem conta. Use "Entrar".';
