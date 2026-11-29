@@ -252,6 +252,28 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .cal.adm .cal-g i b{background:var(--adm)}
 .cal-g button.sel i b{background:#fff}
 .ag-vazio{text-align:center;padding:26px 10px;color:var(--muted)}
+.wheel{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px;margin-top:4px}
+.wheel .wl{font-size:12px;font-weight:600;color:var(--muted);text-align:center;margin-bottom:4px}
+.wheel .wc{position:relative;height:132px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.wheel .wc::before{content:"";position:absolute;left:0;right:0;top:44px;height:44px;background:#e3f1ed;border-top:1px solid #cfe3dd;border-bottom:1px solid #cfe3dd;pointer-events:none}
+.wheel .wc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,#fff 100%)}
+.wheel .ws{position:relative;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:44px 0;overscroll-behavior:contain}
+.wheel .ws::-webkit-scrollbar{display:none}
+.wheel .ws div{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:16px;color:var(--ink);cursor:pointer;transition:color .15s,font-weight .15s}
+.wheel .ws div.on{color:var(--navy);font-weight:800}
+.nasc-txt{font-weight:700;color:var(--navy);margin-top:8px}
+.pw{position:relative}
+.pw input{padding-right:46px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);width:38px;height:38px;border-radius:10px;cursor:pointer;display:grid;place-items:center}
+.pw button svg{width:21px;height:21px}
+.pw-forca{height:4px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
+.pw-forca i{display:block;height:100%;width:0;border-radius:9px;transition:width .25s,background .25s}
+.vinc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.vinc label{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:14px;padding:10px 4px;cursor:pointer;background:#fff;font-weight:600;font-size:14px;color:var(--navy);text-align:center;margin:0}
+.vinc label small{font-weight:500;font-size:11px;color:var(--muted)}
+.vinc input{position:absolute;opacity:0;pointer-events:none}
+.vinc label:has(input:checked){border-color:var(--navy);background:#e3f1ed;box-shadow:0 0 0 1px var(--navy) inset}
+.cad-sec{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:18px 0 2px}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -972,6 +994,7 @@ const ROTAS = {
           <label for="pNome">Nome</label><input id="pNome" required value="${esc(p.nome)}">
           <div class="row2"><div><label for="pTel">WhatsApp</label><input id="pTel" inputmode="tel" value="${esc(p.telefone)}"></div>
           <div><label for="pNasc">Nascimento</label><input id="pNasc" type="date" value="${esc(p.data_nascimento)}"></div></div>
+          <label for="pVinc">Você é</label><select id="pVinc"><option value="">—</option>${[['membro','Membro da Ebenézer'],['congregado','Congregado (frequento)'],['visitante','Visitante']].map(([v,l])=>`<option value="${v}" ${p.vinculo===v?'selected':''}>${l}</option>`).join('')}</select>
           <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button>
         </form></div>
         ${S.admin?`<a class="btn btn-gold btn-block" style="margin-top:12px" href="#admin">${I.shield.replace('<svg','<svg width="18" height="18"')} Administração</a>`:''}
@@ -981,11 +1004,18 @@ const ROTAS = {
     return `<h2>${modo==='criar'?'Criar conta':modo==='senha'?'Recuperar senha':'Entrar'}</h2>
       ${modo!=='senha' && (CFG.GOOGLE_LOGIN || DEMO)?`<button class="btn btn-line btn-block" style="padding:13px;font-size:15px" onclick="entrarGoogle()">${GOOGLE_SVG} Continuar com Google</button>
       <div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12.5px"><span style="flex:1;height:1px;background:var(--line)"></span>ou com e-mail<span style="flex:1;height:1px;background:var(--line)"></span></div>`:''}
-      <div class="card"><form onsubmit="authSubmit(event,'${modo}')">
-        ${modo==='criar'?`<label for="aNome">Nome completo</label><input id="aNome" required autocomplete="name">
-        <label for="aTel">WhatsApp</label><input id="aTel" inputmode="tel" autocomplete="tel" placeholder="(71) 9…">`:''}
-        <label for="aEmail">E-mail</label><input id="aEmail" type="email" required autocomplete="email">
-        ${modo!=='senha'?`<label for="aSenha">Senha</label><input id="aSenha" type="password" required minlength="8" autocomplete="${modo==='criar'?'new-password':'current-password'}">${modo==='criar'?'<p class="small muted" style="margin-top:4px">Mínimo de 8 caracteres.</p>':''}`:''}
+      <div class="card"><form onsubmit="authSubmit(event,'${modo}')" novalidate>
+        ${modo==='criar'?`<div class="cad-sec" style="margin-top:0">Seus dados</div>
+        <label for="aNome">Nome completo</label><input id="aNome" required autocomplete="name" placeholder="Seu nome completo">
+        <label for="aTel">WhatsApp</label><input id="aTel" inputmode="tel" autocomplete="tel" placeholder="(71) 9…">
+        <label>Data de nascimento</label>${rodaData()}
+        <label style="margin-top:14px">Você é</label>
+        <div class="vinc"><label><input type="radio" name="aVinc" value="membro">Membro<small>da Ebenézer</small></label><label><input type="radio" name="aVinc" value="congregado">Congregado<small>frequento</small></label><label><input type="radio" name="aVinc" value="visitante">Visitante<small>conhecendo</small></label></div>
+        <div class="cad-sec">Acesso</div>`:''}
+        <label for="aEmail">E-mail</label><input id="aEmail" type="email" required autocomplete="email" placeholder="seu@email.com">
+        ${modo!=='senha'?`<label for="aSenha">Senha</label><div class="pw"><input id="aSenha" type="password" required minlength="8" autocomplete="${modo==='criar'?'new-password':'current-password'}" ${modo==='criar'?'oninput="forcaSenha()" placeholder="Mínimo de 8 caracteres"':''}><button type="button" aria-label="Mostrar senha" onclick="verSenha(this)">${OLHO}</button></div>
+        ${modo==='criar'?`<div class="pw-forca"><i id="pwForca"></i></div><p class="small muted" id="pwDica" style="margin-top:4px">Use letras e números.</p>
+        <label for="aSenha2">Confirmar senha</label><div class="pw"><input id="aSenha2" type="password" required autocomplete="new-password" placeholder="Repita a senha"><button type="button" aria-label="Mostrar senha" onclick="verSenha(this)">${OLHO}</button></div>`:''}`:''}
         <button class="btn btn-navy btn-block" style="margin-top:14px">${modo==='criar'?'Criar conta':modo==='senha'?'Enviar link':'Entrar'}</button>
       </form>
       <div style="display:flex;justify-content:space-between;margin-top:14px" class="small">
@@ -1103,7 +1133,7 @@ const ROTAS = {
     }
     if (aba==='membros'){
       const xs = DEMO ? [{nome:'Membro de exemplo',telefone:'71 90000-0000',criado_em:new Date().toISOString()}] : await db.list('perfis',{order:'nome'});
-      corpo = `<div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s)</p>${xs.map(m=>`<div class="list-row"><div style="flex:1"><b>${esc(m.nome||'(sem nome)')}</b><div class="small muted">${esc(m.telefone||'')}${m.data_nascimento?' · aniversário '+esc(m.data_nascimento.slice(8,10)+'/'+m.data_nascimento.slice(5,7)):''}</div></div></div>`).join('')}</div>`;
+      corpo = `<div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s)</p>${xs.map(m=>`<div class="list-row"><div style="flex:1"><b>${esc(m.nome||'(sem nome)')}</b><div class="small muted">${esc(m.telefone||'')}${m.data_nascimento?' · aniversário '+esc(m.data_nascimento.slice(8,10)+'/'+m.data_nascimento.slice(5,7)):''}${m.vinculo?' · '+esc({membro:'Membro',congregado:'Congregado',visitante:'Visitante'}[m.vinculo]||''):''}</div></div></div>`).join('')}</div>`;
     }
     if (aba==='config'){
       const c = S.cfg;
@@ -1333,15 +1363,51 @@ function traduzErro(e){
   if (m.includes('rate limit')) return 'Muitas tentativas. Aguarde alguns minutos.';
   return 'Algo deu errado. Tente novamente.';
 }
+const OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const OLHO_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function verSenha(b){ const i=b.previousElementSibling; const v=i.type==='password'; i.type=v?'text':'password'; b.innerHTML=v?OLHO_X:OLHO; b.setAttribute('aria-label', v?'Esconder senha':'Mostrar senha'); }
+function forcaSenha(){
+  const v=$('#aSenha').value; let n=0; if(v.length>=8) n++; if(v.length>=12) n++; if(/[a-z]/i.test(v)&&/\d/.test(v)) n++; if(/[^a-z0-9]/i.test(v)) n++;
+  const cores=['#d64545','#e08a2c','#c8a57e','#2f7d4f','#2f7d4f'], dicas=['Muito curta — mínimo de 8 caracteres.','Fraca — misture letras e números.','Razoável.','Boa senha!','Ótima senha!'];
+  const k = v.length<8 ? 0 : Math.min(4,n); const i=$('#pwForca'); i.style.width=(v?Math.max(12,k*25):0)+'%'; i.style.background=cores[k]; $('#pwDica').textContent = v?dicas[k]:'Use letras e números.';
+}
+const MESES_LONGOS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function rodaData(){
+  const anoAtual = new Date().getFullYear(), anos=[]; for(let a=anoAtual;a>=1920;a--) anos.push(a);
+  const col = (id, rot, itens) => `<div><div class="wl">${rot}</div><div class="wc"><div class="ws" id="${id}" onscroll="rodaScroll(this)">${itens.map((t,i)=>`<div data-i="${i}" onclick="rodaIr(this.parentNode,${i})">${t}</div>`).join('')}</div></div></div>`;
+  window._rodaPronto=false; window._rodaMexeu=false;
+  setTimeout(()=>{ rodaIr($('#wDia'),0,true); rodaIr($('#wMes'),0,true); rodaIr($('#wAno'),anoAtual-1990,true); rodaTexto(); setTimeout(()=>{ window._rodaPronto=true; }, 300); }, 0);
+  return `<div class="wheel">${col('wDia','Dia',Array.from({length:31},(_,i)=>i+1))}${col('wMes','Mês',MESES_LONGOS)}${col('wAno','Ano',anos)}</div><p class="nasc-txt" id="nascTxt"></p>`;
+}
+function rodaIdx(el){ return Math.max(0, Math.min(el.children.length-1, Math.round(el.scrollTop/44))); }
+function rodaIr(el, i, inst){ el.scrollTo({top:i*44, behavior: inst?'instant':'smooth'}); [...el.children].forEach((c,k)=>c.classList.toggle('on',k===i)); }
+function rodaScroll(el){ const i=rodaIdx(el); [...el.children].forEach((c,k)=>c.classList.toggle('on',k===i)); if (window._rodaPronto) window._rodaMexeu=true; clearTimeout(el._t); el._t=setTimeout(rodaTexto,120); }
+function rodaValor(){
+  const d=rodaIdx($('#wDia'))+1, m=rodaIdx($('#wMes'))+1, a=new Date().getFullYear()-rodaIdx($('#wAno'));
+  const ult=new Date(a,m,0).getDate(); return {d:Math.min(d,ult), m, a, ajustou:d>ult};
+}
+function rodaTexto(){
+  const t=$('#nascTxt'); if(!t) return;
+  if (!window._rodaMexeu){ t.innerHTML='<span class="muted" style="font-weight:500">Role as colunas para escolher (opcional)</span>'; return; }
+  const v=rodaValor(); if (v.ajustou) rodaIr($('#wDia'), v.d-1);
+  t.textContent = `${String(v.d).padStart(2,'0')}/${String(v.m).padStart(2,'0')}/${v.a}`;
+}
 async function authSubmit(ev, modo){
   ev.preventDefault();
   const email = $('#aEmail').value.trim(), senha = $('#aSenha')?.value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Digite um e-mail válido.'); $('#aEmail').focus(); return; }
+  if (modo==='criar'){
+    if (!$('#aNome').value.trim()) { toast('Digite seu nome completo.'); $('#aNome').focus(); return; }
+    if ((senha||'').length < 8) { toast('A senha precisa ter pelo menos 8 caracteres.'); $('#aSenha').focus(); return; }
+    if (senha !== $('#aSenha2').value) { toast('As senhas não são iguais.'); $('#aSenha2').focus(); return; }
+  } else if (modo==='entrar' && !senha) { toast('Digite sua senha.'); return; }
   if (DEMO){ demoLogin(false, $('#aNome')?.value); return; }
   if (modo==='entrar'){
     if (await acao(async()=>{ const {error} = await sb.auth.signInWithPassword({email, password:senha}); if(error) throw error; }, 'Bem-vindo!')) { await carregarSessao(); atualizarTopo(); go('inicio'); }
   } else if (modo==='criar'){
     await acao(async()=>{
-      const {data, error} = await sb.auth.signUp({email, password:senha, options:{ data:{ nome:$('#aNome').value.trim(), telefone:$('#aTel').value.trim() }, emailRedirectTo: location.origin + location.pathname }});
+      const nv = window._rodaMexeu ? rodaValor() : null;
+      const {data, error} = await sb.auth.signUp({email, password:senha, options:{ data:{ nome:$('#aNome').value.trim(), telefone:$('#aTel').value.trim(), data_nascimento: nv ? `${nv.a}-${String(nv.m).padStart(2,'0')}-${String(nv.d).padStart(2,'0')}` : '', vinculo: document.querySelector('input[name=aVinc]:checked')?.value || '' }, emailRedirectTo: location.origin + location.pathname }});
       if (error) throw error;
       if (!data.session){ $('#view').innerHTML = `<h2>Quase lá!</h2><div class="card"><p>Enviamos um link de confirmação para <b>${esc(email)}</b>. Abra seu e-mail e toque no link para ativar a conta.</p><button class="btn btn-line btn-block" style="margin-top:12px" onclick="go('perfil')">Voltar</button></div>`; }
       else { await carregarSessao(); atualizarTopo(); go('inicio'); }
@@ -1361,7 +1427,7 @@ function demoLogin(admin, nome){
 async function sair(){ if (!DEMO) await sb.auth.signOut(); demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
 async function salvarPerfil(ev){
   ev.preventDefault();
-  const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null };
+  const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null };
   await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); return; } const {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if(error) throw error; }, 'Dados salvos!');
   await carregarSessao(); atualizarTopo();
 }
