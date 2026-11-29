@@ -327,6 +327,9 @@ nav.bar a.centro.on::after{display:none}
 .post-m .cor{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;color:#fff;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
 .post-m .cor.vai{animation:cor .8s ease}
 @keyframes cor{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.15)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
+.quem-c{display:block;border:0;background:none;text-align:left;padding:0 18px 14px;margin-top:-6px;font-size:13.5px;color:var(--ink);cursor:pointer}
+.quem-c u{color:var(--muted);text-decoration:none}
+.qc-it{align-items:center;gap:10px}
 .post-a{display:flex;align-items:center;gap:4px;padding:6px 8px 10px}
 .post-a button{border:0;background:none;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;cursor:pointer;color:var(--ink);font-weight:600;font-size:14px}
 .post-a button svg{width:25px;height:25px}
@@ -2047,6 +2050,7 @@ function postHTML(p){
       <span class="sp"></span>
       <button aria-label="Encaminhar" onclick="compartilharPost(${p.id})">${ENVIAR}</button>
     </div>
+    <button class="quem-c" id="qc${p.id}" onclick="verCurtidas(${p.id})" ${+p.curtidas?'':'hidden'}>${textoCurtidas(p)}</button>
   </article>`;
 }
 window._posts = {};
@@ -2055,12 +2059,28 @@ async function curtirPost(id){
   const p = window._posts[id]; if (!p) return;
   if (p._curtindo) return;            // evita toques repetidos enquanto salva
   p._curtindo = true;
-  const pinta = () => { const b = $('#cur'+id); if (b){ b.classList.toggle('on',!!p.curti); b.setAttribute('aria-pressed',!!p.curti); b.innerHTML = (p.curti?CORACAO_C:CORACAO)+`<span>${+p.curtidas||''}</span>`; } };
+  const pinta = () => { const q = $('#qc'+id); if (q){ q.hidden = !(+p.curtidas); q.innerHTML = textoCurtidas(p); } const b = $('#cur'+id); if (b){ b.classList.toggle('on',!!p.curti); b.setAttribute('aria-pressed',!!p.curti); b.innerHTML = (p.curti?CORACAO_C:CORACAO)+`<span>${+p.curtidas||''}</span>`; } };
   const antes = {curti: !!p.curti, curtidas: +p.curtidas||0}, on = !antes.curti;
   p.curti = on; p.curtidas = Math.max(0, antes.curtidas + (on?1:-1)); pinta();
   try { const r = await fd.curtir(id, on); if (r){ p.curti = !!r.curti; p.curtidas = +r.total||0; pinta(); } }
   catch(e){ Object.assign(p, antes); pinta(); toast(traduzErro(e)); }
   finally { p._curtindo = false; }
+}
+function textoCurtidas(p){
+  const n = +p.curtidas||0; if (!n) return '';
+  if (p.curti) return n === 1 ? '🙏 Você curtiu' : `🙏 Curtido por <b>você</b> e mais <b>${n-1}</b> ${n-1===1?'pessoa':'pessoas'}`;
+  return `🙏 Curtido por <b>${n}</b> ${n===1?'pessoa':'pessoas'} · <u>ver quem</u>`;
+}
+async function verCurtidas(id){
+  abrirSheet('Quem curtiu', '<div class="sheet-l"><div class="spin"></div></div>');
+  let xs = [];
+  try {
+    if (DEMO) xs = demoDB.curtidas.filter(c=>c.post_id===id).map(c=>{ const a = fd.pessoa(c.user_id); return {id:c.user_id, nome:a.nome, foto_url:a.foto_url}; });
+    else { const {data, error} = await sb.rpc('quem_curtiu', {p:id}); if (error) throw error; xs = data||[]; }
+  } catch(e){ const l = $('.sheet .sheet-l'); if (l) l.innerHTML = `<div class="ag-vazio">${esc(traduzErro(e))}</div>`; return; }
+  const me = fd.uid(), l = $('.sheet .sheet-l'); if (!l) return;
+  l.innerHTML = xs.length ? `<p class="small muted" style="margin-bottom:4px">${xs.length} ${xs.length===1?'pessoa':'pessoas'}</p>${xs.map(x=>`<div class="list-row qc-it">${avatarDe(x.nome, x.foto_url, 'sm')}<b style="flex:1">${esc(x.id===me?'Você':(x.nome||'Membro'))}</b>${x.id!==me?`<a class="btn btn-line btn-sm" href="#membros/${esc(x.id)}" onclick="fecharSheet()">Ver perfil</a>`:''}</div>`).join('')}`
+    : '<div class="ag-vazio">Ninguém curtiu ainda.</div>';
 }
 function carProporcao(img){
   const r = img.naturalWidth / img.naturalHeight; if (!r) return;
