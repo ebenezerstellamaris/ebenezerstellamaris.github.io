@@ -1175,7 +1175,13 @@ function instalar(){
   alertaInstalar(ios ? 'No iPhone: toque em Compartilhar (□↑) e depois em "Adicionar à Tela de Início".' : 'No Android: abra o menu ⋮ do navegador e toque em "Instalar app" ou "Adicionar à tela inicial".');
 }
 function alertaInstalar(msg){ $('#view').insertAdjacentHTML('afterbegin', `<div class="card" style="background:var(--gold-soft);border-color:var(--gold);margin-bottom:12px"><b>Instalar o app</b><p style="margin-top:4px">${msg}</p></div>`); window.scrollTo(0,0); }
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const tinhaSW = !!navigator.serviceWorker.controller; let recarregou = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinhaSW && !recarregou) { recarregou = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(()=>{}); });
+  }).catch(()=>{});
+}
 
 /* ===================== Início ===================== */
 (async function(){
