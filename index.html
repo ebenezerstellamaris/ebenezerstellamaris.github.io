@@ -593,6 +593,10 @@ nav.bar a.centro.on::after{display:none}
 .md-leg i.confirmado{border-color:#7cc49a;background:#f1faf4}.md-leg i.pendente{border-color:#f0c46a;background:#fff8ec}.md-leg i.recusado{border-color:#f0a3a8;background:#fdf1f2}
 .mn-av{position:relative;display:inline-block}
 .mn-inst{position:absolute;right:-6px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px rgba(4,88,90,.2)}
+.ob-foto{display:flex;gap:14px;align-items:center;margin-top:4px}
+.ob-prev{width:84px;height:84px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;border:3px solid var(--gold);background:#eef6f4}
+.ob-prev img{width:100%;height:100%;object-fit:cover}
+.ob-prev .av{width:100%;height:100%;font-size:28px}
 .adm-min{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .adm-fn{flex:0 0 46%;padding:8px 10px;font-size:14px}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
@@ -2338,16 +2342,19 @@ const VINC_OPCOES = `<div class="vinc"><label><input type="radio" name="obVinc" 
 function exigirNascimento(){
   if (window._testeSemNasc) return false;
   if (!S.user || !S.perfil || $('.sheet') || $('.nasc-obrig') || location.hash.startsWith('#perfil')) return false;
-  const faltaNasc = !S.perfil.data_nascimento, faltaVinc = !S.perfil.vinculo && ('vinculo' in S.perfil || DEMO);
-  if (!faltaNasc && !faltaVinc) return false;
+  const faltaNasc = !S.perfil.data_nascimento, faltaVinc = !S.perfil.vinculo && ('vinculo' in S.perfil || DEMO), faltaFoto = !S.perfil.foto_url;
+  if (!faltaNasc && !faltaVinc && !faltaFoto) return false;
+  window._obFoto = null; const nFalta = [faltaNasc, faltaVinc, faltaFoto].filter(Boolean).length;
+  const fotoGoogle = S.user?.user_metadata?.avatar_url || S.user?.user_metadata?.picture || '';
   fecharSheet();
   const bg = document.createElement('div'); bg.className='sheet-bg nasc-obrig';
   const sh = document.createElement('div'); sh.className='sheet nasc-obrig'; sh.setAttribute('role','dialog'); sh.setAttribute('aria-label','Complete seu cadastro');
   sh.innerHTML = `<div class="sheet-h">Complete seu cadastro</div><div class="sheet-l" style="padding-bottom:16px">
-    <p style="margin-bottom:6px">Olá${S.perfil.nome?', '+esc(S.perfil.nome.split(' ')[0]):''}! Faltam só ${faltaNasc&&faltaVinc?'duas informações':'uma informação'} para completar seu cadastro.</p>
+    <p style="margin-bottom:6px">Olá${S.perfil.nome?', '+esc(S.perfil.nome.split(' ')[0]):''}! Falta${nFalta>1?'m':''} só ${['','uma informação','duas informações','três informações'][nFalta]} para completar seu cadastro.</p>
+    ${faltaFoto ? `<label style="margin-top:8px">Sua foto de perfil *</label><div class="ob-foto"><div class="ob-prev" id="obPrev">${avatarDe(S.perfil.nome, '', '')}</div><div style="flex:1"><label class="btn btn-line btn-sm" style="display:inline-flex;margin:0;cursor:pointer">📷 Escolher foto<input type="file" accept="image/*" hidden onchange="obEscolherFoto(this)"></label>${fotoGoogle?`<button type="button" class="btn btn-line btn-sm" style="margin-top:6px" onclick="obFotoGoogle(${esc(JSON.stringify(fotoGoogle))})">Usar a foto do Google</button>`:''}<p class="small muted" style="margin-top:6px">Para os irmãos te reconhecerem no app.</p></div></div>` : ''}
     ${faltaVinc ? `<label style="margin-top:8px">Você é *</label>${VINC_OPCOES}` : ''}
     ${faltaNasc ? `<label style="margin-top:12px">Data de nascimento *</label>${rodaData()}<p class="small muted" style="margin-top:6px">Os irmãos veem só o dia e o mês, nunca a idade.</p>` : ''}
-    <button class="btn btn-navy btn-block" id="nascBtn" style="margin-top:12px" onclick="salvarNascObrig(${faltaNasc},${faltaVinc})">Salvar</button></div>`;
+    <button class="btn btn-navy btn-block" id="nascBtn" style="margin-top:12px" onclick="salvarNascObrig(${faltaNasc},${faltaVinc},${faltaFoto})">Salvar</button></div>`;
   document.body.append(bg, sh); document.body.style.overflow='hidden';
   return true;
 }
@@ -2374,12 +2381,26 @@ async function trocarParaContaCerta(){
   } else { demoUser = null; }
   fecharSheet(); await carregarSessao(); atualizarTopo(); go('perfil');
 }
-async function salvarNascObrig(faltaNasc=true, faltaVinc=false){
+async function obEscolherFoto(input){
+  const orig = input.files?.[0]; input.value=''; if (!orig) return;
+  if (!/^image\//.test(orig.type)) { toast('Escolha uma foto.'); return; }
+  const blob = await abrirEditorFoto(orig); if (!blob) return;
+  window._obFoto = {blob}; const u = URL.createObjectURL(blob);
+  const pv = $('#obPrev'); if (pv) pv.innerHTML = `<img src="${u}" alt="Sua foto">`;
+}
+function obFotoGoogle(url){
+  window._obFoto = {url}; const pv = $('#obPrev'); if (pv) pv.innerHTML = `<img src="${esc(url)}" alt="Sua foto" referrerpolicy="no-referrer">`;
+}
+async function salvarNascObrig(faltaNasc=true, faltaVinc=false, faltaFoto=false){
   const row = {};
+  if (faltaFoto && !window._obFoto){ toast('Coloque sua foto de perfil.'); $('.ob-foto')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
   if (faltaVinc){ const v = document.querySelector('input[name=obVinc]:checked')?.value; if (!v){ toast('Escolha se você é membro, congregado ou visitante.'); return; } row.vinculo = v; }
   if (faltaNasc){ if (!window._rodaMexeu){ toast('Role as colunas para escolher sua data de nascimento.'); return; } const v = rodaValor(); row.data_nascimento = `${v.a}-${String(v.m).padStart(2,'0')}-${String(v.d).padStart(2,'0')}`; }
   const b = $('#nascBtn'); b.disabled = true;
-  const ok = await acao(async()=>{ if (DEMO){ Object.assign(demoUser, row); return; } const {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error) throw error; }, 'Obrigado! 🎉');
+  const ok = await acao(async()=>{
+    if (faltaFoto && window._obFoto){ row.foto_url = window._obFoto.url || await fd.enviar(new File([window._obFoto.blob], 'avatar.jpg', {type:'image/jpeg'}), 'avatar'); }
+    if (DEMO){ Object.assign(demoUser, row); return; }
+    const {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error) throw error; }, 'Obrigado! 🎉');
   b.disabled = false;
   if (ok){ document.querySelectorAll('.nasc-obrig').forEach(x=>x.remove()); document.body.style.overflow=''; await carregarSessao(); setTimeout(avisoAniversario, 600); }
 }
