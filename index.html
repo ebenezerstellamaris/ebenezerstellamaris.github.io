@@ -562,6 +562,11 @@ nav.bar a.centro.on::after{display:none}
 .car-i img,.car-i video{width:100%;height:100%;object-fit:contain;display:block;max-height:none}
 .car-n{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;pointer-events:none}
 .car-s{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:var(--glass);color:var(--navy);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.zoom-v{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.94);touch-action:none;overflow:hidden;animation:zfade .15s ease}
+@keyframes zfade{from{opacity:0}to{opacity:1}}
+.zoom-v img{position:absolute;left:0;top:0;width:100vw;height:100vh;height:100dvh;object-fit:contain;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none}
+.zoom-v img.anim{transition:transform .2s ease}
+.zoom-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer;z-index:2}
 .car-s.e{left:8px}.car-s.d{right:8px}
 .car-dots{display:flex;justify-content:center;gap:5px;padding:9px 0 0}
 .car-dots i{width:6px;height:6px;border-radius:50%;background:#c9d6d2;transition:.2s}
@@ -939,6 +944,79 @@ const CAM_FOTO = ANDROID ? 'accept="image/*" capture="environment"' : 'accept="i
 // Sem zoom de pinça (o iPhone ignora o user-scalable do HTML, então bloqueamos o gesto)
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev, e=>e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e=>{ if (e.touches && e.touches.length > 1) e.preventDefault(); }, {passive:false});
+/* ---- Zoom de pinça nas fotos do feed ---- */
+(function(){
+  let V=null, img=null, s=1, tx=0, ty=0, g=null, ultToque=0;
+  const W=()=>window.innerWidth, H=()=>window.innerHeight;
+  const dist=(a,b)=>Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY);
+  const meio=(a,b)=>({x:(a.clientX+b.clientX)/2, y:(a.clientY+b.clientY)/2});
+  function limitar(){ if (s<=1){ tx=0; ty=0; return; } tx=Math.min(0, Math.max(W()-W()*s, tx)); ty=Math.min(0, Math.max(H()-H()*s, ty)); }
+  function aplicar(anim){ img.classList.toggle('anim', !!anim); img.style.transform=`translate(${tx}px,${ty}px) scale(${s})`; }
+  function fechar(){ if (!V) return; V.remove(); V=null; img=null; g=null; document.removeEventListener('touchmove', mover, {passive:false}); document.removeEventListener('touchend', soltar); document.removeEventListener('touchcancel', soltar); }
+  function abrir(src){
+    fechar(); s=1; tx=0; ty=0;
+    V=document.createElement('div'); V.className='zoom-v'; V.setAttribute('role','dialog'); V.setAttribute('aria-label','Foto ampliada');
+    V.innerHTML='<button class="zoom-x" aria-label="Fechar">✕</button>'; img=new Image(); img.src=src; img.alt=''; V.appendChild(img); document.body.appendChild(V);
+    V.querySelector('.zoom-x').onclick=fechar;
+    V.addEventListener('touchstart', iniciar, {passive:false});
+    V.addEventListener('wheel', e=>{ e.preventDefault(); const f=e.deltaY<0?1.15:1/1.15, n=Math.min(5,Math.max(1,s*f)); tx=e.clientX-(e.clientX-tx)*n/s; ty=e.clientY-(e.clientY-ty)*n/s; s=n; limitar(); aplicar(); }, {passive:false});
+    V.addEventListener('click', e=>{ if (e.target===V || (e.target===img && s<=1 && !('ontouchstart' in window))) fechar(); });
+    document.addEventListener('touchmove', mover, {passive:false}); document.addEventListener('touchend', soltar); document.addEventListener('touchcancel', soltar);
+    document.addEventListener('keydown', function esc(e){ if (e.key==='Escape'){ fechar(); document.removeEventListener('keydown', esc); } });
+  }
+  function comecarPinca(t){ const m=meio(t[0],t[1]); g={tipo:'pinca', d0:dist(t[0],t[1]), s0:s, cx:(m.x-tx)/s, cy:(m.y-ty)/s}; }
+  function iniciar(e){
+    if (e.target.closest && e.target.closest('.zoom-x')) return;
+    e.preventDefault();
+    if (e.touches.length===2) return comecarPinca(e.touches);
+    if (e.touches.length===1){
+      const t=e.touches[0], agora=Date.now();
+      if (agora-ultToque<300){ // toque duplo: amplia/volta
+        if (s>1){ s=1; tx=0; ty=0; } else { const n=2.5; tx=t.clientX-t.clientX*n; ty=t.clientY-t.clientY*n; s=n; limitar(); }
+        aplicar(true); ultToque=0; g=null; return; }
+      ultToque=agora; g={tipo:'arrasta', x0:t.clientX, y0:t.clientY, tx0:tx, ty0:ty, moveu:false};
+    }
+  }
+  function mover(e){
+    if (!V || !g) return; e.preventDefault();
+    if (e.touches.length===2){
+      if (g.tipo!=='pinca') comecarPinca(e.touches);
+      const m=meio(e.touches[0],e.touches[1]); s=Math.min(5, Math.max(.6, g.s0*dist(e.touches[0],e.touches[1])/g.d0));
+      tx=m.x-g.cx*s; ty=m.y-g.cy*s; if (s<=1){ tx=(W()-W()*s)/2; ty=(H()-H()*s)/2; } aplicar(); return;
+    }
+    if (g.tipo==='arrasta' && e.touches.length===1){
+      const t=e.touches[0], dx=t.clientX-g.x0, dy=t.clientY-g.y0; if (Math.abs(dx)+Math.abs(dy)>6) g.moveu=true;
+      if (s>1){ tx=g.tx0+dx; ty=g.ty0+dy; limitar(); aplicar(); }
+      else { ty=dy; img.style.transform=`translate(0,${dy}px)`; V.style.background=`rgba(0,0,0,${Math.max(.3,.94-Math.abs(dy)/400)})`; }
+    }
+  }
+  function soltar(e){
+    if (!V || !g) return;
+    if (e.touches && e.touches.length===1 && g.tipo==='pinca'){ const t=e.touches[0]; g={tipo:'arrasta', x0:t.clientX, y0:t.clientY, tx0:tx, ty0:ty, moveu:true}; return; }
+    if (e.touches && e.touches.length) return;
+    if (g.tipo==='pinca' && s<.85){ return fechar(); }
+    if (g.tipo==='arrasta' && s<=1){
+      if (Math.abs(ty)>110) return fechar();
+      V.style.background=''; ty=0;
+    }
+    if (s<1){ s=1; tx=0; ty=0; } limitar(); aplicar(true); g=null;
+  }
+  window.ampliarFoto = abrir;
+  // Pinça direto na foto do feed abre a foto ampliada já seguindo os dedos
+  document.addEventListener('touchstart', e=>{
+    if (V || e.touches.length!==2) return;
+    const el=e.target.closest && e.target.closest('.post-m img'); if (!el) return;
+    e.preventDefault(); abrir(el.currentSrc||el.src);
+    // começa no mesmo ponto da foto que está entre os dedos
+    const r=el.getBoundingClientRect(), nw=el.naturalWidth||r.width, nh=el.naturalHeight||r.height;
+    const k=Math.min(W()/nw, H()/nh), iw=nw*k, ih=nh*k, ix=(W()-iw)/2, iy=(H()-ih)/2;
+    // object-fit:cover no feed: parte visível da foto
+    const kc=Math.max(r.width/nw, r.height/nh), vw=r.width/kc, vh=r.height/kc, ox=(nw-vw)/2, oy=(nh-vh)/2;
+    const m=meio(e.touches[0],e.touches[1]), px=ox+(m.x-r.left)/kc, py=oy+(m.y-r.top)/kc;
+    s=Math.max(1, kc/k); const cx=ix+px*k, cy=iy+py*k; tx=m.x-cx*s; ty=m.y-cy*s; aplicar();
+    g={tipo:'pinca', d0:dist(e.touches[0],e.touches[1]), s0:s, cx, cy};
+  }, {passive:false, capture:true});
+})();
 const DEMO = !CFG.SUPABASE_URL || !CFG.SUPABASE_KEY;
 const sb = DEMO ? null : window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, { auth: { flowType: 'pkce' } });
 
