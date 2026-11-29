@@ -557,6 +557,8 @@ nav.bar a.centro.on::after{display:none}
 .nt .nt-b{display:flex;gap:6px;margin-left:auto}
 .nt-ok{font-size:12.5px;font-weight:800;padding:6px 10px;border-radius:99px}
 .nt-ok.sim{background:#e3f4ea;color:#1d7a46}.nt-ok.nao{background:#eef1f5;color:#5b6675}
+.emb-av{border:2px solid #f0c46a;background:#fffaf0;margin-bottom:12px}
+.emb-av b{color:var(--navy)}
 .bloq{text-align:center;padding:26px 20px}
 .bloq .bloq-ic{font-size:42px;margin-bottom:6px}
 .bloq b{display:block;color:var(--navy);font-size:19px;margin-bottom:6px}
@@ -1628,7 +1630,7 @@ const ROTAS = {
     }
     const modo = r.split('/')[1] || 'entrar';
     return `<h2>${modo==='criar'?'Criar conta':modo==='senha'?'Recuperar senha':'Entrar'}</h2>
-      ${modo!=='senha' && (CFG.GOOGLE_LOGIN || DEMO)?`<div id="gBtn" style="min-height:46px;display:flex;justify-content:center"></div><button class="btn btn-line btn-block" id="gBtnAlt" style="padding:13px;font-size:15px;${CFG.GOOGLE_CLIENT_ID&&!DEMO?'display:none':''}" onclick="entrarGoogle()">${GOOGLE_SVG} Continuar com Google</button>${CFG.GOOGLE_CLIENT_ID&&!DEMO?`<p class="small" id="gAltLink" style="text-align:center;margin-top:6px"><a href="#" onclick="event.preventDefault();entrarGoogle()" style="color:var(--muted)">Não funcionou? Entrar pela página do Google</a></p>`:''}
+      ${modo!=='senha' && navEmbutido() ? `<div class="card emb-av"><b>⚠️ Abra no navegador para entrar com o Google</b><p class="small" style="margin:4px 0 8px">Você abriu o app por dentro do WhatsApp/Instagram, e o Google não permite entrar por aqui. Toque em <b>•••</b> ou <b>⋮</b> e escolha <b>Abrir no ${ehIOS?'Safari':'Chrome'}</b>, ou copie o link e cole no navegador. Se preferir, crie uma conta com e-mail e senha logo abaixo.</p><button type="button" class="btn btn-line btn-sm" onclick="copiarLinkApp()">Copiar link do app</button></div>` : ''}${modo!=='senha' && (CFG.GOOGLE_LOGIN || DEMO)?`<div id="gBtn" style="min-height:46px;display:flex;justify-content:center"></div><button class="btn btn-line btn-block" id="gBtnAlt" style="padding:13px;font-size:15px;${CFG.GOOGLE_CLIENT_ID&&!DEMO?'display:none':''}" onclick="entrarGoogle()">${GOOGLE_SVG} Continuar com Google</button>${CFG.GOOGLE_CLIENT_ID&&!DEMO?`<p class="small" id="gAltLink" style="text-align:center;margin-top:6px"><a href="#" onclick="event.preventDefault();entrarGoogle()" style="color:var(--muted)">Não funcionou? Entrar pela página do Google</a></p>`:''}
       <div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12.5px"><span style="flex:1;height:1px;background:var(--line)"></span>ou com e-mail<span style="flex:1;height:1px;background:var(--line)"></span></div>`:''}
       <div class="card"><form onsubmit="authSubmit(event,'${modo}')" novalidate>
         ${modo==='criar'?`<div class="cad-sec" style="margin-top:0">Seus dados</div>
@@ -3157,6 +3159,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 /* ===================== Notificações no celular ===================== */
 const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const instalado = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function navEmbutido(){ return /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|; wv\)|GSA\//i.test(navigator.userAgent||''); }
+async function copiarLinkApp(){ const u = location.origin + location.pathname; try { await navigator.clipboard.writeText(u); toast('Link copiado! Cole no '+(ehIOS?'Safari':'Chrome')+'.'); } catch(e){ prompt('Copie o link:', u); } }
 function pushSuportado(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!CFG.VAPID_PUBLICA; }
 function pushEstado(){
   if (DEMO) return window._demoPush || 'desligado';
