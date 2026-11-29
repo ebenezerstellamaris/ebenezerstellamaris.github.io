@@ -3,7 +3,8 @@
 --  (rodar depois do schema.sql; pode rodar mais de uma vez)
 --
 --  Segurança:
---   • Qualquer pessoa vê ministérios, membros (nome, função, foto) e escalas.
+--   • Qualquer pessoa vê ministérios e membros (nome, função, foto).
+--   • As ESCALAS só os administradores veem; cada membro vê só a sua, pelo link.
 --   • O TELEFONE dos membros fica numa tabela separada, só para admin.
 --   • Cada escala tem um código secreto (token) usado no link do WhatsApp.
 --     O token NÃO aparece nas consultas públicas: só o admin obtém o link.
@@ -59,7 +60,7 @@ alter table public.escalas enable row level security;
 do $$
 declare t text;
 begin
-  foreach t in array array['ministerios','ministerio_membros','escalas'] loop
+  foreach t in array array['ministerios','ministerio_membros'] loop
     execute format('drop policy if exists %1$s_ler on public.%1$s', t);
     execute format('create policy %1$s_ler on public.%1$s for select to anon, authenticated using (true)', t);
   end loop;
@@ -73,6 +74,11 @@ begin
   end loop;
 end $$;
 
+drop policy if exists escalas_ler on public.escalas;
+drop policy if exists escalas_admin_ler on public.escalas;
+create policy escalas_admin_ler on public.escalas
+  for select to authenticated using ((select public.is_admin()));
+
 drop policy if exists contato_admin_ler on public.ministerio_membros_contato;
 create policy contato_admin_ler on public.ministerio_membros_contato
   for select to authenticated using ((select public.is_admin()));
@@ -81,10 +87,11 @@ create policy contato_admin_ler on public.ministerio_membros_contato
 grant select on public.ministerios, public.ministerio_membros to anon, authenticated;
 grant insert, update, delete on public.ministerios, public.ministerio_membros to authenticated;
 grant select, insert, update, delete on public.ministerio_membros_contato to authenticated;
--- escalas: todas as colunas menos o token
-revoke select on public.escalas from anon, authenticated;
+-- escalas: só admin (logado) lê, e nunca a coluna do token
+revoke all on public.escalas from anon;
+revoke select on public.escalas from authenticated;
 grant select (id, ministerio_id, membro_id, data, horario, funcao, observacao, status, respondido_em)
-  on public.escalas to anon, authenticated;
+  on public.escalas to authenticated;
 grant insert, update, delete on public.escalas to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 

@@ -416,12 +416,13 @@ function lvFiltrar(q){
 /* ===================== Ministérios e escalas: dados ===================== */
 const ESC_COLS = 'id,ministerio_id,membro_id,data,horario,funcao,observacao,status,respondido_em';
 const mn = {
-  async tudo(desde){
+  async tudo(desde, comEscalas){
     let mins, membros, escalas;
-    if (DEMO){ mins=[...demoDB.ministerios]; membros=[...demoDB.ministerio_membros]; escalas=demoDB.escalas.filter(e=>!desde||e.data>=desde); }
+    if (DEMO){ mins=[...demoDB.ministerios]; membros=[...demoDB.ministerio_membros]; escalas=comEscalas?demoDB.escalas.filter(e=>!desde||e.data>=desde):[]; }
     else {
       let qe = sb.from('escalas').select(ESC_COLS).order('data').order('horario');
       if (desde) qe = qe.gte('data', desde);
+      if (!comEscalas) qe = Promise.resolve({data:[]});
       const [a,b,c] = await Promise.all([ sb.from('ministerios').select('*').order('ordem').order('nome'), sb.from('ministerio_membros').select('*').order('ordem').order('nome'), qe ]);
       for (const x of [a,b,c]) if (x.error) throw x.error;
       mins=a.data; membros=b.data; escalas=c.data;
@@ -574,7 +575,7 @@ const ROTAS = {
         ${t('#contribuir', F.pix, 'Dízimos e<br>Ofertas')}
         ${t('#avisos', F.avisos, 'Avisos')}
         ${t('#ministerios', F.ministerios, 'Ministérios')}
-        ${t('#agenda/escalas', F.escalas, 'Escalas')}
+        ${t('#perfil', F.conta, 'Minha<br>Conta')}
         ${t('#celulas', F.celulas, 'Células')}
         ${t('#chegar', F.chegar, 'Como<br>Chegar')}
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
@@ -603,15 +604,10 @@ const ROTAS = {
   },
 
   async agenda(r){
-    const seg = (on) => `<div class="bb-seg"><button class="${on!=='escalas'?'on':''}" onclick="go('agenda')">Programação</button><button class="${on==='escalas'?'on':''}" onclick="go('agenda/escalas')">Escalas</button></div>`;
-    if ((r||'').split('/')[1]==='escalas'){
-      const {escalas} = await mn.tudo(hoje());
-      return `<h2>Agenda</h2>${seg('escalas')}<p class="muted small">Quem serve em cada culto. ✅ confirmado · ⏳ aguardando resposta.</p>${escalasPorDia(escalas)}`;
-    }
     const [cultos, eventos] = await Promise.all([db.list('cultos'), db.list('eventos',{order:'data', filter: DEMO ? {fn:e=>e.data>=hoje()} : {op:'gte',col:'data',val:hoje()}})]);
     const porDia = [0,1,2,3,4,5,6].map(d=>({d, itens: cultos.filter(c=>c.dia_semana===d).sort((a,b)=>a.horario>b.horario?1:-1)})).filter(x=>x.itens.length);
-    return `<h2>Agenda</h2>${seg('')}
-      <h2 style="font-size:18px">Programação semanal</h2>
+    return `
+      <h2>Programação semanal</h2>
       <div class="card">${porDia.map(x=>`<div class="day-head">${DIAS[x.d]}</div>${x.itens.map(c=>`<div style="display:flex;justify-content:space-between;padding:6px 0"><span>${esc(c.nome)}</span><b style="color:var(--navy)">${hm(c.horario)}</b></div>`).join('')}`).join('') || '<div class="empty">Programação em breve.</div>'}</div>
       <section><h2>Eventos</h2>
         <div class="card">${eventos.length ? eventos.map(eventoRow).join('') : '<div class="empty">Nenhum evento agendado.</div>'}</div>
@@ -667,17 +663,16 @@ const ROTAS = {
 
   async ministerios(r){
     const id = +(r.split('/')[1]||0);
-    const {mins, escalas} = await mn.tudo(hoje());
+    const {mins} = await mn.tudo(hoje());
     if (id){
       const m = mins.find(x=>x.id===id); if (!m) { go('ministerios'); return ''; }
-      const esc_ = escalas.filter(e=>e.ministerio_id===id);
       return `<div class="bb-top"><a href="#ministerios">‹</a><h2>${esc(m.nome)}</h2></div>
         <div class="card mn-card"><div class="mn-capa" ${urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/')?`style="background-image:url('${esc(m.foto_url)}');height:190px"`:''}>${m.foto_url?'':F.ministerios}</div>
         <div class="mn-body">${m.lider?`<p class="small muted">Liderança: <b style="color:var(--navy)">${esc(m.lider)}</b></p>`:''}
         ${m.descricao?`<h3 style="margin-top:8px">O que fazemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.descricao)}</p>`:''}
         ${m.historico?`<h3 style="margin-top:14px">O que já fizemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.historico)}</p>`:''}</div></div>
         ${m.membros.length?`<section><h2>Equipe</h2><div class="card"><div class="mn-equipe">${m.membros.map(p=>`<div class="mn-pessoa">${avatar(p)}<b>${esc(p.nome)}</b>${p.funcao?`<div class="small muted">${esc(p.funcao)}</div>`:''}</div>`).join('')}</div></div></section>`:''}
-        ${esc_.length?`<section><h2>Próximas escalas</h2>${escalasPorDia(esc_, false)}</section>`:''}`;
+`;
     }
     return `<h2>Ministérios</h2><p class="muted" style="margin:-4px 0 12px">Conheça quem serve na Ebenézer e como você pode participar.</p>
       ${mins.length ? mins.map(m=>`<a class="card mn-card" href="#ministerios/${m.id}"><div class="mn-capa" ${urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/')?`style="background-image:url('${esc(m.foto_url)}')"`:''}>${m.foto_url?'':F.ministerios}</div><div class="mn-body"><h3>${esc(m.nome)}</h3>${m.descricao?`<p class="small muted" style="margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(m.descricao)}</p>`:''}<p class="small" style="margin-top:6px;color:var(--navy);font-weight:600">${m.membros.length} ${m.membros.length===1?'pessoa':'pessoas'} ›</p></div></a>`).join('') : '<div class="card empty">Os ministérios serão publicados em breve.</div>'}`;
@@ -927,7 +922,7 @@ const ROTAS = {
       }
     }
     if (aba==='escalas'){
-      const [{mins, escalas}, fones, toks] = await Promise.all([mn.tudo(hoje()), mn.contatos(), mn.tokens()]);
+      const [{mins, escalas}, fones, toks] = await Promise.all([mn.tudo(hoje(), true), mn.contatos(), mn.tokens()]);
       window._mins = mins;
       const opt = mins.map(m=>`<option value="${m.id}">${esc(m.nome)}</option>`).join('');
       const conf = escalas.filter(e=>e.status==='confirmado').length, pend = escalas.filter(e=>e.status==='pendente').length, rec = escalas.filter(e=>e.status==='recusado').length;
