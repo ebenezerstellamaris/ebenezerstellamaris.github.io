@@ -124,6 +124,11 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .empty{text-align:center;color:var(--muted);padding:22px 10px}
+.dz-verso{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 18px;margin-bottom:12px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#2f8a80 0%,var(--navy-2) 40%,var(--navy) 100%);box-shadow:0 10px 26px rgba(4,88,90,.22)}
+.dz-verso::before{content:"";position:absolute;right:-50px;top:-50px;width:170px;height:170px;border-radius:50%;border:22px solid rgba(255,255,255,.07)}
+.dz-verso .k{position:relative;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.dz-verso p{position:relative;font-family:Outfit,system-ui,sans-serif;font-size:17px;line-height:1.45;margin-top:8px}
+.dz-verso small{position:relative;display:block;margin-top:10px;font-size:12.5px;letter-spacing:.06em;opacity:.85;font-weight:600}
 .verse{font-family:Outfit,system-ui,sans-serif;font-style:italic;color:var(--navy);font-size:17px;border-left:3px solid var(--gold);padding-left:12px}
 .install{display:none}
 .bb-seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
@@ -982,13 +987,15 @@ const ROTAS = {
   async contribuir(){
     const c = S.cfg;
     if (!c.pix_chave && !c.pix_qr_url) return `<h2>Dízimos e ofertas</h2><div class="card empty">A chave PIX da igreja será publicada em breve.</div>`;
-    const verso = `<div class="card"><p class="verse">"Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria."</p><p class="small muted" style="margin-top:6px">2 Coríntios 9:7 (NVI)</p></div>`;
+    const verso = `<div class="dz-verso"><span class="k">Sobre o dízimo</span><p>“Trazei todos os dízimos à casa do tesouro, para que haja mantimento na minha casa, e depois fazei prova de mim, diz o Senhor dos Exércitos, se eu não vos abrir as janelas do céu e não derramar sobre vós uma bênção tal, que dela vos advenha a maior abastança.”</p><small>Malaquias 3:10 (ARC)</small></div>
+      <div class="card"><p class="verse">“Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria.”</p><p class="small muted" style="margin-top:6px">2 Coríntios 9:7 (NVI)</p></div>`;
     if (!c.pix_chave) return `<h2>Dízimos e ofertas</h2>${verso}<div class="card pix-box"><h3>PIX</h3><div class="qr"><img class="qr-foto" alt="QR Code PIX" src="${esc(c.pix_qr_url)}"></div><p class="small muted">Abra o app do seu banco e escaneie o QR Code.</p></div>`;
     const payload = pixPayload({chave:c.pix_chave, nome:c.pix_nome, cidade:c.pix_cidade});
     window._pix = payload;
     return `
       <h2>Dízimos e ofertas</h2>
-      <div class="card"><p class="verse">"Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria."</p><p class="small muted" style="margin-top:6px">2 Coríntios 9:7 (NVI)</p></div>
+      <div class="dz-verso"><span class="k">Sobre o dízimo</span><p>“Trazei todos os dízimos à casa do tesouro, para que haja mantimento na minha casa, e depois fazei prova de mim, diz o Senhor dos Exércitos, se eu não vos abrir as janelas do céu e não derramar sobre vós uma bênção tal, que dela vos advenha a maior abastança.”</p><small>Malaquias 3:10 (ARC)</small></div>
+      <div class="card"><p class="verse">“Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria.”</p><p class="small muted" style="margin-top:6px">2 Coríntios 9:7 (NVI)</p></div>
       <div class="card pix-box">
         <h3>PIX</h3>
         ${c.pix_qr_url ? `<div class="qr"><img class="qr-foto" alt="QR Code PIX" src="${esc(c.pix_qr_url)}"></div>
