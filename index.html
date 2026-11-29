@@ -1493,7 +1493,7 @@ const ROTAS = {
           <label for="pNome">Nome</label><input id="pNome" required value="${esc(p.nome)}">
           <div class="row2"><div><label for="pTel">WhatsApp</label><input id="pTel" inputmode="tel" value="${esc(p.telefone)}"></div>
           <div><label for="pNasc">Nascimento *</label><input id="pNasc" type="date" required max="${hoje()}" value="${esc(p.data_nascimento)}"></div></div>
-          <label for="pVinc">Você é</label><select id="pVinc"><option value="">—</option>${[['membro','Membro da Ebenézer'],['congregado','Congregado (frequento)'],['visitante','Visitante']].map(([v,l])=>`<option value="${v}" ${p.vinculo===v?'selected':''}>${l}</option>`).join('')}</select>
+          <label for="pVinc">Você é *</label><select id="pVinc" required><option value="">Escolha…</option>${[['membro','Membro da Ebenézer'],['congregado','Congregado (frequento)'],['visitante','Visitante']].map(([v,l])=>`<option value="${v}" ${p.vinculo===v?'selected':''}>${l}</option>`).join('')}</select>
           <div class="cad-sec">Perfil para os membros <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(tudo opcional)</span></div>
           <label for="pProf">O que você faz (profissão)</label><input id="pProf" maxlength="80" value="${esc(p.profissao)}" placeholder="Ex.: Advogada, Eletricista, Estudante">
           <label for="pEmp">Onde trabalha / sua empresa</label><input id="pEmp" maxlength="80" value="${esc(p.empresa)}" placeholder="Ex.: Padaria Pão da Vida">
@@ -1516,8 +1516,8 @@ const ROTAS = {
         ${modo==='criar'?`<div class="cad-sec" style="margin-top:0">Seus dados</div>
         <label for="aNome">Nome completo</label><input id="aNome" required autocomplete="name" placeholder="Seu nome completo">
         <label for="aTel">WhatsApp</label><input id="aTel" inputmode="tel" autocomplete="tel" placeholder="(71) 9…">
-        <label>Data de nascimento</label>${rodaData()}
-        <label style="margin-top:14px">Você é</label>
+        <label>Data de nascimento *</label>${rodaData()}
+        <label style="margin-top:14px">Você é *</label>
         <div class="vinc"><label><input type="radio" name="aVinc" value="membro">Membro<small>da Ebenézer</small></label><label><input type="radio" name="aVinc" value="congregado">Congregado<small>frequento</small></label><label><input type="radio" name="aVinc" value="visitante">Visitante<small>conhecendo</small></label></div>
         <div class="cad-sec">Acesso</div>`:''}
         <label for="aEmail">E-mail</label><input id="aEmail" type="email" required autocomplete="email" placeholder="seu@email.com">
@@ -2160,25 +2160,29 @@ async function atualizarChat(outro, rolar){
 }
 
 /* ---- Data de nascimento obrigatória (contas antigas e Google) ---- */
+const VINC_OPCOES = `<div class="vinc"><label><input type="radio" name="obVinc" value="membro">Membro<small>da Ebenézer</small></label><label><input type="radio" name="obVinc" value="congregado">Congregado<small>frequento</small></label><label><input type="radio" name="obVinc" value="visitante">Visitante<small>conhecendo</small></label></div>`;
 function exigirNascimento(){
   if (window._testeSemNasc) return false;
-  if (!S.user || !S.perfil || S.perfil.data_nascimento || $('.sheet') || $('.nasc-obrig') || location.hash.startsWith('#perfil')) return false;
+  if (!S.user || !S.perfil || $('.sheet') || $('.nasc-obrig') || location.hash.startsWith('#perfil')) return false;
+  const faltaNasc = !S.perfil.data_nascimento, faltaVinc = !S.perfil.vinculo && ('vinculo' in S.perfil || DEMO);
+  if (!faltaNasc && !faltaVinc) return false;
   fecharSheet();
   const bg = document.createElement('div'); bg.className='sheet-bg nasc-obrig';
-  const sh = document.createElement('div'); sh.className='sheet nasc-obrig'; sh.setAttribute('role','dialog'); sh.setAttribute('aria-label','Data de nascimento');
+  const sh = document.createElement('div'); sh.className='sheet nasc-obrig'; sh.setAttribute('role','dialog'); sh.setAttribute('aria-label','Complete seu cadastro');
   sh.innerHTML = `<div class="sheet-h">Complete seu cadastro</div><div class="sheet-l" style="padding-bottom:16px">
-    <p style="margin-bottom:6px">Olá${S.perfil.nome?', '+esc(S.perfil.nome.split(' ')[0]):''}! Para a igreja celebrar com você, informe sua <b>data de nascimento</b>.</p>
-    ${rodaData()}
-    <p class="small muted" style="margin-top:6px">Os irmãos veem só o dia e o mês, nunca a idade.</p>
-    <button class="btn btn-navy btn-block" id="nascBtn" style="margin-top:12px" onclick="salvarNascObrig()">Salvar</button></div>`;
+    <p style="margin-bottom:6px">Olá${S.perfil.nome?', '+esc(S.perfil.nome.split(' ')[0]):''}! Faltam só ${faltaNasc&&faltaVinc?'duas informações':'uma informação'} para completar seu cadastro.</p>
+    ${faltaVinc ? `<label style="margin-top:8px">Você é *</label>${VINC_OPCOES}` : ''}
+    ${faltaNasc ? `<label style="margin-top:12px">Data de nascimento *</label>${rodaData()}<p class="small muted" style="margin-top:6px">Os irmãos veem só o dia e o mês, nunca a idade.</p>` : ''}
+    <button class="btn btn-navy btn-block" id="nascBtn" style="margin-top:12px" onclick="salvarNascObrig(${faltaNasc},${faltaVinc})">Salvar</button></div>`;
   document.body.append(bg, sh); document.body.style.overflow='hidden';
   return true;
 }
-async function salvarNascObrig(){
-  if (!window._rodaMexeu){ toast('Role as colunas para escolher sua data.'); return; }
-  const v = rodaValor(), d = `${v.a}-${String(v.m).padStart(2,'0')}-${String(v.d).padStart(2,'0')}`;
+async function salvarNascObrig(faltaNasc=true, faltaVinc=false){
+  const row = {};
+  if (faltaVinc){ const v = document.querySelector('input[name=obVinc]:checked')?.value; if (!v){ toast('Escolha se você é membro, congregado ou visitante.'); return; } row.vinculo = v; }
+  if (faltaNasc){ if (!window._rodaMexeu){ toast('Role as colunas para escolher sua data de nascimento.'); return; } const v = rodaValor(); row.data_nascimento = `${v.a}-${String(v.m).padStart(2,'0')}-${String(v.d).padStart(2,'0')}`; }
   const b = $('#nascBtn'); b.disabled = true;
-  const ok = await acao(async()=>{ if (DEMO){ demoUser.data_nascimento = d; return; } const {error} = await sb.from('perfis').update({data_nascimento:d}).eq('id', S.user.id); if (error) throw error; }, 'Obrigado! 🎉');
+  const ok = await acao(async()=>{ if (DEMO){ Object.assign(demoUser, row); return; } const {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error) throw error; }, 'Obrigado! 🎉');
   b.disabled = false;
   if (ok){ document.querySelectorAll('.nasc-obrig').forEach(x=>x.remove()); document.body.style.overflow=''; await carregarSessao(); setTimeout(avisoAniversario, 600); }
 }
@@ -2720,6 +2724,7 @@ async function authSubmit(ev, modo){
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Digite um e-mail válido.'); $('#aEmail').focus(); return; }
   if (modo==='criar'){
     if (!$('#aNome').value.trim()) { toast('Digite seu nome completo.'); $('#aNome').focus(); return; }
+    if (!document.querySelector('input[name=aVinc]:checked')) { toast('Escolha se você é membro, congregado ou visitante.'); document.querySelector('.vinc')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
     if (!window._rodaMexeu) { toast('Escolha sua data de nascimento (role as colunas).'); $('#wDia')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
     if ((senha||'').length < 8) { toast('A senha precisa ter pelo menos 8 caracteres.'); $('#aSenha').focus(); return; }
     if (senha !== $('#aSenha2').value) { toast('As senhas não são iguais.'); $('#aSenha2').focus(); return; }
