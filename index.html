@@ -2045,8 +2045,7 @@ const ROTAS = {
           <div class="row2"><div><label for="pBairro">Bairro *</label><input id="pBairro" maxlength="60" required value="${esc(p.bairro)}" placeholder="Ex.: Stella Maris"></div><div><label for="pCidade">Cidade *</label><input id="pCidade" maxlength="60" required value="${esc(p.cidade)}" placeholder="Salvador"></div></div>
           <label for="pInsta">Instagram (opcional)</label><input id="pInsta" maxlength="40" value="${esc(p.instagram)}" placeholder="@seuperfil">
 
-          <label class="chk"><input type="checkbox" id="pAniv" ${p.mostrar_aniversario!==false?'checked':''}><span>Aparecer nos aniversariantes<small>Os irmãos veem só o dia e o mês do seu aniversário, nunca a idade.</small></span></label>
-          <label class="chk"><input type="checkbox" id="pZap" ${p.mostrar_whatsapp?'checked':''}><span>Mostrar meu WhatsApp na lista<small>Para os irmãos poderem te chamar. Se desmarcar, só a administração vê.</small></span></label>
+          <p class="small muted" style="margin:10px 0 0">📱 Seu WhatsApp aparece no seu perfil para os irmãos te chamarem, e você aparece nos aniversariantes (só dia e mês, nunca a idade). Isso vale para todos os membros.</p>
           <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button>
         </form></div>
         ${S.admin||S.lider?.length?`<a class="btn btn-gold btn-block" style="margin-top:12px" href="#admin">${I.shield.replace('<svg','<svg width="18" height="18"')} Administração</a>`:''}
@@ -2477,7 +2476,7 @@ const fd = {
     const {error} = await sb.from(t).delete().eq('id', id); if (error) throw error;
   },
   async diretorio(){
-    if (DEMO) return demoDB.pessoas.filter(p=>p.nome).map(p=>({...p, whatsapp:p.mostrar_whatsapp?p.telefone:null})).sort((a,b)=>a.nome.localeCompare(b.nome));
+    if (DEMO) return demoDB.pessoas.filter(p=>p.nome).map(p=>({...p, whatsapp:p.telefone||null})).sort((a,b)=>a.nome.localeCompare(b.nome));
     const {data,error} = await sb.rpc('diretorio'); if (error) throw error; return data;
   }
 };
@@ -2774,7 +2773,7 @@ async function membrosFiltrar(){
 const ms = {
   async aniversariantes(){
     if (!fd.uid()) return [];
-    if (DEMO) return [...demoDB.pessoas, demoUser].filter(p=>p && p.data_nascimento && p.mostrar_aniversario!==false).map(p=>({id:p.id, nome:p.nome, foto_url:p.foto_url, dia:+p.data_nascimento.slice(8,10), mes:+p.data_nascimento.slice(5,7)}));
+    if (DEMO) return [...demoDB.pessoas, demoUser].filter(p=>p && p.data_nascimento).map(p=>({id:p.id, nome:p.nome, foto_url:p.foto_url, dia:+p.data_nascimento.slice(8,10), mes:+p.data_nascimento.slice(5,7)}));
     const {data,error} = await sb.rpc('aniversariantes'); if (error) return []; return data;
   },
   async conversas(){
@@ -3978,7 +3977,7 @@ async function salvarPerfil(ev){
   if (!v_('#pProf') || !v_('#pBairro') || !v_('#pCidade')){ toast('Profissão, bairro e cidade são obrigatórios.'); return; }
   if (!S.perfil?.foto_url && !DEMO){ toast('Coloque sua foto de perfil.'); return; }
   const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null,
-    profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, mostrar_whatsapp:!!$('#pZap')?.checked, mostrar_aniversario: $('#pAniv') ? $('#pAniv').checked : true };
+    profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, mostrar_whatsapp:true, mostrar_aniversario:true };
   await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } let {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error && /mostrar_aniversario/.test(error.message||'')) { delete row.mostrar_aniversario; ({error} = await sb.from('perfis').update(row).eq('id', S.user.id)); } if(error) throw error; }, 'Dados salvos!');
   await carregarSessao(); atualizarTopo();
 }
