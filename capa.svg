@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef5f2"/><stop offset=".55" stop-color="#d6e8e1"/><stop offset="1" stop-color="#b7d4ca"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".62" cy=".55" r=".45">
+      <stop offset="0" stop-color="#f7fcfa" stop-opacity=".95"/><stop offset="1" stop-color="#f7fcfa" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f7f77"/><stop offset="1" stop-color="#033f40"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".35" stop-color="#033f40" stop-opacity="0"/><stop offset="1" stop-color="#033f40" stop-opacity=".85"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)"/>
+  <rect width="400" height="300" fill="url(#sun)"/>
+  <path d="M0 160 Q70 140 140 152 T280 160 T400 150 V300 H0z" fill="#a9c9c1" opacity=".75"/>
+  <path d="M0 190 Q90 172 180 186 T400 180 V300 H0z" fill="#7fa8a0" opacity=".85"/>
+  <!-- igreja -->
+  <g transform="translate(262 88) scale(.85)" fill="#fbf8f2">
+    <rect x="14" y="0" width="5" height="22" rx="1"/><rect x="8" y="6" width="17" height="5" rx="1"/>
+    <path d="M0 52 L16.5 22 L33 52z"/><rect x="3" y="50" width="27" height="40"/>
+    <path d="M30 60 L52 44 L96 44 L96 90 L30 90z"/>
+    <rect x="13" y="68" width="7" height="22" fill="#7fa8a0"/>
+    <rect x="44" y="60" width="6" height="10" fill="#a9c9c1"/><rect x="60" y="60" width="6" height="10" fill="#cdb896"/><rect x="76" y="60" width="6" height="10" fill="#cdb896"/>
+  </g>
+  <path d="M0 205 Q100 192 200 204 T400 198 V300 H0z" fill="url(#grass)"/>
+  <g stroke="#0d6e6e" stroke-width="2" stroke-linecap="round" opacity=".9">
+    <path d="M20 300 L26 236M38 300 L34 228M55 300 L62 240M80 300 L74 232M98 300 L106 238M300 300 L294 234M318 300 L326 228M340 300 L333 240M362 300 L370 230M385 300 L379 238"/>
+  </g>
+  <g stroke="#d9ebe5" stroke-width="1.6" stroke-linecap="round" opacity=".7">
+    <path d="M30 300 L33 246M70 300 L66 250M330 300 L334 246M372 300 L368 252"/>
+  </g>
+</svg>

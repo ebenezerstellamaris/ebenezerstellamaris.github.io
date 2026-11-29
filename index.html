@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ebenézer Stella Maris</title>
+<meta name="description" content="App da Igreja Batista Ebenézer em Stella Maris — cultos, avisos, oração e contribuição.">
+<meta name="theme-color" content="#e9f1ee">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<script>
+/* ================== CONFIGURAÇÃO ==================
+   Cole aqui os dados do seu projeto Supabase
+   (Project Settings > API). Deixe vazio para o modo demonstração. */
+window.APP_CONFIG = {
+  SUPABASE_URL: "https://jrkeqwldnsaadhbyjidi.supabase.co",
+  SUPABASE_KEY: "sb_publishable_34e__FDKi2OF44e3UbtLmQ_5jMl3N_d"   // chave "publishable" ou "anon" — NUNCA a service_role
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{
+  --navy:#045859; --navy-2:#0d6e6e; --gold:#c8a57e; --gold-soft:#dcebe6;
+  --bg:#e9f1ee; --card:#ffffff; --ink:#1d2621; --muted:#6c7570; --line:#d6e4df; --sage:#d6e8e5;
+  --ok:#2f7d4f; --danger:#b4232c; --radius:18px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + var(--safe-b))}
+.demo{background:var(--gold);color:var(--navy);font-size:12.5px;text-align:center;padding:6px 12px;font-weight:600}
+header.top{background:var(--bg);color:var(--navy);padding:18px 18px 6px;position:relative}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.brand img{width:44px;height:44px;border-radius:12px}
+.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+.brand b{font-family:Outfit,system-ui,sans-serif;font-size:23px;font-weight:800;line-height:1.02;color:var(--navy);letter-spacing:-.01em}
+.brand b span{display:block;font-weight:500;color:var(--navy-2)}
+.brand img{width:52px;height:52px;border-radius:14px}
+.brand img.logo-h{width:auto;height:46px;border-radius:0}
+.user-btn{margin-left:auto;background:#fff;border:1px solid var(--line);color:var(--navy);font-weight:600;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;color:var(--navy);line-height:1.2}
+h2{font-size:22px;margin:0 0 12px}
+h3{font-size:17px}
+main{padding:18px 16px}
+section+section{margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card+.card{margin-top:10px}
+.hero{background:linear-gradient(140deg,var(--navy-2),var(--navy));color:#fff;border:0;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(4,88,90,.22)}
+.hero::after{content:"";position:absolute;right:-50px;bottom:-60px;width:170px;height:170px;border-radius:50%;border:24px solid rgba(200,165,126,.16)}
+.hero .label{color:var(--gold);font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.hero .when{font-family:Outfit,system-ui,sans-serif;font-size:26px;margin:4px 0 2px}
+.hero .what{opacity:.85}
+.hero .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer;text-decoration:none;font-size:14px}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-line{background:#fff;border:1px solid var(--line);color:var(--navy)}
+.btn-danger{background:#fff;border:1px solid #f0c9cc;color:var(--danger)}
+.btn-block{width:100%}
+.btn-sm{padding:7px 11px;font-size:13px;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid #dfeae6;box-shadow:0 4px 14px rgba(4,88,90,.06);border-radius:18px;padding:16px 6px 13px;color:var(--ink);text-align:center;text-decoration:none;font-size:13px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.tile .ic{width:40px;height:40px;display:grid;place-items:center;color:var(--navy)}
+.tile .ic svg{width:30px;height:30px}
+.ic svg{width:22px;height:22px}
+.list-row{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:0}
+.datebox{min-width:54px;text-align:center;background:var(--gold-soft);border-radius:12px;padding:6px 4px;color:var(--navy)}
+.datebox b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:20px;line-height:1}
+.datebox span{font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--gold-soft);color:var(--navy)}
+.tag.novo{background:#e8eefb}.tag.orando{background:var(--gold-soft)}.tag.respondido{background:#e3f3e8;color:var(--ok)}
+.day-head{font-weight:600;color:var(--navy);margin:14px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin:12px 0 5px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,74,.2)}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pix-box{text-align:center}
+.pix-box .qr{display:inline-block;padding:12px;background:#fff;border-radius:14px;border:1px solid var(--line);margin:8px 0}
+.pix-box .qr img{display:block;width:210px;height:210px;image-rendering:pixelated}
+.key{font-family:ui-monospace,Menlo,monospace;background:var(--bg);border-radius:10px;padding:10px;word-break:break-all;font-size:13px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--navy)}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b));z-index:20}
+nav.bar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.bar a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:11px;color:var(--muted);padding:6px 0;border-radius:12px}
+nav.bar a svg{width:23px;height:23px}
+nav.bar a.on{color:var(--navy);font-weight:600}
+nav.bar a.on svg{color:var(--navy)}
+nav.bar a.on span{position:relative}
+nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;background:var(--gold);margin-top:2px}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{text-align:center;color:var(--muted);padding:22px 10px}
+.verse{font-family:Outfit,system-ui,sans-serif;font-style:italic;color:var(--navy);font-size:17px;border-left:3px solid var(--gold);padding-left:12px}
+.install{display:none}
+body.home header.top{display:none}
+.home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 4px;position:relative}
+.home-brand img{width:78px;height:78px;border-radius:20px;box-shadow:0 8px 22px rgba(4,88,90,.18)}
+.home-brand small{margin-top:12px;color:var(--muted);font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
+.home-brand b{font-family:Outfit,system-ui,sans-serif;font-size:34px;font-weight:800;color:var(--navy);line-height:1;letter-spacing:-.01em}
+.home-brand span{font-family:Outfit,system-ui,sans-serif;font-size:24px;font-weight:500;color:var(--navy-2);line-height:1.1}
+.home-brand .logo-home{width:min(290px,78%);height:auto;border-radius:0;box-shadow:none;margin-top:30px}
+.home-brand .user-btn{position:absolute;right:0;top:0;padding:6px 12px;font-size:12.5px}
+.next-pill{display:inline-flex;gap:6px;align-items:center;background:var(--sage);color:var(--navy);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;margin-top:8px;text-decoration:none}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid9 .tile{aspect-ratio:1/1;justify-content:center;padding:10px 6px;font-size:13px;font-weight:600;color:var(--navy);line-height:1.2}
+.grid9 .tile .ic svg{width:34px;height:34px}
+.carousel{margin-top:20px;position:relative}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px;box-shadow:0 12px 30px rgba(4,88,90,.18)}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;height:250px;position:relative;text-decoration:none;color:#fff;overflow:hidden}
+.slide.aviso{background:linear-gradient(140deg,var(--navy-2),var(--navy));padding:24px 22px;display:flex;flex-direction:column;justify-content:flex-end}
+.slide.aviso::before{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;border:24px solid rgba(255,255,255,.07)}
+.slide.aviso .k{position:absolute;top:20px;left:22px;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--gold)}
+.slide.aviso h3{color:#fff;font-size:24px;line-height:1.15;margin-bottom:6px}
+.slide.aviso p{opacity:.88;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.slide.aviso .mais{margin-top:10px;font-size:13px;font-weight:600;color:var(--gold)}
+.slide.cover{margin:0;border-radius:0;box-shadow:none}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.dots button{width:7px;height:7px;border-radius:99px;border:0;background:#b9cfc9;padding:0;cursor:pointer;transition:.25s}
+.dots button.on{width:20px;background:var(--navy)}
+.cover{margin-top:20px;border-radius:24px;overflow:hidden;position:relative;height:250px;background:#d9c4a2 center/cover no-repeat;box-shadow:0 12px 30px rgba(4,88,90,.18)}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,88,90,0) 45%,rgba(4,88,90,.7))}
+.cover .txt{position:absolute;left:0;right:0;bottom:20px;text-align:center;color:#fff;z-index:1;padding:0 16px}
+.cover p{font-family:Caveat,cursive;font-size:32px;line-height:1.05;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.cover small{display:block;margin-top:6px;font-size:11.5px;letter-spacing:.14em;opacity:.85}
+.welcome{text-align:center;margin:20px 0 14px}
+.welcome h2{font-size:24px;margin:0}
+.welcome p{color:var(--muted);font-size:14px}
+.verse-band{margin-top:22px;border-radius:22px;padding:28px 20px;text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% 110%,#4f8a82 0%,var(--navy-2) 45%,var(--navy) 100%);position:relative;overflow:hidden}
+.verse-band p{font-family:Caveat,cursive;font-size:30px;line-height:1.15}
+.verse-band small{display:block;margin-top:8px;opacity:.75;font-size:12px;letter-spacing:.06em}
+.tagline{font-family:Caveat,cursive;font-size:22px;color:var(--navy-2);text-align:center;margin-top:4px}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:s 1s linear infinite;margin:30px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.link-list a{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:500}
+.link-list a:last-child{border-bottom:0}
+.link-list a .ic{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)}
+.link-list a .ic svg{width:19px;height:19px}
+.chev{margin-left:auto;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="demo" class="demo" hidden>Modo demonstração — os dados não são salvos</div>
+  <header class="top">
+    <div class="brand">
+      <img class="logo-h" src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris">
+      <button class="user-btn" id="userBtn" onclick="go('perfil')">Entrar</button>
+    </div>
+  </header>
+  <main id="view"><div class="spin"></div></main>
+</div>
+
+<nav class="bar"><div class="in" id="nav"></div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== Ícones ===================== */
+const F = {
+  agenda:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zM4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9zm3 2h3v3H7zm5 0h3v3h-3z"/></svg>',
+  oracao:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg>',
+  pix:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.2999999999999998L16.3 5.6L12 9.899999999999999L7.7 5.6zM12 14.099999999999998L16.3 18.4L12 22.7L7.7 18.4zM5.6 7.7L9.899999999999999 12L5.6 16.3L1.2999999999999998 12zM18.4 7.7L22.7 12L18.4 16.3L14.099999999999998 12z"/></svg>',
+  avisos:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3.5a1 1 0 0 1 1.5.9v15.2a1 1 0 0 1-1.5.9L13.5 17H11l.9 3.6a1 1 0 0 1-1 1.4H9a1 1 0 0 1-1-.8L7 17H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3h8.5z"/><path d="M21.5 9.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+  celulas:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="3.5"/><circle cx="5" cy="9" r="2.6"/><circle cx="19" cy="9" r="2.6"/><path d="M12 12c3.6 0 6 2.2 6 5v2.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V17c0-2.8 2.4-5 6-5zM4.5 13.2c.2 0 .5 0 .7.1A6.3 6.3 0 0 0 4.5 17v3H1.5a.5.5 0 0 1-.5-.5v-2.1c0-2.4 1.6-4.2 3.5-4.2zm15 0c1.9 0 3.5 1.8 3.5 4.2v2.1a.5.5 0 0 1-.5.5h-3V17a6.3 6.3 0 0 0-.7-3.7z"/></svg>',
+  eventos:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-5.5l-2.5 4-2.5-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm8 2.5-1.3 2.7-3 .4 2.2 2.1-.5 3L12 12.3l2.6 1.4-.5-3 2.2-2.1-3-.4z"/></svg>',
+  sobre:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 1.5h2V4h2.5v2H13v2.2l7.5 5.3V22h-6v-4.5a2.5 2.5 0 0 0-5 0V22h-6v-8.5L11 8.2V6H8.5V4H11z"/></svg>',
+  insta:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6zM17.6 5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>',
+  conta:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M12 13.5c4.7 0 8.5 2.9 8.5 6.5v.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V20c0-3.6 3.8-6.5 8.5-6.5z"/></svg>'
+};
+const I = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>',
+  pray:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>',
+  pix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2.5 4.5 4.5-4.5 4.5L7.5 7zM12 12.5l4.5 4.5-4.5 4.5L7.5 17zM2.5 12 7 7.5 11.5 12 7 16.5zM12.5 12 17 7.5l4.5 4.5-4.5 4.5z"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>',
+  people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  insta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>',
+  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>'
+};
+
+/* ===================== Utilidades ===================== */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const hm = t => { if(!t) return ''; const [h,m] = String(t).split(':'); return m==='00' ? `${+h}h` : `${+h}h${m}`; };
+const parseDate = d => { const [y,m,dd] = d.split('-').map(Number); return new Date(y, m-1, dd); };
+const fmtData = d => { const x = parseDate(d); return `${DIAS[x.getDay()]}, ${x.getDate()} de ${MESES[x.getMonth()]}`; };
+const fmtDT = iso => new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const hoje = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const comTempo = (p, ms=12000) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), ms))]);
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+async function copiar(txt, msg='Copiado!'){
+  try{ await navigator.clipboard.writeText(txt); }
+  catch{ const a=document.createElement('textarea'); a.value=txt; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  toast(msg);
+}
+
+/* ===================== PIX (BR Code estático) ===================== */
+function pixPayload({chave, nome, cidade, valor}){
+  const limpa = (s,n) => (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 ]/g,'').toUpperCase().trim().slice(0,n);
+  const f = (id,v) => id + String(v.length).padStart(2,'0') + v;
+  const mai = f('00','br.gov.bcb.pix') + f('01', chave.trim());
+  let p = f('00','01') + f('26',mai) + f('52','0000') + f('53','986');
+  if (valor && Number(valor) > 0) p += f('54', Number(valor).toFixed(2));
+  p += f('58','BR') + f('59', limpa(nome,25) || 'IGREJA') + f('60', limpa(cidade,15) || 'SALVADOR') + f('62', f('05','***')) + '6304';
+  let crc = 0xFFFF;
+  for (let i=0;i<p.length;i++){ crc ^= p.charCodeAt(i) << 8; for(let j=0;j<8;j++) crc = (crc & 0x8000) ? ((crc<<1) ^ 0x1021) & 0xFFFF : (crc<<1) & 0xFFFF; }
+  return p + crc.toString(16).toUpperCase().padStart(4,'0');
+}
+function qrImg(texto){ const q = qrcode(0,'M'); q.addData(texto); q.make(); return q.createDataURL(6, 2); }
+
+/* ===================== Dados: Supabase ou demonstração ===================== */
+const CFG = window.APP_CONFIG || {};
+const DEMO = !CFG.SUPABASE_URL || !CFG.SUPABASE_KEY;
+const sb = DEMO ? null : window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
+
+const demoDB = (() => {
+  const d = new Date(); const add = n => { const x=new Date(d); x.setDate(x.getDate()+n); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
+  return {
+    configuracoes:[{id:1,nome_igreja:'Igreja Batista Ebenézer em Stella Maris',endereco:'Av. Mãe Stella de Oxóssi, 1681 — Stella Maris, Salvador - BA, 41620-395',maps_url:'https://www.google.com/maps/search/?api=1&query=Igreja+Batista+Eben%C3%A9zer+Stella+Maris+Salvador',instagram:'ebenezerstellamaris',whatsapp:'5571900000000',pix_chave:'exemplo@ebenezer.com.br',pix_nome:'IGREJA BATISTA EBENEZER',pix_cidade:'SALVADOR',sobre:'Somos uma igreja batista em Stella Maris, Salvador. Um lugar acolhedor para você e sua família adorarem a Deus, crescerem na Palavra e viverem em comunhão.',missao:'"Até aqui nos ajudou o Senhor." — 1 Samuel 7:12'}],
+    cultos:[{id:1,dia_semana:0,horario:'09:00',nome:'Culto da manhã'},{id:2,dia_semana:0,horario:'10:00',nome:'EBD — Escola Bíblica Dominical'},{id:3,dia_semana:0,horario:'18:00',nome:'Culto da noite'},{id:4,dia_semana:3,horario:'14:30',nome:'Culto de quarta'},{id:5,dia_semana:4,horario:'19:30',nome:'Culto de quinta'}],
+    avisos:[{id:1,titulo:'Bem-vindo ao app da Ebenézer!',texto:'Aqui você acompanha cultos, avisos e eventos da igreja, envia pedidos de oração e contribui pelo PIX.',fixado:true,publicado_em:new Date().toISOString()},{id:2,titulo:'Exemplo de aviso',texto:'Os avisos são publicados pela secretaria na área de administração.',fixado:false,publicado_em:new Date(Date.now()-864e5).toISOString()}],
+    eventos:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',descricao:'Evento de exemplo — cadastre os eventos reais na área de administração.',data:add(8),horario:'18:00',local:'Templo'}],
+    celulas:[{id:1,nome:'Célula de exemplo',lider:'Nome do líder',dia:'Terça',horario:'19:30',bairro:'Stella Maris',contato:''}],
+    pedidos_oracao:[], perfis:[]
+  };
+})();
+let demoUser = null; let demoAdmin = false; let seq = 100;
+
+const db = {
+  async list(t, {order, asc=true, filter}={}){
+    if (DEMO){ let r=[...demoDB[t]]; if(filter) r=r.filter(filter.fn); if(order) r.sort((a,b)=> (a[order]>b[order]?1:-1)*(asc?1:-1)); return r; }
+    let q = sb.from(t).select(t==='pedidos_oracao' ? '*, perfis(nome, telefone)' : '*');
+    if (filter) q = q[filter.op](filter.col, filter.val);
+    if (order) q = q.order(order, {ascending:asc});
+    const {data, error} = await q; if (error) throw error; return data;
+  },
+  async insert(t, row){
+    if (DEMO){ const r={id:++seq,...row}; if(t==='pedidos_oracao'){r.user_id=demoUser.id;r.status='novo';r.criado_em=new Date().toISOString();r.perfis={nome:demoUser.nome};} if(t==='avisos') r.publicado_em=new Date().toISOString(); demoDB[t].push(r); return r; }
+    const {error} = await sb.from(t).insert(row); if (error) throw error;
+  },
+  async update(t, id, row){
+    if (DEMO){ Object.assign(demoDB[t].find(x=>x.id===id), row); return; }
+    const {error} = await sb.from(t).update(row).eq('id', id); if (error) throw error;
+  },
+  async remove(t, id){
+    if (DEMO){ demoDB[t] = demoDB[t].filter(x=>x.id!==id); return; }
+    const {error} = await sb.from(t).delete().eq('id', id); if (error) throw error;
+  }
+};
+
+/* ===================== Sessão ===================== */
+const S = { user:null, perfil:null, admin:false, cfg:null };
+
+async function carregarSessao(){
+  if (DEMO){ S.user = demoUser; S.perfil = demoUser; S.admin = demoAdmin; return; }
+  const { data:{ session } } = await sb.auth.getSession();
+  S.user = session?.user || null; S.perfil = null; S.admin = false;
+  if (S.user){
+    const [{data:p}, {data:a}] = await Promise.all([
+      sb.from('perfis').select('*').eq('id', S.user.id).maybeSingle(),
+      sb.from('admins').select('user_id').eq('user_id', S.user.id).maybeSingle()
+    ]);
+    S.perfil = p; S.admin = !!a;
+  }
+}
+async function carregarCfg(){ const r = await db.list('configuracoes'); S.cfg = r[0] || {}; }
+
+function atualizarTopo(){
+  const b = $('#userBtn');
+  b.textContent = S.user ? (S.perfil?.nome?.split(' ')[0] || 'Minha conta') : 'Entrar';
+}
+
+/* ===================== Navegação ===================== */
+const NAV = [['inicio','Início',I.home],['agenda','Agenda',I.cal],['oracao','Oração',I.pray],['contribuir','Contribuir',I.pix],['mais','Mais',I.more]];
+function go(r){ location.hash = r; }
+function renderNav(cur){
+  const base = cur.split('/')[0];
+  const ativo = ['celulas','sobre','perfil','admin'].includes(base) ? 'mais' : ['avisos','eventos'].includes(base) ? 'inicio' : base;
+  document.body.classList.toggle('home', base==='inicio');
+  $('#nav').innerHTML = NAV.map(([k,l,ic]) => `<a href="#${k}" class="${k===ativo?'on':''}">${ic}<span>${l}</span></a>`).join('');
+}
+async function router(){
+  const r = (location.hash.slice(1) || 'inicio');
+  renderNav(r);
+  const view = $('#view');
+  const fn = ROTAS[r.split('/')[0]] || ROTAS.inicio;
+  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); }
+  catch(e){ console.error(e); view.innerHTML = `<div class="card empty">Não foi possível carregar agora. Verifique sua internet e tente de novo.</div>`; }
+}
+
+/* ===================== Telas ===================== */
+function proximoCulto(cultos){
+  const now = new Date(); const minNow = now.getDay()*1440 + now.getHours()*60 + now.getMinutes();
+  let best=null, bestDiff=Infinity;
+  for (const c of cultos){ const [h,m]=c.horario.split(':').map(Number); let t=c.dia_semana*1440+h*60+m; let diff=t-minNow; if(diff< -60) diff+=7*1440; if(diff<bestDiff){bestDiff=diff;best=c;} }
+  if (!best) return null;
+  const quando = bestDiff < 0 ? 'Acontecendo agora' : bestDiff < 1440 && best.dia_semana===now.getDay() ? 'Hoje' : (best.dia_semana===(now.getDay()+1)%7 ? 'Amanhã' : DIAS[best.dia_semana]);
+  return {...best, quando};
+}
+
+const ROTAS = {
+  async inicio(){
+    const [cultos, avisos] = await Promise.all([db.list('cultos'), db.list('avisos',{order:'publicado_em',asc:false})]);
+    const p = proximoCulto(cultos);
+    const av = [...avisos].sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0)).slice(0,5);
+    const c = S.cfg;
+    const capa = c.foto_capa_url || 'capa.svg';
+    const t = (href, ic, txt, ext) => `<a class="tile" href="${href}" ${ext?'target="_blank" rel="noopener"':''}><span class="ic">${ic}</span>${txt}</a>`;
+    return `
+      <div class="home-brand">
+        <button class="user-btn" onclick="go('perfil')">${S.user ? esc((S.perfil?.nome||'Conta').split(' ')[0]) : 'Entrar'}</button>
+        <img class="logo-home" src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris">
+      </div>
+      <div class="welcome"><h2>${S.user ? 'Olá, '+esc((S.perfil?.nome||'').split(' ')[0]||'irmão')+'!' : 'Bem-vindo!'}</h2><p>Que bom ter você aqui.</p>
+        ${p ? `<a class="next-pill" href="#agenda">Próximo culto: ${esc(p.quando)} · ${hm(p.horario)}</a>` : ''}</div>
+      <div class="grid9">
+        ${t('#agenda', F.agenda, 'Agenda')}
+        ${t('#oracao', F.oracao, 'Pedidos de<br>Oração')}
+        ${t('#contribuir', F.pix, 'Dízimos e<br>Ofertas')}
+        ${t('#avisos', F.avisos, 'Avisos')}
+        ${t('#celulas', F.celulas, 'Células')}
+        ${t('#eventos', F.eventos, 'Eventos')}
+        ${t('#sobre', F.sobre, 'Quem<br>Somos')}
+        ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
+        ${t('#perfil', F.conta, S.user?'Minha<br>Conta':'Entrar')}
+      </div>
+      <div class="carousel">
+        <div class="slides" id="slides">
+          ${av.map(a=>`<a class="slide aviso" href="#avisos"><span class="k">${a.fixado?'DESTAQUE':'AVISO'}</span><h3>${esc(a.titulo)}</h3>${a.texto?`<p>${esc(a.texto)}</p>`:''}<span class="mais">Ver avisos ›</span></a>`).join('')}
+          <div class="slide cover" style="background-image:url('${esc(capa)}')"><div class="txt"><p>Até aqui nos ajudou o Senhor.</p><small>1 SAMUEL 7:12</small></div></div>
+        </div>
+        ${av.length ? `<div class="dots" id="dots">${[...av,0].map((_,i)=>`<button aria-label="Slide ${i+1}" class="${i===0?'on':''}" onclick="irSlide(${i})"></button>`).join('')}</div>` : ''}
+      </div>
+      <p class="tagline">Ebenézer — pedra de ajuda</p>
+      <section class="install" id="installBox"><div class="card" style="display:flex;gap:12px;align-items:center"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center">${I.dl}</span><div style="flex:1"><b>Instale o app</b><div class="small muted">Acesso rápido pela tela inicial</div></div><button class="btn btn-navy btn-sm" onclick="instalar()">Instalar</button></div></section>`;
+  },
+
+  async avisos(){
+    const avisos = await db.list('avisos',{order:'publicado_em',asc:false});
+    const av = [...avisos].sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0));
+    return `<h2>Avisos</h2>${av.length ? av.map(a=>`<div class="card">${a.fixado?'<span class="tag">Fixado</span> ':''}<h3 style="margin-top:4px">${esc(a.titulo)}</h3>${a.texto?`<p class="muted" style="margin-top:4px;white-space:pre-line">${esc(a.texto)}</p>`:''}<p class="small muted" style="margin-top:8px">${fmtDT(a.publicado_em)}</p></div>`).join('') : '<div class="card empty">Nenhum aviso no momento.</div>'}`;
+  },
+
+  async eventos(){
+    const eventos = await db.list('eventos',{order:'data', filter: DEMO ? {fn:e=>e.data>=hoje()} : {op:'gte',col:'data',val:hoje()}});
+    return `<h2>Eventos</h2><div class="card">${eventos.length ? eventos.map(eventoRow).join('') : '<div class="empty">Nenhum evento agendado.</div>'}</div>`;
+  },
+
+  async agenda(){
+    const [cultos, eventos] = await Promise.all([db.list('cultos'), db.list('eventos',{order:'data', filter: DEMO ? {fn:e=>e.data>=hoje()} : {op:'gte',col:'data',val:hoje()}})]);
+    const porDia = [0,1,2,3,4,5,6].map(d=>({d, itens: cultos.filter(c=>c.dia_semana===d).sort((a,b)=>a.horario>b.horario?1:-1)})).filter(x=>x.itens.length);
+    return `
+      <h2>Programação semanal</h2>
+      <div class="card">${porDia.map(x=>`<div class="day-head">${DIAS[x.d]}</div>${x.itens.map(c=>`<div style="display:flex;justify-content:space-between;padding:6px 0"><span>${esc(c.nome)}</span><b style="color:var(--navy)">${hm(c.horario)}</b></div>`).join('')}`).join('') || '<div class="empty">Programação em breve.</div>'}</div>
+      <section><h2>Eventos</h2>
+        <div class="card">${eventos.length ? eventos.map(eventoRow).join('') : '<div class="empty">Nenhum evento agendado.</div>'}</div>
+      </section>`;
+  },
+
+  async oracao(){
+    const c = S.cfg;
+    const wa = c.whatsapp ? `<a class="btn btn-line btn-block" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(c.whatsapp)}?text=${encodeURIComponent('Olá! Gostaria de pedir oração por: ')}">${I.wa.replace('<svg','<svg width="18" height="18"')} Falar com a liderança no WhatsApp</a>` : '';
+    if (!S.user) return `
+      <h2>Pedido de oração</h2>
+      <div class="card"><p class="verse">"Lancem sobre ele toda a sua ansiedade, porque ele tem cuidado de vocês."</p><p class="small muted" style="margin-top:6px">1 Pedro 5:7 (NVI)</p></div>
+      <div class="card"><p>Para enviar um pedido, entre na sua conta. Seu pedido é <b>confidencial</b>: só você e a liderança pastoral podem ver.</p>
+      <button class="btn btn-navy btn-block" style="margin-top:12px" onclick="go('perfil')">Entrar ou criar conta</button>${wa}</div>`;
+    const meus = await db.list('pedidos_oracao',{order:'criado_em',asc:false, filter: DEMO?{fn:p=>p.user_id===S.user.id}:{op:'eq',col:'user_id',val:S.user.id}});
+    return `
+      <h2>Pedido de oração</h2>
+      <div class="card">
+        <form onsubmit="enviarPedido(event)">
+          <label for="pedido">Pelo que podemos orar?</label>
+          <textarea id="pedido" required minlength="3" maxlength="2000" placeholder="Escreva seu pedido…"></textarea>
+          <p class="small muted" style="margin-top:6px">🔒 Confidencial: visível apenas para você e a liderança pastoral.</p>
+          <button class="btn btn-navy btn-block" style="margin-top:12px">Enviar pedido</button>
+        </form>${wa}
+      </div>
+      <section><h2>Meus pedidos</h2>
+        <div class="card">${meus.length ? meus.map(p=>`<div class="list-row"><div style="flex:1"><p style="white-space:pre-line">${esc(p.pedido)}</p><p class="small muted" style="margin-top:4px">${fmtDT(p.criado_em)}</p></div><span class="tag ${p.status}">${({novo:'Recebido',orando:'Em oração',respondido:'Respondido'})[p.status]}</span></div>`).join('') : '<div class="empty">Você ainda não enviou pedidos.</div>'}</div>
+      </section>`;
+  },
+
+  async contribuir(){
+    const c = S.cfg;
+    if (!c.pix_chave) return `<h2>Dízimos e ofertas</h2><div class="card empty">A chave PIX da igreja será publicada em breve.</div>`;
+    const payload = pixPayload({chave:c.pix_chave, nome:c.pix_nome, cidade:c.pix_cidade});
+    window._pix = payload;
+    return `
+      <h2>Dízimos e ofertas</h2>
+      <div class="card"><p class="verse">"Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria."</p><p class="small muted" style="margin-top:6px">2 Coríntios 9:7 (NVI)</p></div>
+      <div class="card pix-box">
+        <h3>PIX</h3>
+        <div class="qr"><img id="qr" alt="QR Code PIX" src="${qrImg(payload)}"></div>
+        <p class="small muted">Abra o app do seu banco e escaneie, ou use os botões abaixo.</p>
+        <label for="valor" style="text-align:left">Valor (opcional)</label>
+        <input id="valor" inputmode="decimal" placeholder="Ex.: 50,00" oninput="atualizarPix()">
+        <button class="btn btn-navy btn-block" style="margin-top:12px" onclick="copiar(window._pix,'Código PIX copiado! Cole no app do banco.')">${I.copy} PIX Copia e Cola</button>
+        <div style="margin-top:14px;text-align:left">
+          <label>Chave PIX</label>
+          <div style="display:flex;gap:8px;align-items:center"><div class="key" style="flex:1">${esc(c.pix_chave)}</div><button class="btn btn-line btn-sm" onclick="copiar(${esc(JSON.stringify(c.pix_chave))},'Chave copiada!')">Copiar</button></div>
+          <p class="small muted" style="margin-top:8px">Favorecido: ${esc(c.pix_nome || c.nome_igreja)}</p>
+        </div>
+      </div>`;
+  },
+
+  async celulas(){
+    const cels = await db.list('celulas',{order:'nome'});
+    return `<h2>Células</h2><p class="muted" style="margin:-4px 0 12px">Pequenos grupos que se reúnem durante a semana para comunhão e estudo da Palavra.</p>
+      ${cels.length ? cels.map(c=>`<div class="card"><h3>${esc(c.nome)}</h3>
+        <p class="muted small" style="margin-top:4px">${[c.dia, c.horario&&hm(c.horario), c.bairro].filter(Boolean).map(esc).join(' · ')}</p>
+        ${c.lider?`<p style="margin-top:6px">Líder: <b>${esc(c.lider)}</b></p>`:''}
+        ${c.contato?`<a class="btn btn-line btn-sm" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.contato).replace(/\D/g,''))}">${I.wa.replace('<svg','<svg width="16" height="16"')} Quero participar</a>`:''}
+      </div>`).join('') : '<div class="card empty">Nenhuma célula cadastrada ainda.</div>'}`;
+  },
+
+  async sobre(){
+    const c = S.cfg;
+    return `<h2>Quem somos</h2>
+      <div class="card">${c.missao?`<p class="verse" style="margin-bottom:12px">${esc(c.missao)}</p>`:''}<p style="white-space:pre-line">${esc(c.sobre||'')}</p></div>
+      <section><h2>Onde estamos</h2>
+        <div class="card"><p>${esc(c.endereco||'')}</p>${c.maps_url?`<a class="btn btn-navy btn-block" style="margin-top:12px" target="_blank" rel="noopener" href="${esc(c.maps_url)}">Abrir no mapa</a>`:''}</div>
+      </section>
+      <section><h2>Contato</h2><div class="card link-list">
+        ${c.instagram?`<a target="_blank" rel="noopener" href="https://instagram.com/${esc(c.instagram)}"><span class="ic">${I.insta}</span>@${esc(c.instagram)}<span class="chev">›</span></a>`:''}
+        ${c.whatsapp?`<a target="_blank" rel="noopener" href="https://wa.me/${esc(c.whatsapp)}"><span class="ic">${I.wa}</span>WhatsApp da igreja<span class="chev">›</span></a>`:''}
+      </div></section>`;
+  },
+
+  async mais(){
+    return `<h2>Mais</h2><div class="card link-list">
+      <a href="#celulas"><span class="ic">${I.people}</span>Células<span class="chev">›</span></a>
+      <a href="#sobre"><span class="ic">${I.info}</span>Quem somos e contato<span class="chev">›</span></a>
+      <a href="#perfil"><span class="ic">${I.user}</span>${S.user?'Minha conta':'Entrar / criar conta'}<span class="chev">›</span></a>
+      ${S.admin?`<a href="#admin"><span class="ic">${I.shield}</span>Administração<span class="chev">›</span></a>`:''}
+      <a href="#" onclick="event.preventDefault();instalar()"><span class="ic">${I.dl}</span>Instalar o app no celular<span class="chev">›</span></a>
+    </div>`;
+  },
+
+  async perfil(r){
+    if (S.user){
+      const p = S.perfil || {};
+      return `<h2>Minha conta</h2>
+        <div class="card"><form onsubmit="salvarPerfil(event)">
+          <label for="pNome">Nome</label><input id="pNome" required value="${esc(p.nome)}">
+          <div class="row2"><div><label for="pTel">WhatsApp</label><input id="pTel" inputmode="tel" value="${esc(p.telefone)}"></div>
+          <div><label for="pNasc">Nascimento</label><input id="pNasc" type="date" value="${esc(p.data_nascimento)}"></div></div>
+          <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button>
+        </form></div>
+        ${S.admin?`<a class="btn btn-gold btn-block" style="margin-top:12px" href="#admin">${I.shield.replace('<svg','<svg width="18" height="18"')} Administração</a>`:''}
+        <button class="btn btn-line btn-block" style="margin-top:10px" onclick="sair()">Sair da conta</button>`;
+    }
+    const modo = r.split('/')[1] || 'entrar';
+    return `<h2>${modo==='criar'?'Criar conta':modo==='senha'?'Recuperar senha':'Entrar'}</h2>
+      <div class="card"><form onsubmit="authSubmit(event,'${modo}')">
+        ${modo==='criar'?`<label for="aNome">Nome completo</label><input id="aNome" required autocomplete="name">
+        <label for="aTel">WhatsApp</label><input id="aTel" inputmode="tel" autocomplete="tel" placeholder="(71) 9…">`:''}
+        <label for="aEmail">E-mail</label><input id="aEmail" type="email" required autocomplete="email">
+        ${modo!=='senha'?`<label for="aSenha">Senha</label><input id="aSenha" type="password" required minlength="8" autocomplete="${modo==='criar'?'new-password':'current-password'}">${modo==='criar'?'<p class="small muted" style="margin-top:4px">Mínimo de 8 caracteres.</p>':''}`:''}
+        <button class="btn btn-navy btn-block" style="margin-top:14px">${modo==='criar'?'Criar conta':modo==='senha'?'Enviar link':'Entrar'}</button>
+      </form>
+      <div style="display:flex;justify-content:space-between;margin-top:14px" class="small">
+        ${modo!=='entrar'?`<a href="#perfil">Já tenho conta</a>`:`<a href="#perfil/criar">Criar conta</a>`}
+        ${modo==='entrar'?`<a href="#perfil/senha">Esqueci a senha</a>`:''}
+      </div>
+      ${DEMO?`<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><p class="small muted">Modo demonstração:</p><div class="row2" style="margin-top:8px"><button class="btn btn-line btn-sm" onclick="demoLogin(false)">Entrar como membro</button><button class="btn btn-gold btn-sm" onclick="demoLogin(true)">Entrar como admin</button></div>`:''}
+      </div>`;
+  },
+
+  async admin(r){
+    if (!S.admin) return `<div class="card empty">Área restrita à administração.</div>`;
+    const aba = r.split('/')[1] || 'pedidos';
+    const abas = [['pedidos','Pedidos'],['avisos','Avisos'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['config','Igreja e PIX']];
+    let corpo = '';
+    if (aba==='pedidos'){
+      const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
+      corpo = ps.length ? ps.map(p=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(p.perfis?.nome||'Membro')}</b><span class="small muted">${fmtDT(p.criado_em)}</span></div>
+        <p style="margin:6px 0 10px;white-space:pre-line">${esc(p.pedido)}</p>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select style="width:auto" onchange="mudarStatus(${p.id},this.value)">${['novo','orando','respondido'].map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${({novo:'Recebido',orando:'Em oração',respondido:'Respondido'})[s]}</option>`).join('')}</select>
+        ${p.perfis?.telefone?`<a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(String(p.perfis.telefone).replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum pedido recebido.</div>';
+    }
+    if (aba==='avisos'){
+      const xs = await db.list('avisos',{order:'publicado_em',asc:false});
+      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['fixado','Fixar no topo','check']]) + lista(xs,'avisos',a=>`<b>${esc(a.titulo)}</b>${a.fixado?' <span class="tag">Fixado</span>':''}<div class="small muted">${fmtDT(a.publicado_em)}</div>`);
+    }
+    if (aba==='eventos'){
+      const xs = await db.list('eventos',{order:'data',asc:false});
+      corpo = form('eventos',[['titulo','Título','text',1],['data','Data','date',1],['horario','Horário','time'],['local','Local','text'],['descricao','Descrição','textarea']]) + lista(xs,'eventos',e=>`<b>${esc(e.titulo)}</b><div class="small muted">${fmtData(e.data)} ${hm(e.horario)}</div>`);
+    }
+    if (aba==='cultos'){
+      const xs = await db.list('cultos');
+      xs.sort((a,b)=> a.dia_semana-b.dia_semana || (a.horario>b.horario?1:-1));
+      corpo = form('cultos',[['nome','Nome','text',1],['dia_semana','Dia','dia',1],['horario','Horário','time',1]]) + lista(xs,'cultos',c=>`<b>${esc(c.nome)}</b><div class="small muted">${DIAS[c.dia_semana]} · ${hm(c.horario)}</div>`);
+    }
+    if (aba==='celulas'){
+      const xs = await db.list('celulas',{order:'nome'});
+      corpo = form('celulas',[['nome','Nome da célula','text',1],['lider','Líder','text'],['dia','Dia (ex.: Terça)','text'],['horario','Horário','time'],['bairro','Bairro','text'],['contato','WhatsApp do líder (com DDD)','tel']]) + lista(xs,'celulas',c=>`<b>${esc(c.nome)}</b><div class="small muted">${[c.dia,c.horario&&hm(c.horario),c.bairro].filter(Boolean).map(esc).join(' · ')}</div>`);
+    }
+    if (aba==='membros'){
+      const xs = DEMO ? [{nome:'Membro de exemplo',telefone:'71 90000-0000',criado_em:new Date().toISOString()}] : await db.list('perfis',{order:'nome'});
+      corpo = `<div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s)</p>${xs.map(m=>`<div class="list-row"><div style="flex:1"><b>${esc(m.nome||'(sem nome)')}</b><div class="small muted">${esc(m.telefone||'')}${m.data_nascimento?' · aniversário '+esc(m.data_nascimento.slice(8,10)+'/'+m.data_nascimento.slice(5,7)):''}</div></div></div>`).join('')}</div>`;
+    }
+    if (aba==='config'){
+      const c = S.cfg;
+      const campo = (k,l,t='text',ph='') => `<label for="c_${k}">${l}</label>${t==='textarea'?`<textarea id="c_${k}">${esc(c[k])}</textarea>`:`<input id="c_${k}" type="${t}" value="${esc(c[k])}" placeholder="${esc(ph)}">`}`;
+      corpo = `<div class="card"><form onsubmit="salvarCfg(event)">
+        <h3>PIX</h3>
+        ${campo('pix_chave','Chave PIX','text','CNPJ, e-mail, telefone ou chave aleatória')}
+        <div class="row2"><div>${campo('pix_nome','Nome do recebedor')}</div><div>${campo('pix_cidade','Cidade')}</div></div>
+        <p class="small muted" style="margin-top:6px">O nome e a cidade precisam bater com o cadastro da conta no banco.</p>
+        <h3 style="margin-top:18px">Contato</h3>
+        ${campo('whatsapp','WhatsApp da igreja (só números, com 55 e DDD)','tel','5571999999999')}
+        ${campo('instagram','Instagram (sem @)')}
+        ${campo('endereco','Endereço')}
+        ${campo('maps_url','Link do Google Maps','url')}
+        <h3 style="margin-top:18px">Quem somos</h3>
+        ${campo('foto_capa_url','Foto da tela inicial (link da imagem)','url','https://…/foto-do-templo.jpg')}
+        ${campo('missao','Frase / versículo de destaque')}
+        ${campo('sobre','Texto "Quem somos"','textarea')}
+        <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button></form></div>`;
+    }
+    return `<h2>Administração</h2><div class="tabs">${abas.map(([k,l])=>`<button class="${k===aba?'on':''}" onclick="go('admin/${k}')">${l}</button>`).join('')}</div>${corpo}`;
+  }
+};
+
+function eventoRow(e){
+  const d = parseDate(e.data);
+  return `<div class="list-row"><div class="datebox"><b>${d.getDate()}</b><span>${MESES[d.getMonth()]}</span></div><div style="flex:1"><h3>${esc(e.titulo)}</h3><p class="small muted">${DIAS[d.getDay()]}${e.horario?' · '+hm(e.horario):''}${e.local?' · '+esc(e.local):''}</p>${e.descricao?`<p style="margin-top:4px;white-space:pre-line">${esc(e.descricao)}</p>`:''}</div></div>`;
+}
+function form(t, campos){
+  const inp = ([k,l,tipo,req]) => tipo==='textarea' ? `<label for="f_${k}">${l}</label><textarea id="f_${k}" ${req?'required':''}></textarea>`
+    : tipo==='check' ? `<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="f_${k}" type="checkbox" style="width:auto"> ${l}</label>`
+    : tipo==='dia' ? `<label for="f_${k}">${l}</label><select id="f_${k}">${DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>`
+    : `<label for="f_${k}">${l}</label><input id="f_${k}" type="${tipo}" ${req?'required':''}>`;
+  return `<div class="card"><form onsubmit="adicionar(event,'${t}',${esc(JSON.stringify(campos.map(c=>[c[0],c[2]])))})"><h3>Adicionar</h3>${campos.map(inp).join('')}<button class="btn btn-navy btn-block" style="margin-top:14px">Publicar</button></form></div>`;
+}
+function lista(xs, t, fn){
+  return `<section><div class="card">${xs.length ? xs.map(x=>`<div class="list-row"><div style="flex:1">${fn(x)}</div><button class="btn btn-danger btn-sm" onclick="remover('${t}',${x.id})">Apagar</button></div>`).join('') : '<div class="empty">Nada cadastrado.</div>'}</div></section>`;
+}
+
+/* ===================== Carrossel ===================== */
+let carTimer = null;
+function irSlide(i){ const el=$('#slides'); if(!el) return; el.scrollTo({left: i*el.clientWidth, behavior:'smooth'}); }
+function iniciarCarrossel(){
+  clearInterval(carTimer);
+  const el=$('#slides'), dots=$('#dots'); if(!el || !dots) return;
+  const n = el.children.length;
+  const atual = () => Math.round(el.scrollLeft / el.clientWidth);
+  el.addEventListener('scroll', () => { const i=atual(); [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i)); }, {passive:true});
+  const tocar = () => { clearInterval(carTimer); carTimer = setInterval(()=>{ if(!document.body.contains(el)) return clearInterval(carTimer); irSlide((atual()+1)%n); }, 5000); };
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches){ tocar(); el.addEventListener('touchstart', ()=>{ clearInterval(carTimer); setTimeout(tocar, 8000); }, {passive:true}); }
+}
+
+/* ===================== Ações ===================== */
+async function acao(fn, ok){
+  try { await comTempo(fn()); if (ok) toast(ok); return true; }
+  catch(e){ console.error(e); toast(traduzErro(e)); return false; }
+}
+function traduzErro(e){
+  const m = (e?.message||'').toLowerCase();
+  if (m.includes('invalid login')) return 'E-mail ou senha incorretos.';
+  if (m.includes('email not confirmed')) return 'Confirme seu e-mail pelo link que enviamos.';
+  if (m.includes('already registered')) return 'Este e-mail já tem conta. Use "Entrar".';
+  if (m.includes('password')) return 'Senha fraca: use pelo menos 8 caracteres.';
+  if (m.includes('row-level security') || m.includes('permission')) return 'Você não tem permissão para isso.';
+  if (m.includes('timeout') || m.includes('fetch')) return 'Sem conexão. Verifique sua internet.';
+  if (m.includes('rate limit')) return 'Muitas tentativas. Aguarde alguns minutos.';
+  return 'Algo deu errado. Tente novamente.';
+}
+async function authSubmit(ev, modo){
+  ev.preventDefault();
+  const email = $('#aEmail').value.trim(), senha = $('#aSenha')?.value;
+  if (DEMO){ demoLogin(false, $('#aNome')?.value); return; }
+  if (modo==='entrar'){
+    if (await acao(async()=>{ const {error} = await sb.auth.signInWithPassword({email, password:senha}); if(error) throw error; }, 'Bem-vindo!')) { await carregarSessao(); atualizarTopo(); go('inicio'); }
+  } else if (modo==='criar'){
+    await acao(async()=>{
+      const {data, error} = await sb.auth.signUp({email, password:senha, options:{ data:{ nome:$('#aNome').value.trim(), telefone:$('#aTel').value.trim() }, emailRedirectTo: location.origin + location.pathname }});
+      if (error) throw error;
+      if (!data.session){ $('#view').innerHTML = `<h2>Quase lá!</h2><div class="card"><p>Enviamos um link de confirmação para <b>${esc(email)}</b>. Abra seu e-mail e toque no link para ativar a conta.</p><button class="btn btn-line btn-block" style="margin-top:12px" onclick="go('perfil')">Voltar</button></div>`; }
+      else { await carregarSessao(); atualizarTopo(); go('inicio'); }
+    });
+  } else {
+    await acao(async()=>{ const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname}); if(error) throw error; }, 'Se o e-mail tiver conta, você vai receber um link.');
+  }
+}
+function demoLogin(admin, nome){
+  demoUser = {id:'demo', nome: nome || (admin?'Pastor (demo)':'Membro (demo)')}; demoAdmin = admin;
+  carregarSessao(); atualizarTopo(); toast('Entrou no modo demonstração'); go(admin?'admin':'inicio');
+}
+async function sair(){ if (!DEMO) await sb.auth.signOut(); demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
+async function salvarPerfil(ev){
+  ev.preventDefault();
+  const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null };
+  await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); return; } const {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if(error) throw error; }, 'Dados salvos!');
+  await carregarSessao(); atualizarTopo();
+}
+async function enviarPedido(ev){
+  ev.preventDefault(); const pedido = $('#pedido').value.trim();
+  if (await acao(()=>db.insert('pedidos_oracao',{pedido}), 'Pedido enviado. Estaremos orando por você 🙏')) router();
+}
+function atualizarPix(){
+  const v = parseFloat(($('#valor').value||'').replace(/\./g,'').replace(',','.'));
+  window._pix = pixPayload({chave:S.cfg.pix_chave, nome:S.cfg.pix_nome, cidade:S.cfg.pix_cidade, valor: v>0 ? v : null});
+  $('#qr').src = qrImg(window._pix);
+}
+async function adicionar(ev, t, campos){
+  ev.preventDefault();
+  const row = {};
+  for (const [k,tipo] of campos){ const el = $('#f_'+k); row[k] = tipo==='check' ? el.checked : tipo==='dia' ? Number(el.value) : (el.value.trim() || null); }
+  if (t==='avisos' && row.texto===null) row.texto='';
+  if (t==='eventos' && row.descricao===null) row.descricao='';
+  if (await acao(()=>db.insert(t,row),'Publicado!')) router();
+}
+async function remover(t,id){ if(!confirm('Apagar este item?')) return; if (await acao(()=>db.remove(t,id),'Apagado.')) router(); }
+async function mudarStatus(id,status){ await acao(()=>db.update('pedidos_oracao',id,{status}),'Status atualizado.'); }
+async function salvarCfg(ev){
+  ev.preventDefault();
+  const ks=['foto_capa_url','pix_chave','pix_nome','pix_cidade','whatsapp','instagram','endereco','maps_url','missao','sobre'];
+  const row={}; ks.forEach(k=>{ row[k] = $('#c_'+k).value.trim() || null; });
+  if (row.whatsapp) row.whatsapp = row.whatsapp.replace(/\D/g,'');
+  if (row.instagram) row.instagram = row.instagram.replace(/^@/,'');
+  if (await acao(()=>db.update('configuracoes',1,row),'Configurações salvas!')) { await carregarCfg(); }
+}
+
+/* ===================== Instalação (PWA) ===================== */
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; const b=$('#installBox'); if(b) b.style.display='block'; });
+function instalar(){
+  if (promptInstalar){ promptInstalar.prompt(); promptInstalar = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  alertaInstalar(ios ? 'No iPhone: toque em Compartilhar (□↑) e depois em "Adicionar à Tela de Início".' : 'No Android: abra o menu ⋮ do navegador e toque em "Instalar app" ou "Adicionar à tela inicial".');
+}
+function alertaInstalar(msg){ $('#view').insertAdjacentHTML('afterbegin', `<div class="card" style="background:var(--gold-soft);border-color:var(--gold);margin-bottom:12px"><b>Instalar o app</b><p style="margin-top:4px">${msg}</p></div>`); window.scrollTo(0,0); }
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ===================== Início ===================== */
+(async function(){
+  if (DEMO) $('#demo').hidden = false;
+  if (!DEMO){
+    sb.auth.onAuthStateChange(async (evt) => {
+      if (evt === 'PASSWORD_RECOVERY'){
+        const nova = prompt('Digite sua nova senha (mínimo 8 caracteres):');
+        if (nova) await acao(async()=>{ const {error}=await sb.auth.updateUser({password:nova}); if(error) throw error; }, 'Senha alterada!');
+      }
+      if (evt === 'SIGNED_IN' || evt === 'SIGNED_OUT'){ await carregarSessao(); atualizarTopo(); }
+    });
+  }
+  try { await comTempo(Promise.all([carregarCfg(), carregarSessao()])); } catch(e){ console.error(e); S.cfg = S.cfg || {}; }
+  atualizarTopo();
+  window.addEventListener('hashchange', router);
+  router();
+})();
+</script>
+</body>
+</html>
