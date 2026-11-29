@@ -747,12 +747,13 @@ function atualizarTopo(){
 
 /* ===================== Navegação ===================== */
 const GRADE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>';
-const NAV = [['inicio','Início',I.home],['agenda','Agenda',I.cal],['menu','Menu',GRADE,1],['membros','Membros',I.people],['mais','Mais',I.more]];
+const FEED_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.5-5A8.5 8.5 0 1 1 21 12z"/><path d="M12 15.2s-3.2-1.9-3.2-4.1a1.8 1.8 0 0 1 3.2-1.1 1.8 1.8 0 0 1 3.2 1.1c0 2.2-3.2 4.1-3.2 4.1z" fill="currentColor" stroke="none"/></svg>';
+const NAV = [['feed','Feed',FEED_IC],['agenda','Agenda',I.cal],['inicio','Início',GRADE,1],['membros','Membros',I.people],['mais','Mais',I.more]];
 function go(r){ location.hash = r; }
 function renderNav(cur){
   const base = cur.split('/')[0];
-  const ativo = ['perfil','admin'].includes(base) ? 'mais' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'menu' : ['publicar','escala'].includes(base) ? 'inicio' : base;
-  document.body.classList.toggle('home', base==='inicio' || base==='menu');
+  const ativo = ['perfil','admin'].includes(base) ? 'mais' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
+  document.body.classList.toggle('home', base==='inicio' || base==='menu' || base==='feed');
   $('#nav').innerHTML = NAV.map(([k,l,ic,centro]) => centro
     ? `<a href="#${k}" class="centro ${k===ativo?'on':''}" aria-label="${l}"><span class="bola">${ic}</span><span>${l}</span></a>`
     : `<a href="#${k}" class="${k===ativo?'on':''}">${ic}<span>${l}</span></a>`).join('');
@@ -778,7 +779,7 @@ function proximoCulto(cultos){
 }
 
 const ROTAS = {
-  async menu(){
+  async inicio(){
     const [cultos, avisos, galeria] = await Promise.all([db.list('cultos'), db.list('avisos',{order:'publicado_em',asc:false}), galeriaLista().catch(()=>[])]);
     const p = proximoCulto(cultos);
     const av = [...avisos].sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0)).slice(0,5);
@@ -805,7 +806,7 @@ const ROTAS = {
         ${t('#chegar', F.chegar, 'Como<br>Chegar')}
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
         ${t('#membros', F.celulas, 'Membros')}
-        ${t('#inicio', F.feed, 'Feed')}
+        ${t('#feed', F.feed, 'Feed')}
         <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
         ${t('#perfil', F.conta, 'Minha<br>Conta')}
       </div>
@@ -942,7 +943,7 @@ const ROTAS = {
       </div>`;
   },
 
-  async inicio(){
+  async feed(){
     const [posts, galeria, avisos] = await Promise.all([fd.feed(), galeriaLista().catch(()=>[]), db.list('avisos',{order:'publicado_em',asc:false}).catch(()=>[])]);
     window._posts = {}; posts.forEach(p=>window._posts[p.id]=p);
     window._gal = galeria;
@@ -959,10 +960,12 @@ const ROTAS = {
       ${posts.length===15 ? `<button class="btn btn-line btn-block" style="margin-top:14px" data-antes="${esc(posts[posts.length-1].criado_em)}" onclick="maisPosts(this)">Carregar mais</button>` : ''}`;
   },
 
+  menu(){ go('inicio'); return ''; },
+
   async publicar(){
     if (!S.user) return `<h2>Nova publicação</h2><div class="card ag-vazio">Entre na sua conta para publicar.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
     pubArq = null;
-    return `<div class="bb-top"><a href="#inicio">‹</a><h2>Nova publicação</h2></div>
+    return `<div class="bb-top"><a href="#feed">‹</a><h2>Nova publicação</h2></div>
       <div class="card"><form onsubmit="publicarPost(event)">
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${avatarDe(S.perfil?.nome, S.perfil?.foto_url)}<b>${esc(S.perfil?.nome||'Você')}</b></div>
         <textarea id="pubTexto" maxlength="3000" rows="4" placeholder="O que você quer compartilhar com a igreja?" style="min-height:110px"></textarea>
@@ -1606,7 +1609,7 @@ async function publicarPost(ev){
     await fd.publicar(row);
   }, 'Publicado! 🙌');
   btn.disabled = false; btn.textContent = 'Publicar';
-  if (ok){ pubArq = null; go('inicio'); }
+  if (ok){ pubArq = null; go('feed'); }
 }
 async function membrosFiltrar(){
   const q = ($('#mbQ')?.value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
