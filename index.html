@@ -106,6 +106,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
 textarea{min-height:110px;resize:vertical}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pix-box{text-align:center}
+.valor-box{position:relative;display:flex;align-items:center}
+.valor-box .pre{position:absolute;left:14px;font-weight:700;color:var(--navy);pointer-events:none}
+.valor-box input{padding-left:44px;font-size:20px;font-weight:700;color:var(--navy)}
+.valor-box .suf{position:absolute;top:50%;transform:translateY(-50%);font-size:20px;font-weight:700;color:#9fb4ae;pointer-events:none;white-space:pre}
 .pix-box .qr{display:inline-block;padding:12px;background:#fff;border-radius:14px;border:1px solid var(--line);margin:8px 0}
 .pix-box .qr img{display:block;width:210px;height:210px;image-rendering:pixelated}
 .pix-box .qr img.qr-foto{width:240px;height:auto;max-height:320px;object-fit:contain;image-rendering:auto}
@@ -877,7 +881,7 @@ async function router(){
   renderNav(r);
   const view = $('#view');
   const fn = ROTAS[r.split('/')[0]] || ROTAS.inicio;
-  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user && !S.perfil?.data_nascimento) setTimeout(exigirNascimento, 800); else if (!window._anivChecado && S.user){ window._anivChecado = true; setTimeout(avisoAniversario, 1500); } }
+  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user) setTimeout(()=>{ if (!exigirNascimento() && !window._anivChecado){ window._anivChecado = true; avisoAniversario(); } }, 1200); }
   catch(e){ console.error(e); view.innerHTML = `<div class="card empty">Não foi possível carregar agora. Verifique sua internet e tente de novo.</div>`; }
 }
 
@@ -1033,22 +1037,20 @@ const ROTAS = {
   async contribuir(){
     const c = S.cfg;
     if (!c.pix_chave && !c.pix_qr_url) return `<h2>Dízimos e ofertas</h2><div class="card empty">A chave PIX da igreja será publicada em breve.</div>`;
-    const verso = `<div class="dz-verso"><span class="k">Sobre o dízimo</span><p>“Trazei todos os dízimos à casa do tesouro, para que haja mantimento na minha casa, e depois fazei prova de mim, diz o Senhor dos Exércitos, se eu não vos abrir as janelas do céu e não derramar sobre vós uma bênção tal, que dela vos advenha a maior abastança.”</p><small>Malaquias 3:10 (ARC)</small></div>
-      <div class="card"><p class="verse">“Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria.”</p><p class="small muted" style="margin-top:6px">2 Coríntios 9:7 (NVI)</p></div>`;
+    const verso = `<div class="dz-verso"><span class="k">Sobre o dízimo</span><p>“Trazei todos os dízimos à casa do tesouro, para que haja mantimento na minha casa, e depois fazei prova de mim, diz o Senhor dos Exércitos, se eu não vos abrir as janelas do céu e não derramar sobre vós uma bênção tal, que dela vos advenha a maior abastança.”</p><small>Malaquias 3:10 (ARC)</small></div>`;
     if (!c.pix_chave) return `<h2>Dízimos e ofertas</h2>${verso}<div class="card pix-box"><h3>PIX</h3><div class="qr"><img class="qr-foto" alt="QR Code PIX" src="${esc(c.pix_qr_url)}"></div><p class="small muted">Abra o app do seu banco e escaneie o QR Code.</p></div>`;
     const payload = pixPayload({chave:c.pix_chave, nome:c.pix_nome, cidade:c.pix_cidade});
     window._pix = payload;
     return `
       <h2>Dízimos e ofertas</h2>
       <div class="dz-verso"><span class="k">Sobre o dízimo</span><p>“Trazei todos os dízimos à casa do tesouro, para que haja mantimento na minha casa, e depois fazei prova de mim, diz o Senhor dos Exércitos, se eu não vos abrir as janelas do céu e não derramar sobre vós uma bênção tal, que dela vos advenha a maior abastança.”</p><small>Malaquias 3:10 (ARC)</small></div>
-      <div class="card"><p class="verse">“Cada um dê conforme determinou em seu coração, não com pesar ou por obrigação, pois Deus ama quem dá com alegria.”</p><p class="small muted" style="margin-top:6px">2 Coríntios 9:7 (NVI)</p></div>
       <div class="card pix-box">
         <h3>PIX</h3>
         ${c.pix_qr_url ? `<div class="qr"><img class="qr-foto" alt="QR Code PIX" src="${esc(c.pix_qr_url)}"></div>
         <p class="small muted">Abra o app do seu banco e escaneie, ou use os botões abaixo.</p>` : `<div class="qr"><img id="qr" alt="QR Code PIX" src="${qrImg(payload)}"></div>
         <p class="small muted">Abra o app do seu banco e escaneie, ou use os botões abaixo.</p>
         <label for="valor" style="text-align:left">Valor (opcional)</label>
-        <input id="valor" inputmode="decimal" placeholder="Ex.: 50,00" oninput="atualizarPix()">`}
+        <div class="valor-box"><span class="pre">R$</span><input id="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" oninput="valorDigitado(this)" onfocus="valorFoco(this)" onblur="valorSaiu(this)"><span class="suf" id="valorSuf"></span></div>`}
         <button class="btn btn-navy btn-block" style="margin-top:12px" onclick="copiar(window._pix,'Código PIX copiado! Cole no app do banco.')">${I.copy} PIX Copia e Cola</button>
         <div style="margin-top:14px;text-align:left">
           <label>Chave PIX${/^\d{14}$/.test(c.pix_chave)?' (CNPJ)':''}</label>
@@ -1069,7 +1071,7 @@ const ROTAS = {
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
         <button aria-label="Atualizar o feed" onclick="atualizarFeed(this)">${RECARREGAR}</button>${S.user?`<a class="ib" href="#mensagens" aria-label="Mensagens" style="position:relative">${BALAO}${naoLidasN?`<span class="badge dot">${naoLidasN}</span>`:''}</a>`:''}${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
       ${storiesHTML(montarGrupos(galeria, sts))}
-      ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" accept="image/*" capture="environment" style="display:none" onchange="camRapida(this)"></label></div>`
+      ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" accept="image/*,video/*" style="display:none" onchange="camRapida(this)"></label></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
       ${fix.map(a=>`<a class="card" href="#avisos" style="display:block;text-decoration:none;margin-top:12px;border-left:4px solid var(--gold)"><span class="tag">📌 Aviso</span><h3 style="margin-top:4px">${esc(a.titulo)}</h3>${a.texto?`<p class="small muted" style="margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(a.texto)}</p>`:''}</a>`).join('')}
       ${posts.length ? posts.map((p,i)=>postHTML(p) + (i===2 && S.cfg?.instagram ? `<a class="card ig-siga" href="https://instagram.com/${esc(S.cfg.instagram)}" target="_blank" rel="noopener"><span class="ig-ic">${F.insta}</span><div style="flex:1"><b>Siga @${esc(S.cfg.instagram)}</b><div class="small muted">Acompanhe todas as novidades da igreja no Instagram.</div></div><span class="btn btn-navy btn-sm">Seguir</span></a>` : '')).join('') : `<div class="card ag-vazio" style="margin-top:14px">Ainda não há publicações.${S.user?' Que tal ser o primeiro?':''}</div>`}
@@ -1087,9 +1089,12 @@ const ROTAS = {
         <textarea id="pubTexto" maxlength="3000" rows="4" placeholder="O que você quer compartilhar com a igreja?" style="min-height:110px"></textarea>
         <div id="pubPrev"></div>
         <div class="pub-bt">
-          <label class="cam">${CAMERA} Tirar foto<input type="file" accept="image/*" capture="environment" onchange="pubEscolher(this)"></label>
+          <label class="cam">${CAMERA} Câmera<input type="file" accept="image/*,video/*" onchange="pubEscolher(this)"></label>
           <label class="cam">${VIDEO} Gravar vídeo<input type="file" accept="video/*" capture="environment" onchange="pubEscolher(this)"></label>
           <label>${FOTO} Galeria<input type="file" accept="image/*,video/*" onchange="pubEscolher(this)"></label>
+        </div>
+        <p class="small muted" style="margin-top:6px">No iPhone, escolha <b>"Tirar Foto ou Vídeo"</b>. Para usar Retrato, 0,5x ou filtros, tire pela Câmera do celular e depois escolha em <b>Galeria</b>.</p>
+        <div style="display:none">
         </div>
         <label for="pubLink" style="margin-top:12px">Link do YouTube ou do Instagram (opcional)</label><input id="pubLink" inputmode="url" placeholder="https://…">
         <p class="small muted" style="margin-top:4px">YouTube aparece como vídeo no post. Instagram vira o botão "Ver no Instagram".</p>
@@ -1931,6 +1936,7 @@ async function atualizarChat(outro, rolar){
 
 /* ---- Data de nascimento obrigatória (contas antigas e Google) ---- */
 function exigirNascimento(){
+  if (window._testeSemNasc) return false;
   if (!S.user || !S.perfil || S.perfil.data_nascimento || $('.sheet') || $('.nasc-obrig') || location.hash.startsWith('#perfil')) return false;
   fecharSheet();
   const bg = document.createElement('div'); bg.className='sheet-bg nasc-obrig';
@@ -2512,12 +2518,40 @@ async function salvarPerfil(ev){
   const v_ = id => ($(id)?.value||'').trim() || null;
   const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null,
     profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, no_diretorio:!!$('#pDir')?.checked, mostrar_whatsapp:!!$('#pZap')?.checked, mostrar_aniversario: $('#pAniv') ? $('#pAniv').checked : true };
-  await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } const {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if(error) throw error; }, 'Dados salvos!');
+  await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } let {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error && /mostrar_aniversario/.test(error.message||'')) { delete row.mostrar_aniversario; ({error} = await sb.from('perfis').update(row).eq('id', S.user.id)); } if(error) throw error; }, 'Dados salvos!');
   await carregarSessao(); atualizarTopo();
 }
 async function enviarPedido(ev){
   ev.preventDefault(); const pedido = $('#pedido').value.trim();
   if (await acao(()=>db.insert('pedidos_oracao',{pedido}), 'Pedido enviado. Estaremos orando por você 🙏')) router();
+}
+function valorDigitado(el){
+  let v = el.value.replace(/\./g,'').replace(/[^\d,]/g,'');
+  const i = v.indexOf(','); if (i >= 0) v = v.slice(0,i+1) + v.slice(i+1).replace(/,/g,'').slice(0,2);
+  v = v.replace(/^0+(?=\d)/,''); if (v.startsWith(',')) v = '0'+v;
+  if (v.replace(',','').length > 9) v = el.dataset.ult || '';
+  if (el.value !== v) el.value = v;
+  el.dataset.ult = v;
+  sufixoValor(el); atualizarPix();
+}
+function sufixoValor(el){
+  const suf = $('#valorSuf'); if (!suf) return;
+  const v = el.value; let t = '';
+  if (v && /\d/.test(v)){ const i = v.indexOf(','); t = i < 0 ? ',00' : '0'.repeat(Math.max(0, 2-(v.length-i-1))); }
+  suf.textContent = t;
+  const cs = getComputedStyle(el), ctx = (sufixoValor.c ||= document.createElement('canvas').getContext('2d'));
+  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  suf.style.left = (el.offsetLeft + parseFloat(cs.paddingLeft) + ctx.measureText(v).width) + 'px';
+}
+function valorSaiu(el){
+  const n = parseFloat((el.value||'').replace(/\./g,'').replace(',','.'));
+  el.value = n > 0 ? n.toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}) : '';
+  $('#valorSuf').textContent = '';
+}
+function valorFoco(el){
+  const n = parseFloat((el.value||'').replace(/\./g,'').replace(',','.'));
+  el.value = n > 0 ? (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.',',')) : '';
+  el.dataset.ult = el.value; sufixoValor(el);
 }
 function atualizarPix(){
   const v = parseFloat(($('#valor').value||'').replace(/\./g,'').replace(',','.'));
