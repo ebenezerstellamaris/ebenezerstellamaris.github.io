@@ -20,6 +20,7 @@
 window.APP_CONFIG = {
   SUPABASE_URL: "https://jrkeqwldnsaadhbyjidi.supabase.co",
   SUPABASE_KEY: "sb_publishable_34e__FDKi2OF44e3UbtLmQ_5jMl3N_d",   // chave "publishable" ou "anon" — NUNCA a service_role
+  GOOGLE_CLIENT_ID: "",   // ID do cliente OAuth "Web" do Google Cloud (termina em .apps.googleusercontent.com) — ativa o login de um toque
   GOOGLE_LOGIN: true    // login com Google ativo (Google Cloud: projeto "App Ebenezer", conta igrejaebenezermaris@gmail.com)
 };
 </script>
@@ -757,7 +758,7 @@ async function router(){
   renderNav(r);
   const view = $('#view');
   const fn = ROTAS[r.split('/')[0]] || ROTAS.inicio;
-  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); }
+  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); }
   catch(e){ console.error(e); view.innerHTML = `<div class="card empty">Não foi possível carregar agora. Verifique sua internet e tente de novo.</div>`; }
 }
 
@@ -1183,7 +1184,7 @@ const ROTAS = {
     }
     const modo = r.split('/')[1] || 'entrar';
     return `<h2>${modo==='criar'?'Criar conta':modo==='senha'?'Recuperar senha':'Entrar'}</h2>
-      ${modo!=='senha' && (CFG.GOOGLE_LOGIN || DEMO)?`<button class="btn btn-line btn-block" style="padding:13px;font-size:15px" onclick="entrarGoogle()">${GOOGLE_SVG} Continuar com Google</button>
+      ${modo!=='senha' && (CFG.GOOGLE_LOGIN || DEMO)?`<div id="gBtn" style="min-height:46px;display:flex;justify-content:center"></div><button class="btn btn-line btn-block" id="gBtnAlt" style="padding:13px;font-size:15px;${CFG.GOOGLE_CLIENT_ID&&!DEMO?'display:none':''}" onclick="entrarGoogle()">${GOOGLE_SVG} Continuar com Google</button>
       <div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12.5px"><span style="flex:1;height:1px;background:var(--line)"></span>ou com e-mail<span style="flex:1;height:1px;background:var(--line)"></span></div>`:''}
       <div class="card"><form onsubmit="authSubmit(event,'${modo}')" novalidate>
         ${modo==='criar'?`<div class="cad-sec" style="margin-top:0">Seus dados</div>
@@ -1731,6 +1732,7 @@ function traduzErro(e){
   if (m.includes('imagem')) return 'Escolha um arquivo de foto (JPG ou PNG).';
   if (m.includes('payload too large') || m.includes('exceeded')) return 'Foto muito grande.';
   if (m.includes('bible')) return 'Não foi possível abrir a Bíblia agora. Tente novamente.';
+  if (m.includes('audience') || m.includes('nonce') || m.includes('provider is not enabled')) return 'O login com Google ainda não está liberado. Use e-mail e senha por enquanto.';
   if (m.includes('rate limit')) return 'Muitas tentativas. Aguarde alguns minutos.';
   return 'Algo deu errado. Tente novamente.';
 }
@@ -1787,6 +1789,41 @@ async function authSubmit(ev, modo){
     await acao(async()=>{ const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname}); if(error) throw error; }, 'Se o e-mail tiver conta, você vai receber um link.');
   }
 }
+/* ---- Login Google de um toque (Google Identity Services + Supabase) ---- */
+let gsiCarregando = null;
+function carregarGSI(){
+  if (window.google?.accounts?.id) return Promise.resolve();
+  return gsiCarregando ||= new Promise((ok, erro) => {
+    const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+    sc.onload = ok; sc.onerror = () => { gsiCarregando = null; erro(new Error('gsi')); };
+    document.head.appendChild(sc);
+  });
+}
+async function sha256hex(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+async function prepararGoogleUmToque(){
+  const box = $('#gBtn'), alt = $('#gBtnAlt');
+  if (!box || DEMO || !CFG.GOOGLE_CLIENT_ID || S.user) return;
+  const mostrarAlt = () => { if (alt) alt.style.display=''; box.style.display='none'; };
+  try {
+    await Promise.race([carregarGSI(), new Promise((_,e)=>setTimeout(()=>e(new Error('tempo')), 6000))]);
+    const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    google.accounts.id.initialize({
+      client_id: CFG.GOOGLE_CLIENT_ID,
+      nonce: await sha256hex(nonce),
+      use_fedcm_for_prompt: true,
+      itp_support: true,
+      context: 'signin',
+      callback: async (resp) => {
+        if (await acao(async()=>{ const {error} = await sb.auth.signInWithIdToken({provider:'google', token: resp.credential, nonce}); if (error) throw error; }, 'Bem-vindo!')) {
+          await carregarSessao(); atualizarTopo(); go('inicio');
+        }
+      }
+    });
+    box.innerHTML = '';
+    google.accounts.id.renderButton(box, {type:'standard', theme:'outline', size:'large', text:'continue_with', shape:'pill', logo_alignment:'center', locale:'pt-BR', width: Math.min(400, Math.max(220, box.clientWidth||320))});
+    google.accounts.id.prompt(); // janelinha "Continuar como …" quando o navegador já conhece a conta
+  } catch(e){ mostrarAlt(); }
+}
 async function entrarGoogle(){
   if (DEMO){ demoLogin(false,'Membro Google (demo)'); return; }
   await acao(async()=>{ const {error} = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.origin + location.pathname } }); if(error) throw error; });
@@ -1795,7 +1832,7 @@ function demoLogin(admin, nome){
   demoUser = {id:'demo', nome: nome || (admin?'Pastor (demo)':'Membro (demo)'), no_diretorio:false}; demoAdmin = admin;
   carregarSessao(); atualizarTopo(); toast('Entrou no modo demonstração'); go(admin?'admin':'inicio');
 }
-async function sair(){ if (!DEMO) await sb.auth.signOut(); demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
+async function sair(){ try { window.google?.accounts?.id?.disableAutoSelect(); } catch(e){} if (!DEMO) await sb.auth.signOut(); demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
 async function trocarAvatar(input){
   const f = input.files?.[0]; if (!f) return;
   if (await acao(async()=>{ const url = await fd.enviar(f, 'avatar');
