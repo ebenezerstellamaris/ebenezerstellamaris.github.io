@@ -644,6 +644,8 @@ function qrImg(texto){ const q = qrcode(0,'M'); q.addData(texto); q.make(); retu
 
 /* ===================== Dados: Supabase ou demonstração ===================== */
 const CFG = window.APP_CONFIG || {};
+const ANDROID = /android/i.test(navigator.userAgent);
+const CAM_FOTO = ANDROID ? 'accept="image/*" capture="environment"' : 'accept="image/*,video/*"';
 // Sem zoom de pinça (o iPhone ignora o user-scalable do HTML, então bloqueamos o gesto)
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev, e=>e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e=>{ if (e.touches && e.touches.length > 1) e.preventDefault(); }, {passive:false});
@@ -1111,7 +1113,7 @@ const ROTAS = {
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
         <button aria-label="Atualizar o feed" onclick="atualizarFeed(this)">${RECARREGAR}</button>${S.user?`<a class="ib" href="#mensagens" aria-label="Mensagens" style="position:relative">${BALAO}${naoLidasN?`<span class="badge dot">${naoLidasN}</span>`:''}</a>`:''}${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
       ${storiesHTML(montarGrupos(galeria, sts))}
-      ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" accept="image/*,video/*" style="display:none" onchange="camRapida(this)"></label></div>`
+      ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" ${CAM_FOTO} style="display:none" onchange="camRapida(this)"></label></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
       ${fix.map(a=>`<a class="card" href="#avisos" style="display:block;text-decoration:none;margin-top:12px;border-left:4px solid var(--gold)"><span class="tag">📌 Aviso</span><h3 style="margin-top:4px">${esc(a.titulo)}</h3>${a.texto?`<p class="small muted" style="margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(a.texto)}</p>`:''}</a>`).join('')}
       ${posts.length ? posts.map((p,i)=>postHTML(p) + (i===2 && S.cfg?.instagram ? `<a class="card ig-siga" href="https://instagram.com/${esc(S.cfg.instagram)}" target="_blank" rel="noopener"><span class="ig-ic">${F.insta}</span><div style="flex:1"><b>Siga @${esc(S.cfg.instagram)}</b><div class="small muted">Acompanhe todas as novidades da igreja no Instagram.</div></div><span class="btn btn-navy btn-sm">Seguir</span></a>` : '')).join('') : `<div class="card ag-vazio" style="margin-top:14px">Ainda não há publicações.${S.user?' Que tal ser o primeiro?':''}</div>`}
@@ -1129,11 +1131,11 @@ const ROTAS = {
         <textarea id="pubTexto" maxlength="3000" rows="4" placeholder="O que você quer compartilhar com a igreja?" style="min-height:110px"></textarea>
         <div id="pubPrev"></div>
         <div class="pub-bt">
-          <label class="cam">${CAMERA} Câmera<input type="file" accept="image/*,video/*" onchange="pubEscolher(this)"></label>
+          <label class="cam">${CAMERA} ${ANDROID?'Tirar foto':'Câmera'}<input type="file" ${CAM_FOTO} onchange="pubEscolher(this)"></label>
           <label class="cam">${VIDEO} Gravar vídeo<input type="file" accept="video/*" capture="environment" onchange="pubEscolher(this)"></label>
           <label>${FOTO} Galeria<input type="file" accept="image/*,video/*" multiple onchange="pubEscolher(this)"></label>
         </div>
-        <p class="small muted" style="margin-top:6px">No iPhone, escolha <b>"Tirar Foto ou Vídeo"</b>. Para usar Retrato, 0,5x ou filtros, tire pela Câmera do celular e depois escolha em <b>Galeria</b>.</p>
+        <p class="small muted" style="margin-top:6px">${ANDROID ? 'Para usar os modos da sua câmera (retrato, filtros…), tire a foto pela Câmera do celular e depois escolha em <b>Galeria</b>.' : 'No iPhone, escolha <b>"Tirar Foto ou Vídeo"</b>. Para usar Retrato, 0,5x ou filtros, tire pela Câmera do celular e depois escolha em <b>Galeria</b>.'}</p>
         <div style="display:none">
         </div>
         <label for="pubLink" style="margin-top:12px">Link do YouTube ou do Instagram (opcional)</label><input id="pubLink" inputmode="url" placeholder="https://…">
