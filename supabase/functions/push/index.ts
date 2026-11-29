@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
     return new Response("negado", { status: 401 });
   }
   webpush.setVapidDetails("mailto:contato@ebenezer.app", cfg.vapid_publica, cfg.vapid_privada);
-  const { tipo, id } = await req.json();
+  const { tipo, id, ref } = await req.json();
 
   if (tipo === "mensagens") {
     const { data: m } = await sb.from("mensagens").select("id,de,para,texto").eq("id", id).single();
@@ -77,6 +77,23 @@ Deno.serve(async (req) => {
   } else if (tipo === "avisos") {
     const { data: a } = await sb.from("avisos").select("titulo,texto").eq("id", id).single();
     if (a) await enviar(null, { title: "📢 " + a.titulo, body: corta(a.texto || "Novo aviso da igreja"), url: "#avisos", tag: "aviso" });
+  } else if (tipo === "cadastro") {
+    const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
+    const { data: ads } = await sb.from("admins").select("user_id");
+    await enviar((ads || []).map((a) => a.user_id), {
+      title: "Novo cadastro no app 👋",
+      body: `${p?.nome || "Uma pessoa"} se cadastrou. Toque para liberar o acesso de membro ou manter como visitante.`,
+      url: "#admin/membros",
+      tag: "cadastro",
+    });
+  } else if (tipo === "liberado") {
+    const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
+    await enviar([ref], {
+      title: `Acesso liberado, ${primeiro(p?.nome)}! 🎉`,
+      body: "Agora você vê o feed, os membros, as mensagens e a EBD da Igreja Ebenézer.",
+      url: "#feed",
+      tag: "liberado",
+    });
   } else if (tipo === "aniversario") {
     const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()).slice(5); // MM-DD
     const { data: ps } = await sb.from("perfis").select("id,nome,data_nascimento,mostrar_aniversario").not("data_nascimento", "is", null);

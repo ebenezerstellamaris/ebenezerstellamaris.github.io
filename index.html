@@ -546,6 +546,16 @@ nav.bar a.centro.on::after{display:none}
 .ebd-acao{margin-top:10px}
 .ebd-acao audio,.ebd-acao video{width:100%;border-radius:12px}
 .ebd-img{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#f1f6f4;display:block}
+.bloq{text-align:center;padding:26px 20px}
+.bloq .bloq-ic{font-size:42px;margin-bottom:6px}
+.bloq b{display:block;color:var(--navy);font-size:19px;margin-bottom:6px}
+.bloq p{margin-bottom:10px}
+.bloq .push-card{text-align:left;margin:12px 0}
+.acesso-st{margin-top:12px;font-size:14px;border-left:4px solid var(--gold)}
+.ac-pend{border:2px solid #f0c46a;background:#fffaf0;margin-bottom:12px}
+.ac-t{color:var(--navy);font-size:16px}
+.ac-b{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;vertical-align:2px;margin-left:4px;text-transform:uppercase;letter-spacing:.3px}
+.ac-b.membro{background:#e3f4ea;color:#1d7a46}.ac-b.visitante{background:#eef1f5;color:#5b6675}.ac-b.pendente{background:#fff1d6;color:#9a6a00}
 .ag-vista{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .ag-vista button{border:0;border-radius:14px;padding:12px 8px;font-weight:700;font-size:14px;cursor:pointer;background:rgba(255,255,255,.75);color:var(--navy);box-shadow:0 2px 8px rgba(4,88,90,.08)}
 .ag-vista button.on{background:var(--navy);color:#fff}
@@ -937,7 +947,7 @@ function escalasPorDia(lista, mostrarMin=true){
 const S = { user:null, perfil:null, admin:false, cfg:null, lider:[], equipes:[] };
 
 async function carregarSessao(){
-  if (DEMO){ S.user = demoUser; S.perfil = demoUser; S.admin = demoAdmin; S.lider = demoUser ? demoDB.ministerio_lideres.filter(l=>l.user_id===demoUser.id).map(l=>l.ministerio_id) : []; S.equipes = demoUser ? demoDB.ministerio_membros.filter(m=>m.user_id===demoUser.id) : []; return; }
+  if (DEMO){ S.acesso = demoUser ? (demoUser.acesso||"membro") : null; S.user = demoUser; S.perfil = demoUser; S.admin = demoAdmin; S.lider = demoUser ? demoDB.ministerio_lideres.filter(l=>l.user_id===demoUser.id).map(l=>l.ministerio_id) : []; S.equipes = demoUser ? demoDB.ministerio_membros.filter(m=>m.user_id===demoUser.id) : []; return; }
   const { data:{ session } } = await sb.auth.getSession();
   S.user = session?.user || null; S.perfil = null; S.admin = false; S.lider = []; S.equipes = [];
   if (S.user){
@@ -954,7 +964,16 @@ async function carregarSessao(){
       S.lider = (l||[]).map(x=>x.ministerio_id); S.equipes = eq || [];
       setTimeout(()=>{ renovarPush(); ms.entregues().catch(()=>{}); }, 1500);
     } catch(e){}
+    try { const {data, error} = await sb.rpc('meu_acesso'); S.acesso = error ? 'membro' : (data || 'pendente'); } catch(e){ S.acesso = 'membro'; }
   }
+}
+// área de membros: feed, membros, mensagens, aniversariantes e EBD
+function ehMembro(){ return !!S.user && (S.admin || S.lider?.length || S.acesso === 'membro'); }
+const SO_MEMBROS = ['feed','membros','mensagens','aniversarios','ebd','publicar'];
+function telaBloqueada(){
+  if (!S.user) return `<div class="card bloq"><div class="bloq-ic">🔒</div><b>Área dos membros</b><p>Entre na sua conta para ver o feed, os irmãos, as mensagens e a EBD.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
+  if (S.acesso === 'visitante') return `<div class="card bloq"><div class="bloq-ic">🙏</div><b>Que bom ter você conosco!</b><p>Esta área é exclusiva para os membros da Igreja Ebenézer. Você continua tendo acesso aos avisos, eventos, horários dos cultos, Bíblia e pedidos de oração.</p><p class="small muted">Se você é membro, fale com a secretaria ou com o pastor para liberar seu acesso.</p><a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
+  return `<div class="card bloq"><div class="bloq-ic">⏳</div><b>Cadastro recebido!</b><p>Seu acesso à área de membros está <b>aguardando liberação</b> da administração da igreja. Assim que for liberado, você recebe um aviso.</p><p class="small muted">Enquanto isso, você já pode ver avisos, eventos, horários dos cultos, Bíblia e enviar pedidos de oração.</p>${cartaoPush('bloq')}<a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
 }
 async function carregarCfg(){ const r = await db.list('configuracoes'); S.cfg = r[0] || {};
   if (!S.cfg.pix_chave && CFG.PIX?.chave) Object.assign(S.cfg, {pix_chave: CFG.PIX.chave, pix_nome: CFG.PIX.nome, pix_cidade: CFG.PIX.cidade}); }
@@ -985,8 +1004,9 @@ async function router(){
   if (typeof fecharSheet==='function') fecharSheet();
   renderNav(r);
   const view = $('#view');
-  const fn = ROTAS[r.split('/')[0]] || ROTAS.inicio;
-  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user) setTimeout(()=>{ if (!exigirNascimento() && !window._anivChecado){ window._anivChecado = true; avisoAniversario(); } }, 1200); }
+  const base = r.split('/')[0];
+  const fn = SO_MEMBROS.includes(base) && !ehMembro() ? async()=>telaBloqueada() : (ROTAS[base] || ROTAS.inicio);
+  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user) setTimeout(()=>{ if (!exigirNascimento() && !window._anivChecado && ehMembro()){ window._anivChecado = true; avisoAniversario(); } }, 1200); }
   catch(e){ console.error(e); view.innerHTML = `<div class="card empty">Não foi possível carregar agora. Verifique sua internet e tente de novo.</div>`; }
 }
 
@@ -1024,13 +1044,13 @@ const ROTAS = {
         ${t('#avisos', F.avisos, 'Avisos')}
         ${t('#ministerios', F.ministerios, 'Ministérios')}
         ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
-        ${t('#aniversarios', F.bolo, 'Aniversa-<br>riantes')}
+        ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
         ${t('#chegar', F.chegar, 'Como<br>Chegar')}
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
-        ${t('#membros', F.celulas, 'Membros')}
-        ${t('#servir', F.escalas, 'Minhas<br>Escalas')}
+        ${ehMembro() ? t('#membros', F.celulas, 'Membros') : ''}
+        ${ehMembro() || S.equipes?.length ? t('#servir', F.escalas, 'Minhas<br>Escalas') : ''}
         <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
-        ${t('#ebd', F.ebd, 'EBD')}
+        ${ehMembro() ? t('#ebd', F.ebd, 'EBD') : ''}
       </div>
       ${av.length ? `<div class="carousel">
         <div class="slides" id="slides">
@@ -1506,11 +1526,12 @@ const ROTAS = {
     const eu = S.perfil || {};
     const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '')}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span></div></a>`
       : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Entre na sua conta</b><p class="small muted" style="margin:4px 0 10px">Para publicar no feed, falar com os irmãos e ver suas escalas.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
-    return `<h2>Conta</h2>${topo}<div class="card link-list" style="margin-top:12px">
+    const aviso = S.user && !ehMembro() ? `<div class="card acesso-st ${S.acesso}">${S.acesso==='visitante' ? '🙏 Você está cadastrado como <b>visitante</b>.' : '⏳ Seu acesso de membro está <b>aguardando liberação</b> da administração.'}</div>` : '';
+    return `<h2>Conta</h2>${topo}${aviso}<div class="card link-list" style="margin-top:12px">
       ${S.user ? (pushEstado()==='ligado' ? `<a href="#" onclick="event.preventDefault();desativarNotificacoes()"><span class="ic">🔔</span>Notificações no celular<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativadas ✓</span></a>` : pushEstado()==='sem-suporte' ? '' : `<a href="#" onclick="event.preventDefault();ativarNotificacoes()"><span class="ic">🔕</span>Ativar notificações no celular<span class="chev">›</span></a>`) : ''}
-      <a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>
+      ${ehMembro() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>
       <a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
-      <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>
+      <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>` : ''}
       <a href="#servir"><span class="ic">${F.escalas}</span>Minhas escalas e disponibilidade<span class="chev">›</span></a>
       <a href="#oracao"><span class="ic">${F.oracao}</span>Pedidos de oração<span class="chev">›</span></a>
       <a href="#contribuir"><span class="ic">${F.pix}</span>Dízimos e ofertas<span class="chev">›</span></a>
@@ -1575,7 +1596,7 @@ const ROTAS = {
         ${modo==='entrar'?`<a href="#perfil/senha">Esqueci a senha</a>`:''}
       </div>
       ${modo==='criar'?`<p class="small muted" style="margin-top:12px">Ao criar a conta, você concorda com a <a href="privacidade.html">Política de privacidade</a>.</p>`:''}
-      ${DEMO?`<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><p class="small muted">Modo demonstração:</p><div class="row2" style="margin-top:8px"><button class="btn btn-line btn-sm" onclick="demoLogin(false)">Entrar como membro</button><button class="btn btn-gold btn-sm" onclick="demoLogin(true)">Entrar como admin</button></div><button class="btn btn-line btn-sm btn-block" style="margin-top:8px" onclick="demoLogin('lider')">Entrar como líder do louvor</button>`:''}
+      ${DEMO?`<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><p class="small muted">Modo demonstração:</p><div class="row2" style="margin-top:8px"><button class="btn btn-line btn-sm" onclick="demoLogin(false)">Entrar como membro</button><button class="btn btn-gold btn-sm" onclick="demoLogin(true)">Entrar como admin</button></div><button class="btn btn-line btn-sm btn-block" style="margin-top:8px" onclick="demoLogin('lider')">Entrar como líder do louvor</button><button class="btn btn-line btn-sm btn-block" style="margin-top:8px" onclick="demoLogin('novo')">Entrar como cadastro novo (aguardando)</button>`:''}
       </div>`;
   },
 
@@ -1713,11 +1734,20 @@ const ROTAS = {
     }
     if (aba==='membros'){
       const xs = DEMO ? [...demoDB.pessoas, ...(demoUser && !demoDB.pessoas.find(p=>p.id===demoUser.id) ? [demoUser] : [])] : await db.list('perfis',{order:'nome'});
-      const [{mins: minsTodos}] = await Promise.all([mn.tudo(hoje())]);
+      const [{mins: minsTodos}, acs] = await Promise.all([mn.tudo(hoje()), acessosLista()]);
       window._adMins = minsTodos; window._adPessoas = Object.fromEntries(xs.map(m=>[m.id,m]));
+      const st = id => acs[id] || 'pendente';
       const minsDe = id => minsTodos.filter(mi=>mi.membros.some(p=>p.user_id===id)).map(mi=>mi.nome);
-      corpo = `<div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s) · toque em <b>Ministérios</b> para colocar a pessoa numa equipe</p>${xs.map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(m.nome||'(sem nome)')}</b>${minsDe(m.id).length?`<div class="small" style="color:var(--navy-2);font-weight:600">${minsDe(m.id).map(esc).join(' · ')}</div>`:''}<div class="small muted">${esc(m.telefone||'')}${m.data_nascimento?' · aniversário '+esc(m.data_nascimento.slice(8,10)+'/'+m.data_nascimento.slice(5,7)):''}${m.vinculo?' · '+esc({membro:'Membro',congregado:'Congregado',visitante:'Visitante'}[m.vinculo]||''):''}</div></div>${m.id?`<button class="btn btn-line btn-sm" onclick="adMinisterios('${esc(m.id)}')">Ministérios</button>`:''}</div>`).join('')}</div>`;
+      const VINC = {membro:'Membro',congregado:'Congregado',visitante:'Visitante'};
+      const info = m => `${esc(m.telefone||'')}${m.data_nascimento?' · aniversário '+esc(m.data_nascimento.slice(8,10)+'/'+m.data_nascimento.slice(5,7)):''}${m.vinculo?' · diz ser '+esc(VINC[m.vinculo]||'').toLowerCase():''}`;
+      const pend = xs.filter(m=>m.id && st(m.id)==='pendente');
+      const BADGE = {membro:'<span class="ac-b membro">Membro</span>', visitante:'<span class="ac-b visitante">Visitante</span>', pendente:'<span class="ac-b pendente">Aguardando</span>'};
+      corpo = `${pend.length ? `<div class="card ac-pend"><b class="ac-t">⏳ Aguardando liberação (${pend.length})</b><p class="small muted" style="margin:2px 0 6px">Libere quem é da igreja. Visitantes veem só avisos, eventos, cultos e Bíblia.</p>
+          ${pend.map(m=>`<div class="list-row" style="flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:170px"><b>${esc(m.nome||'(sem nome)')}</b><div class="small muted">${info(m)}</div></div>
+            <div style="display:flex;gap:6px"><button class="btn btn-navy btn-sm" onclick="adAcesso('${esc(m.id)}','membro')">✅ Liberar como membro</button><button class="btn btn-line btn-sm" onclick="adAcesso('${esc(m.id)}','visitante')">Visitante</button></div></div>`).join('')}</div>` : ''}
+        <div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s) · toque em <b>Ministérios</b> para colocar a pessoa numa equipe</p>${xs.filter(m=>!m.id || st(m.id)!=='pendente').map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(m.nome||'(sem nome)')}</b> ${m.id?BADGE[st(m.id)]:''}${minsDe(m.id).length?`<div class="small" style="color:var(--navy-2);font-weight:600">${minsDe(m.id).map(esc).join(' · ')}</div>`:''}<div class="small muted">${info(m)}</div></div>${m.id?`<div style="display:flex;gap:6px"><button class="btn btn-line btn-sm" onclick="adAcessoMenu('${esc(m.id)}')">Acesso</button><button class="btn btn-line btn-sm" onclick="adMinisterios('${esc(m.id)}')">Ministérios</button></div>`:''}</div>`).join('')}</div>`;
     }
+
     if (aba==='config'){
       const c = S.cfg;
       const campo = (k,l,t='text',ph='') => `<label for="c_${k}">${l}</label>${t==='textarea'?`<textarea id="c_${k}">${esc(c[k])}</textarea>`:`<input id="c_${k}" type="${t}" value="${esc(c[k])}" placeholder="${esc(ph)}">`}`;
@@ -2850,11 +2880,11 @@ async function entrarGoogle(){
   await acao(async()=>{ const {error} = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.origin + location.pathname } }); if(error) throw error; });
 }
 function demoLogin(admin, nome){
-  const lider = admin==='lider'; if (lider) admin = false;
-  demoUser = {id:'demo', nome: nome || (admin?'Pastor (demo)':lider?'Glauber (demo)':'Membro (demo)'), no_diretorio:false}; demoAdmin = admin;
+  const lider = admin==='lider', novo = admin==='novo'; if (lider || novo) admin = false;
+  demoUser = {id:'demo', nome: nome || (admin?'Pastor (demo)':lider?'Glauber (demo)':novo?'Visitante (demo)':'Membro (demo)'), no_diretorio:false, acesso: novo?'pendente':'membro'}; demoAdmin = admin;
   demoDB.ministerio_membros.forEach(m=>{ if (m.user_id==='demo') m.user_id=null; });
   demoDB.ministerio_lideres = lider ? [{ministerio_id:1,user_id:'demo'}] : [];
-  const meu = demoDB.ministerio_membros.find(m=>m.id===(lider?1:2)); if (meu) meu.user_id='demo';
+  const meu = novo ? null : demoDB.ministerio_membros.find(m=>m.id===(lider?1:2)); if (meu) meu.user_id='demo';
   carregarSessao(); atualizarTopo(); toast('Entrou no modo demonstração'); go(admin||lider?'admin':'inicio');
 }
 async function sair(){ try { window.google?.accounts?.id?.disableAutoSelect(); } catch(e){} if (!DEMO) await sb.auth.signOut(); demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
@@ -2919,6 +2949,27 @@ async function adicionar(ev, t, campos){
   if (t==='avisos' && row.texto===null) row.texto='';
   if (t==='eventos' && row.descricao===null) row.descricao='';
   if (await acao(()=>db.insert(t,row),'Publicado!')) router();
+}
+async function acessosLista(){
+  if (DEMO) return Object.fromEntries([...demoDB.pessoas, demoUser].filter(Boolean).map(p=>[p.id, p.acesso||'membro']));
+  const {data, error} = await sb.from('acessos').select('user_id,status');
+  if (error) return {};
+  return Object.fromEntries((data||[]).map(a=>[a.user_id, a.status]));
+}
+async function adAcesso(uid, status){
+  const p = window._adPessoas?.[uid];
+  const ok = await acao(async()=>{
+    if (DEMO){ const x = demoDB.pessoas.find(z=>z.id===uid) || (demoUser?.id===uid ? demoUser : null); if (x) x.acesso = status; return; }
+    const {error} = await sb.rpc('admin_definir_acesso', {u: uid, s: status}); if (error) throw error;
+  }, status==='membro' ? `${String(p?.nome||'Acesso').split(' ')[0]} agora é membro no app!` : status==='visitante' ? 'Marcado como visitante.' : 'Voltou para aguardando.');
+  if (ok){ fecharSheet(); router(); }
+}
+function adAcessoMenu(uid){
+  const p = window._adPessoas?.[uid];
+  abrirSheet('Acesso de '+String(p?.nome||'').split(' ')[0], `<div class="sheet-l" style="padding-bottom:16px">
+    <p class="small muted" style="margin-bottom:10px"><b>Membro</b> vê tudo: feed, membros, mensagens, aniversariantes e EBD. <b>Visitante</b> vê só avisos, eventos, cultos, Bíblia e pedidos de oração.</p>
+    <button class="btn btn-navy btn-block" onclick="adAcesso('${esc(uid)}','membro')">✅ Membro (acesso completo)</button>
+    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="adAcesso('${esc(uid)}','visitante')">Visitante (acesso básico)</button></div>`);
 }
 function adMinisterios(uid){
   const p = window._adPessoas[uid]; const mins = window._adMins||[];
