@@ -1319,12 +1319,11 @@ const ROTAS = {
     return `<h2>Membros</h2><p class="muted" style="margin:-4px 0 12px">Conheça os irmãos da Ebenézer e o que cada um faz.</p>
       
       <div class="mb-busca">${LUPA}<input id="mbQ" type="search" placeholder="Buscar por nome, profissão ou bairro" oninput="membrosFiltrar()" aria-label="Buscar membros"></div>
-      <div class="mb-lista">${xs.map((m,i)=>{ const wa = foneWa(m.whatsapp);
+      <div class="mb-lista">${xs.map((m,i)=>{
         return `<div class="mb-card mb-row" data-q="${esc(norm([m.nome,m.profissao,m.empresa,m.bairro,m.cidade].join(' ')))}" style="animation-delay:${Math.min(i,12)*25}ms">
           <a class="mb-info-l" href="#membros/${esc(m.id)}">${avatarDe(m.nome, m.foto_url, '')}<div class="tx"><b>${esc(m.nome)}</b>${m.profissao?`<div class="pf">${esc(m.profissao)}</div>`:''}${m.empresa?`<div class="ln">${IC_MALA}<span>${esc(m.empresa)}</span></div>`:''}${m.bairro||m.cidade?`<div class="ln">${IC_PIN}<span>${esc([m.bairro,m.cidade].filter(Boolean).join(', '))}</span></div>`:''}${m.bio?`<p class="bio">${esc(m.bio)}</p>`:''}</div></a>
-          ${wa ? `<a class="mb-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="Chamar ${esc(m.nome)} no WhatsApp">${WA_ICON}</a>` : ''}
         </div>`; }).join('')}</div>
-      <div class="card ag-vazio" id="mbVazio" ${xs.length?'hidden':''}>${xs.length?'Ninguém encontrado com essa busca.':'Ainda ninguém escolheu aparecer na lista.'}</div>`;
+      <div class="card ag-vazio" id="mbVazio" ${xs.length?'hidden':''}>${xs.length?'Ninguém encontrado com essa busca.':'Ainda não há membros cadastrados.'}</div>`;
   },
 
   async ebd(){
