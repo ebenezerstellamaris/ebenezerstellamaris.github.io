@@ -75,8 +75,11 @@ Deno.serve(async (req) => {
       });
     }
   } else if (tipo === "avisos") {
-    const { data: a } = await sb.from("avisos").select("titulo,texto").eq("id", id).single();
-    if (a) await enviar(null, { title: "📢 " + a.titulo, body: corta(a.texto || "Novo aviso da igreja"), url: "#avisos", tag: "aviso" });
+    const { data: a } = await sb.from("avisos").select("titulo,texto,data_evento,hora_evento").eq("id", id).single();
+    if (a) {
+      const quando = [a.data_evento ? `📅 ${DIAS[new Date(a.data_evento + "T12:00:00").getDay()]}, ${a.data_evento.slice(8, 10)}/${a.data_evento.slice(5, 7)}` : "", a.hora_evento ? `🕖 ${a.hora_evento.slice(0, 5).replace(":00", "h").replace(":", "h")}` : ""].filter(Boolean).join(" · ");
+      await enviar(null, { title: "📢 " + a.titulo, body: corta([quando, a.texto || (quando ? "" : "Novo aviso da igreja")].filter(Boolean).join(" — ")), url: "#avisos", tag: "aviso" });
+    }
   } else if (tipo === "ebd_aulas") {
     const { data: a } = await sb.from("ebd_aulas").select("id,titulo,descricao,autor_id").eq("id", id).single();
     if (a) await enviar(null, { title: "📖 Nova aula na EBD", body: corta(a.titulo + (a.descricao ? " — " + a.descricao : "")), url: "#ebd/" + a.id, tag: "ebd-" + a.id }, a.autor_id ? [a.autor_id] : []);
