@@ -540,6 +540,27 @@ nav.bar a.centro.on::after{display:none}
 .ebd-acao{margin-top:10px}
 .ebd-acao audio,.ebd-acao video{width:100%;border-radius:12px}
 .ebd-img{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#f1f6f4;display:block}
+.ag-vista{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ag-vista button{border:0;border-radius:14px;padding:12px 8px;font-weight:700;font-size:14px;cursor:pointer;background:rgba(255,255,255,.75);color:var(--navy);box-shadow:0 2px 8px rgba(4,88,90,.08)}
+.ag-vista button.on{background:var(--navy);color:#fff}
+.meus-dias-h{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 8px}
+.meus-dias-h b{color:var(--navy);font-size:16px}
+.meus-dias{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.md-q{position:relative;aspect-ratio:1/1;border-radius:16px;border:2px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;cursor:pointer;padding:4px;color:var(--ink)}
+.md-q b{font-family:Outfit,system-ui,sans-serif;font-size:24px;color:var(--navy)}
+.md-q small{font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.md-q i{font-style:normal;font-size:10.5px;font-weight:700;margin-top:2px;color:var(--navy-2)}
+.md-q .md-s{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:900;display:grid;place-items:center;color:#fff;border:2px solid #fff}
+.md-q.confirmado{border-color:#7cc49a;background:#f1faf4}.md-q.confirmado .md-s{background:var(--ok)}
+.md-q.pendente{border-color:#f0c46a;background:#fff8ec}.md-q.pendente .md-s{background:#e0a020}
+.md-q.recusado{border-color:#f0a3a8;background:#fdf1f2;opacity:.75}.md-q.recusado .md-s{background:var(--danger)}
+.md-q.grande{width:120px;margin:4px auto 0;aspect-ratio:1/1}
+.md-q.grande b{font-size:40px}
+.md-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted);margin:0 2px 12px}
+.md-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:2px solid}
+.md-leg i.confirmado{border-color:#7cc49a;background:#f1faf4}.md-leg i.pendente{border-color:#f0c46a;background:#fff8ec}.md-leg i.recusado{border-color:#f0a3a8;background:#fdf1f2}
+.adm-min{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.adm-fn{flex:0 0 46%;padding:8px 10px;font-size:14px}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -1028,6 +1049,9 @@ const ROTAS = {
 
   async agenda(r){
     const A = window._ag || (window._ag = {mes: hoje().slice(0,7), modo:'lista', quem:'membros', dia:null});
+    const temEscala = S.user && S.equipes?.length;
+    const abasTopo = temEscala ? `<div class="ag-vista"><button class="${A.vista!=='minha'?'on':''}" onclick="agSet({vista:'agenda'})">📅 Agenda da igreja</button><button class="${A.vista==='minha'?'on':''}" onclick="agSet({vista:'minha'})">🙋 Minha escala</button></div>` : '';
+    if (temEscala && A.vista==='minha') return `<h2>Agenda</h2>${abasTopo}` + (await ROTAS.servir(true));
     if (A.quem==='admin' && !S.admin) A.quem='membros';
     const [ano, mes] = A.mes.split('-').map(Number);
     const ini = `${A.mes}-01`, ult = new Date(ano, mes, 0).getDate(), fim = `${A.mes}-${String(ult).padStart(2,'0')}`;
@@ -1076,7 +1100,7 @@ const ROTAS = {
       corpo = (ocultos ? `<button class="btn btn-line btn-block btn-sm" style="margin-bottom:12px" onclick="agSet({passados:true})">Mostrar ${ocultos} ${ocultos>1?'dias que já passaram':'dia que já passou'}</button>` : '')
         + (vis.length ? vis.map((d,n)=>cartao(d, dias[d], n)).join('') : `<div class="card ag-vazio">${adm?'Nenhuma reunião ou escala pela frente neste mês.':'Nada mais marcado neste mês.'}</div>`);
     }
-    return `<h2>Agenda</h2>
+    return `<h2>Agenda</h2>${abasTopo}
       ${S.admin ? `<div class="ag-quem"><button class="${!adm?'on':''}" onclick="agSet({quem:'membros'})">${ICN.people} Membros</button><button class="adm ${adm?'on':''}" onclick="agSet({quem:'admin'})">${ICN.shield} Administração</button></div>` : ''}
       <div class="card" style="padding:4px 6px 10px">
         <div class="ag-mes"><button class="nav" aria-label="Mês anterior" onclick="agMes(-1)">‹</button><div class="t"><b>${MESN[mes-1]} ${ano}</b>${A.mes!==hj.slice(0,7)?`<a onclick="agSet({mes:'${hj.slice(0,7)}',dia:null})">Voltar ao mês atual</a>`:`<span class="small muted">${adm?'Só a administração vê':'Programação da igreja'}</span>`}</div><button class="nav" aria-label="Próximo mês" onclick="agMes(1)">›</button></div>
@@ -1290,8 +1314,9 @@ const ROTAS = {
       <a class="btn btn-line btn-block" style="margin-top:12px" href="#membros">Nova conversa: escolher um irmão em Membros</a>`;
   },
 
-  async servir(){
+  async servir(embutido){
     if (!S.user) return `<h2>Minhas escalas</h2><div class="card ag-vazio">Entre na sua conta para marcar sua disponibilidade e ver suas escalas.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
+    if (!embutido && S.equipes.length){ window._ag = {...(window._ag||{mes: hoje().slice(0,7), modo:'lista', quem:'membros'}), vista:'minha'}; go('agenda'); return ''; }
     if (!S.equipes.length) return `<h2>Minhas escalas</h2><div class="card ag-vazio"><p>Você ainda não está ligado a nenhum ministério no app.</p><p class="small" style="margin-top:6px">Peça ao líder do seu ministério para te adicionar à equipe, escolhendo a sua conta.</p></div>`;
     const V = window._sv = {mes: hoje().slice(0,7), aba:'disp', ...(window._sv||{})};
     if (!S.equipes.find(e=>e.id===V.membro)) V.membro = S.equipes[0].id;
@@ -1299,7 +1324,18 @@ const ROTAS = {
     const [{mins}, cultos] = await Promise.all([mn.tudo(hoje()), db.list('cultos')]);
     const min = mins.find(m=>m.id===eu.ministerio_id) || {nome:'Ministério', membros:[]};
     const [a,mm] = V.mes.split('-').map(Number), ini = `${V.mes}-01`, fim = `${V.mes}-${String(new Date(a,mm,0).getDate()).padStart(2,'0')}`;
-    const topo = `<h2>Minhas escalas</h2>
+    // meus próximos dias (até 90 dias)
+    const ate = new Date(); ate.setDate(ate.getDate()+90);
+    const fim90 = `${ate.getFullYear()}-${String(ate.getMonth()+1).padStart(2,'0')}-${String(ate.getDate()).padStart(2,'0')}`;
+    const proximas = (await esc_.escalasMes(eu.ministerio_id, hoje(), fim90).catch(()=>[])).filter(e=>e.membro_id===eu.id);
+    window._minhas = Object.fromEntries(proximas.map(e=>[e.id,e]));
+    const STI = {confirmado:'✓', pendente:'?', recusado:'✕'};
+    const quadros = `<div class="meus-dias-h"><b>Meus dias escalados</b><span class="small muted">${proximas.length ? `${proximas.filter(e=>e.status==='confirmado').length}/${proximas.length} confirmados` : ''}</span></div>
+      ${proximas.length ? `<div class="meus-dias">${proximas.map(e=>{ const d=parseDate(e.data);
+        return `<button class="md-q ${e.status}" onclick="mdAbrir(${e.id})" aria-label="${DIAS[d.getDay()]} ${d.getDate()} de ${MESN[d.getMonth()]}, ${STATUS[e.status]}"><span class="md-s">${STI[e.status]}</span><small>${DIAS[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b><small>${MESES[d.getMonth()]}</small>${e.horario?`<i>${hm(e.horario)}</i>`:''}</button>`; }).join('')}</div>
+        <div class="md-leg"><span><i class="confirmado"></i>Confirmado</span><span><i class="pendente"></i>Aguardando você</span><span><i class="recusado"></i>Não poderei</span></div>`
+      : '<div class="card ag-vazio" style="padding:16px">Você ainda não foi escalado nos próximos dias.</div>'}`;
+    const topo = `${embutido ? '' : '<h2>Minhas escalas</h2>'}${quadros}
       ${S.equipes.length>1 ? `<select onchange="svSet({membro:+this.value})" style="margin-bottom:10px">${S.equipes.map(e=>`<option value="${e.id}" ${e.id===V.membro?'selected':''}>${esc(mins.find(m=>m.id===e.ministerio_id)?.nome||'Ministério')}</option>`).join('')}</select>` : `<p class="muted" style="margin:-4px 0 10px">${esc(min.nome)}${eu.funcao?' · '+esc(eu.funcao):''}</p>`}
       <div class="ag-modo"><button class="${V.aba==='disp'?'on':''}" onclick="svSet({aba:'disp'})">Minha disponibilidade</button><button class="${V.aba==='esc'?'on':''}" onclick="svSet({aba:'esc'})">Escala do ministério</button></div>
       <div class="card" style="padding:2px 8px">${mesNav(V.mes, 'svMesNav')}</div>`;
@@ -1668,8 +1704,11 @@ const ROTAS = {
       }
     }
     if (aba==='membros'){
-      const xs = DEMO ? [{nome:'Membro de exemplo',telefone:'71 90000-0000',criado_em:new Date().toISOString()}] : await db.list('perfis',{order:'nome'});
-      corpo = `<div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s)</p>${xs.map(m=>`<div class="list-row"><div style="flex:1"><b>${esc(m.nome||'(sem nome)')}</b><div class="small muted">${esc(m.telefone||'')}${m.data_nascimento?' · aniversário '+esc(m.data_nascimento.slice(8,10)+'/'+m.data_nascimento.slice(5,7)):''}${m.vinculo?' · '+esc({membro:'Membro',congregado:'Congregado',visitante:'Visitante'}[m.vinculo]||''):''}</div></div></div>`).join('')}</div>`;
+      const xs = DEMO ? [...demoDB.pessoas, ...(demoUser && !demoDB.pessoas.find(p=>p.id===demoUser.id) ? [demoUser] : [])] : await db.list('perfis',{order:'nome'});
+      const [{mins: minsTodos}] = await Promise.all([mn.tudo(hoje())]);
+      window._adMins = minsTodos; window._adPessoas = Object.fromEntries(xs.map(m=>[m.id,m]));
+      const minsDe = id => minsTodos.filter(mi=>mi.membros.some(p=>p.user_id===id)).map(mi=>mi.nome);
+      corpo = `<div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s) · toque em <b>Ministérios</b> para colocar a pessoa numa equipe</p>${xs.map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(m.nome||'(sem nome)')}</b>${minsDe(m.id).length?`<div class="small" style="color:var(--navy-2);font-weight:600">${minsDe(m.id).map(esc).join(' · ')}</div>`:''}<div class="small muted">${esc(m.telefone||'')}${m.data_nascimento?' · aniversário '+esc(m.data_nascimento.slice(8,10)+'/'+m.data_nascimento.slice(5,7)):''}${m.vinculo?' · '+esc({membro:'Membro',congregado:'Congregado',visitante:'Visitante'}[m.vinculo]||''):''}</div></div>${m.id?`<button class="btn btn-line btn-sm" onclick="adMinisterios('${esc(m.id)}')">Ministérios</button>`:''}</div>`).join('')}</div>`;
     }
     if (aba==='config'){
       const c = S.cfg;
@@ -2421,6 +2460,15 @@ function contaEscolhida(sel){ const c = (window._contas||[]).find(x=>x.id===sel.
 
 /* ---- Membro: disponibilidade e escala ---- */
 window._sv = null;
+function mdAbrir(id){
+  const e = (window._minhas||{})[id]; if (!e) return;
+  const d = parseDate(e.data);
+  abrirSheet('Minha escala', `<div class="sheet-l" style="padding-bottom:16px;text-align:center">
+    <div class="md-q ${e.status} grande"><small>${DIAS[d.getDay()]}</small><b>${d.getDate()}</b><small>${MESN[d.getMonth()]}</small>${e.horario?`<i>${hm(e.horario)}</i>`:''}</div>
+    ${e.funcao?`<p style="margin-top:10px"><b>${esc(e.funcao)}</b></p>`:''}${e.observacao?`<p class="small muted" style="margin-top:4px;white-space:pre-line">${esc(e.observacao)}</p>`:''}
+    <p style="margin-top:10px">Situação: <span class="st ${e.status}">${STATUS[e.status]}</span></p>
+    <div class="row2" style="margin-top:14px"><button class="btn btn-navy" onclick="fecharSheet();svResponder(${e.id},true)">✅ Confirmo</button><button class="btn btn-line" onclick="fecharSheet();svResponder(${e.id},false)">Não poderei</button></div></div>`);
+}
 function svMesNav(d){ svSet({mes: somaMes(window._sv.mes, d)}); }
 function svSet(o){ window._sv = {...(window._sv||{}), ...o}; const y=scrollY; router().then(()=>{ if(o.manter) scrollTo(0,y); }); }
 async function svMarcar(btn){
@@ -2853,6 +2901,33 @@ async function adicionar(ev, t, campos){
   if (t==='avisos' && row.texto===null) row.texto='';
   if (t==='eventos' && row.descricao===null) row.descricao='';
   if (await acao(()=>db.insert(t,row),'Publicado!')) router();
+}
+function adMinisterios(uid){
+  const p = window._adPessoas[uid]; const mins = window._adMins||[];
+  abrirSheet('Ministérios de '+String(p?.nome||'').split(' ')[0], `<div class="sheet-l" style="padding-bottom:16px">
+    <p class="small muted">Marque os ministérios de que ${esc(p?.nome||'a pessoa')} faz parte. Ela passa a ver a <b>Minha escala</b> na Agenda.</p>
+    ${mins.map(mi=>{ const vinc = mi.membros.find(x=>x.user_id===uid);
+      return `<div class="adm-min"><label class="chk" style="margin:0;flex:1"><input type="checkbox" data-min="${mi.id}" ${vinc?'checked':''}><span>${esc(mi.nome)}</span></label><input class="adm-fn" data-min="${mi.id}" placeholder="Função (ex.: Vocal)" value="${esc(vinc?.funcao||'')}"></div>`; }).join('') || '<p class="muted">Cadastre os ministérios primeiro.</p>'}
+    <button class="btn btn-navy btn-block" style="margin-top:14px" onclick="adSalvarMinisterios('${esc(uid)}',this)">Salvar</button></div>`);
+}
+async function adSalvarMinisterios(uid, btn){
+  const p = window._adPessoas[uid]; const mins = window._adMins||[]; btn.disabled = true;
+  const ok = await acao(async()=>{
+    for (const cb of document.querySelectorAll('.adm-min input[type=checkbox]')){
+      const mid = +cb.dataset.min, mi = mins.find(x=>x.id===mid), vinc = mi.membros.find(x=>x.user_id===uid);
+      const funcao = (document.querySelector(`.adm-fn[data-min="${mid}"]`)?.value||'').trim() || null;
+      if (cb.checked && !vinc){
+        const r = await mn.salvar('ministerio_membros', {ministerio_id: mid, nome: p.nome, funcao, user_id: uid, foto_url: p.foto_url||null});
+        if (p.telefone) await mn.salvarTelefone(r.id, foneWa(p.telefone)).catch(()=>{});
+      } else if (cb.checked && vinc && (vinc.funcao||null) !== funcao){
+        await mn.salvar('ministerio_membros', {funcao}, vinc.id);
+      } else if (!cb.checked && vinc){
+        await mn.apagar('ministerio_membros', vinc.id);
+      }
+    }
+  }, 'Ministérios atualizados!');
+  btn.disabled = false;
+  if (ok){ fecharSheet(); await carregarSessao(); router(); }
 }
 function mnMembrosEscala(){
   const box = $('#e_membros'); if (!box) return;
