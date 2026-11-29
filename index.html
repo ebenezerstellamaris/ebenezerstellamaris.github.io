@@ -427,6 +427,42 @@ nav.bar a.centro.on::after{display:none}
 .sv-esc{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .sv-esc:last-child{border-bottom:0}
 .sv-esc.eu{background:#fff8ec;margin:0 -10px;padding:8px 10px;border-radius:12px}
+.aniv-hoje{border-radius:20px;padding:14px 16px;margin-bottom:12px;color:#fff;background:linear-gradient(135deg,#c8a57e,#a77f52 60%,var(--adm));box-shadow:0 10px 24px rgba(154,114,64,.3)}
+.aniv-hoje .k{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.aniv-l{display:flex;align-items:center;gap:10px;margin-top:10px}
+.aniv-l .btn-gold{background:#fff;color:var(--adm)}
+.aniv-row.hj{background:#fff8ec;margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:12px}
+.aniv-row.passou{opacity:.55}
+.aniv-dia{flex:none;width:44px;text-align:center;line-height:1.05}
+.aniv-dia b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:20px;color:var(--navy)}
+.aniv-dia span{font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.aniv-bolo{font-size:64px;line-height:1;margin:8px 0}
+.badge{display:inline-block;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e0245e;color:#fff;font-size:11.5px;font-weight:800;line-height:20px;text-align:center;margin-top:4px}
+.badge.dot{position:absolute;top:-4px;right:-4px;margin:0;min-width:18px;height:18px;line-height:18px;font-size:10.5px;padding:0 5px;border:2px solid #fff}
+.chat{display:flex;flex-direction:column;height:calc(100dvh - 190px - env(safe-area-inset-top,0px))}
+.chat .bb-top{display:flex;align-items:center;gap:10px}
+.chat-l{flex:1;overflow-y:auto;padding:10px 2px;display:flex;flex-direction:column;gap:6px}
+.bolha{max-width:80%;align-self:flex-start;background:#fff;border-radius:18px 18px 18px 6px;padding:8px 12px;box-shadow:0 2px 8px rgba(4,88,90,.08);white-space:pre-line;overflow-wrap:anywhere}
+.bolha.eu{align-self:flex-end;background:var(--navy);color:#fff;border-radius:18px 18px 6px 18px}
+.bolha.eu a{color:#fff}
+.bolha small{display:block;font-size:10.5px;opacity:.65;margin-top:2px;text-align:right}
+.chat-f{display:flex;gap:8px;padding-top:8px}
+.chat-f input{flex:1;border-radius:999px}
+.chat-f button{border-radius:999px;width:46px;padding:0;display:grid;place-items:center}
+.edf{position:fixed;inset:0;z-index:130;background:#0b1f1f;display:flex;flex-direction:column;color:#fff;touch-action:none;animation:lbIn .2s ease;padding-bottom:var(--safe-b)}
+.edf-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px}
+.edf-top b{font-size:16px}
+.edf-top button{border:0;background:none;color:#fff;font-weight:600;font-size:15px;padding:8px 6px;cursor:pointer}
+.edf-top .edf-ok{background:var(--gold);color:var(--navy);border-radius:999px;padding:8px 18px}
+.edf-area{position:relative;overflow:hidden;flex:1;margin:10px auto;width:min(92vw,420px);max-height:min(92vw,420px);display:grid;place-items:center;touch-action:none;cursor:grab}
+.edf-area canvas{display:block;border-radius:6px}
+.edf-mask{position:absolute;inset:0;margin:auto;aspect-ratio:1/1;max-width:100%;max-height:100%;border-radius:50%;box-shadow:0 0 0 2000px rgba(11,31,31,.62);border:2px solid rgba(255,255,255,.85);pointer-events:none}
+.edf-dica{text-align:center;font-size:12.5px;opacity:.7;margin:4px 16px}
+.edf-ctrl{display:flex;align-items:center;gap:12px;padding:8px 28px}
+.edf-ctrl span{font-size:22px;opacity:.8;width:16px;text-align:center}
+.edf-ctrl input{flex:1;accent-color:var(--gold);border:0;padding:0;background:none}
+.edf-bts{display:flex;justify-content:center;gap:10px;padding:6px 14px 18px;flex-wrap:wrap}
+.edf-bts button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -493,6 +529,8 @@ body.home header.top{display:none}
 <script>
 /* ===================== Ícones ===================== */
 const F = {
+  msg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 1 7.8 13.5L21 21l-4.6-1.2A9 9 0 1 1 12 3zM8 10.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>',
+  bolo:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.9 1.2 1.4 2.1 1.4 2.9A1.4 1.4 0 0 1 12 6.3a1.4 1.4 0 0 1-1.4-1.4c0-.8.5-1.7 1.4-2.9zM11 7.5h2V10h5a3 3 0 0 1 3 3v1.3c-.8.6-1.6.9-2.4.9-1.6 0-2.4-1.2-3.6-1.2S13.6 15.2 12 15.2 9.6 14 8.4 14 6.4 15.2 4.8 15.2c-.7 0-1.3-.2-1.8-.5V13a3 3 0 0 1 3-3h5zM3 16.6c.6.2 1.2.3 1.8.3 1.6 0 2.4-1.2 3.6-1.2s2 1.2 3.6 1.2 2.4-1.2 3.6-1.2 2 1.2 3.6 1.2c.9 0 1.7-.2 2.4-.6V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
   feed:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 3v7h12V6zm0 9v2h8v-2z"/></svg>',
   ministerios:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.9l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/><path d="M4 20.5c1.6-1.7 4.6-2.8 8-2.8s6.4 1.1 8 2.8a.8.8 0 0 1-.6 1.3H4.6a.8.8 0 0 1-.6-1.3z"/></svg>',
   chegar:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5a8 8 0 0 1 8 8c0 5.6-6.6 12-7.3 12.7a1 1 0 0 1-1.4 0C10.6 21.5 4 15.1 4 9.5a8 8 0 0 1 8-8zm0 4.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z"/></svg>',
@@ -579,12 +617,13 @@ const demoDB = (() => {
     posts:[{id:1,autor_id:'pastor',texto:'Bem-vindos ao novo app da Ebenézer! 🙏\nAqui vocês vão acompanhar tudo o que acontece na nossa igreja.',midia_url:'galeria/culto-adoracao-palavra.jpg',midia_tipo:'imagem',video_link:null,oficial:true,criado_em:new Date(Date.now()-3*3600e3).toISOString()},{id:2,autor_id:'ana',texto:'Que culto abençoado ontem! Glória a Deus.',midia_url:null,midia_tipo:null,video_link:'https://www.instagram.com/p/exemplo/',oficial:false,criado_em:new Date(Date.now()-26*3600e3).toISOString()},{id:3,autor_id:'pastor',texto:'Louvor de domingo',midia_url:null,midia_tipo:null,video_link:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',oficial:true,criado_em:new Date(Date.now()-50*3600e3).toISOString()}],
     curtidas:[{post_id:1,user_id:'ana'},{post_id:1,user_id:'bruno'}],
     comentarios:[{id:1,post_id:1,autor_id:'ana',texto:'Amém! Ficou lindo.',criado_em:new Date(Date.now()-2*3600e3).toISOString()}],
-    pessoas:[{id:'pastor',nome:'Pastor (exemplo)',foto_url:'',profissao:'Pastor',empresa:'Igreja Batista Ebenézer',bio:'',bairro:'Stella Maris',cidade:'Salvador',instagram:'ebenezerstellamaris',telefone:'5571900000000',no_diretorio:true,mostrar_whatsapp:true,vinculo:'membro'},{id:'ana',nome:'Ana Exemplo',foto_url:'',profissao:'Advogada',empresa:'Escritório Exemplo',bio:'Direito de família e consumidor.',bairro:'Itapuã',cidade:'Salvador',instagram:'',telefone:'5571900000001',no_diretorio:true,mostrar_whatsapp:false,vinculo:'membro'},{id:'bruno',nome:'Bruno Exemplo',foto_url:'',profissao:'Eletricista',empresa:'',bio:'Instalações residenciais.',bairro:'Stella Maris',cidade:'Salvador',instagram:'',telefone:'5571900000002',no_diretorio:true,mostrar_whatsapp:true,vinculo:'congregado'}],
+    pessoas:[{id:'pastor',data_nascimento:'1975-12-08',nome:'Pastor (exemplo)',foto_url:'',profissao:'Pastor',empresa:'Igreja Batista Ebenézer',bio:'',bairro:'Stella Maris',cidade:'Salvador',instagram:'ebenezerstellamaris',telefone:'5571900000000',no_diretorio:true,mostrar_whatsapp:true,vinculo:'membro'},{id:'ana',data_nascimento:`1990-${hoje().slice(5)}`,nome:'Ana Exemplo',foto_url:'',profissao:'Advogada',empresa:'Escritório Exemplo',bio:'Direito de família e consumidor.',bairro:'Itapuã',cidade:'Salvador',instagram:'',telefone:'5571900000001',no_diretorio:true,mostrar_whatsapp:false,vinculo:'membro'},{id:'bruno',nome:'Bruno Exemplo',foto_url:'',profissao:'Eletricista',empresa:'',bio:'Instalações residenciais.',bairro:'Stella Maris',cidade:'Salvador',instagram:'',telefone:'5571900000002',no_diretorio:true,mostrar_whatsapp:true,vinculo:'congregado'}],
     galeria:[{id:1,titulo:'Culto de Adoração e Palavra',data:null,imagem_url:'galeria/culto-adoracao-palavra.jpg',ordem:2},{id:2,titulo:'Culto de Oração e Doutrina',data:null,imagem_url:'galeria/culto-oracao-doutrina.jpg',ordem:1},{id:3,titulo:'Santa Ceia do Senhor',data:'2026-10-04',imagem_url:'galeria/santa-ceia-2026-10-04.jpg',ordem:0}],
     ministerios:[{id:1,nome:'Ministério de Louvor',descricao:'Conduz a igreja em adoração nos cultos.',historico:'Exemplo: Cantata de Natal 2025.',lider:'Líder de exemplo',foto_url:'',ordem:1},{id:2,nome:'Recepção',descricao:'Acolhe quem chega à igreja.',historico:'',lider:'',foto_url:'',ordem:2}],
     ministerio_membros:[{id:1,ministerio_id:1,nome:'Ana Exemplo',funcao:'Vocal',foto_url:'',ordem:1},{id:2,ministerio_id:1,nome:'Bruno Exemplo',funcao:'Violão',foto_url:'',ordem:2},{id:3,ministerio_id:2,nome:'Carla Exemplo',funcao:'Recepção',foto_url:'',ordem:1}],
     ministerio_membros_contato:[{membro_id:1,telefone:'5571900000001'},{membro_id:2,telefone:'5571900000002'}],
     ministerio_lideres:[],
+    mensagens:[{id:1,de:'ana',para:'demo',texto:'Oi, irmão! Seja bem-vindo ao app 🙏',criado_em:new Date(Date.now()-5*3600e3).toISOString(),lida_em:null}],
     disponibilidade:[],
     escalas:[{id:1,ministerio_id:1,membro_id:1,data:add(1),horario:'09:00',funcao:'Vocal',observacao:'',status:'pendente',token:'demo-token-1'},{id:2,ministerio_id:1,membro_id:2,data:add(1),horario:'09:00',funcao:'Violão',observacao:'',status:'confirmado',token:'demo-token-2'}],
     musicas:[{id:1,titulo:'Música de exemplo 1',artista:'Ministério de exemplo',tom:'G',letra:'(A letra é cadastrada pela equipe de louvor na Administração.)',youtube_url:'',cifra_url:''},{id:2,titulo:'Música de exemplo 2',artista:'',tom:'D',letra:'',youtube_url:'',cifra_url:''},{id:3,titulo:'Música de exemplo 3',artista:'',tom:'A',letra:'',youtube_url:'',cifra_url:''}],
@@ -826,7 +865,7 @@ let feedVisto = Date.now();
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible' && location.hash==='#feed' && Date.now()-feedVisto > 30000 && !$('.sheet') && !$('.lb')) router(); if (document.visibilityState==='hidden') feedVisto = Date.now(); });
 function renderNav(cur){
   const base = cur.split('/')[0];
-  const ativo = ['perfil','admin','servir'].includes(base) ? 'mais' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
+  const ativo = ['perfil','admin','servir','mensagens'].includes(base) ? 'mais' : base==='aniversarios' ? 'inicio' : ['celulas','sobre','biblia','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
   document.body.classList.toggle('home', base==='inicio' || base==='menu' || base==='feed');
   $('#nav').innerHTML = NAV.map(([k,l,ic,centro]) => centro
     ? `<a href="#${k}" class="centro ${k===ativo?'on':''}" aria-label="${l}"><span class="bola">${ic}</span><span>${l}</span></a>`
@@ -838,7 +877,7 @@ async function router(){
   renderNav(r);
   const view = $('#view');
   const fn = ROTAS[r.split('/')[0]] || ROTAS.inicio;
-  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); }
+  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user && !S.perfil?.data_nascimento) setTimeout(exigirNascimento, 800); else if (!window._anivChecado && S.user){ window._anivChecado = true; setTimeout(avisoAniversario, 1500); } }
   catch(e){ console.error(e); view.innerHTML = `<div class="card empty">Não foi possível carregar agora. Verifique sua internet e tente de novo.</div>`; }
 }
 
@@ -876,7 +915,7 @@ const ROTAS = {
         ${t('#avisos', F.avisos, 'Avisos')}
         ${t('#ministerios', F.ministerios, 'Ministérios')}
         ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
-        ${t('#celulas', F.celulas, 'Células')}
+        ${t('#aniversarios', F.bolo, 'Aniversa-<br>riantes')}
         ${t('#chegar', F.chegar, 'Como<br>Chegar')}
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
         ${t('#membros', F.celulas, 'Membros')}
@@ -1021,14 +1060,14 @@ const ROTAS = {
   },
 
   async feed(){
-    const [posts, galeria, avisos, sts] = await Promise.all([fd.feed(), galeriaLista().catch(()=>[]), db.list('avisos',{order:'publicado_em',asc:false}).catch(()=>[]), storiesAtivos().catch(()=>[])]);
+    const [posts, galeria, avisos, sts, naoLidasN] = await Promise.all([fd.feed(), galeriaLista().catch(()=>[]), db.list('avisos',{order:'publicado_em',asc:false}).catch(()=>[]), storiesAtivos().catch(()=>[]), naoLidas()]);
     window._posts = {}; posts.forEach(p=>window._posts[p.id]=p);
     window._gal = galeria;
     const eu = S.user ? (S.perfil?.nome||'') : '';
     const fix = avisos.filter(a=>a.fixado).slice(0,2);
     setTimeout(iniciarVideosFeed, 50);
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
-        <button aria-label="Atualizar o feed" onclick="atualizarFeed(this)">${RECARREGAR}</button>${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
+        <button aria-label="Atualizar o feed" onclick="atualizarFeed(this)">${RECARREGAR}</button>${S.user?`<a class="ib" href="#mensagens" aria-label="Mensagens" style="position:relative">${BALAO}${naoLidasN?`<span class="badge dot">${naoLidasN}</span>`:''}</a>`:''}${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
       ${storiesHTML(montarGrupos(galeria, sts))}
       ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" accept="image/*" capture="environment" style="display:none" onchange="camRapida(this)"></label></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
@@ -1078,7 +1117,8 @@ const ROTAS = {
             ${m.bio?`<div class="mb-info">${I.user}<div><small>Sobre</small><span style="white-space:pre-line">${esc(m.bio)}</span></div></div>`:''}
           </div>
           <div class="row2" style="margin-top:14px">
-            ${wa?`<a class="btn btn-navy" target="_blank" rel="noopener" href="https://wa.me/${wa}">${I.wa.replace('<svg','<svg width="18" height="18"')} WhatsApp</a>`:''}
+            ${m.id!==fd.uid()?`<a class="btn btn-navy" href="#mensagens/${esc(m.id)}">${BALAO.replace('<svg','<svg width="18" height="18"')} Mensagem</a>`:''}
+            ${wa?`<a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/${wa}">${I.wa.replace('<svg','<svg width="18" height="18"')} WhatsApp</a>`:''}
             ${m.instagram?`<a class="btn btn-line" target="_blank" rel="noopener" href="https://instagram.com/${esc(String(m.instagram).replace(/^@/,''))}">${F.insta.replace('<svg','<svg width="18" height="18"')} Instagram</a>`:''}
           </div>
         </div>`;
@@ -1090,6 +1130,41 @@ const ROTAS = {
       <div class="mb-busca">${LUPA}<input id="mbQ" type="search" placeholder="Buscar por nome, profissão ou bairro" oninput="membrosFiltrar()" aria-label="Buscar membros"></div>
       <div class="mb-grid">${xs.map((m,i)=>`<a class="mb-card" href="#membros/${esc(m.id)}" data-q="${esc(norm([m.nome,m.profissao,m.empresa,m.bairro,m.cidade].join(' ')))}" style="animation-delay:${Math.min(i,10)*30}ms">${avatarDe(m.nome, m.foto_url, '')}<b>${esc(m.nome)}</b>${m.profissao?`<div class="pf">${esc(m.profissao)}</div>`:''}${m.bairro||m.cidade?`<div class="lc">${esc(m.bairro||m.cidade)}</div>`:''}</a>`).join('')}</div>
       <div class="card ag-vazio" id="mbVazio" ${xs.length?'hidden':''}>${xs.length?'Ninguém encontrado com essa busca.':'Ainda ninguém escolheu aparecer na lista.'}</div>`;
+  },
+
+  async aniversarios(){
+    if (!S.user) return `<h2>Aniversariantes</h2><div class="card ag-vazio">Entre na sua conta para ver os aniversariantes da igreja.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
+    const A = window._an = {mes: new Date().getMonth()+1, ...(window._an||{})};
+    const xs = await ms.aniversariantes();
+    window._anivs = Object.fromEntries(xs.map(a=>[a.id,a]));
+    const hj = new Date(), dia = hj.getDate(), mesH = hj.getMonth()+1;
+    const doMes = xs.filter(a=>a.mes===A.mes).sort((a,b)=>a.dia-b.dia || a.nome.localeCompare(b.nome));
+    const hojeX = xs.filter(a=>a.dia===dia && a.mes===mesH);
+    const eu = S.perfil || {};
+    return `<h2>Aniversariantes</h2>
+      ${hojeX.length && A.mes===mesH ? `<div class="aniv-hoje"><span class="k">🎉 Hoje</span>${hojeX.map(a=>`<div class="aniv-l">${avatarDe(a.nome, a.foto_url, 'sm')}<b style="flex:1">${esc(a.nome)}</b>${a.id===fd.uid()?'<span class="small">É você! 🎂</span>':`<button class="btn btn-gold btn-sm" onclick="abrirParabens(window._anivs['${esc(a.id)}'], true)">Parabenizar</button>`}</div>`).join('')}</div>` : ''}
+      <div class="card" style="padding:2px 8px"><div class="ag-mes"><button class="nav" aria-label="Mês anterior" onclick="window._an.mes=(window._an.mes+10)%12+1;router()">‹</button><div class="t"><b>${MESN[A.mes-1]}</b><span class="small muted">${doMes.length} aniversariante(s)</span></div><button class="nav" aria-label="Próximo mês" onclick="window._an.mes=window._an.mes%12+1;router()">›</button></div></div>
+      ${doMes.length ? `<div class="card">${doMes.map(a=>{ const hojeE = a.dia===dia && a.mes===mesH, passou = A.mes===mesH && a.dia<dia;
+        return `<div class="list-row aniv-row ${hojeE?'hj':''} ${passou?'passou':''}" style="align-items:center"><div class="aniv-dia"><b>${String(a.dia).padStart(2,'0')}</b><span>${MESES[a.mes-1]}</span></div>${avatarDe(a.nome, a.foto_url, 'sm')}<div style="flex:1;min-width:0"><b>${esc(a.nome)}</b>${hojeE?'<div class="small" style="color:var(--gold);font-weight:700">Hoje! 🎂</div>':''}</div>${a.id!==fd.uid()?`<a class="btn btn-line btn-sm" href="#mensagens/${esc(a.id)}" aria-label="Mandar mensagem">${BALAO.replace('<svg','<svg width="17" height="17"')}</a><button class="btn btn-navy btn-sm" onclick="abrirParabens(window._anivs['${esc(a.id)}'], ${hojeE})">🎉</button>`:''}</div>`; }).join('')}</div>` : '<div class="card ag-vazio">Nenhum aniversariante neste mês.</div>'}
+      ${!eu.data_nascimento ? `<a class="card" href="#perfil" style="display:block;text-decoration:none;margin-top:12px;border-left:4px solid var(--gold)"><b style="color:var(--navy)">Seu aniversário não está aqui?</b><div class="small muted">Coloque sua data de nascimento em Minha conta.</div></a>` : ''}
+      <p class="small muted" style="margin-top:10px;text-align:center">Aparecem só o dia e o mês, nunca a idade.</p>`;
+  },
+
+  async mensagens(r){
+    clearInterval(chatTimer);
+    if (!S.user) return `<h2>Mensagens</h2><div class="card ag-vazio">Entre na sua conta para conversar com os irmãos.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
+    const outro = r.split('/')[1];
+    if (outro){
+      const p = await ms.pessoa(outro);
+      setTimeout(async()=>{ await atualizarChat(outro, true); chatTimer = setInterval(()=>atualizarChat(outro), 8000); }, 0);
+      return `<div class="chat"><div class="bb-top"><a href="#mensagens">‹</a>${avatarDe(p.nome, p.foto_url, 'sm')}<h2 style="font-size:18px;margin:0">${esc(p.nome||'Membro')}</h2></div>
+        <div class="chat-l" id="chatL"><div class="spin"></div></div>
+        <form class="chat-f" onsubmit="enviarMsg(event,'${esc(outro)}')"><input id="chatT" maxlength="2000" placeholder="Mensagem…" autocomplete="off"><button class="btn btn-navy" aria-label="Enviar">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form></div>`;
+    }
+    const cs = await ms.conversas();
+    return `<h2>Mensagens</h2><p class="muted" style="margin:-4px 0 12px">Conversas privadas com os irmãos. Só você e a outra pessoa leem.</p>
+      ${cs.length ? `<div class="card">${cs.map(c=>`<a class="list-row conv" href="#mensagens/${esc(c.outro)}" style="align-items:center;text-decoration:none;color:var(--ink)">${avatarDe(c.nome, c.foto_url, 'sm')}<div style="flex:1;min-width:0"><b>${esc(c.nome)}</b><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.eu_enviei?'Você: ':''}${esc(c.ultima)}</div></div><div style="text-align:right"><div class="small muted">${quandoFoi(c.quando)}</div>${+c.nao_lidas?`<span class="badge">${c.nao_lidas}</span>`:''}</div></a>`).join('')}</div>` : '<div class="card ag-vazio">Nenhuma conversa ainda.</div>'}
+      <a class="btn btn-line btn-block" style="margin-top:12px" href="#membros">Nova conversa: escolher um irmão em Membros</a>`;
   },
 
   async servir(){
@@ -1260,6 +1335,8 @@ const ROTAS = {
   async mais(){
     return `<h2>Mais</h2><div class="card link-list">
       <a href="#perfil"><span class="ic">${I.user}</span>${S.user?'Minha conta e meu perfil':'Entrar / criar conta'}<span class="chev">›</span></a>
+      <a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
+      <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>
       <a href="#servir"><span class="ic">${F.escalas}</span>Minhas escalas e disponibilidade<span class="chev">›</span></a>
       <a href="#oracao"><span class="ic">${F.oracao}</span>Pedidos de oração<span class="chev">›</span></a>
       <a href="#contribuir"><span class="ic">${F.pix}</span>Dízimos e ofertas<span class="chev">›</span></a>
@@ -1285,7 +1362,7 @@ const ROTAS = {
           <div class="cad-sec">Dados pessoais</div>
           <label for="pNome">Nome</label><input id="pNome" required value="${esc(p.nome)}">
           <div class="row2"><div><label for="pTel">WhatsApp</label><input id="pTel" inputmode="tel" value="${esc(p.telefone)}"></div>
-          <div><label for="pNasc">Nascimento</label><input id="pNasc" type="date" value="${esc(p.data_nascimento)}"></div></div>
+          <div><label for="pNasc">Nascimento *</label><input id="pNasc" type="date" required max="${hoje()}" value="${esc(p.data_nascimento)}"></div></div>
           <label for="pVinc">Você é</label><select id="pVinc"><option value="">—</option>${[['membro','Membro da Ebenézer'],['congregado','Congregado (frequento)'],['visitante','Visitante']].map(([v,l])=>`<option value="${v}" ${p.vinculo===v?'selected':''}>${l}</option>`).join('')}</select>
           <div class="cad-sec">Perfil para os membros <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(tudo opcional)</span></div>
           <label for="pProf">O que você faz (profissão)</label><input id="pProf" maxlength="80" value="${esc(p.profissao)}" placeholder="Ex.: Advogada, Eletricista, Estudante">
@@ -1294,6 +1371,7 @@ const ROTAS = {
           <div class="row2"><div><label for="pBairro">Bairro</label><input id="pBairro" maxlength="60" value="${esc(p.bairro)}" placeholder="Ex.: Stella Maris"></div><div><label for="pCidade">Cidade</label><input id="pCidade" maxlength="60" value="${esc(p.cidade)}" placeholder="Salvador"></div></div>
           <label for="pInsta">Instagram (opcional)</label><input id="pInsta" maxlength="40" value="${esc(p.instagram)}" placeholder="@seuperfil">
           <label class="chk"><input type="checkbox" id="pDir" ${p.no_diretorio?'checked':''}><span>Aparecer na lista de membros<small>Os irmãos logados no app veem sua foto, nome e o que você preencheu acima.</small></span></label>
+          <label class="chk"><input type="checkbox" id="pAniv" ${p.mostrar_aniversario!==false?'checked':''}><span>Aparecer nos aniversariantes<small>Os irmãos veem só o dia e o mês do seu aniversário, nunca a idade.</small></span></label>
           <label class="chk"><input type="checkbox" id="pZap" ${p.mostrar_whatsapp?'checked':''}><span>Mostrar meu WhatsApp na lista<small>Para os irmãos poderem te chamar. Se desmarcar, só a administração vê.</small></span></label>
           <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button>
         </form></div>
@@ -1802,6 +1880,164 @@ async function membrosFiltrar(){
   $('#mbVazio').hidden = vis>0;
 }
 
+/* ===================== Aniversários e mensagens: dados ===================== */
+const ms = {
+  async aniversariantes(){
+    if (!fd.uid()) return [];
+    if (DEMO) return [...demoDB.pessoas, demoUser].filter(p=>p && p.data_nascimento && p.mostrar_aniversario!==false).map(p=>({id:p.id, nome:p.nome, foto_url:p.foto_url, dia:+p.data_nascimento.slice(8,10), mes:+p.data_nascimento.slice(5,7)}));
+    const {data,error} = await sb.rpc('aniversariantes'); if (error) return []; return data;
+  },
+  async conversas(){
+    if (!fd.uid()) return [];
+    if (DEMO){ const me=fd.uid(), xs=demoDB.mensagens.filter(m=>m.de===me||m.para===me), por={};
+      xs.forEach(m=>{ const o=m.de===me?m.para:m.de; if(!por[o]||por[o].criado_em<m.criado_em) por[o]=m; });
+      return Object.entries(por).map(([o,m])=>{ const p=fd.pessoa(o); return {outro:o, nome:p.nome, foto_url:p.foto_url, ultima:m.texto, quando:m.criado_em, eu_enviei:m.de===me, nao_lidas:xs.filter(x=>x.de===o&&x.para===me&&!x.lida_em).length}; }).sort((a,b)=>b.quando.localeCompare(a.quando)); }
+    const {data,error} = await sb.rpc('minhas_conversas'); if (error) return []; return data;
+  },
+  async conversa(outro){
+    if (DEMO){ const me=fd.uid(); return demoDB.mensagens.filter(m=>(m.de===me&&m.para===outro)||(m.de===outro&&m.para===me)).sort((a,b)=>a.criado_em.localeCompare(b.criado_em)); }
+    const {data,error} = await sb.from('mensagens').select('id,de,para,texto,criado_em,lida_em').or(`and(de.eq.${S.user.id},para.eq.${outro}),and(de.eq.${outro},para.eq.${S.user.id})`).order('criado_em').limit(300); if (error) throw error; return data;
+  },
+  async enviar(para, texto){
+    if (DEMO){ demoDB.mensagens.push({id:++seq, de:fd.uid(), para, texto, criado_em:new Date().toISOString(), lida_em:null}); return; }
+    const {error} = await sb.from('mensagens').insert({para, texto}); if (error) throw error;
+  },
+  async lidas(outro){
+    if (DEMO){ demoDB.mensagens.forEach(m=>{ if(m.de===outro&&m.para===fd.uid()) m.lida_em=new Date().toISOString(); }); return; }
+    await sb.rpc('marcar_lidas', {outro});
+  },
+  async pessoa(id){
+    if (DEMO){ const p=fd.pessoa(id); return {id, nome:p.nome, foto_url:p.foto_url}; }
+    const {data} = await sb.rpc('perfil_basico', {u:id}); return data && data[0] || {id, nome:'Membro'};
+  }
+};
+async function naoLidas(){ try { return (await ms.conversas()).reduce((a,c)=>a+(+c.nao_lidas||0),0); } catch(e){ return 0; } }
+let chatTimer = null;
+async function enviarMsg(ev, outro){
+  ev.preventDefault(); const i=$('#chatT'); const t=i.value.trim(); if(!t) return;
+  i.value=''; const b=ev.target.querySelector('button'); b.disabled=true;
+  try { await ms.enviar(outro, t); await atualizarChat(outro, true); } catch(e){ i.value=t; toast(msgErro(e)); }
+  b.disabled=false; i.focus();
+}
+async function atualizarChat(outro, rolar){
+  const L = $('#chatL'); if (!L) { clearInterval(chatTimer); return; }
+  const perto = L.scrollHeight - L.scrollTop - L.clientHeight < 80;
+  const xs = await ms.conversa(outro).catch(()=>null); if (!xs) return;
+  const me = fd.uid();
+  L.innerHTML = xs.length ? xs.map(m=>`<div class="bolha ${m.de===me?'eu':''}"><span>${linkificar(m.texto)}</span><small>${quandoFoi(m.criado_em)}${m.de===me&&m.lida_em?' · visto':''}</small></div>`).join('') : '<div class="ag-vazio">Comece a conversa com uma mensagem.</div>';
+  if (rolar || perto) L.scrollTop = L.scrollHeight;
+  if (xs.some(m=>m.para===me && !m.lida_em)) ms.lidas(outro);
+}
+
+/* ---- Data de nascimento obrigatória (contas antigas e Google) ---- */
+function exigirNascimento(){
+  if (!S.user || !S.perfil || S.perfil.data_nascimento || $('.sheet') || $('.nasc-obrig') || location.hash.startsWith('#perfil')) return false;
+  fecharSheet();
+  const bg = document.createElement('div'); bg.className='sheet-bg nasc-obrig';
+  const sh = document.createElement('div'); sh.className='sheet nasc-obrig'; sh.setAttribute('role','dialog'); sh.setAttribute('aria-label','Data de nascimento');
+  sh.innerHTML = `<div class="sheet-h">Complete seu cadastro</div><div class="sheet-l" style="padding-bottom:16px">
+    <p style="margin-bottom:6px">Olá${S.perfil.nome?', '+esc(S.perfil.nome.split(' ')[0]):''}! Para a igreja celebrar com você, informe sua <b>data de nascimento</b>.</p>
+    ${rodaData()}
+    <p class="small muted" style="margin-top:6px">Os irmãos veem só o dia e o mês, nunca a idade.</p>
+    <button class="btn btn-navy btn-block" id="nascBtn" style="margin-top:12px" onclick="salvarNascObrig()">Salvar</button></div>`;
+  document.body.append(bg, sh); document.body.style.overflow='hidden';
+  return true;
+}
+async function salvarNascObrig(){
+  if (!window._rodaMexeu){ toast('Role as colunas para escolher sua data.'); return; }
+  const v = rodaValor(), d = `${v.a}-${String(v.m).padStart(2,'0')}-${String(v.d).padStart(2,'0')}`;
+  const b = $('#nascBtn'); b.disabled = true;
+  const ok = await acao(async()=>{ if (DEMO){ demoUser.data_nascimento = d; return; } const {error} = await sb.from('perfis').update({data_nascimento:d}).eq('id', S.user.id); if (error) throw error; }, 'Obrigado! 🎉');
+  b.disabled = false;
+  if (ok){ document.querySelectorAll('.nasc-obrig').forEach(x=>x.remove()); document.body.style.overflow=''; await carregarSessao(); setTimeout(avisoAniversario, 600); }
+}
+
+/* ---- Editor da foto de perfil: arrastar, ampliar, girar ---- */
+function abrirEditorFoto(file){
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); toast('Não foi possível abrir essa foto.'); resolve(null); };
+    img.onload = () => {
+      const ov = document.createElement('div'); ov.className='edf'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Ajustar foto');
+      ov.innerHTML = `<div class="edf-top"><button type="button" class="edf-x" data-a="cancelar">Cancelar</button><b>Ajustar foto</b><button type="button" class="edf-ok" data-a="usar">Usar</button></div>
+        <div class="edf-area"><canvas></canvas><div class="edf-mask"></div></div>
+        <p class="edf-dica">Arraste para posicionar · pince ou use a barra para ampliar</p>
+        <div class="edf-ctrl"><span>−</span><input type="range" min="1" max="5" step="0.01" value="1" aria-label="Ampliar"><span>+</span></div>
+        <div class="edf-bts"><button type="button" data-a="girar">↻ Girar</button><button type="button" data-a="espelhar">⇋ Espelhar</button><button type="button" data-a="reset">Redefinir</button></div>`;
+      document.body.appendChild(ov); document.body.style.overflow='hidden';
+      const cv = ov.querySelector('canvas'), area = ov.querySelector('.edf-area'), zoom = ov.querySelector('input[type=range]');
+      const dpr = Math.min(3, window.devicePixelRatio||1);
+      let L = 300, st = {s:1, x:0, y:0, rot:0, flip:1};
+      const dims = () => { const r90 = st.rot%180!==0; return {w: r90?img.height:img.width, h: r90?img.width:img.height}; };
+      const base = () => { const d=dims(); return L / Math.min(d.w, d.h); };   // escala que cobre o círculo
+      const limitar = () => { const d=dims(), k=base()*st.s, mx=Math.max(0,(d.w*k-L)/2), my=Math.max(0,(d.h*k-L)/2); st.x=Math.max(-mx,Math.min(mx,st.x)); st.y=Math.max(-my,Math.min(my,st.y)); };
+      const desenhar = (ctx, tam) => { const f = tam/L, k = base()*st.s*f; ctx.save(); ctx.fillStyle='#fff'; ctx.fillRect(0,0,tam,tam); ctx.translate(tam/2 + st.x*f, tam/2 + st.y*f); ctx.rotate(st.rot*Math.PI/180); ctx.scale(k*st.flip, k); ctx.drawImage(img, -img.width/2, -img.height/2); ctx.restore(); };
+      const pintar = () => { limitar(); const ctx=cv.getContext('2d'); desenhar(ctx, L*dpr); zoom.value = st.s; };
+      const medir = () => { L = Math.round(Math.min(area.clientWidth, area.clientHeight)); cv.width = cv.height = L*dpr; cv.style.width = cv.style.height = L+'px'; pintar(); };
+      medir(); const ro = new ResizeObserver(medir); ro.observe(area);
+      // gestos: 1 dedo arrasta, 2 dedos ampliam
+      const pts = new Map(); let ini = null;
+      const estado = () => { const v=[...pts.values()]; if (v.length>=2){ const dx=v[0].x-v[1].x, dy=v[0].y-v[1].y; return {n:2, d:Math.hypot(dx,dy), cx:(v[0].x+v[1].x)/2, cy:(v[0].y+v[1].y)/2}; } return v.length ? {n:1, cx:v[0].x, cy:v[0].y} : null; };
+      area.addEventListener('pointerdown', e=>{ area.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); ini = {...estado(), s:st.s, x:st.x, y:st.y}; });
+      area.addEventListener('pointermove', e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); const a=estado(); if(!a||!ini) return;
+        if (a.n===2 && ini.n===2){ st.s = Math.max(1, Math.min(5, ini.s * a.d/ini.d)); }
+        if (a.n===ini.n){ st.x = ini.x + (a.cx-ini.cx); st.y = ini.y + (a.cy-ini.cy); }
+        pintar(); });
+      const solta = e => { pts.delete(e.pointerId); ini = pts.size ? {...estado(), s:st.s, x:st.x, y:st.y} : null; };
+      area.addEventListener('pointerup', solta); area.addEventListener('pointercancel', solta);
+      area.addEventListener('wheel', e=>{ e.preventDefault(); st.s = Math.max(1, Math.min(5, st.s * (e.deltaY<0?1.08:1/1.08))); pintar(); }, {passive:false});
+      zoom.addEventListener('input', ()=>{ st.s = +zoom.value; pintar(); });
+      const fim = (blob) => { ro.disconnect(); ov.remove(); document.body.style.overflow=''; URL.revokeObjectURL(url); resolve(blob); };
+      ov.addEventListener('click', e=>{ const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+        if (a==='girar'){ st.rot=(st.rot+90)%360; st.x=st.y=0; pintar(); }
+        if (a==='espelhar'){ st.flip*=-1; pintar(); }
+        if (a==='reset'){ st={s:1,x:0,y:0,rot:0,flip:1}; pintar(); }
+        if (a==='cancelar') fim(null);
+        if (a==='usar'){ const c=document.createElement('canvas'); c.width=c.height=720; desenhar(c.getContext('2d'), 720); c.toBlob(b=>fim(b), 'image/jpeg', 0.9); }
+      });
+    };
+    img.src = url;
+  });
+}
+
+/* ---- Aviso de aniversário do dia ---- */
+const PARABENS = n => `Feliz aniversário, ${n}! 🎉 Que o Senhor te abençoe e te guarde, faça resplandecer o Seu rosto sobre ti e te dê a paz. Muitas felicidades e um novo ano de vida cheio da graça de Deus! 🙏`;
+async function avisoAniversario(){
+  if (!fd.uid() || $('.sheet') || $('.stv')) return;
+  const hj = new Date(), dia = hj.getDate(), mes = hj.getMonth()+1, chave = 'aniv-'+hoje();
+  let vistos = []; try { vistos = JSON.parse(localStorage.getItem(chave)||'[]'); } catch(e){}
+  const xs = (await ms.aniversariantes()).filter(a=>a.dia===dia && a.mes===mes && !vistos.includes(a.id));
+  if (!xs.length) return;
+  const a = xs[0];
+  const marcar = () => { try { localStorage.setItem(chave, JSON.stringify([...vistos, a.id])); } catch(e){} };
+  if (a.id === fd.uid()){ marcar(); abrirSheet('Feliz aniversário!', `<div class="sheet-l" style="text-align:center;padding-bottom:18px"><div class="aniv-bolo">🎂</div><h3 style="color:var(--navy)">Parabéns, ${esc(String(a.nome).split(' ')[0])}!</h3><p class="muted" style="margin-top:6px">A família Ebenézer celebra a sua vida hoje. Que Deus te abençoe ricamente neste novo ano! 🙏</p><button class="btn btn-navy btn-block" style="margin-top:14px" onclick="fecharSheet()">Amém!</button></div>`); return; }
+  window._anivAtual = a; marcar();
+  abrirParabens(a, true);
+}
+function abrirParabens(a, doDia){
+  window._anivAtual = a;
+  const n = String(a.nome||'').split(' ')[0];
+  abrirSheet(doDia ? 'Aniversário hoje 🎉' : 'Parabenizar', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="enviarParabens(event)">
+    <div style="display:flex;gap:12px;align-items:center;margin:4px 0 10px">${avatarDe(a.nome, a.foto_url, '')}<div><b style="font-size:17px;color:var(--navy)">${doDia?'Hoje é aniversário de ':''}${esc(a.nome)}</b><div class="small muted">${doDia?'Mande uma mensagem de parabéns!':`Aniversário: ${String(a.dia).padStart(2,'0')}/${String(a.mes).padStart(2,'0')}`}</div></div></div>
+    <textarea id="pbT" rows="4" maxlength="1000" style="min-height:110px">${esc(PARABENS(n))}</textarea>
+    <label class="chk"><input type="checkbox" id="pbPriv" checked><span>Mensagem privada para ${esc(n)}<small>Só ${esc(n)} vê.</small></span></label>
+    <label class="chk"><input type="checkbox" id="pbFeed"><span>Publicar no feed da igreja<small>Todos os irmãos veem e podem curtir e comentar.</small></span></label>
+    <button class="btn btn-navy btn-block" style="margin-top:14px">Enviar parabéns 🎉</button>
+    <button type="button" class="btn btn-line btn-block" style="margin-top:8px" onclick="fecharSheet()">Agora não</button></form>`);
+}
+async function enviarParabens(ev){
+  ev.preventDefault();
+  const a = window._anivAtual, t = $('#pbT').value.trim(), priv = $('#pbPriv').checked, feed = $('#pbFeed').checked;
+  if (!t){ toast('Escreva a mensagem.'); return; }
+  if (!priv && !feed){ toast('Escolha mensagem privada, feed ou os dois.'); return; }
+  const b = ev.target.querySelector('button.btn-navy'); b.disabled = true;
+  const ok = await acao(async()=>{ if (priv) await ms.enviar(a.id, t); if (feed) await fd.publicar({texto: t}); },
+    priv && feed ? 'Parabéns enviado e publicado no feed! 🎉' : priv ? 'Mensagem enviada! 🎉' : 'Publicado no feed! 🎉');
+  b.disabled = false;
+  if (ok){ fecharSheet(); if (location.hash==='#feed' || location.hash==='#aniversarios') router(); }
+}
+
 /* ===================== Escala do mês e disponibilidade: dados ===================== */
 const MESN = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const esc_ = {
@@ -2185,7 +2421,7 @@ function rodaValor(){
 }
 function rodaTexto(){
   const t=$('#nascTxt'); if(!t) return;
-  if (!window._rodaMexeu){ t.innerHTML='<span class="muted" style="font-weight:500">Role as colunas para escolher (opcional)</span>'; return; }
+  if (!window._rodaMexeu){ t.innerHTML='<span class="muted" style="font-weight:500">Role as colunas para escolher</span>'; return; }
   const v=rodaValor(); if (v.ajustou) rodaIr($('#wDia'), v.d-1);
   t.textContent = `${String(v.d).padStart(2,'0')}/${String(v.m).padStart(2,'0')}/${v.a}`;
 }
@@ -2195,6 +2431,7 @@ async function authSubmit(ev, modo){
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Digite um e-mail válido.'); $('#aEmail').focus(); return; }
   if (modo==='criar'){
     if (!$('#aNome').value.trim()) { toast('Digite seu nome completo.'); $('#aNome').focus(); return; }
+    if (!window._rodaMexeu) { toast('Escolha sua data de nascimento (role as colunas).'); $('#wDia')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
     if ((senha||'').length < 8) { toast('A senha precisa ter pelo menos 8 caracteres.'); $('#aSenha').focus(); return; }
     if (senha !== $('#aSenha2').value) { toast('As senhas não são iguais.'); $('#aSenha2').focus(); return; }
   } else if (modo==='entrar' && !senha) { toast('Digite sua senha.'); return; }
@@ -2262,7 +2499,10 @@ function demoLogin(admin, nome){
 }
 async function sair(){ try { window.google?.accounts?.id?.disableAutoSelect(); } catch(e){} if (!DEMO) await sb.auth.signOut(); demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
 async function trocarAvatar(input){
-  const f = input.files?.[0]; if (!f) return;
+  const orig = input.files?.[0]; input.value=''; if (!orig) return;
+  if (!/^image\//.test(orig.type)) { toast('Escolha uma foto.'); return; }
+  const blob = await abrirEditorFoto(orig); if (!blob) return;
+  const f = new File([blob], 'avatar.jpg', {type:'image/jpeg'});
   if (await acao(async()=>{ const url = await fd.enviar(f, 'avatar');
     if (DEMO){ demoUser.foto_url = url; const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) x.foto_url=url; return; }
     const {error} = await sb.from('perfis').update({foto_url:url}).eq('id', S.user.id); if (error) throw error; }, 'Foto atualizada!')) { await carregarSessao(); router(); }
@@ -2271,7 +2511,7 @@ async function salvarPerfil(ev){
   ev.preventDefault();
   const v_ = id => ($(id)?.value||'').trim() || null;
   const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null,
-    profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, no_diretorio:!!$('#pDir')?.checked, mostrar_whatsapp:!!$('#pZap')?.checked };
+    profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, no_diretorio:!!$('#pDir')?.checked, mostrar_whatsapp:!!$('#pZap')?.checked, mostrar_aniversario: $('#pAniv') ? $('#pAniv').checked : true };
   await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } const {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if(error) throw error; }, 'Dados salvos!');
   await carregarSessao(); atualizarTopo();
 }
