@@ -364,6 +364,11 @@ nav.bar a.centro.on::after{display:none}
 .chk small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
 .foto-ed{display:flex;align-items:center;gap:14px}
 .foto-ed .av{width:84px;height:84px;margin:0;font-size:28px}
+.ig-chip{display:inline-flex;align-items:center;gap:7px;margin:10px 14px 0;padding:7px 13px;border-radius:999px;background:linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7);color:#fff;font-weight:700;font-size:13px;text-decoration:none}
+.ig-chip svg{width:16px;height:16px}
+.ig-siga{display:flex;align-items:center;gap:12px;margin-top:14px;text-decoration:none;color:var(--ink)}
+.ig-siga .ig-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7);flex:none}
+.ig-siga .ig-ic svg{width:24px;height:24px}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 0 4px;position:relative}
@@ -510,7 +515,7 @@ const demoDB = (() => {
     avisos:[{id:1,titulo:'Bem-vindo ao app da Ebenézer!',texto:'Aqui você acompanha cultos, avisos e eventos da igreja, envia pedidos de oração e contribui pelo PIX.',fixado:true,publicado_em:new Date().toISOString()},{id:2,titulo:'Exemplo de aviso',texto:'Os avisos são publicados pela secretaria na área de administração.',fixado:false,publicado_em:new Date(Date.now()-864e5).toISOString()}],
     eventos:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',descricao:'Evento de exemplo — cadastre os eventos reais na área de administração.',data:add(8),horario:'18:00',local:'Templo',visibilidade:'membros'},{id:2,titulo:'Exemplo: Reunião de liderança',descricao:'Só a administração vê.',data:add(3),horario:'20:00',horario_fim:'21:30',local:'Sala 2',visibilidade:'admin'}],
     celulas:[{id:1,nome:'Célula de exemplo',lider:'Nome do líder',dia:'Terça',horario:'19:30',bairro:'Stella Maris',contato:''}],
-    posts:[{id:1,autor_id:'pastor',texto:'Bem-vindos ao novo app da Ebenézer! 🙏\nAqui vocês vão acompanhar tudo o que acontece na nossa igreja.',midia_url:'galeria/culto-adoracao-palavra.jpg',midia_tipo:'imagem',video_link:null,oficial:true,criado_em:new Date(Date.now()-3*3600e3).toISOString()},{id:2,autor_id:'ana',texto:'Que culto abençoado ontem! Glória a Deus.',midia_url:null,midia_tipo:null,video_link:null,oficial:false,criado_em:new Date(Date.now()-26*3600e3).toISOString()},{id:3,autor_id:'pastor',texto:'Louvor de domingo',midia_url:null,midia_tipo:null,video_link:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',oficial:true,criado_em:new Date(Date.now()-50*3600e3).toISOString()}],
+    posts:[{id:1,autor_id:'pastor',texto:'Bem-vindos ao novo app da Ebenézer! 🙏\nAqui vocês vão acompanhar tudo o que acontece na nossa igreja.',midia_url:'galeria/culto-adoracao-palavra.jpg',midia_tipo:'imagem',video_link:null,oficial:true,criado_em:new Date(Date.now()-3*3600e3).toISOString()},{id:2,autor_id:'ana',texto:'Que culto abençoado ontem! Glória a Deus.',midia_url:null,midia_tipo:null,video_link:'https://www.instagram.com/p/exemplo/',oficial:false,criado_em:new Date(Date.now()-26*3600e3).toISOString()},{id:3,autor_id:'pastor',texto:'Louvor de domingo',midia_url:null,midia_tipo:null,video_link:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',oficial:true,criado_em:new Date(Date.now()-50*3600e3).toISOString()}],
     curtidas:[{post_id:1,user_id:'ana'},{post_id:1,user_id:'bruno'}],
     comentarios:[{id:1,post_id:1,autor_id:'ana',texto:'Amém! Ficou lindo.',criado_em:new Date(Date.now()-2*3600e3).toISOString()}],
     pessoas:[{id:'pastor',nome:'Pastor (exemplo)',foto_url:'',profissao:'Pastor',empresa:'Igreja Batista Ebenézer',bio:'',bairro:'Stella Maris',cidade:'Salvador',instagram:'ebenezerstellamaris',telefone:'5571900000000',no_diretorio:true,mostrar_whatsapp:true,vinculo:'membro'},{id:'ana',nome:'Ana Exemplo',foto_url:'',profissao:'Advogada',empresa:'Escritório Exemplo',bio:'Direito de família e consumidor.',bairro:'Itapuã',cidade:'Salvador',instagram:'',telefone:'5571900000001',no_diretorio:true,mostrar_whatsapp:false,vinculo:'membro'},{id:'bruno',nome:'Bruno Exemplo',foto_url:'',profissao:'Eletricista',empresa:'',bio:'Instalações residenciais.',bairro:'Stella Maris',cidade:'Salvador',instagram:'',telefone:'5571900000002',no_diretorio:true,mostrar_whatsapp:true,vinculo:'congregado'}],
@@ -950,7 +955,7 @@ const ROTAS = {
       ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><span class="ft">${FOTO}</span></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
       ${fix.map(a=>`<a class="card" href="#avisos" style="display:block;text-decoration:none;margin-top:12px;border-left:4px solid var(--gold)"><span class="tag">📌 Aviso</span><h3 style="margin-top:4px">${esc(a.titulo)}</h3>${a.texto?`<p class="small muted" style="margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(a.texto)}</p>`:''}</a>`).join('')}
-      ${posts.length ? posts.map(postHTML).join('') : `<div class="card ag-vazio" style="margin-top:14px">Ainda não há publicações.${S.user?' Que tal ser o primeiro?':''}</div>`}
+      ${posts.length ? posts.map((p,i)=>postHTML(p) + (i===2 && S.cfg?.instagram ? `<a class="card ig-siga" href="https://instagram.com/${esc(S.cfg.instagram)}" target="_blank" rel="noopener"><span class="ig-ic">${F.insta}</span><div style="flex:1"><b>Siga @${esc(S.cfg.instagram)}</b><div class="small muted">Acompanhe todas as novidades da igreja no Instagram.</div></div><span class="btn btn-navy btn-sm">Seguir</span></a>` : '')).join('') : `<div class="card ag-vazio" style="margin-top:14px">Ainda não há publicações.${S.user?' Que tal ser o primeiro?':''}</div>`}
       ${posts.length===15 ? `<button class="btn btn-line btn-block" style="margin-top:14px" data-antes="${esc(posts[posts.length-1].criado_em)}" onclick="maisPosts(this)">Carregar mais</button>` : ''}`;
   },
 
@@ -966,7 +971,8 @@ const ROTAS = {
           <label>${FOTO} Foto<input type="file" accept="image/*" onchange="pubEscolher(this)"></label>
           <label>${VIDEO} Vídeo<input type="file" accept="video/*" onchange="pubEscolher(this)"></label>
         </div>
-        <label for="pubLink" style="margin-top:12px">Link do YouTube (opcional)</label><input id="pubLink" inputmode="url" placeholder="https://youtube.com/…">
+        <label for="pubLink" style="margin-top:12px">Link do YouTube ou do Instagram (opcional)</label><input id="pubLink" inputmode="url" placeholder="https://…">
+        <p class="small muted" style="margin-top:4px">YouTube aparece como vídeo no post. Instagram vira o botão "Ver no Instagram".</p>
         ${S.admin ? `<label class="chk"><input type="checkbox" id="pubOf" checked><span>Publicar em nome da igreja<small>Aparece como "Igreja Batista Ebenézer ✓ Oficial" e quem não está logado também vê.</small></span></label>` : ''}
         <p class="small muted" style="margin-top:10px">Vídeos de até 50 MB. Publique só fotos e vídeos de pessoas que autorizaram.</p>
         <button class="btn btn-navy btn-block" id="pubBtn" style="margin-top:12px">Publicar</button>
@@ -1474,6 +1480,7 @@ function quandoFoi(iso){
   if (s_ < 7*86400) { const d=Math.floor(s_/86400); return d===1?'ontem':`há ${d} dias`; }
   const d = new Date(iso); return `${d.getDate()} de ${MESES[d.getMonth()]}${d.getFullYear()!==new Date().getFullYear()?' de '+d.getFullYear():''}`;
 }
+function igLink(u){ return /^https?:\/\/(www\.)?instagram\.com\//i.test(String(u||'')); }
 function ytId(u){ const m = String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : null; }
 function linkificar(t){ return esc(t).replace(/(https?:\/\/[^\s<]+)/g, u=>`<a href="${u}" target="_blank" rel="noopener nofollow">${u.length>40?u.slice(0,40)+'…':u}</a>`); }
 const CORACAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9c0 6.1-8 11-8 11z"/></svg>';
@@ -1495,13 +1502,15 @@ function postHTML(p){
   const midia = p.midia_tipo==='imagem' && p.midia_url ? `<div class="post-m" ondblclick="curtirDuplo(${p.id})"><img src="${esc(p.midia_url)}" alt="" loading="lazy"><span class="cor" id="cor${p.id}">${CORACAO_C}</span></div>`
     : p.midia_tipo==='video' && p.midia_url ? `<div class="post-m"><video src="${esc(p.midia_url)}" playsinline muted loop controls preload="metadata" data-auto="1"></video></div>`
     : yt ? `<div class="post-m"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Vídeo do YouTube" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
-    : p.video_link ? `<div class="post-t"><a href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">▶ ${esc(p.video_link.slice(0,50))}</a></div>` : '';
+    : p.video_link && !igLink(p.video_link) ? `<div class="post-t"><a href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">▶ ${esc(p.video_link.slice(0,50))}</a></div>` : '';
+  const ig = igLink(p.video_link) ? `<a class="ig-chip" href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">${F.insta} Ver no Instagram</a>` : '';
   const longo = (p.texto||'').length > 280 || (p.texto||'').split('\n').length > 5;
   return `<article class="post" id="post${p.id}">
     <div class="post-h">${avatarDe(nome, p.autor_foto, 'sm', p.oficial)}<div class="quem"><b>${esc(nome)}${p.oficial?'<span class="selo">✓ Oficial</span>':''}</b><small>${quandoFoi(p.criado_em)}</small></div>
       ${p.meu || S.admin ? `<button class="mn" aria-label="Apagar publicação" onclick="apagarPost(${p.id},this)">⋯</button>` : ''}</div>
     ${p.texto ? `<div class="post-t ${longo?'clamp':''}">${linkificar(p.texto)}</div>${longo?`<button class="vermais" onclick="this.previousElementSibling.classList.remove('clamp');this.remove()">ver mais</button>`:''}` : ''}
     ${midia}
+    ${ig}
     <div class="post-a">
       <button class="${p.curti?'on':''}" id="cur${p.id}" aria-label="Curtir" aria-pressed="${p.curti?'true':'false'}" onclick="curtirPost(${p.id})">${p.curti?CORACAO_C:CORACAO}<span>${p.curtidas||''}</span></button>
       <button aria-label="Comentários" onclick="abrirComentarios(${p.id})">${BALAO}<span id="ncm${p.id}">${p.comentarios||''}</span></button>
@@ -1624,7 +1633,7 @@ function galeriaHTML(xs){
   const card = (g,i,k) => `<button class="gal-card" data-i="${i}" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}" ${k!==1&&voltas>1?'aria-hidden="true" tabindex="-1"':''}><div class="ft"><div class="bg" style="background-image:url('${esc(g.imagem_url)}')"></div><img src="${esc(g.imagem_url)}" alt="${esc(g.titulo||'')}" loading="${k===1&&i<2?'eager':'lazy'}"><span class="zoom" aria-hidden="true">⤢</span></div>${g.titulo||g.data?`<div class="cap">${g.titulo?`<b>${esc(g.titulo)}</b>`:''}${g.data?`<small>${fmtCurta(g.data)}</small>`:''}</div>`:''}</button>`;
   let html=''; for (let k=0;k<voltas;k++) html += xs.map((g,i)=>card(g,i,voltas>1?k:1)).join('');
   return `<section class="gal" aria-label="Galeria de eventos">
-    <div class="gal-head"><h2>Galeria de Eventos Ebenézer</h2><span class="gal-cont" id="galCont">1/${n}</span></div>
+    <div class="gal-head"><h2>Galeria de Eventos Ebenézer</h2></div>
     <div class="gal-track" id="galTrack" data-n="${n}">${html}</div>
     ${n>1?`<div class="gal-nav"><button class="seta" aria-label="Anterior" onclick="galIr(-1)">‹</button><div class="gal-bar"><i id="galBar" style="width:${100/n}%"></i></div><button class="seta" aria-label="Próxima" onclick="galIr(1)">›</button></div>`:''}
   </section>`;
@@ -1652,7 +1661,6 @@ function iniciarGaleria(){
       k.querySelectorAll('.cap,.zoom').forEach(x=>x.style.opacity = String(1-a*1.4));
     });
     const i = galAtual() % n;
-    const cont=$('#galCont'); if(cont) cont.textContent = `${i+1}/${n}`;
     const bar=$('#galBar'); if(bar) bar.style.width = `${(i+1)/n*100}%`;
   };
   // ao parar de rolar numa cópia, pula sem animação para o mesmo banner na volta do meio
