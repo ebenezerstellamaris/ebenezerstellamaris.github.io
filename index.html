@@ -63,10 +63,12 @@ html[data-tema="escuro"] .tile .ic{color:#7fd3c9}
 html[data-tema="escuro"] .push-card{background:linear-gradient(135deg,#17302b,#18221f);border-color:#2b3a36}
 html[data-tema="escuro"] .wheel .wc::after{background:linear-gradient(180deg,#18221f 0%,rgba(24,34,31,0) 30%,rgba(24,34,31,0) 70%,#18221f 100%)}
 html[data-tema="escuro"] .bar{background:rgba(16,24,22,.96);border-color:#24312d}
-.tema-op{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 14px}
-.tema-op button{border:2px solid var(--line);border-radius:14px;padding:12px 8px;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
-.tema-op button.on{border-color:var(--navy);box-shadow:0 0 0 3px rgba(31,154,143,.18)}
-.tema-op .amostra{width:56px;height:36px;border-radius:9px;border:1px solid var(--line)}
+.tema-op{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-top:12px}
+.tema-op span{flex:1;font-weight:600}
+.tema-op button{width:30px;height:30px;border-radius:50%;padding:0;cursor:pointer;border:2px solid var(--line);outline:none}
+.tema-op button.claro{background:linear-gradient(135deg,#f4f8f6 50%,#045859 50%)}
+.tema-op button.escuro{background:linear-gradient(135deg,#0e1614 50%,#1f9a8f 50%)}
+.tema-op button.on{border-color:var(--navy);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--navy)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -1843,9 +1845,9 @@ const ROTAS = {
     const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '')}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span></div></a>`
       : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Entre na sua conta</b><p class="small muted" style="margin:4px 0 10px">Para publicar no feed, falar com os irmãos e ver suas escalas.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
     const aviso = S.user && !ehMembro() ? `<div class="card acesso-st ${S.acesso}">${S.acesso==='visitante' ? '🙏 Você está cadastrado como <b>visitante</b>.' : '⏳ Seu acesso de membro está <b>aguardando liberação</b> da administração.'}</div>` : '';
-    const temaCard = `<section><h2 style="font-size:18px">Aparência</h2><div class="card" style="padding:0"><div class="tema-op">
-        <button class="${temaAtual()==='claro'?'on':''}" onclick="definirTema('claro')" aria-pressed="${temaAtual()==='claro'}"><span class="amostra" style="background:linear-gradient(135deg,#e9f1ee 55%,#045859 55%)"></span>☀️ Claro</button>
-        <button class="${temaAtual()==='escuro'?'on':''}" onclick="definirTema('escuro')" aria-pressed="${temaAtual()==='escuro'}"><span class="amostra" style="background:linear-gradient(135deg,#0e1614 55%,#1f9a8f 55%)"></span>🌙 Escuro</button></div></div></section>`;
+    const temaCard = `<div class="card tema-op"><span>Aparência</span>
+        <button class="claro ${temaAtual()==='claro'?'on':''}" onclick="definirTema('claro')" aria-label="Tema claro" aria-pressed="${temaAtual()==='claro'}" title="Claro"></button>
+        <button class="escuro ${temaAtual()==='escuro'?'on':''}" onclick="definirTema('escuro')" aria-label="Tema escuro" aria-pressed="${temaAtual()==='escuro'}" title="Escuro"></button></div>`;
     return `<h2>Conta</h2>${topo}${aviso}<div class="card link-list" style="margin-top:12px">
       ${S.user ? (pushEstado()==='ligado' ? `<a href="#" onclick="event.preventDefault();desativarNotificacoes()"><span class="ic">🔔</span>Notificações no celular<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativadas ✓</span></a>` : pushEstado()==='sem-suporte' ? '' : `<a href="#" onclick="event.preventDefault();ativarNotificacoes()"><span class="ic">🔕</span>Ativar notificações no celular<span class="chev">›</span></a>`) : ''}
       ${ehMembro() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>
