@@ -605,7 +605,7 @@ nav.bar a.centro.on::after{display:none}
 .md-q.recusado{border-color:#f0a3a8;background:#fdf1f2;opacity:.75}.md-q.recusado .md-s{background:var(--danger)}
 .md-q.grande{width:120px;margin:4px auto 0;aspect-ratio:1/1}
 .md-q.grande b{font-size:40px}
-.md-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted);margin:0 2px 12px}
+.md-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted);margin:0 2px 18px}
 .md-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:2px solid}
 .md-leg i.confirmado{border-color:#7cc49a;background:#f1faf4}.md-leg i.pendente{border-color:#f0c46a;background:#fff8ec}.md-leg i.recusado{border-color:#f0a3a8;background:#fdf1f2}
 .mn-av{position:relative;display:inline-block}
@@ -1479,9 +1479,9 @@ const ROTAS = {
       ${proximas.length ? `<div class="meus-dias">${proximas.map(e=>{ const d=parseDate(e.data);
         return `<button class="md-q ${e.status}" onclick="mdAbrir(${e.id})" aria-label="${DIAS[d.getDay()]} ${d.getDate()} de ${MESN[d.getMonth()]}, ${STATUS[e.status]}"><span class="md-s">${STI[e.status]}</span><small>${DIAS[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b><small>${MESES[d.getMonth()]}</small>${e.horario?`<i>${hm(e.horario)}</i>`:''}</button>`; }).join('')}</div>
         <div class="md-leg"><span><i class="confirmado"></i>Confirmado</span><span><i class="pendente"></i>Aguardando você</span><span><i class="recusado"></i>Não poderei</span></div>`
-      : '<div class="card ag-vazio" style="padding:16px">Você ainda não foi escalado nos próximos dias.</div>'}`;
+      : '<div class="card ag-vazio" style="padding:16px;margin-bottom:16px">Você ainda não foi escalado nos próximos dias.</div>'}`;
     const topo = `${embutido ? '' : '<h2>Minhas escalas</h2>'}${quadros}
-      ${S.equipes.length>1 ? `<select onchange="svSet({membro:+this.value})" style="margin-bottom:10px">${S.equipes.map(e=>`<option value="${e.id}" ${e.id===V.membro?'selected':''}>${esc(mins.find(m=>m.id===e.ministerio_id)?.nome||'Ministério')}</option>`).join('')}</select>` : `<p class="muted" style="margin:-4px 0 10px">${esc(min.nome)}${eu.funcao?' · '+esc(eu.funcao):''}</p>`}
+      ${S.equipes.length>1 ? `<select onchange="svSet({membro:+this.value})" style="margin-bottom:10px">${S.equipes.map(e=>`<option value="${e.id}" ${e.id===V.membro?'selected':''}>${esc(mins.find(m=>m.id===e.ministerio_id)?.nome||'Ministério')}</option>`).join('')}</select>` : ''}
       <div class="ag-modo"><button class="${V.aba==='disp'?'on':''}" onclick="svSet({aba:'disp'})">Minha disponibilidade</button><button class="${V.aba==='esc'?'on':''}" onclick="svSet({aba:'esc'})">Escala do ministério</button></div>
       <div class="card" style="padding:2px 8px">${mesNav(V.mes, 'svMesNav')}</div>`;
     if (V.aba==='esc'){
