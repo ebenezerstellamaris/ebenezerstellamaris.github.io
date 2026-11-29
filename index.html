@@ -108,6 +108,32 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .empty{text-align:center;color:var(--muted);padding:22px 10px}
 .verse{font-family:Outfit,system-ui,sans-serif;font-style:italic;color:var(--navy);font-size:17px;border-left:3px solid var(--gold);padding-left:12px}
 .install{display:none}
+.bb-seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.bb-seg button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:600;color:var(--muted);cursor:pointer}
+.bb-seg button.on{background:var(--navy);color:#fff}
+.bb-books a{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:500;color:var(--ink)}
+.bb-books a:last-child{border-bottom:0}
+.bb-books a small{color:var(--muted);font-weight:400}
+.bb-caps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bb-caps a{aspect-ratio:1/1;display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:600;color:var(--navy)}
+.bb-caps a.lido{background:var(--sage)}
+.bb-top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:8px 0 10px}
+.bb-top h2{margin:0;flex:1;font-size:20px}
+.bb-top button,.bb-top a{border:1px solid var(--line);background:#fff;border-radius:10px;min-width:38px;height:38px;display:grid;place-items:center;font-weight:700;color:var(--navy);text-decoration:none;cursor:pointer;padding:0 8px}
+.bb-text{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 22px;font-family:Georgia,'Times New Roman',serif;color:#20302b}
+.bb-text .v{display:inline;cursor:pointer;border-radius:4px;transition:background .15s}
+.bb-text .v.sel{background:#fbe9b7;box-shadow:0 0 0 2px #fbe9b7}
+.bb-text sup{font-family:Inter,system-ui,sans-serif;font-size:.62em;font-weight:700;color:var(--navy-2);margin:0 3px 0 6px;vertical-align:.45em}
+.bb-nav{display:flex;gap:10px;margin-top:14px}
+.bb-nav a{flex:1}
+.bb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:30;display:none;gap:8px;background:var(--navy);padding:8px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.bb-bar.show{display:flex}
+.bb-bar button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:11px;padding:10px 14px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.bb-vdd{background:linear-gradient(140deg,var(--navy-2),var(--navy));color:#fff;border:0}
+.bb-vdd .k{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.16em}
+.bb-vdd p{font-family:Georgia,serif;font-size:19px;line-height:1.45;margin:8px 0}
+.bb-vdd small{opacity:.8}
+.bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 body.home header.top{display:none}
 .home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 4px;position:relative}
 .home-brand img{width:78px;height:78px;border-radius:20px;box-shadow:0 8px 22px rgba(4,88,90,.18)}
@@ -173,6 +199,7 @@ body.home header.top{display:none}
 <script>
 /* ===================== Ícones ===================== */
 const F = {
+  biblia:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 0 1 2 2v14.5a.5.5 0 0 1-.5.5H6.5a1.5 1.5 0 0 0 0 3H19a1 1 0 0 1 0 2H6.5A3.5 3.5 0 0 1 3 20.5V5a3 3 0 0 1 3-3zm5 4v2.5H8.5v2H11V17h2v-6.5h2.5v-2H13V6z"/></svg>',
   agenda:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zM4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9zm3 2h3v3H7zm5 0h3v3h-3z"/></svg>',
   oracao:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg>',
   pix:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.2999999999999998L16.3 5.6L12 9.899999999999999L7.7 5.6zM12 14.099999999999998L16.3 18.4L12 22.7L7.7 18.4zM5.6 7.7L9.899999999999999 12L5.6 16.3L1.2999999999999998 12zM18.4 7.7L22.7 12L18.4 16.3L14.099999999999998 12z"/></svg>',
@@ -301,7 +328,7 @@ const NAV = [['inicio','Início',I.home],['agenda','Agenda',I.cal],['oracao','Or
 function go(r){ location.hash = r; }
 function renderNav(cur){
   const base = cur.split('/')[0];
-  const ativo = ['celulas','sobre','perfil','admin'].includes(base) ? 'mais' : ['avisos','eventos'].includes(base) ? 'inicio' : base;
+  const ativo = ['celulas','sobre','perfil','admin','biblia'].includes(base) ? 'mais' : ['avisos','eventos'].includes(base) ? 'inicio' : base;
   document.body.classList.toggle('home', base==='inicio');
   $('#nav').innerHTML = NAV.map(([k,l,ic]) => `<a href="#${k}" class="${k===ativo?'on':''}">${ic}<span>${l}</span></a>`).join('');
 }
@@ -349,7 +376,7 @@ const ROTAS = {
         ${t('#eventos', F.eventos, 'Eventos')}
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
         ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
-        ${t('#perfil', F.conta, S.user?'Minha<br>Conta':'Entrar')}
+        ${t('#biblia', F.biblia, 'Bíblia')}
       </div>
       <div class="carousel">
         <div class="slides" id="slides">
@@ -431,6 +458,43 @@ const ROTAS = {
       </div>`;
   },
 
+  async biblia(r){
+    const parts = r.split('/'); const modo = parts[1] || '';
+    bbLimpar();
+    if (modo === 'livro'){
+      const L = livro(parts[2]); if (!L) { go('biblia'); return ''; }
+      const lidos = lsGet('bb:lidos',{});
+      return `<div class="bb-top"><a href="#biblia">‹</a><h2>${esc(L[1])}</h2></div>
+        <p class="muted small" style="margin-bottom:10px">Escolha o capítulo</p>
+        <div class="bb-caps">${Array.from({length:L[2]},(_,i)=>`<a class="${lidos[L[0]+':'+(i+1)]?'lido':''}" href="#biblia/ler/${L[0]}/${i+1}">${i+1}</a>`).join('')}</div>`;
+    }
+    if (modo === 'ler'){
+      const L = livro(parts[2]); const cap = +parts[3]; if (!L || !cap) { go('biblia'); return ''; }
+      const vs = await capitulo(L[0], cap);
+      bbAtual = [L[0], cap, vs];
+      lsSet('bb:ultimo', [L[0], cap]);
+      const lidos = lsGet('bb:lidos',{}); lidos[L[0]+':'+cap]=1; lsSet('bb:lidos', lidos);
+      const idx = LIVROS.indexOf(L);
+      const ant = cap>1 ? [L[0],cap-1] : idx>0 ? [LIVROS[idx-1][0], LIVROS[idx-1][2]] : null;
+      const prox = cap<L[2] ? [L[0],cap+1] : idx<LIVROS.length-1 ? [LIVROS[idx+1][0],1] : null;
+      return `<div class="bb-top"><a href="#biblia/livro/${L[0]}">‹</a><h2>${esc(L[1])} ${cap}</h2><button onclick="bbFonte(-2)" aria-label="Diminuir letra">A−</button><button onclick="bbFonte(2)" aria-label="Aumentar letra">A+</button></div>
+        <div class="bb-text" id="bbText" style="font-size:${lsGet('bb:fonte',18)}px;line-height:1.75">${vs.map(([n,t])=>`<span class="v" data-v="${n}" onclick="bbToggle(this)"><sup>${n}</sup>${esc(t)}</span> `).join('')}</div>
+        <div class="bb-nav">${ant?`<a class="btn btn-line" href="#biblia/ler/${ant[0]}/${ant[1]}">‹ Anterior</a>`:'<span style="flex:1"></span>'}${prox?`<a class="btn btn-navy" href="#biblia/ler/${prox[0]}/${prox[1]}">Próximo ›</a>`:'<span style="flex:1"></span>'}</div>
+        <p class="bb-fonte">Toque no versículo para copiar ou compartilhar.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
+        <div class="bb-bar" id="bbBar"><button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div>`;
+    }
+    const test = modo === 'nt' ? 'nt' : 'at';
+    const lista = test==='nt' ? LIVROS.slice(39) : LIVROS.slice(0,39);
+    const ult = lsGet('bb:ultimo');
+    let vdd = null; try { vdd = await versiculoDoDia(); } catch {}
+    return `<h2>Bíblia Sagrada</h2>
+      ${vdd ? `<a class="card bb-vdd" style="display:block;text-decoration:none" href="#biblia/ler/${vdd.id}/${vdd.cap}"><span class="k">VERSÍCULO DO DIA</span><p>“${esc(vdd.texto)}”</p><small>${esc(vdd.ref)}</small></a>` : ''}
+      ${ult && livro(ult[0]) ? `<a class="card" href="#biblia/ler/${ult[0]}/${ult[1]}" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${F.biblia.replace('<svg','<svg width="22" height="22"')}</span><div style="flex:1"><b style="color:var(--navy)">Continuar lendo</b><div class="small muted">${esc(livro(ult[0])[1])} ${ult[1]}</div></div><span class="chev">›</span></a>` : ''}
+      <section style="margin-top:16px"><div class="bb-seg"><button class="${test==='at'?'on':''}" onclick="go('biblia/at')">Antigo Testamento</button><button class="${test==='nt'?'on':''}" onclick="go('biblia/nt')">Novo Testamento</button></div>
+      <div class="card bb-books">${lista.map(l=>`<a href="#biblia/livro/${l[0]}">${esc(l[1])}<small>${l[2]} cap. ›</small></a>`).join('')}</div></section>
+      <p class="bb-fonte">Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>`;
+  },
+
   async celulas(){
     const cels = await db.list('celulas',{order:'nome'});
     return `<h2>Células</h2><p class="muted" style="margin:-4px 0 12px">Pequenos grupos que se reúnem durante a semana para comunhão e estudo da Palavra.</p>
@@ -456,6 +520,7 @@ const ROTAS = {
 
   async mais(){
     return `<h2>Mais</h2><div class="card link-list">
+      <a href="#biblia"><span class="ic">${F.biblia}</span>Bíblia<span class="chev">›</span></a>
       <a href="#celulas"><span class="ic">${I.people}</span>Células<span class="chev">›</span></a>
       <a href="#sobre"><span class="ic">${I.info}</span>Quem somos e contato<span class="chev">›</span></a>
       <a href="#perfil"><span class="ic">${I.user}</span>${S.user?'Minha conta':'Entrar / criar conta'}<span class="chev">›</span></a>
@@ -569,6 +634,52 @@ function lista(xs, t, fn){
   return `<section><div class="card">${xs.length ? xs.map(x=>`<div class="list-row"><div style="flex:1">${fn(x)}</div><button class="btn btn-danger btn-sm" onclick="remover('${t}',${x.id})">Apagar</button></div>`).join('') : '<div class="empty">Nada cadastrado.</div>'}</div></section>`;
 }
 
+/* ===================== Bíblia (Bíblia Livre, CC BY 3.0 BR) ===================== */
+const LIVROS = [
+ ['GEN','Gênesis',50],['EXO','Êxodo',40],['LEV','Levítico',27],['NUM','Números',36],['DEU','Deuteronômio',34],['JOS','Josué',24],['JDG','Juízes',21],['RUT','Rute',4],['1SA','1 Samuel',31],['2SA','2 Samuel',24],['1KI','1 Reis',22],['2KI','2 Reis',25],['1CH','1 Crônicas',29],['2CH','2 Crônicas',36],['EZR','Esdras',10],['NEH','Neemias',13],['EST','Ester',10],['JOB','Jó',42],['PSA','Salmos',150],['PRO','Provérbios',31],['ECC','Eclesiastes',12],['SNG','Cânticos',8],['ISA','Isaías',66],['JER','Jeremias',52],['LAM','Lamentações',5],['EZK','Ezequiel',48],['DAN','Daniel',12],['HOS','Oséias',14],['JOL','Joel',3],['AMO','Amós',9],['OBA','Obadias',1],['JON','Jonas',4],['MIC','Miquéias',7],['NAM','Naum',3],['HAB','Habacuque',3],['ZEP','Sofonias',3],['HAG','Ageu',2],['ZEC','Zacarias',14],['MAL','Malaquias',4],
+ ['MAT','Mateus',28],['MRK','Marcos',16],['LUK','Lucas',24],['JHN','João',21],['ACT','Atos',28],['ROM','Romanos',16],['1CO','1 Coríntios',16],['2CO','2 Coríntios',13],['GAL','Gálatas',6],['EPH','Efésios',6],['PHP','Filipenses',4],['COL','Colossenses',4],['1TH','1 Tessalonicenses',5],['2TH','2 Tessalonicenses',3],['1TI','1 Timóteo',6],['2TI','2 Timóteo',4],['TIT','Tito',3],['PHM','Filemom',1],['HEB','Hebreus',13],['JAS','Tiago',5],['1PE','1 Pedro',5],['2PE','2 Pedro',3],['1JN','1 João',5],['2JN','2 João',1],['3JN','3 João',1],['JUD','Judas',1],['REV','Apocalipse',22]
+];
+const VDD = [['JHN',3,16],['PSA',23,1],['PHP',4,13],['ISA',41,10],['ROM',8,28],['JER',29,11],['PRO',3,5],['MAT',11,28],['PSA',46,1],['JOS',1,9],['1SA',7,12],['ROM',12,2],['2TI',1,7],['PSA',119,105],['MAT',6,33],['1PE',5,7],['PSA',37,5],['HEB',11,1],['GAL',5,22],['EPH',2,8],['LAM',3,22],['PSA',91,1],['ISA',40,31],['JHN',14,6],['ROM',5,8],['PSA',121,1],['2CO',5,17],['MAT',5,14],['PHP',4,6],['JAS',1,5],['PSA',27,1],['PRO',16,3],['1JN',4,19],['ISA',26,3],['MIC',6,8],['JHN',16,33],['PSA',34,8],['ROM',15,13],['COL',3,23],['NUM',6,24],['DEU',31,8],['PSA',51,10],['HEB',13,8],['ZEP',3,17],['MAT',28,20]];
+const livro = id => LIVROS.find(l=>l[0]===id);
+const lsGet = (k, d=null) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+async function capitulo(id, cap){
+  const key = 'bb:'+id+':'+cap;
+  const c = lsGet(key); if (c) return c;
+  const r = await fetch(`https://bible-api.com/data/blivre/${id}/${cap}`);
+  if (!r.ok) throw new Error(r.status===429 ? 'rate limit' : 'bible '+r.status);
+  const j = await r.json();
+  const vs = (j.verses||[]).map(v=>[v.verse, String(v.text).trim()]);
+  if (vs.length) lsSet(key, vs);
+  return vs;
+}
+async function versiculoDoDia(){
+  const d = new Date(); const dia = Math.floor((d - new Date(d.getFullYear(),0,0))/864e5);
+  const [id,cap,v] = VDD[dia % VDD.length];
+  const vs = await capitulo(id,cap); const t = (vs.find(x=>x[0]===v)||[])[1];
+  return t ? {id,cap,v,texto:t,ref:`${livro(id)[1]} ${cap}:${v}`} : null;
+}
+let bbSel = new Set(), bbAtual = null;
+function bbToggle(el){
+  const n = +el.dataset.v; el.classList.toggle('sel');
+  bbSel.has(n) ? bbSel.delete(n) : bbSel.add(n);
+  $('#bbBar').classList.toggle('show', bbSel.size>0);
+}
+function bbTextoSel(){
+  const [id,cap,vs] = bbAtual; const ns = [...bbSel].sort((a,b)=>a-b);
+  const txt = ns.map(n=>(ns.length>1?n+' ':'')+vs.find(x=>x[0]===n)[1]).join(' ');
+  const faixa = ns.length===1 ? ns[0] : (ns[ns.length-1]-ns[0]===ns.length-1 ? ns[0]+'-'+ns[ns.length-1] : ns.join(','));
+  return `"${txt}"\n— ${livro(id)[1]} ${cap}:${faixa} (Bíblia Livre)`;
+}
+function bbLimpar(){ bbSel.clear(); document.querySelectorAll('.bb-text .v.sel').forEach(e=>e.classList.remove('sel')); $('#bbBar')?.classList.remove('show'); }
+function bbCopiar(){ copiar(bbTextoSel(),'Versículo copiado!'); bbLimpar(); }
+async function bbCompartilhar(){
+  const t = bbTextoSel();
+  if (navigator.share){ try { await navigator.share({text:t}); bbLimpar(); return; } catch {} }
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); bbLimpar();
+}
+function bbFonte(delta){ const f = Math.min(26, Math.max(14, (lsGet('bb:fonte',18))+delta)); lsSet('bb:fonte',f); const el=$('#bbText'); if(el) el.style.fontSize=f+'px'; }
+
 /* ===================== Carrossel ===================== */
 let carTimer = null;
 function irSlide(i){ const el=$('#slides'); if(!el) return; el.scrollTo({left: i*el.clientWidth, behavior:'smooth'}); }
@@ -595,6 +706,7 @@ function traduzErro(e){
   if (m.includes('password')) return 'Senha fraca: use pelo menos 8 caracteres.';
   if (m.includes('row-level security') || m.includes('permission')) return 'Você não tem permissão para isso.';
   if (m.includes('timeout') || m.includes('fetch')) return 'Sem conexão. Verifique sua internet.';
+  if (m.includes('bible')) return 'Não foi possível abrir a Bíblia agora. Tente novamente.';
   if (m.includes('rate limit')) return 'Muitas tentativas. Aguarde alguns minutos.';
   return 'Algo deu errado. Tente novamente.';
 }
