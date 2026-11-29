@@ -173,8 +173,12 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .mn-capa{height:130px;background:linear-gradient(140deg,var(--navy-2),var(--navy)) center/cover no-repeat;display:grid;place-items:center;color:rgba(255,255,255,.55)}
 .mn-capa svg{width:46px;height:46px}
 .mn-body{padding:14px 16px}
-.mn-equipe{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
-.mn-pessoa{text-align:center;font-size:13px;line-height:1.25}
+.mn-equipe{display:flex;flex-direction:column}
+.mn-pessoa{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.3}
+.mn-pessoa:last-child{border-bottom:0}
+.mn-tx{flex:1;min-width:0}
+.mn-av .av{width:56px;height:56px;margin:0;font-size:19px}
+.mn-tx b{display:block;font-size:15px}
 .av{width:72px;height:72px;border-radius:50%;margin:0 auto 6px;background:var(--sage) center/cover no-repeat;display:grid;place-items:center;color:var(--navy);font-weight:700;font-size:22px;border:3px solid #fff;box-shadow:0 3px 10px rgba(4,88,90,.15)}
 .av.sm{width:40px;height:40px;font-size:15px;margin:0;border-width:2px;flex:none}
 .st{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;flex:none}
@@ -621,8 +625,8 @@ nav.bar a.centro.on::after{display:none}
 .md-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted);margin:0 2px 18px}
 .md-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:2px solid}
 .md-leg i.confirmado{border-color:#7cc49a;background:#f1faf4}.md-leg i.pendente{border-color:#f0c46a;background:#fff8ec}.md-leg i.recusado{border-color:#f0a3a8;background:#fdf1f2}
-.mn-av{position:relative;display:inline-block}
-.mn-inst{position:absolute;right:-6px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px rgba(4,88,90,.2)}
+.mn-av{flex:none}
+.mn-inst{flex:none;width:40px;height:40px;border-radius:12px;background:#eef6f4;display:grid;place-items:center;font-size:21px}
 .ob-foto{display:flex;gap:14px;align-items:center;margin-top:4px}
 .ob-prev{width:84px;height:84px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;border:3px solid var(--gold);background:#eef6f4}
 .ob-prev img{width:100%;height:100%;object-fit:cover}
@@ -1531,7 +1535,7 @@ const ROTAS = {
         <div class="mn-body">${m.lider?`<p class="small muted">Liderança: <b style="color:var(--navy)">${esc(m.lider)}</b></p>`:''}
         ${m.descricao?`<h3 style="margin-top:8px">O que fazemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.descricao)}</p>`:''}
         ${m.historico?`<h3 style="margin-top:14px">O que já fizemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.historico)}</p>`:''}</div></div>
-        ${m.membros.length?`<section><h2>Equipe</h2><div class="card"><div class="mn-equipe">${m.membros.map(p=>`<div class="mn-pessoa"><div class="mn-av">${avatar(p)}${instrumento(p.funcao)?`<span class="mn-inst" title="${esc(p.funcao)}">${instrumento(p.funcao)}</span>`:''}</div><b>${esc(p.nome)}</b>${p.funcao?`<div class="small muted">${esc(p.funcao)}</div>`:''}</div>`).join('')}</div></div></section>`:''}
+        ${m.membros.length?`<section><h2>Equipe</h2><div class="card"><div class="mn-equipe">${m.membros.map(p=>`<div class="mn-pessoa"><div class="mn-av">${avatar(p)}</div><div class="mn-tx"><b>${esc(p.nome)}</b>${p.funcao?`<div class="small muted">${esc(p.funcao)}</div>`:''}</div>${instrumento(p.funcao)?`<span class="mn-inst" aria-hidden="true">${instrumento(p.funcao)}</span>`:''}</div>`).join('')}</div></div></section>`:''}
 `;
     }
     return `<h2>Ministérios</h2><p class="muted" style="margin:-4px 0 12px">Conheça quem serve na Ebenézer e como você pode participar.</p>
