@@ -780,6 +780,13 @@ nav.bar a.centro.on::after{display:none}
 .btn-red{background:#d92d3a;color:#fff;border:0;font-weight:800}
 .mx-lembrar{border:2px solid #f3b3b8;background:var(--tint-bad);margin-top:12px}
 .mx-lembrar > b{color:#b3202c;font-size:16px}
+.mx-wa{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.mx-wa summary{cursor:pointer;font-weight:700;color:var(--navy);padding:4px 0}
+.mx-wa-p{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.mx-wa-p:last-child{border-bottom:0}
+.mx-wa-p b{flex:1;min-width:0;font-weight:600}
+.mx-wa-b{background:#25d366;color:#fff;border:0;display:inline-flex;align-items:center;gap:5px}
+.mx-wa-b.ok{background:var(--sage);color:var(--navy)}
 .mx-col{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 html[data-tema="escuro"] .mx-lembrar{border-color:#6b2a30}
 html[data-tema="escuro"] .mx-lembrar > b{color:#ff9aa2}
@@ -2186,7 +2193,7 @@ const ROTAS = {
         const min = mins.find(m=>m.id===M.min); M.minNome = min.nome; M.membros = min.membros;
         const [a,mm] = M.mes.split('-').map(Number), ini = `${M.mes}-01`, fim = `${M.mes}-${String(new Date(a,mm,0).getDate()).padStart(2,'0')}`;
         const [escalas, disp, fones, toks] = await Promise.all([esc_.escalasMes(M.min, ini, fim), esc_.disp(min.membros.map(p=>p.id), ini, fim), mn.contatos(), mn.tokens()]);
-        M.escalas = escalas;
+        M.escalas = escalas; M.fones = fones;
         const ocor = ocorMin(min, cultos, M.mes);
         const chave = o => o.data+'|'+o.horario;
         const vistos = new Set(ocor.map(chave));
@@ -2218,7 +2225,12 @@ const ROTAS = {
             <div id="mxColetiva" class="mx-col" hidden><label for="mxColTxt">Mensagem para todos (${(M.membros||[]).filter(p=>p.user_id && p.user_id!==fd.uid()).length} com conta no app)</label>
               <textarea id="mxColTxt" rows="4" maxlength="1500" placeholder="Ex.: Pessoal, ensaio sábado às 15h. Tragam as cifras novas! 🙏"></textarea>
               <div class="row2" style="margin-top:8px"><button class="btn btn-line" onclick="mxAbrirColetiva(false)">Cancelar</button><button class="btn btn-navy" onclick="mxEnviarColetiva(this)">Enviar para todos</button></div>
-              <p class="small muted" style="margin-top:6px">Cada pessoa recebe no chat do app, com notificação no celular.</p></div></div>
+              <p class="small muted" style="margin-top:6px">Cada pessoa recebe no chat do app, com notificação no celular.</p></div>
+            <details class="mx-wa"><summary>📲 Avisar pelo WhatsApp, um por um</summary>
+              <p class="small muted" style="margin:6px 0 8px">Toque em <b>Enviar</b>: o WhatsApp abre com a mensagem pronta, é só apertar enviar. Vai o lembrete de marcar a disponibilidade — ou, se você escreveu uma mensagem acima, vai a sua mensagem.</p>
+              ${(M.membros||[]).filter(p=>p.user_id!==fd.uid()).map(p=>{ const f = foneWa((M.fones||{})[p.id]);
+                return `<div class="mx-wa-p">${avatar(p,true)}<b>${esc(p.nome)}</b>${f ? `<button class="btn btn-sm mx-wa-b" onclick="mxWa(this,'${f}',${esc(JSON.stringify(String(p.nome||'').split(' ')[0]))})">${I.wa.replace('<svg','<svg width="16" height="16"')} Enviar</button>` : '<span class="small muted">sem WhatsApp</span>'}</div>`; }).join('') || '<p class="small muted">Ninguém na equipe ainda.</p>'}
+            </details></div>
           ${porPessoa.length ? `<div class="card mx-avisar"><b>📣 Escala do mês fechada?</b><p class="small muted" style="margin:4px 0 10px">Envie uma mensagem no app para cada pessoa escalada, com os dias dela e o link para ver e confirmar na <b>Minha escala</b>. Ela recebe a notificação no celular.</p>
             <button class="btn btn-navy btn-block" onclick="mxAvisarApp(this)">Avisar a equipe pelo app (${porPessoa.filter(x=>x.p.user_id).length} ${porPessoa.filter(x=>x.p.user_id).length===1?'pessoa':'pessoas'})</button>
             ${porPessoa.some(x=>!x.p.user_id) ? `<p class="small muted" style="margin-top:8px">Sem conta no app: ${porPessoa.filter(x=>!x.p.user_id).map(x=>esc(x.p.nome.split(' ')[0])).join(', ')} — para essas, use o WhatsApp abaixo.</p>` : ''}</div>` : ''}
@@ -3485,6 +3497,14 @@ async function mxLembrarDisp(btn){
   }
   btn.disabled = false; btn.textContent = t0;
   toast(ok === membros.length ? `Lembrete enviado para ${ok} ${ok===1?'pessoa':'pessoas'} 🔔` : `Enviado para ${ok} de ${membros.length}.`);
+}
+function mxWa(btn, fone, nome){
+  const M = window._mx || {}, txt = ($('#mxColTxt')?.value||'').trim();
+  const mesN = MESN[+String(M.mes).split('-')[1]-1] || 'este mês';
+  const msg = txt ? `Paz, ${nome}! 🙏\n${txt}\n\n— ${M.minNome||'Ministério'}`
+    : `Paz, ${nome}! 🙏\nLembrete do ${M.minNome||'ministério'}: marque sua disponibilidade de ${mesN} (☀️ AM = manhã / 🌙 PM = noite) no app da igreja, em Agenda → Minha escala, para eu organizar a escala.\n\n${location.origin+location.pathname}#servir`;
+  window.open('https://wa.me/'+fone+'?text='+encodeURIComponent(msg), '_blank');
+  btn.classList.add('ok'); btn.innerHTML = '✓ Enviado';
 }
 function mxAbrirColetiva(abrir=true){
   const c = $('#mxColetiva'); if (!c) return; c.hidden = !abrir;
