@@ -588,6 +588,8 @@ nav.bar a.centro.on::after{display:none}
 .md-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted);margin:0 2px 12px}
 .md-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:2px solid}
 .md-leg i.confirmado{border-color:#7cc49a;background:#f1faf4}.md-leg i.pendente{border-color:#f0c46a;background:#fff8ec}.md-leg i.recusado{border-color:#f0a3a8;background:#fdf1f2}
+.mn-av{position:relative;display:inline-block}
+.mn-inst{position:absolute;right:-6px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 6px rgba(4,88,90,.2)}
 .adm-min{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .adm-fn{flex:0 0 46%;padding:8px 10px;font-size:14px}
 .bb-fonte{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
@@ -1448,7 +1450,7 @@ const ROTAS = {
         <div class="mn-body">${m.lider?`<p class="small muted">Liderança: <b style="color:var(--navy)">${esc(m.lider)}</b></p>`:''}
         ${m.descricao?`<h3 style="margin-top:8px">O que fazemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.descricao)}</p>`:''}
         ${m.historico?`<h3 style="margin-top:14px">O que já fizemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.historico)}</p>`:''}</div></div>
-        ${m.membros.length?`<section><h2>Equipe</h2><div class="card"><div class="mn-equipe">${m.membros.map(p=>`<div class="mn-pessoa">${avatar(p)}<b>${esc(p.nome)}</b>${p.funcao?`<div class="small muted">${esc(p.funcao)}</div>`:''}</div>`).join('')}</div></div></section>`:''}
+        ${m.membros.length?`<section><h2>Equipe</h2><div class="card"><div class="mn-equipe">${m.membros.map(p=>`<div class="mn-pessoa"><div class="mn-av">${avatar(p)}${instrumento(p.funcao)?`<span class="mn-inst" title="${esc(p.funcao)}">${instrumento(p.funcao)}</span>`:''}</div><b>${esc(p.nome)}</b>${p.funcao?`<div class="small muted">${esc(p.funcao)}</div>`:''}</div>`).join('')}</div></div></section>`:''}
 `;
     }
     return `<h2>Ministérios</h2><p class="muted" style="margin:-4px 0 12px">Conheça quem serve na Ebenézer e como você pode participar.</p>
@@ -3064,6 +3066,19 @@ function adAcessoMenu(uid){
     <p class="small muted" style="margin-bottom:10px"><b>Membro</b> vê tudo: feed, membros, mensagens, aniversariantes e EBD. <b>Visitante</b> vê só avisos, eventos, cultos, Bíblia e pedidos de oração.</p>
     <button class="btn btn-navy btn-block" onclick="adAcesso('${esc(uid)}','membro')">Aprovar como membro (acesso completo)</button>
     <button class="btn btn-line btn-block" style="margin-top:8px" onclick="adAcesso('${esc(uid)}','visitante')">Recusar — fica como visitante</button></div>`);
+}
+// ícone do instrumento/função na equipe dos ministérios
+function instrumento(f){
+  const t = String(f||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  if (/bater|percuss|cajon/.test(t)) return '🥁';
+  if (/viol[aã]o|guitarra|baixo|contrabaixo|ukulele/.test(t)) return '🎸';
+  if (/teclad|piano|orgao/.test(t)) return '🎹';
+  if (/sax|trompete|metais|trombone/.test(t)) return '🎷';
+  if (/violino|cordas/.test(t)) return '🎻';
+  if (/flauta/.test(t)) return '🪈';
+  if (/midia|slide|projec|som|audio|tecnic/.test(t)) return '💻';
+  if (/vocal|voz|cant|ministr/.test(t)) return '🎤';
+  return '';
 }
 function adMinisterios(uid){
   const p = window._adPessoas[uid]; const mins = window._adMins||[];
