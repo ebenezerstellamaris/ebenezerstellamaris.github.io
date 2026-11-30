@@ -917,6 +917,22 @@ nav.bar a.centro.on::after{display:none}
 .mx-wa-p b{flex:1;min-width:0;font-weight:600}
 .mx-wa-b{background:#25d366;color:#fff;border:0;display:inline-flex;align-items:center;gap:5px}
 .mx-wa-b.ok{background:var(--sage);color:var(--navy)}
+.vida{margin-top:10px}
+.vida-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.vida-h b{color:var(--navy)}
+.vida-n{font-weight:800;font-size:16px;color:var(--navy)}
+.vida-bar{height:18px;border-radius:99px;background:var(--tint);border:1.5px solid var(--line);overflow:hidden;margin-top:8px}
+.vida-bar i{display:block;height:100%;border-radius:99px;transition:width .6s ease}
+.vida-bar.vermelha i{background:#e24b4a}.vida-bar.amarela i{background:#efb027}.vida-bar.verde i,.vida-bar.cheia i{background:#3fa35b}
+.vida-s{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;color:var(--muted)}
+.vida-prazo{font-weight:700;color:var(--navy)}
+.vida-prazo.perto{color:#c97a00}.vida-prazo.passou{color:var(--danger)}
+.vida-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.vida-l span{font-size:13px;font-weight:600;border-radius:99px;padding:4px 10px}
+.vida-l .ok{background:var(--tint-ok);color:var(--ok)}
+.vida-l .falta{background:var(--tint-bad);color:var(--danger)}
+.vida-p{margin-top:10px}
+.vida-p label{margin-top:0;font-size:13px}
 .mx-col{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 html[data-tema="escuro"] .mx-lembrar{border-color:#6b2a30}
 html[data-tema="escuro"] .mx-lembrar > b{color:#ff9aa2}
@@ -2024,7 +2040,8 @@ const ROTAS = {
     const topo = `${embutido ? '' : '<h2>Minhas escalas</h2>'}${quadros}
       ${S.equipes.length>1 ? `<select onchange="svSet({membro:+this.value})" style="margin-bottom:10px">${S.equipes.map(e=>`<option value="${e.id}" ${e.id===V.membro?'selected':''}>${esc(mins.find(m=>m.id===e.ministerio_id)?.nome||'Ministério')}</option>`).join('')}</select>` : ''}
       <div class="ag-modo"><button class="${V.aba==='disp'?'on':''}" onclick="svSet({aba:'disp'})">Minha disponibilidade</button><button class="${V.aba==='esc'?'on':''}" onclick="svSet({aba:'esc'})">Escala do ministério</button></div>
-      <div class="card" style="padding:2px 8px">${mesNav(V.mes, 'svMesNav')}</div>`;
+      <div class="card" style="padding:2px 8px">${mesNav(V.mes, 'svMesNav')}</div>
+      ${V.aba==='disp' ? await (async()=>{ const r = await esc_.resumo(eu.ministerio_id, V.mes).catch(()=>null); return r && r.total ? `<div class="card vida">${barraVida(r.marcaram, r.total, r.prazo, MESN[mm-1])}</div>` : ''; })() : ''}`;
     if (V.aba==='esc'){
       const escalas = await esc_.escalasMes(eu.ministerio_id, ini, fim);
       const pid = Object.fromEntries(min.membros.map(p=>[p.id,p]));
@@ -2429,9 +2446,15 @@ const ROTAS = {
         const escDe = (pid,o) => escalas.find(e=>e.membro_id===pid && e.data===o.data && (o.horarios||[o.horario]).includes(hh(e.horario)));
         const ICS = {confirmado:'✅', recusado:'❌', pendente:'⏳'};
         const porPessoa = min.membros.map(p=>({p, itens: escalas.filter(e=>e.membro_id===p.id)})).filter(x=>x.itens.length);
+        const marcou = new Set(disp.map(d=>d.membro_id)); M.marcou = marcou;
+        const prazo = await esc_.prazo(M.min, M.mes).catch(()=>null);
+        const vida = `<div class="card vida">${barraVida(marcou.size, min.membros.length, prazo, MESN[mm-1])}
+            <div class="vida-l">${min.membros.map(p=>`<span class="${marcou.has(p.id)?'ok':'falta'}">${marcou.has(p.id)?'✓':'⏳'} ${esc(String(p.nome||'').split(' ')[0])}</span>`).join('')}</div>
+            <div class="vida-p"><label for="mxPrazo">Prazo para marcar</label><input type="date" id="mxPrazo" value="${prazo||''}" onchange="mxPrazo(this.value)"></div>
+            ${min.membros.length > marcou.size ? `<button class="btn btn-red btn-block" style="margin-top:10px" onclick="mxLembrarDisp(this, true)">🔔 Lembrar só quem falta (${min.membros.filter(p=>!marcou.has(p.id)).length})</button>` : ''}</div>`;
         corpo = `<div class="card" style="padding:10px 12px">
             ${mins.length>1 ? `<label for="mxMin" style="margin-top:0">Ministério</label><select id="mxMin" onchange="mxSet({min:+this.value, mud:{}})">${mins.map(m=>`<option value="${m.id}" ${m.id===M.min?'selected':''}>${esc(m.nome)}</option>`).join('')}</select>` : `<b style="color:var(--navy)">${esc(min.nome)}</b>`}
-            ${mesNav(M.mes, 'mxMes')}
+            ${mesNav(M.mes, 'mxMes')}</div>${vida}<div class="card" style="padding:10px 12px;margin-top:10px">
             <div class="mx-legenda"><span><i style="background:#f1faf4;border:1.5px solid #9fd0b4"></i>disponível</span><span><i style="background:#fff;border:1.5px solid var(--line)"></i>não marcou</span><span><i style="background:var(--navy)"></i>escalado</span></div>
             <p class="small muted">Toque no nome para escalar ou tirar. Depois toque em <b>Salvar escala</b>.</p></div>
           ${!min.membros.length ? '<div class="card empty">Este ministério ainda não tem equipe. Cadastre na aba Equipe.</div>' : ocor.length ? ocor.map(o=>{ const nd = min.membros.filter(p=>temDisp(p.id,o)).length;
@@ -3990,6 +4013,20 @@ const esc_ = {
     if (DEMO) return [...demoDB.ministerio_lideres];
     const {data,error} = await sb.from('ministerio_lideres').select('ministerio_id,user_id'); if (error) throw error; return data;
   },
+  async resumo(min, mes){
+    if (DEMO){ const ms_ = demoDB.ministerio_membros.filter(m=>m.ministerio_id===min).map(m=>m.id);
+      return {total:ms_.length, marcaram:new Set(demoDB.disponibilidade.filter(d=>ms_.includes(d.membro_id) && d.data.startsWith(mes)).map(d=>d.membro_id)).size, prazo:(demoDB.escala_prazos||[]).find(x=>x.ministerio_id===min&&x.mes===mes)?.prazo||null}; }
+    const {data,error} = await sb.rpc('disp_resumo', {p_min:min, p_mes:mes}); if (error || !data?.length) return null; return data[0];
+  },
+  async prazo(min, mes){
+    if (DEMO) return (demoDB.escala_prazos||[]).find(x=>x.ministerio_id===min&&x.mes===mes)?.prazo||null;
+    const {data} = await sb.from('escala_prazos').select('prazo').eq('ministerio_id', min).eq('mes', mes).maybeSingle(); return data?.prazo || null;
+  },
+  async definirPrazo(min, mes, prazo){
+    if (DEMO){ demoDB.escala_prazos = (demoDB.escala_prazos||[]).filter(x=>!(x.ministerio_id===min&&x.mes===mes)); if (prazo) demoDB.escala_prazos.push({ministerio_id:min, mes, prazo}); return; }
+    if (prazo){ const {error} = await sb.from('escala_prazos').upsert({ministerio_id:min, mes, prazo}, {onConflict:'ministerio_id,mes'}); if (error) throw error; }
+    else { const {error} = await sb.from('escala_prazos').delete().eq('ministerio_id', min).eq('mes', mes); if (error) throw error; }
+  },
   async disp(membroIds, ini, fim){
     if (!membroIds.length) return [];
     if (DEMO) return demoDB.disponibilidade.filter(d=>membroIds.includes(d.membro_id) && d.data>=ini && d.data<=fim);
@@ -4047,8 +4084,18 @@ function mxToggle(btn){
   const n = Object.keys(M.mud).length, b = $('#mxSalvar');
   b.hidden = !n; b.textContent = `Salvar escala (${n} ${n>1?'alterações':'alteração'})`;
 }
-async function mxLembrarDisp(btn){
-  const M = window._mx || {}; const membros = (M.membros || []).filter(p=>p.user_id && p.user_id !== fd.uid());
+function barraVida(feitos, total, prazo, mesN){
+  const pct = total ? Math.round(100*feitos/total) : 0, cor = pct >= 100 ? 'cheia' : pct > 80 ? 'verde' : pct > 40 ? 'amarela' : 'vermelha';
+  const dif = prazo ? Math.round((new Date(prazo+'T12:00:00') - new Date(hoje()+'T12:00:00'))/864e5) : null;
+  const pz = prazo ? `<span class="vida-prazo ${dif<0?'passou':dif<=2?'perto':''}">⏰ Prazo: ${DIAS[new Date(prazo+'T12:00:00').getDay()].slice(0,3).toLowerCase()}, ${prazo.slice(8,10)}/${prazo.slice(5,7)}${dif<0?' (passou)':dif===0?' (hoje)':dif===1?' (amanhã)':''}</span>` : '';
+  return `<div class="vida-h"><b>${pct>=100?'🎉':'❤️'} Disponibilidade de ${esc(mesN||'')}</b><span class="vida-n">${feitos} de ${total}</span></div>
+    <div class="vida-bar ${cor}" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    <div class="vida-s"><span>${pct>=100 ? 'Toda a equipe já marcou!' : `${pct}% da equipe já marcou`}</span>${pz}</div>`;
+}
+async function mxPrazo(v){ const M = window._mx||{}; if (await acao(()=>esc_.definirPrazo(M.min, M.mes, v||null), v ? 'Prazo definido ⏰' : 'Prazo removido.')) router(); }
+async function mxLembrarDisp(btn, soFaltam){
+  const M = window._mx || {}; const membros = (M.membros || []).filter(p=>p.user_id && p.user_id !== fd.uid() && !(soFaltam && M.marcou?.has(p.id)));
+  if (soFaltam && !membros.length) return toast('Quem falta ainda não tem conta no app — lembre pelo WhatsApp.');
   if (!membros.length) return toast('Ninguém da equipe tem conta no app ainda.');
   const mesN = MESN[+String(M.mes).split('-')[1]-1] || 'este mês';
   btn.disabled = true; const t0 = btn.textContent; let ok = 0;
