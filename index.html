@@ -1135,7 +1135,7 @@ function qrImg(texto){ const q = qrcode(0,'M'); q.addData(texto); q.make(); retu
 /* ===================== Dados: Supabase ou demonstração ===================== */
 const CFG = window.APP_CONFIG || {};
 const ANDROID = /android/i.test(navigator.userAgent);
-const CAM_FOTO = ANDROID ? 'accept="image/*" capture="environment"' : 'accept="image/*,video/*"';
+const CAM_FOTO = 'accept="image/*" capture="environment"';
 // Sem zoom de pinça (o iPhone ignora o user-scalable do HTML, então bloqueamos o gesto)
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev, e=>e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e=>{ if (e.touches && e.touches.length > 1) e.preventDefault(); }, {passive:false});
@@ -1814,17 +1814,16 @@ const ROTAS = {
         <textarea id="pubTexto" maxlength="3000" rows="4" placeholder="O que você quer compartilhar com a igreja?" style="min-height:110px"></textarea>
         <div id="pubPrev"></div>
         <div class="pub-bt">
-          <label class="cam">${CAMERA} ${ANDROID?'Tirar foto':'Câmera'}<input type="file" ${CAM_FOTO} onchange="pubEscolher(this)"></label>
-          <label class="cam">${VIDEO} Gravar vídeo<input type="file" accept="video/*" capture="environment" onchange="pubEscolher(this)"></label>
-          <label>${FOTO} Galeria<input type="file" accept="image/*,video/*" multiple onchange="pubEscolher(this)"></label>
+          <label class="cam">${CAMERA} Tirar foto<input type="file" ${CAM_FOTO} onchange="pubEscolher(this)"></label>
+          <label>${FOTO} Galeria<input type="file" accept="image/*" multiple onchange="pubEscolher(this)"></label>
         </div>
-        <p class="small muted" style="margin-top:6px">${ANDROID ? 'Para usar os modos da sua câmera (retrato, filtros…), tire a foto pela Câmera do celular e depois escolha em <b>Galeria</b>.' : 'No iPhone, escolha <b>"Tirar Foto ou Vídeo"</b>. Para usar Retrato, 0,5x ou filtros, tire pela Câmera do celular e depois escolha em <b>Galeria</b>.'}</p>
+        <p class="small muted" style="margin-top:6px">Para usar os modos da sua câmera (retrato, 0,5x, filtros…), tire a foto pela Câmera do celular e depois escolha em <b>Galeria</b>.</p>
         <div style="display:none">
         </div>
         <label for="pubLink" style="margin-top:12px">Link do YouTube ou do Instagram (opcional)</label><input id="pubLink" inputmode="url" placeholder="https://…">
-        <p class="small muted" style="margin-top:4px">YouTube aparece como vídeo no post. Instagram vira o botão "Ver no Instagram".</p>
+        <p class="small muted" style="margin-top:4px">Para compartilhar um vídeo, poste no YouTube ou no Instagram e cole o link aqui: o YouTube aparece como vídeo no post e o Instagram vira o botão "Ver no Instagram".</p>
         ${S.admin ? `<label class="chk"><input type="checkbox" id="pubOf" checked><span>Publicar em nome da igreja<small>Aparece como "Igreja Batista Ebenézer ✓ Oficial" e quem não está logado também vê.</small></span></label>` : ''}
-        <p class="small muted" style="margin-top:10px">Até 10 fotos ou vídeos (carrossel). Vídeos de até 50 MB. Publique só fotos e vídeos de pessoas que autorizaram.</p>
+        <p class="small muted" style="margin-top:10px">Até 10 fotos (carrossel). Publique só fotos de pessoas que autorizaram.</p>
         <button class="btn btn-navy btn-block" id="pubBtn" style="margin-top:12px">Publicar</button>
       </form></div>`;
   },
@@ -3040,9 +3039,9 @@ const MAX_MIDIAS = 10;
 function pubEscolher(input){
   const fs = [...(input.files||[])]; input.value=''; if (!fs.length) return;
   for (const f of fs){
-    if (pubArqs.length >= MAX_MIDIAS){ toast(`Máximo de ${MAX_MIDIAS} fotos/vídeos por publicação.`); break; }
-    if (/^video\//.test(f.type) && f.size > 50*1024*1024){ toast('Vídeo muito grande (máximo 50 MB). Grave mais curto ou poste no YouTube e cole o link.'); continue; }
-    if (!/^(image|video)\//.test(f.type)) continue;
+    if (pubArqs.length >= MAX_MIDIAS){ toast(`Máximo de ${MAX_MIDIAS} fotos por publicação.`); break; }
+    if (/^video\//.test(f.type)){ toast('Vídeos não podem ser enviados no feed. Poste no YouTube ou no Instagram e cole o link.'); continue; }
+    if (!/^image\//.test(f.type)) continue;
     pubArqs.push({f, url: URL.createObjectURL(f)});
   }
   pubPrevia();
@@ -3064,7 +3063,7 @@ async function camRapida(input){
 async function publicarPost(ev){
   ev.preventDefault();
   const texto = $('#pubTexto').value.trim(), link = ($('#pubLink')?.value||'').trim();
-  if (!texto && !pubArqs.length && !link){ toast('Escreva algo ou escolha uma foto ou vídeo.'); return; }
+  if (!texto && !pubArqs.length && !link){ toast('Escreva algo ou escolha uma foto.'); return; }
   if (link && !/^https?:\/\//i.test(link)){ toast('O link precisa começar com https://'); return; }
   const btn = $('#pubBtn'); btn.disabled = true; btn.textContent = 'Publicando…';
   const ok = await acao(async()=>{
@@ -4248,13 +4247,13 @@ function storiesHTML(grupos){
     const todosVistos = gr.itens.length && gr.itens.every(storyVisto);
     const capa = gr.oficial ? `background-image:url('${esc(gr.itens[0].url)}')` : (gr.foto ? `background-image:url('${esc(gr.foto)}')` : '');
     if (gr.meu) return `<div class="story story-eu">${gr.itens.length ? `<button class="ring-bt" onclick="abrirStory(${gi})" aria-label="Ver seu story"><div class="ring ${todosVistos?'cinza':''}"><i style="${capa}">${gr.foto?'':esc(iniciais(gr.autor))}</i></div></button>` : `<label class="ring-bt" aria-label="Postar story"><div class="ring cinza"><i style="${capa}">${gr.foto?'':esc(iniciais(gr.autor))}</i></div><input type="file" accept="image/*,video/*" hidden onchange="postarStory(this)"></label>`}
-      <label class="mais-st" aria-label="Adicionar ao seu story">+<input type="file" accept="image/*,video/*" hidden onchange="postarStory(this)"></label><span>Seu story</span></div>`;
+      <label class="mais-st" aria-label="Adicionar ao seu story">+<input type="file" accept="image/*" hidden onchange="postarStory(this)"></label><span>Seu story</span></div>`;
     return `<button class="story ${todosVistos?'visto':''}" onclick="abrirStory(${gi})"><div class="ring"><i style="${capa}" class="${gr.oficial?'':'pessoa'}">${!gr.oficial && !gr.foto ? esc(iniciais(gr.nome)) : ''}</i></div><span>${esc(gr.oficial ? 'Eventos' : String(gr.nome||'').split(' ')[0])}</span></button>`;
   }).join('')}</div>`;
 }
 async function postarStory(input){
   const f = input.files?.[0]; input.value=''; if (!f) return;
-  if (/^video\//.test(f.type) && f.size > 50*1024*1024){ toast('Vídeo muito grande (máximo 50 MB).'); return; }
+  if (!/^image\//.test(f.type)){ toast('No story só dá para postar foto.'); return; }
   toast(/^video\//.test(f.type) ? 'Enviando vídeo…' : 'Enviando…');
   const ok = await acao(async()=>{
     const url = await fd.enviar(f, 'story'); const tipo = /^video\//.test(f.type) ? 'video' : 'imagem';
