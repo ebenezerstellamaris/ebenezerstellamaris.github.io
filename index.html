@@ -4227,7 +4227,18 @@ function marcarVisto(it){ try { const v = JSON.parse(localStorage.getItem('stori
 async function storiesAtivos(){
   if (!fd.uid()) return [];
   if (DEMO){ const lim = Date.now()-24*3600e3; return (demoDB.stories||[]).filter(x=>new Date(x.criado_em).getTime()>lim).map(x=>{ const a=fd.pessoa(x.autor_id); return {...x, autor_nome:a.nome, autor_foto:a.foto_url, meu:x.autor_id===fd.uid()}; }); }
-  const {data,error} = await sb.rpc('stories_ativos'); if (error) return []; return data;
+  const {data,error} = await sb.rpc('stories_ativos'); if (error) return [];
+  if (!window._storiesLimpos){ window._storiesLimpos = true; setTimeout(limparMeusStories, 4000); }
+  const lim = Date.now() - 24*3600e3; return (data||[]).filter(x=>new Date(x.criado_em).getTime() > lim);
+}
+// apaga do armazenamento os meus stories que já passaram de 24 h (libera espaço)
+async function limparMeusStories(){
+  try {
+    const {data, error} = await sb.rpc('meus_stories_vencidos'); if (error || !data?.length) return;
+    const caminhos = data.map(x=>{ const m = String(x.midia_url||'').match(/\/object\/public\/feed\/(.+)$/); return m ? decodeURIComponent(m[1].split('?')[0]) : null; }).filter(Boolean);
+    if (caminhos.length) await sb.storage.from('feed').remove(caminhos).catch(()=>{});
+    await sb.from('stories').delete().in('id', data.map(x=>x.id));
+  } catch(e){}
 }
 // Agrupa: igreja (galeria de eventos) + cada membro com stories das últimas 24 h
 function montarGrupos(galeria, sts){
