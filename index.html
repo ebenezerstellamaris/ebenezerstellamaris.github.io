@@ -780,6 +780,8 @@ nav.bar a.centro.on::after{display:none}
 .btn-red{background:#d92d3a;color:#fff;border:0;font-weight:800}
 .mx-lembrar{border:2px solid #f3b3b8;background:var(--tint-bad);margin-top:12px}
 .mx-lembrar > b{color:#b3202c;font-size:16px}
+.mx-lt{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.mx-lt>b{color:var(--navy)}
 .mx-wa{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 .mx-wa summary{cursor:pointer;font-weight:700;color:var(--navy);padding:4px 0}
 .mx-wa-p{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -2228,6 +2230,8 @@ const ROTAS = {
               <textarea id="mxColTxt" rows="4" maxlength="1500" placeholder="Ex.: Pessoal, domingo chegar 30 min antes para passar o som. 🙏"></textarea>
               <div class="row2" style="margin-top:8px"><button class="btn btn-line" onclick="mxAbrirColetiva(false)">Cancelar</button><button class="btn btn-navy" onclick="mxEnviarColetiva(this)">Enviar para todos</button></div>
               <p class="small muted" style="margin-top:6px">Cada pessoa recebe no chat do app, com notificação no celular.</p></div>
+            <div class="mx-lt"><b>📢 Lista de transmissão do WhatsApp</b><p class="small muted" style="margin:4px 0 8px">Copia a mensagem (a que você escreveu acima ou o lembrete de disponibilidade) e abre o WhatsApp: escolha a sua lista de transmissão, cole e envie para todos de uma vez.</p>
+              <button class="btn btn-block mx-wa-b" style="justify-content:center" onclick="mxListaTransmissao()">${I.wa.replace('<svg','<svg width="18" height="18"')} Copiar e abrir o WhatsApp</button></div>
             <details class="mx-wa"><summary>📲 Avisar pelo WhatsApp, um por um</summary>
               <p class="small muted" style="margin:6px 0 8px">Toque em <b>Enviar</b>: o WhatsApp abre com a mensagem pronta, é só apertar enviar. Vai o lembrete de marcar a disponibilidade — ou, se você escreveu uma mensagem acima, vai a sua mensagem.</p>
               ${(M.membros||[]).filter(p=>p.user_id!==fd.uid()).map(p=>{ const f = foneWa((M.fones||{})[p.id]);
@@ -3498,6 +3502,17 @@ async function mxLembrarDisp(btn){
   }
   btn.disabled = false; btn.textContent = t0;
   toast(ok === membros.length ? `Lembrete enviado para ${ok} ${ok===1?'pessoa':'pessoas'} 🔔` : `Enviado para ${ok} de ${membros.length}.`);
+}
+function mxMsgLista(){
+  const M = window._mx || {}, txt = ($('#mxColTxt')?.value||'').trim();
+  const mesN = MESN[+String(M.mes).split('-')[1]-1] || 'este mês';
+  return txt ? `Paz, pessoal do ${M.minNome||'ministério'}! 🙏\n${txt}`
+    : `Paz, pessoal do ${M.minNome||'ministério'}! 🙏\nMarquem no app da igreja os domingos de ${mesN} em que vocês podem servir (☀️ AM = manhã / 🌙 PM = noite), em Agenda → Minha escala, para eu organizar a escala.\n\n${location.origin+location.pathname}#servir`;
+}
+async function mxListaTransmissao(){
+  const msg = mxMsgLista();
+  await copiar(msg, 'Mensagem copiada! No WhatsApp, abra a lista de transmissão e cole.');
+  setTimeout(()=>{ location.href = 'whatsapp://'; }, 1200);
 }
 function mxWa(btn, fone, nome){
   const M = window._mx || {}, txt = ($('#mxColTxt')?.value||'').trim();
