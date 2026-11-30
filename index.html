@@ -2191,7 +2191,10 @@ const ROTAS = {
         if (!mins.find(m=>m.id===M.min)) M.min = mins[0].id;
         const min = mins.find(m=>m.id===M.min); M.minNome = min.nome; M.membros = min.membros;
         const [a,mm] = M.mes.split('-').map(Number), ini = `${M.mes}-01`, fim = `${M.mes}-${String(new Date(a,mm,0).getDate()).padStart(2,'0')}`;
-        const [escalas, disp, fones, toks] = await Promise.all([esc_.escalasMes(M.min, ini, fim), esc_.disp(min.membros.map(p=>p.id), ini, fim), mn.contatos(), mn.tokens()]);
+        const [escalas, disp, fones0, toks, dir] = await Promise.all([esc_.escalasMes(M.min, ini, fim), esc_.disp(min.membros.map(p=>p.id), ini, fim), mn.contatos(), mn.tokens(), fd.diretorio().catch(()=>[])]);
+        // telefone: o da lista do ministério ou, se não tiver, o WhatsApp do perfil da pessoa no app
+        const telPerfil = Object.fromEntries(dir.filter(x=>x.whatsapp||x.telefone).map(x=>[x.id, x.whatsapp||x.telefone]));
+        const fones = Object.fromEntries(min.membros.map(p=>[p.id, fones0[p.id] || (p.user_id && telPerfil[p.user_id]) || null]));
         M.escalas = escalas; M.fones = fones;
         const ocor = ocorMin(min, cultos, M.mes);
         const chave = o => o.data+'|'+o.horario;
