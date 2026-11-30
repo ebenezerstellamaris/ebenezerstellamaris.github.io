@@ -3508,7 +3508,7 @@ function mxMsgLista(){
   const M = window._mx || {}, txt = '';
   const mesN = MESN[+String(M.mes).split('-')[1]-1] || 'este mês';
   return txt ? `Paz, pessoal do ${M.minNome||'ministério'}! 🙏\n${txt}`
-    : `Paz, pessoal do ${M.minNome||'ministério'}! 🙏\nMarquem no app da igreja os domingos de ${mesN} em que vocês podem servir (☀️ AM = manhã / 🌙 PM = noite), em Agenda → Minha escala, para eu organizar a escala.\n\n${location.origin+location.pathname}#servir`;
+    : `Paz, pessoal do ${M.minNome||'ministério'}! 🙏\nMarquem no app da igreja os domingos de ${mesN} em que vocês podem servir (☀️ AM = manhã / 🌙 PM = noite), em Agenda → Minha escala, para eu organizar a escala.\n\n👉 Toque aqui para abrir o app:\n${location.origin+location.pathname}#servir`;
 }
 async function mxListaTransmissao(){
   const msg = ($('#mxLtTxt')?.value||'').trim() || mxMsgLista();
