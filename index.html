@@ -241,13 +241,16 @@ html[data-tema="escuro"] .bb-text .v.sel:not([class*="g-"]){background:#3a3420;b
 .ad .ad-o{fill:none;stroke:currentColor;stroke-width:1.3}
 .ad .ad-x{font:700 10px system-ui,sans-serif;fill:currentColor;opacity:.7}
 .ad-box{color:var(--ink);margin-bottom:10px}
-.lt .ad-box{color:inherit;background:none;border:0;box-shadow:none;padding:4px 0 10px;border-bottom:1px solid rgba(128,128,128,.25);margin-bottom:12px}
+.lt .ad-box{color:inherit;background:none;border:0;box-shadow:none;margin:0}
+.lt-acs{flex:none;border-top:1px solid rgba(128,128,128,.25);padding:6px 8px 2px}
+.lt-acs .ad-lista{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:2px;padding-bottom:4px}
+.lt-acs .ad{width:66px;height:78px}
 .lt .ad .ad-n{fill:#ff9d3d}
 .lt-menu{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);background:inherit;border:1px solid rgba(128,128,128,.35);border-radius:14px;padding:6px;display:flex;flex-direction:column;min-width:240px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:2}
 .lt-menu button{border:0;background:none;color:inherit;text-align:left;padding:12px 10px;font-size:15px;border-radius:10px;cursor:pointer}
 .lt-menu button:active{background:rgba(128,128,128,.2)}
 .lt-menu p{margin:8px 10px;font-size:13px;opacity:.7}
-.lt-mais-flut{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:44px;height:44px;border-radius:50%;border:0;background:rgba(128,128,128,.3);color:inherit;font-size:20px;cursor:pointer}
+.lt-mais-flut{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px + var(--ac-h,0px));width:44px;height:44px;border-radius:50%;border:0;background:rgba(128,128,128,.3);color:inherit;font-size:20px;cursor:pointer}
 .lt-menu[hidden],.lt-bar[hidden],.lt-mais-flut[hidden],.ad-box[hidden]{display:none!important}
 .lt{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;background:#111;color:#f1f1f1}
 .lt.claro{background:#fff;color:#1d2621}
@@ -2312,13 +2315,13 @@ const ROTAS = {
           <div class="foto-ed">${avatarDe(p.nome, p.foto_url, '')}<div><label class="btn btn-line btn-sm" style="display:inline-flex;margin:0;cursor:pointer">${FOTO.replace('<svg','<svg width="17" height="17"')} ${p.foto_url?'Trocar foto':'Colocar foto'}<input type="file" accept="image/*" style="display:none" onchange="trocarAvatar(this)"></label><p class="small muted" style="margin-top:4px">Aparece no feed e na lista de membros.</p></div></div>
           <div class="cad-sec">Dados pessoais</div>
           <label for="pNome">Nome</label><input id="pNome" required value="${esc(p.nome)}">
-          <div class="row2"><div><label for="pTel">WhatsApp</label><input id="pTel" inputmode="tel" value="${esc(p.telefone)}"></div>
+          <div class="row2"><div><label for="pTel">WhatsApp *</label><input id="pTel" inputmode="tel" value="${esc(p.telefone)}"></div>
           <div><label for="pNasc">Nascimento *</label><input id="pNasc" type="date" required max="${hoje()}" value="${esc(p.data_nascimento)}"></div></div>
           <label for="pVinc">Você é *</label><select id="pVinc" required><option value="">Escolha…</option>${[['membro','Membro da Ebenézer'],['congregado','Congregado (frequento)'],['visitante','Visitante']].map(([v,l])=>`<option value="${v}" ${p.vinculo===v?'selected':''}>${l}</option>`).join('')}</select>
           <div class="cad-sec">Perfil para os membros <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(tudo opcional)</span></div>
           <label for="pProf">O que você faz (profissão) *</label><input id="pProf" maxlength="80" required value="${esc(p.profissao)}" placeholder="Ex.: Advogada, Eletricista, Estudante">
-          <label for="pEmp">Onde trabalha / sua empresa</label><input id="pEmp" maxlength="80" value="${esc(p.empresa)}" placeholder="Ex.: Padaria Pão da Vida">
-          <label for="pBio">Sobre você e seu trabalho</label><textarea id="pBio" maxlength="400" placeholder="Conte o que você oferece, sua área, como pode ajudar…">${esc(p.bio)}</textarea>
+          <label for="pEmp">Onde trabalha / estuda *</label><input id="pEmp" maxlength="80" value="${esc(p.empresa)}" placeholder="Ex.: Padaria Pão da Vida, UFBA, Aposentado">
+          <label for="pBio">Sobre você *</label><textarea id="pBio" maxlength="400" placeholder="Conte o que você oferece, sua área, como pode ajudar…">${esc(p.bio)}</textarea>
           <div class="row2"><div><label for="pBairro">Bairro *</label><input id="pBairro" maxlength="60" required value="${esc(p.bairro)}" placeholder="Ex.: Stella Maris"></div><div><label for="pCidade">Cidade *</label><input id="pCidade" maxlength="60" required value="${esc(p.cidade)}" placeholder="Salvador"></div></div>
           <label for="pInsta">Instagram (opcional)</label><input id="pInsta" maxlength="40" value="${esc(p.instagram)}" placeholder="@seuperfil">
 
@@ -3728,20 +3731,24 @@ function exigirNascimento(){
   if (!S.user || !S.perfil || $('.sheet') || $('.nasc-obrig') || location.hash.startsWith('#perfil')) return false;
   const faltaNasc = !S.perfil.data_nascimento, faltaVinc = !S.perfil.vinculo && ('vinculo' in S.perfil || DEMO), faltaFoto = !S.perfil.foto_url;
   const faltaProf = !String(S.perfil.profissao||'').trim(), faltaEnd = !String(S.perfil.bairro||'').trim() || !String(S.perfil.cidade||'').trim();
-  if (!faltaNasc && !faltaVinc && !faltaFoto && !faltaProf && !faltaEnd) return false;
-  window._obFoto = null; const nFalta = [faltaNasc, faltaVinc, faltaFoto, faltaProf, faltaEnd].filter(Boolean).length;
+  const faltaTel = String(S.perfil.telefone||'').replace(/\D/g,'').length < 10, faltaEmp = !String(S.perfil.empresa||'').trim(), faltaBio = !String(S.perfil.bio||'').trim();
+  if (!faltaNasc && !faltaVinc && !faltaFoto && !faltaProf && !faltaEnd && !faltaTel && !faltaEmp && !faltaBio) return false;
+  window._obFoto = null; const nFalta = [faltaNasc, faltaVinc, faltaFoto, faltaProf, faltaEnd, faltaTel, faltaEmp, faltaBio].filter(Boolean).length;
   const fotoGoogle = S.user?.user_metadata?.avatar_url || S.user?.user_metadata?.picture || '';
   fecharSheet();
   const bg = document.createElement('div'); bg.className='sheet-bg nasc-obrig';
   const sh = document.createElement('div'); sh.className='sheet nasc-obrig'; sh.setAttribute('role','dialog'); sh.setAttribute('aria-label','Complete seu cadastro');
   sh.innerHTML = `<div class="sheet-h">Complete seu cadastro</div><div class="sheet-l" style="padding-bottom:16px">
-    <p style="margin-bottom:6px">Olá${S.perfil.nome?', '+esc(S.perfil.nome.split(' ')[0]):''}! Falta${nFalta>1?'m':''} só ${['','uma informação','duas informações','três informações','quatro informações','cinco informações'][nFalta]} para completar seu cadastro.</p>
+    <p style="margin-bottom:6px">Olá${S.perfil.nome?', '+esc(S.perfil.nome.split(' ')[0]):''}! Falta${nFalta>1?'m':''} só ${nFalta===1?'uma informação':nFalta+' informações'} para completar seu cadastro.</p>
     ${faltaFoto ? `<label style="margin-top:8px">Sua foto de perfil *</label><div class="ob-foto"><div class="ob-prev" id="obPrev">${avatarDe(S.perfil.nome, '', '')}</div><div style="flex:1"><label class="btn btn-line btn-sm" style="display:inline-flex;margin:0;cursor:pointer">📷 Escolher foto<input type="file" accept="image/*" hidden onchange="obEscolherFoto(this)"></label>${fotoGoogle?`<button type="button" class="btn btn-line btn-sm" style="margin-top:6px" onclick="obFotoGoogle(${esc(JSON.stringify(fotoGoogle))})">Usar a foto do Google</button>`:''}<p class="small muted" style="margin-top:6px">Para os irmãos te reconhecerem no app.</p></div></div>` : ''}
     ${faltaVinc ? `<label style="margin-top:8px">Você é *</label>${VINC_OPCOES}` : ''}
+    ${faltaTel ? `<label for="obTel" style="margin-top:12px">Seu WhatsApp (com DDD) *</label><input id="obTel" inputmode="tel" maxlength="20" placeholder="(71) 99999-9999" value="${esc(S.perfil.telefone||'')}">` : ''}
     ${faltaProf ? `<label for="obProf" style="margin-top:12px">O que você faz (profissão) *</label><input id="obProf" maxlength="80" placeholder="Ex.: Advogada, Eletricista, Estudante, Aposentado" value="${esc(S.perfil.profissao||'')}">` : ''}
     ${faltaEnd ? `<div class="row2" style="margin-top:4px"><div><label for="obBairro">Bairro *</label><input id="obBairro" maxlength="60" placeholder="Ex.: Stella Maris" value="${esc(S.perfil.bairro||'')}"></div><div><label for="obCidade">Cidade *</label><input id="obCidade" maxlength="60" value="${esc(S.perfil.cidade||'Salvador')}"></div></div>` : ''}
+    ${faltaEmp ? `<label for="obEmp" style="margin-top:12px">Onde trabalha / estuda *</label><input id="obEmp" maxlength="80" placeholder="Ex.: Padaria Pão da Vida, UFBA, Aposentado" value="${esc(S.perfil.empresa||'')}">` : ''}
+    ${faltaBio ? `<label for="obBio" style="margin-top:12px">Conte um pouco sobre você *</label><textarea id="obBio" maxlength="400" rows="3" placeholder="Ex.: Sou casado, pai de dois, trabalho com..."></textarea>` : ''}
     ${faltaNasc ? `<label style="margin-top:12px">Data de nascimento *</label>${rodaData()}<p class="small muted" style="margin-top:6px">Os irmãos veem só o dia e o mês, nunca a idade.</p>` : ''}
-    <button class="btn btn-navy btn-block" id="nascBtn" style="margin-top:12px" onclick="salvarNascObrig(${faltaNasc},${faltaVinc},${faltaFoto},${faltaProf},${faltaEnd})">Salvar</button></div>`;
+    <button class="btn btn-navy btn-block" id="nascBtn" style="margin-top:12px" onclick="salvarNascObrig(${faltaNasc},${faltaVinc},${faltaFoto},${faltaProf},${faltaEnd},${faltaTel},${faltaEmp},${faltaBio})">Salvar</button></div>`;
   document.body.append(bg, sh); document.body.style.overflow='hidden';
   return true;
 }
@@ -3778,10 +3785,13 @@ async function obEscolherFoto(input){
 function obFotoGoogle(url){
   window._obFoto = {url}; const pv = $('#obPrev'); if (pv) pv.innerHTML = `<img src="${esc(url)}" alt="Sua foto" referrerpolicy="no-referrer">`;
 }
-async function salvarNascObrig(faltaNasc=true, faltaVinc=false, faltaFoto=false, faltaProf=false, faltaEnd=false){
+async function salvarNascObrig(faltaNasc=true, faltaVinc=false, faltaFoto=false, faltaProf=false, faltaEnd=false, faltaTel=false, faltaEmp=false, faltaBio=false){
   const row = {};
+  if (faltaTel){ const v = ($('#obTel')?.value||'').trim(); if (v.replace(/\D/g,'').length < 10){ toast('Coloque seu WhatsApp com DDD.'); $('#obTel')?.focus(); return; } row.telefone = v; }
   if (faltaProf){ const v = ($('#obProf')?.value||'').trim(); if (!v){ toast('Diga o que você faz (profissão).'); $('#obProf')?.focus(); return; } row.profissao = v; }
   if (faltaEnd){ const b = ($('#obBairro')?.value||'').trim(), c = ($('#obCidade')?.value||'').trim(); if (!b || !c){ toast('Preencha o bairro e a cidade.'); (b ? $('#obCidade') : $('#obBairro'))?.focus(); return; } row.bairro = b; row.cidade = c; }
+  if (faltaEmp){ const v = ($('#obEmp')?.value||'').trim(); if (!v){ toast('Diga onde você trabalha ou estuda.'); $('#obEmp')?.focus(); return; } row.empresa = v; }
+  if (faltaBio){ const v = ($('#obBio')?.value||'').trim(); if (!v){ toast('Conte um pouco sobre você.'); $('#obBio')?.focus(); return; } row.bio = v; }
   if (faltaFoto && !window._obFoto){ toast('Coloque sua foto de perfil.'); $('.ob-foto')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
   if (faltaVinc){ const v = document.querySelector('input[name=obVinc]:checked')?.value; if (!v){ toast('Escolha se você é membro, congregado ou visitante.'); return; } row.vinculo = v; }
   if (faltaNasc){ if (!window._rodaMexeu){ toast('Role as colunas para escolher sua data de nascimento.'); return; } const v = rodaValor(); row.data_nascimento = `${v.a}-${String(v.m).padStart(2,'0')}-${String(v.d).padStart(2,'0')}`; }
@@ -4672,7 +4682,12 @@ async function trocarAvatar(input){
 async function salvarPerfil(ev){
   ev.preventDefault();
   const v_ = id => ($(id)?.value||'').trim() || null;
-  if (!v_('#pProf') || !v_('#pBairro') || !v_('#pCidade')){ toast('Profissão, bairro e cidade são obrigatórios.'); return; }
+  if (!v_('#pNome')){ toast('Preencha seu nome.'); return; }
+  if (String($('#pTel')?.value||'').replace(/\D/g,'').length < 10){ toast('Coloque seu WhatsApp com DDD.'); $('#pTel')?.focus(); return; }
+  if (!$('#pNasc')?.value){ toast('Preencha sua data de nascimento.'); return; }
+  if ($('#pVinc') && !$('#pVinc').value){ toast('Escolha se você é membro, congregado ou visitante.'); return; }
+  for (const [id, nome] of [['#pProf','sua profissão'],['#pEmp','onde trabalha ou estuda'],['#pBairro','seu bairro'],['#pCidade','sua cidade'],['#pBio','um pouco sobre você']])
+    if (!v_(id)){ toast(`Preencha ${nome}.`); $(id)?.focus(); return; }
   if (!S.perfil?.foto_url && !DEMO){ toast('Coloque sua foto de perfil.'); return; }
   const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null,
     profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, mostrar_whatsapp:true, mostrar_aniversario:true };
@@ -4875,8 +4890,9 @@ function letraTela(){
   const m = window._musica; if (!m) return;
   const el = document.createElement('div'); el.className = 'lt '+LT.tema; el.id = 'lt';
   el.innerHTML = `<div class="lt-top"><b>${esc(m.titulo)}</b>${m.tom?`<span>Tom ${esc(m.tom)}</span>`:''}<button class="lt-x" aria-label="Fechar" onclick="letraFechar()">✕</button></div>
-    <div class="lt-txt" id="ltTxt"><div class="ad-box" ${+lsGet('lt:acordes',0)?'':'hidden'}>${+lsGet('lt:acordes',0)?acordesHTML(m.letra):''}</div><div class="lv-letra cifra">${letraHTML(m.letra)}</div><div style="height:60vh"></div></div>
+    <div class="lt-txt" id="ltTxt"><div class="lv-letra cifra">${letraHTML(m.letra)}</div><div style="height:60vh"></div></div>
     <button class="lt-mais-flut" id="ltMaisF" onclick="letraMenu()" aria-label="Opções" hidden>⋯</button>
+    <div class="ad-box lt-acs" ${+lsGet('lt:acordes',0)?'':'hidden'}>${+lsGet('lt:acordes',0)?acordesHTML(m.letra):''}</div>
     <div class="lt-bar">
       <button class="lt-play" id="ltPlay" aria-label="Rolar" onclick="letraPlay()">▶</button>
       <div class="lt-vel" role="group" aria-label="Velocidade">${[1,2,3].map(v=>`<button class="${v===LT.vel?'on':''}" data-v="${v}" onclick="letraVel(${v})" aria-label="Velocidade ${v}">${'›'.repeat(v)}</button>`).join('')}</div>
@@ -4899,7 +4915,7 @@ function letraMenu(){
     <button onclick="letraTema();letraMenu()">🎨 Trocar a cor do fundo</button>`;
   mn.hidden = false;
 }
-function letraBarra(on){ const b = $('#lt .lt-bar'), f = $('#ltMaisF'); if (!b) return; b.hidden = !on; if (f) f.hidden = on; lsSet('lt:semBarra', on?0:1); }
+function letraBarra(on){ const b = $('#lt .lt-bar'), f = $('#ltMaisF'); if (!b) return; b.hidden = !on; if (f) f.hidden = on; lsSet('lt:semBarra', on?0:1); const a = $('#lt .lt-acs'); $('#lt')?.style.setProperty('--ac-h', a && !a.hidden ? a.offsetHeight+'px' : '0px'); }
 function letraFechar(){ letraPausa(); $('#lt')?.remove(); document.body.style.overflow = ''; try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){} }
 function letraPlay(){ LT.tocando ? letraPausa() : letraIniciar(); }
 async function letraIniciar(){
