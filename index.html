@@ -1825,7 +1825,7 @@ const ROTAS = {
       if (!hs.length) return `<span class="ampm off" title="Sem culto de ${nome}">${rot}</span>`;
       const on = lista.every(tem);
       return `<button class="ampm ${on?'on':''}" data-m="${eu.id}" data-d="${d}" data-h="${hs.join(',')}" data-on="${on?'1':'0'}" aria-pressed="${on}" aria-label="${nome}: ${on?'posso servir':'não marcado'}" onclick="svMarcar(this)"><b>${rot}</b><small>${nome}</small><i>✓</i></button>`; };
-    return topo + `<p class="small muted" style="margin:4px 0 10px">Marque os dias em que você <b>pode servir</b>: <b>AM</b> = manhã e <b>PM</b> = noite${/louvor/i.test(min?.nome||'')?'; no sábado, <b>🎸</b> = ensaio':''}. O líder vê isso na hora de montar a escala.</p>
+    return topo + `<p class="small muted" style="margin:4px 0 10px">Marque os dias em que você <b>pode servir</b>: <b>AM</b> = manhã e <b>PM</b> = noite${/louvor/i.test(min?.nome||'')?' (só aos domingos)':''}. O líder vê isso na hora de montar a escala.</p>
       ${ocor.length ? `<div class="row2" style="margin-bottom:10px"><button class="btn btn-line btn-sm" onclick="svTodos(true)">Marcar todos</button><button class="btn btn-line btn-sm" onclick="svTodos(false)">Limpar</button></div>` + Object.keys(porDia).sort().map(d=>{ const x=parseDate(d), lista=porDia[d];
         const ens = lista.filter(o=>o.horario === ENSAIO), resto = lista.filter(o=>o.horario !== ENSAIO);
         const manha = resto.filter(o=>o.horario < '13:00'), noite = resto.filter(o=>o.horario >= '13:00');
@@ -2222,7 +2222,7 @@ const ROTAS = {
             <button class="btn btn-red btn-block" onclick="mxLembrarDisp(this)">Lembrar a equipe de marcar a disponibilidade</button>
             <button class="btn btn-line btn-block" style="margin-top:8px" onclick="mxAbrirColetiva()">✉️ Escrever mensagem para todo o ${esc(M.minNome||'ministério')}</button>
             <div id="mxColetiva" class="mx-col" hidden><label for="mxColTxt">Mensagem para todos (${(M.membros||[]).filter(p=>p.user_id && p.user_id!==fd.uid()).length} com conta no app)</label>
-              <textarea id="mxColTxt" rows="4" maxlength="1500" placeholder="Ex.: Pessoal, ensaio sábado às 15h. Tragam as cifras novas! 🙏"></textarea>
+              <textarea id="mxColTxt" rows="4" maxlength="1500" placeholder="Ex.: Pessoal, domingo chegar 30 min antes para passar o som. 🙏"></textarea>
               <div class="row2" style="margin-top:8px"><button class="btn btn-line" onclick="mxAbrirColetiva(false)">Cancelar</button><button class="btn btn-navy" onclick="mxEnviarColetiva(this)">Enviar para todos</button></div>
               <p class="small muted" style="margin-top:6px">Cada pessoa recebe no chat do app, com notificação no celular.</p></div>
             <details class="mx-wa"><summary>📲 Avisar pelo WhatsApp, um por um</summary>
@@ -3448,12 +3448,11 @@ const esc_ = {
 };
 const hh = h => String(h||'').slice(0,5);
 // Cultos do mês (a partir de hoje, se for o mês atual)
-// Louvor: só sábado (ensaio, sem horário) e domingo de manhã e à noite
+// Louvor: só domingo, de manhã e à noite
 function ocorMin(min, cultos, mes){
   if (!/louvor/i.test(min?.nome||'')) return cultosDoMes(cultos, mes);
   const [a,m] = mes.split('-').map(Number), ult = new Date(a,m,0).getDate(), hj = hoje(), out = [];
   for (let k=1;k<=ult;k++){ const d = `${mes}-${String(k).padStart(2,'0')}`; if (d < hj) continue; const wd = new Date(a,m-1,k).getDay();
-    if (wd === 6) out.push({data:d, horario:ENSAIO, nome:'Ensaio'});
     if (wd === 0){ out.push({data:d, horario:'09:00', nome:'Culto da manhã'}); out.push({data:d, horario:'18:00', nome:'Culto da noite'}); } }
   return out;
 }
