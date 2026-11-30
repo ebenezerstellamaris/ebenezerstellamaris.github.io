@@ -232,6 +232,23 @@ html[data-tema="escuro"] .bb-text .v.sel:not([class*="g-"]){background:#3a3420;b
 .lv-ac{color:#e07a1f;font-weight:700}
 .lv-tag{color:var(--muted);font-style:normal;font-weight:700}
 .lv-tela-b{margin:0 0 10px}
+.ad-lista{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:flex-start}
+.ad{flex:none}
+.ad .ad-n{font:700 12px system-ui,sans-serif;fill:#e07a1f}
+.ad .ad-c{font:600 9px system-ui,sans-serif;fill:currentColor;opacity:.7}
+.ad .ad-l{stroke:currentColor;opacity:.55}
+.ad .ad-p{fill:currentColor}
+.ad .ad-o{fill:none;stroke:currentColor;stroke-width:1.3}
+.ad .ad-x{font:700 10px system-ui,sans-serif;fill:currentColor;opacity:.7}
+.ad-box{color:var(--ink);margin-bottom:10px}
+.lt .ad-box{color:inherit;background:none;border:0;box-shadow:none;padding:4px 0 10px;border-bottom:1px solid rgba(128,128,128,.25);margin-bottom:12px}
+.lt .ad .ad-n{fill:#ff9d3d}
+.lt-menu{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);background:inherit;border:1px solid rgba(128,128,128,.35);border-radius:14px;padding:6px;display:flex;flex-direction:column;min-width:240px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:2}
+.lt-menu button{border:0;background:none;color:inherit;text-align:left;padding:12px 10px;font-size:15px;border-radius:10px;cursor:pointer}
+.lt-menu button:active{background:rgba(128,128,128,.2)}
+.lt-menu p{margin:8px 10px;font-size:13px;opacity:.7}
+.lt-mais-flut{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:44px;height:44px;border-radius:50%;border:0;background:rgba(128,128,128,.3);color:inherit;font-size:20px;cursor:pointer}
+.lt-menu[hidden],.lt-bar[hidden],.lt-mais-flut[hidden],.ad-box[hidden]{display:none!important}
 .lt{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;background:#111;color:#f1f1f1}
 .lt.claro{background:#fff;color:#1d2621}
 .lt.sepia{background:#f4ecd8;color:#3b2f1e}
@@ -2147,6 +2164,7 @@ const ROTAS = {
         <div class="card">${m.artista?`<p class="muted">${esc(m.artista)}</p>`:''}${m.tom?`<p style="margin-top:4px">Tom: <span class="lv-tom">${esc(m.tom)}</span></p>`:''}
         ${(urlOk(m.youtube_url)||urlOk(m.cifra_url))?`<div class="row2" style="margin-top:12px">${urlOk(m.youtube_url)?`<a class="btn btn-navy" target="_blank" rel="noopener" href="${esc(m.youtube_url)}">▶ Ouvir no YouTube</a>`:''}${urlOk(m.cifra_url)?`<a class="btn btn-line" target="_blank" rel="noopener" href="${esc(m.cifra_url)}">Ver letra</a>`:''}</div>`:''}</div>
         ${m.letra ? `<button class="btn btn-navy btn-block lv-tela-b" onclick="letraTela()">⛶ Tela cheia com rolagem automática</button>` : ''}
+        ${m.letra && acordesDaLetra(m.letra).length ? `<button class="btn btn-line btn-block" id="lvAcBt" style="margin-bottom:10px" onclick="verAcordes(!+lsGet('lt:acordes',0))">${+lsGet('lt:acordes',0)?'🎸 Ocultar desenho dos acordes':'🎸 Ver desenho dos acordes'}</button><div class="card ad-box" ${+lsGet('lt:acordes',0)?'':'hidden'}>${+lsGet('lt:acordes',0)?acordesHTML(m.letra):''}</div>` : ''}
         <div class="card">${m.letra ? `<div class="lv-letra cifra" id="lvLetra">${letraHTML(m.letra)}</div>` : '<p class="muted">A letra desta música ainda não foi cadastrada.</p>'}</div>`;
     }
     const {musicas, reps} = await lv.tudo();
@@ -4770,25 +4788,118 @@ function ajustarLetra(el, base){
   const fs = Math.max(11, Math.min(base || 17, Math.floor(larg / (maior * 0.6))));
   el.style.fontSize = fs + 'px';
 }
+/* ---- Desenho dos acordes (violão/guitarra), gerado a partir do nome do acorde ---- */
+const NOTA = {C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const NOMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+// formas abertas mais usadas (corda 6 → 1; -1 = não tocar)
+const ABERTOS = {
+  'C|maj':[-1,3,2,0,1,0],'D|maj':[-1,-1,0,2,3,2],'E|maj':[0,2,2,1,0,0],'G|maj':[3,2,0,0,0,3],'A|maj':[-1,0,2,2,2,0],
+  'A|m':[-1,0,2,2,1,0],'D|m':[-1,-1,0,2,3,1],'E|m':[0,2,2,0,0,0],
+  'A|7':[-1,0,2,0,2,0],'B|7':[-1,2,1,2,0,2],'C|7':[-1,3,2,3,1,0],'D|7':[-1,-1,0,2,1,2],'E|7':[0,2,0,1,0,0],'G|7':[3,2,0,0,0,1],
+  'A|m7':[-1,0,2,0,1,0],'D|m7':[-1,-1,0,2,1,1],'E|m7':[0,2,0,0,0,0],
+  'C|maj7':[-1,3,2,0,0,0],'D|maj7':[-1,-1,0,2,2,2],'E|maj7':[0,2,1,1,0,0],'F|maj7':[-1,-1,3,2,1,0],'G|maj7':[3,2,0,0,0,2],'A|maj7':[-1,0,2,1,2,0],
+  'A|sus4':[-1,0,2,2,3,0],'D|sus4':[-1,-1,0,2,3,3],'E|sus4':[0,2,2,2,0,0],'A|sus2':[-1,0,2,2,0,0],'D|sus2':[-1,-1,0,2,3,0],
+  'C|add9':[-1,3,2,0,3,0],'D|add9':[-1,-1,0,2,3,0],'E|add9':[0,2,2,1,0,2],'G|add9':[3,0,0,2,0,3],'A|add9':[-1,0,2,4,2,0],
+  'C|6':[-1,3,2,2,1,0],'D|6':[-1,-1,0,2,0,2],'E|6':[0,2,2,1,2,0],'G|6':[3,2,0,0,0,0],'A|6':[-1,0,2,2,2,2]
+};
+// formas móveis com pestana: raiz na corda 6 (E) ou na corda 5 (A); r = casa da raiz
+const MOVEIS = {
+  E:{maj:r=>[r,r+2,r+2,r+1,r,r], m:r=>[r,r+2,r+2,r,r,r], 7:r=>[r,r+2,r,r+1,r,r], m7:r=>[r,r+2,r,r,r,r], maj7:r=>[r,-1,r+1,r+1,r,-1], sus4:r=>[r,r+2,r+2,r+2,r,r], m6:r=>[r,-1,r+1,r+1,r,-1]},
+  A:{maj:r=>[-1,r,r+2,r+2,r+2,r], m:r=>[-1,r,r+2,r+2,r+1,r], 7:r=>[-1,r,r+2,r,r+2,r], m7:r=>[-1,r,r+2,r,r+1,r], maj7:r=>[-1,r,r+2,r+1,r+2,r], sus4:r=>[-1,r,r+2,r+2,r+3,r], sus2:r=>[-1,r,r+2,r+2,r,r],
+     add9:r=>[-1,r,r+2,r+4,r+2,r], 6:r=>[-1,r,r+2,r+2,r+2,r+2], m6:r=>[-1,r,r+2,r+2,r+1,r+2], dim:r=>[-1,r,r+1,r+2,r+1,-1], m7b5:r=>[-1,r,r+1,r,r+1,-1], aug:r=>[-1,r,r+3,r+2,r+2,-1]}
+};
+function qualidade(q){
+  q = String(q||'').replace(/[()]/g,'');
+  if (/^(7M|maj7|M7|7\+|maj)/.test(q)) return 'maj7';
+  if (/^(m7b5|m7-5|ø)/.test(q)) return 'm7b5';
+  if (/^(º|°|dim)/.test(q)) return 'dim';
+  if (/^(\+|aug|5\+)/.test(q)) return 'aug';
+  if (/^m6/.test(q)) return 'm6';
+  if (/^m(7|9|11)/.test(q)) return 'm7';
+  if (/^m/.test(q)) return 'm';
+  if (/^(sus4|sus|4)/.test(q)) return 'sus4';
+  if (/^(sus2|2)/.test(q)) return 'sus2';
+  if (/^(add9|9|add2)/.test(q)) return 'add9';
+  if (/^6/.test(q)) return '6';
+  if (/^7/.test(q)) return '7';
+  return 'maj';
+}
+function formaAcorde(nome){
+  const m = String(nome).match(/^([A-G](?:#|b)?)([^/]*)/); if (!m) return null;
+  const n = NOTA[m[1]]; if (n === undefined) return null; const q = qualidade(m[2]);
+  const baixo = (String(nome).match(/\/([A-G](?:#|b)?)/)||[])[1];
+  const comBaixo = fs => { if (!fs || !baixo || NOTA[baixo]===undefined) return fs; const f = [...fs];
+    const e6 = (NOTA[baixo] - 4 + 12) % 12, a5 = (NOTA[baixo] - 9 + 12) % 12, toc = f.filter(x=>x>0), lo = toc.length ? Math.min(...toc) : 0, hi = toc.length ? Math.max(...toc) : 3;
+    if (f[0] === -1 && e6 <= Math.max(hi, 3) && e6 >= lo - 2){ f[0] = e6; if (f[1] !== -1 && f[1] > 0 && Math.abs(f[1]-e6) > 3) f[1] = -1; return f; }
+    if (f[0] !== -1 && a5 <= Math.max(hi, 3) && a5 >= lo - 2){ f[0] = -1; f[1] = a5; return f; }
+    return fs; };
+  const ab = ABERTOS[NOMES[n]+'|'+q]; if (ab) return comBaixo(ab);
+  const opc = [];
+  for (const [corda, base] of [['E',4],['A',9]]){ const f = MOVEIS[corda][q] || MOVEIS[corda][q==='m7b5'||q==='dim'||q==='aug'?'m':'maj'] ; if (!f) continue;
+    let r = (n - base + 12) % 12; if (r === 0) r = 12; const fs = f(r); if (fs.some(x=>x!==-1 && x<0)) continue; opc.push(fs); }
+  opc.sort((a,b)=>Math.max(...a)-Math.max(...b)); return comBaixo(opc[0]) || null;
+}
+function desenhoAcorde(nome){
+  const fs = formaAcorde(nome); if (!fs) return '';
+  const toc = fs.filter(x=>x>0), min = toc.length ? Math.min(...toc) : 1, max = toc.length ? Math.max(...toc) : 1;
+  const ini = max <= 4 ? 1 : min, W = 78, H = 92, x0 = 20, y0 = 22, dx = 10, dy = 14;
+  let g = `<text x="${W/2}" y="11" text-anchor="middle" class="ad-n">${esc(nome)}</text>`;
+  if (ini > 1) g += `<text x="${x0-4}" y="${y0+dy*0.7}" text-anchor="end" class="ad-c">${ini}</text>`;
+  g += `<line x1="${x0}" y1="${y0}" x2="${x0+dx*5}" y2="${y0}" class="ad-l" stroke-width="${ini===1?3:1}"/>`;
+  for (let i=1;i<=5;i++) g += `<line x1="${x0}" y1="${y0+dy*i}" x2="${x0+dx*5}" y2="${y0+dy*i}" class="ad-l"/>`;
+  for (let c=0;c<6;c++) g += `<line x1="${x0+dx*c}" y1="${y0}" x2="${x0+dx*c}" y2="${y0+dy*5}" class="ad-l"/>`;
+  // pestana: a menor casa repetida em 3+ cordas a partir da primeira tocada
+  const pest = toc.length && fs.filter(x=>x===min).length >= 3 && min > 0 ? min : 0;
+  if (pest){ const cs = fs.map((x,i)=>x===pest?i:-1).filter(i=>i>=0); const a = Math.min(...cs), b = Math.max(...cs);
+    g += `<rect x="${x0+dx*a-4}" y="${y0+dy*(pest-ini)+dy/2-4}" width="${dx*(b-a)+8}" height="8" rx="4" class="ad-p"/>`; }
+  fs.forEach((f,c)=>{ const x = x0+dx*c;
+    if (f === -1) g += `<text x="${x}" y="${y0-4}" text-anchor="middle" class="ad-x">×</text>`;
+    else if (f === 0) g += `<circle cx="${x}" cy="${y0-7}" r="3" class="ad-o"/>`;
+    else if (f !== pest) g += `<circle cx="${x}" cy="${y0+dy*(f-ini)+dy/2}" r="4.2" class="ad-p"/>`; });
+  return `<svg class="ad" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Acorde ${esc(nome)}">${g}</svg>`;
+}
+function acordesDaLetra(t){
+  const out = []; limparLetra(t).split('\n').forEach(l=>{ if (!linhaDeAcordes(l)) return;
+    l.replace(/\[[^\]]*\]/g,' ').replace(/^[^\[\]]*\]/,' ').split(/\s+/).forEach(x=>{ if (x && ACORDE.test(x) && !out.includes(x)) out.push(x); }); });
+  return out;
+}
+const acordesHTML = t => { const xs = acordesDaLetra(t); return xs.length ? `<div class="ad-lista">${xs.map(desenhoAcorde).join('')}</div>` : ''; };
+function verAcordes(on){
+  lsSet('lt:acordes', on ? 1 : 0);
+  document.querySelectorAll('.ad-box').forEach(b=>{ b.hidden = !on; if (on && !b.innerHTML) b.innerHTML = acordesHTML(window._musica?.letra); });
+  const bt = $('#lvAcBt'); if (bt) bt.textContent = on ? '🎸 Ocultar desenho dos acordes' : '🎸 Ver desenho dos acordes';
+}
 // ---- modo tela cheia (estilo Cifra Club): fundo de cor, só a letra, rolagem automática ----
 const LT = {vel:1, tocando:false, t0:0, gasto:0, raf:0, fs:0, tema: lsGet('lt:tema','escuro'), lock:null, acum:0};
 function letraTela(){
   const m = window._musica; if (!m) return;
   const el = document.createElement('div'); el.className = 'lt '+LT.tema; el.id = 'lt';
   el.innerHTML = `<div class="lt-top"><b>${esc(m.titulo)}</b>${m.tom?`<span>Tom ${esc(m.tom)}</span>`:''}<button class="lt-x" aria-label="Fechar" onclick="letraFechar()">✕</button></div>
-    <div class="lt-txt" id="ltTxt"><div class="lv-letra cifra">${letraHTML(m.letra)}</div><div style="height:60vh"></div></div>
+    <div class="lt-txt" id="ltTxt"><div class="ad-box" ${+lsGet('lt:acordes',0)?'':'hidden'}>${+lsGet('lt:acordes',0)?acordesHTML(m.letra):''}</div><div class="lv-letra cifra">${letraHTML(m.letra)}</div><div style="height:60vh"></div></div>
+    <button class="lt-mais-flut" id="ltMaisF" onclick="letraMenu()" aria-label="Opções" hidden>⋯</button>
     <div class="lt-bar">
       <button class="lt-play" id="ltPlay" aria-label="Rolar" onclick="letraPlay()">▶</button>
       <div class="lt-vel" role="group" aria-label="Velocidade">${[1,2,3].map(v=>`<button class="${v===LT.vel?'on':''}" data-v="${v}" onclick="letraVel(${v})" aria-label="Velocidade ${v}">${'›'.repeat(v)}</button>`).join('')}</div>
       <span class="lt-tempo" id="ltTempo">0:00</span>
       <button onclick="letraFonte(-1)" aria-label="Diminuir letra">A−</button><button onclick="letraFonte(1)" aria-label="Aumentar letra">A+</button>
-      <button onclick="letraTema()" aria-label="Trocar cor do fundo">🎨</button>
-    </div>`;
+      <button onclick="letraMenu()" aria-label="Mais opções">⋯</button>
+    </div>
+    <div class="lt-menu" id="ltMenu" hidden></div>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  if (+lsGet('lt:semBarra',0)) letraBarra(false);
   const box = el.querySelector('.lv-letra'); LT.fs = 0; ajustarLetra(box, 22); LT.fs = parseInt(box.style.fontSize)||18;
   LT.tocando = false; LT.gasto = 0; LT.acum = 0; letraTempo();
   try { el.requestFullscreen?.().catch(()=>{}); } catch(e){}
 }
+function letraMenu(){
+  const mn = $('#ltMenu'); if (!mn) return; if (!mn.hidden){ mn.hidden = true; return; }
+  const ac = +lsGet('lt:acordes',0), barra = !$('#lt .lt-bar')?.hidden, temAc = acordesDaLetra(window._musica?.letra).length;
+  mn.innerHTML = `${temAc ? `<button onclick="verAcordes(${!ac});letraMenu()">🎸 ${ac?'Ocultar':'Mostrar'} desenho dos acordes</button>` : '<p>Esta letra não tem cifra para desenhar.</p>'}
+    <button onclick="letraBarra(${!barra});letraMenu()">${barra?'🙈 Ocultar a barra de rolagem':'👁️ Mostrar a barra de rolagem'}</button>
+    <button onclick="letraTema();letraMenu()">🎨 Trocar a cor do fundo</button>`;
+  mn.hidden = false;
+}
+function letraBarra(on){ const b = $('#lt .lt-bar'), f = $('#ltMaisF'); if (!b) return; b.hidden = !on; if (f) f.hidden = on; lsSet('lt:semBarra', on?0:1); }
 function letraFechar(){ letraPausa(); $('#lt')?.remove(); document.body.style.overflow = ''; try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){} }
 function letraPlay(){ LT.tocando ? letraPausa() : letraIniciar(); }
 async function letraIniciar(){
