@@ -558,6 +558,36 @@ nav.bar a.centro.on::after{display:none}
 .bb-top .gr-top{flex:1;min-width:0;cursor:pointer;background:none;border:0;box-shadow:none;padding:0;text-align:left;color:var(--ink);backdrop-filter:none}
 .gr-top h2{font-size:18px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gr-top small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-card{display:block;text-decoration:none;color:var(--ink);margin-bottom:10px;position:relative}
+.pl-card b{display:block;font-size:17px;color:var(--navy)}
+.pl-card small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.pl-card.dest{border:2px solid var(--gold);background:linear-gradient(140deg,var(--tint-warn),var(--card))}
+.pl-selo{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:var(--adm);border-radius:999px;padding:3px 10px;margin-bottom:6px}
+.pl-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.pl-bar.big{height:12px;margin:0 0 8px}
+.pl-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy-2),var(--navy));border-radius:99px}
+.pl-h{font-size:16px;margin:18px 0 8px;color:var(--navy)}
+.pl-prog b{color:var(--navy)}
+.pl-dias{padding:4px 8px}
+.pl-d{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}
+.pl-d:last-child{border-bottom:0}
+.pl-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--tint);font-size:12px;font-weight:700;color:var(--navy);flex:none}
+.pl-d.ok .pl-n{background:var(--ok);color:#fff}
+.pl-d.ok>span:last-child{color:var(--muted)}
+.pl-d.prox{background:var(--tint-warn);border-radius:12px}
+.pl-dia .k{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--muted);text-transform:uppercase}
+.pl-ref{margin-top:10px}
+.pl-ref b{display:block;font-size:17px;color:var(--navy);margin-bottom:6px}
+.pl-ref div{display:flex;flex-wrap:wrap;gap:6px}
+.pl-com-f{display:flex;gap:8px;align-items:flex-end;margin-bottom:10px}
+.pl-com-f textarea{flex:1;margin:0}
+.pl-com{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);position:relative}
+.pl-com:last-child{border-bottom:0}
+.pl-com>div{flex:1;min-width:0}
+.pl-com b{font-size:14px}
+.pl-com small{color:var(--muted);font-size:12px}
+.pl-com p{margin:3px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.pl-x{position:absolute;top:8px;right:2px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px}
 .gr-tipo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .gr-tipo label{display:flex;gap:8px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:0;cursor:pointer;font-weight:500}
 .gr-tipo label:has(input:checked){border-color:var(--navy);background:var(--tint)}
@@ -934,6 +964,7 @@ body.home header.top{display:none}
 <script>
 /* ===================== Ícones ===================== */
 const F = {
+  leitura:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h7a2 2 0 0 1 2 2v14.5a1.5 1.5 0 0 0-1.5-1.5H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm16 0h-4a2 2 0 0 0-2 2v6l2-1.4 2 1.4V3h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-7.5A1.5 1.5 0 0 0 11 19.5h1v.5h8a2 2 0 0 0 2-2V4a3 3 0 0 0-2-1z"/></svg>',
   ebd:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1.5 8.2 12 13.4l8.5-4.2V15h2V8.2zM5.5 12.2v3.6c0 1.9 2.9 3.7 6.5 3.7s6.5-1.8 6.5-3.7v-3.6L12 15.4z"/></svg>',
   msg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 1 7.8 13.5L21 21l-4.6-1.2A9 9 0 1 1 12 3zM8 10.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>',
   bolo:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.9 1.2 1.4 2.1 1.4 2.9A1.4 1.4 0 0 1 12 6.3a1.4 1.4 0 0 1-1.4-1.4c0-.8.5-1.7 1.4-2.9zM11 7.5h2V10h5a3 3 0 0 1 3 3v1.3c-.8.6-1.6.9-2.4.9-1.6 0-2.4-1.2-3.6-1.2S13.6 15.2 12 15.2 9.6 14 8.4 14 6.4 15.2 4.8 15.2c-.7 0-1.3-.2-1.8-.5V13a3 3 0 0 1 3-3h5zM3 16.6c.6.2 1.2.3 1.8.3 1.6 0 2.4-1.2 3.6-1.2s2 1.2 3.6 1.2 2.4-1.2 3.6-1.2 2 1.2 3.6 1.2c.9 0 1.7-.2 2.4-.6V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
@@ -1091,8 +1122,9 @@ const sb = DEMO ? null : window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPA
 const demoDB = (() => {
   const d = new Date(); const add = n => { const x=new Date(d); x.setDate(x.getDate()+n); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
   return {
-    configuracoes:[{id:1,nome_igreja:'Igreja Batista Ebenézer em Stella Maris',endereco:'Avenida Stella, 1681, Stella Maris, Salvador Bahia',maps_url:'https://www.google.com/maps/search/?api=1&query=Igreja+Batista+Eben%C3%A9zer+Stella+Maris+Salvador',instagram:'ebenezerstellamaris',whatsapp:'5571900000000',pix_chave:'exemplo@ebenezer.com.br',pix_nome:'IGREJA BATISTA EBENEZER',pix_cidade:'SALVADOR',sobre:'Somos uma igreja batista em Stella Maris, Salvador. Um lugar acolhedor para você e sua família adorarem a Deus, crescerem na Palavra e viverem em comunhão.',missao:'"Até aqui nos ajudou o Senhor." — 1 Samuel 7:12'}],
+    configuracoes:[{id:1,nome_igreja:'Igreja Batista Ebenézer em Stella Maris',endereco:'Av. Stella, 1681. Stella Maris, Salvador, Bahia',maps_url:'https://www.google.com/maps/search/?api=1&query=Igreja+Batista+Eben%C3%A9zer+Stella+Maris+Salvador',instagram:'ebenezerstellamaris',whatsapp:'5571900000000',pix_chave:'exemplo@ebenezer.com.br',pix_nome:'IGREJA BATISTA EBENEZER',pix_cidade:'SALVADOR',sobre:'Somos uma igreja batista em Stella Maris, Salvador. Um lugar acolhedor para você e sua família adorarem a Deus, crescerem na Palavra e viverem em comunhão.',missao:'"Até aqui nos ajudou o Senhor." — 1 Samuel 7:12'}],
     cultos:[{id:1,dia_semana:0,horario:'09:00',nome:'Culto da manhã'},{id:2,dia_semana:0,horario:'10:00',nome:'EBD — Escola Bíblica Dominical'},{id:3,dia_semana:0,horario:'18:00',nome:'Culto da noite'},{id:4,dia_semana:3,horario:'14:30',nome:'Culto de quarta'},{id:5,dia_semana:4,horario:'19:30',nome:'Culto de quinta'}],
+    planos_leitura:[], plano_inscricoes:[], plano_marcacoes:[], plano_comentarios:[],
     historia:[{id:1,ano:2024,mes:null,titulo:'Nosso primeiro espaço',texto:'Em 2024 a Igreja Batista Ebenézer começou a se reunir no primeiro espaço alugado para sediar a nossa igreja.',foto_url:'galeria/historia-2024.jpg'}],
     avisos:[{id:1,titulo:'Bem-vindo ao app da Ebenézer!',texto:'Aqui você acompanha cultos, avisos e eventos da igreja, envia pedidos de oração e contribui pelo PIX.',fixado:true,publicado_em:new Date().toISOString()},{id:2,titulo:'Exemplo de aviso',texto:'Os avisos são publicados pela secretaria na área de administração.',fixado:false,publicado_em:new Date(Date.now()-864e5).toISOString()}],
     eventos:[{id:1,titulo:'Exemplo: Culto de Ação de Graças',descricao:'Evento de exemplo — cadastre os eventos reais na área de administração.',data:add(8),horario:'18:00',local:'Templo',visibilidade:'membros'},{id:2,titulo:'Exemplo: Reunião de liderança',descricao:'Só a administração vê.',data:add(3),horario:'20:00',horario_fim:'21:30',local:'Sala 2',visibilidade:'admin'}],
@@ -1505,6 +1537,7 @@ const ROTAS = {
         ${ehMembro() || S.equipes?.length ? t('#servir', F.escalas, 'Minhas<br>Escalas') : ''}
         <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
         ${ehMembro() ? t('#ebd', F.ebd, 'EBD') : ''}
+        ${ehMembro() ? t('#leitura', F.leitura, 'Plano de<br>Leitura') : ''}
       </div>
       ${!ehMembro() ? `<a class="card bloq-home" href="${S.user?'#mais':'#perfil'}"><span>🔒</span><div><b>${!S.user ? 'É membro da Ebenézer? Crie sua conta' : S.acesso==='visitante' ? 'Área exclusiva para membros' : 'Cadastro aguardando aprovação'}</b><small>${!S.user ? 'Depois da aprovação da administração você vê o feed, os irmãos, avisos, mensagens, EBD e muito mais.' : S.acesso==='visitante' ? 'Se você é membro, fale com a secretaria para liberar seu acesso.' : 'Assim que um administrador aprovar, o app inteiro fica liberado para você.'}</small></div></a>` : ''}
       ${av.length && ehMembro() ? `<div class="carousel">
@@ -1791,6 +1824,55 @@ const ROTAS = {
       <a class="btn btn-line btn-block" style="margin-top:12px" href="#membros">Nova conversa: escolher um irmão em Membros</a>`;
   },
 
+  async leitura(r){
+    if (!S.user) { go('perfil'); return ''; }
+    const parts = r.split('/'), pid = +parts[1], dia = +parts[2] || 0;
+    const ps = await pl.lista();
+    if (!pid){
+      window._planos = ps;
+      const dest = ps.filter(x=>x.destaque), meus = ps.filter(x=>x.inscrito && !x.destaque), outros = ps.filter(x=>!x.inscrito && !x.destaque && x.publico);
+      const card = x => { const pct = x.n_dias ? Math.round(100*x.feitos/x.n_dias) : 0;
+        return `<a class="card pl-card ${x.destaque?'dest':''}" href="#leitura/${x.id}">${x.destaque?'<span class="pl-selo">⭐ Plano da igreja</span>':''}<b>${esc(x.titulo)}</b>
+          <small>${x.n_dias} dias · ${x.n_participantes} ${x.n_participantes===1?'participante':'participantes'} · por ${esc(primeiroN(x.autor_nome))}</small>
+          ${x.inscrito ? `<div class="pl-bar"><i style="width:${pct}%"></i></div><small>${x.feitos}/${x.n_dias} dias lidos (${pct}%)</small>` : ''}</a>`; };
+      return `<div class="bb-top"><a href="#biblia">‹</a><h2>Plano de leitura</h2></div>
+        <p class="muted" style="margin:-4px 0 12px">Leia a Bíblia no seu ritmo, marque os dias lidos e converse com os irmãos sobre cada leitura.</p>
+        ${dest.length ? dest.map(card).join('') : `<div class="card ag-vazio" style="padding:14px">⭐ O plano sugerido pelo pastor vai aparecer aqui em destaque.</div>`}
+        ${meus.length ? `<h3 class="pl-h">Meus planos</h3>${meus.map(card).join('')}` : ''}
+        <button class="btn btn-navy btn-block" style="margin-top:12px" onclick="plNovo()">➕ Criar um plano de leitura</button>
+        ${outros.length ? `<h3 class="pl-h">Planos dos irmãos</h3>${outros.map(card).join('')}` : ''}`;
+    }
+    const P = await pl.um(pid); if (!P) return `<div class="card ag-vazio">Plano não encontrado.<a class="btn btn-line btn-block" style="margin-top:10px" href="#leitura">Voltar</a></div>`;
+    const info = ps.find(x=>x.id===pid) || {}; const feitos = await pl.feitos(pid); window._pl = {P, info, feitos};
+    const n = P.dias.length, prox = Array.from({length:n},(_,k)=>k+1).find(d=>!feitos.has(d)) || n;
+    if (dia){
+      const coms = await pl.comentarios(pid, dia);
+      return `<div class="bb-top"><a href="#leitura/${pid}">‹</a><h2>Dia ${dia} <small style="font-size:14px;color:var(--muted);font-weight:500">de ${n}</small></h2></div>
+        <div class="card pl-dia"><span class="k">${esc(P.titulo)}</span><div class="pl-refs">${plRefsHTML(P.dias[dia-1])}</div>
+          ${info.inscrito ? `<button class="btn ${feitos.has(dia)?'btn-line':'btn-navy'} btn-block" style="margin-top:12px" onclick="plMarcar(${pid},${dia},${!feitos.has(dia)})">${feitos.has(dia)?'✓ Lido — desmarcar':'Marcar como lido ✓'}</button>` : ''}
+          <div class="row2" style="margin-top:10px">${dia>1?`<a class="btn btn-line btn-sm" href="#leitura/${pid}/${dia-1}">‹ Dia ${dia-1}</a>`:'<span></span>'}${dia<n?`<a class="btn btn-line btn-sm" href="#leitura/${pid}/${dia+1}">Dia ${dia+1} ›</a>`:'<span></span>'}</div></div>
+        <h3 class="pl-h">💬 Conversa do dia ${dia}</h3>
+        <form class="card pl-com-f" onsubmit="plComentar(event,${pid},${dia})"><textarea id="plCom" rows="2" maxlength="2000" placeholder="O que Deus falou com você nesta leitura?"></textarea><button class="btn btn-navy btn-sm">Publicar</button></form>
+        <div class="card">${coms.length ? coms.map(c=>`<div class="pl-com">${avatarDe(c.nome, c.foto_url, 'xs')}<div><b>${esc(c.nome||'Membro')}</b><small> · ${quandoFoi(c.criado_em)}</small>${c.autor_id===fd.uid()||S.admin?`<button class="pl-x" aria-label="Apagar" onclick="plApagarCom(${c.id},${pid},${dia},this)">✕</button>`:''}<p>${linkificar(c.texto)}</p></div></div>`).join('') : '<div class="ag-vazio" style="padding:14px">Ninguém comentou ainda. Seja o primeiro! 🙏</div>'}</div>`;
+    }
+    const pct = Math.round(100*feitos.size/n), meu = P.autor_id===fd.uid();
+    const recentes = (await pl.comentarios(pid, null)).slice(0,5);
+    return `<div class="bb-top"><a href="#leitura">‹</a><h2>${esc(P.titulo)}</h2></div>
+      ${P.destaque?'<span class="pl-selo" style="margin-bottom:8px">⭐ Plano da igreja</span>':''}
+      ${P.descricao?`<p class="muted" style="margin:0 0 10px;white-space:pre-line">${esc(P.descricao)}</p>`:''}
+      <p class="small muted" style="margin:0 0 10px">${n} dias · ${info.n_participantes||0} participantes · criado por ${esc(info.autor_nome||'')}</p>
+      ${info.inscrito ? `<div class="card pl-prog"><div class="pl-bar big"><i style="width:${pct}%"></i></div><b>${feitos.size} de ${n} dias lidos · ${pct}%</b>
+          <a class="btn btn-navy btn-block" style="margin-top:10px" href="#leitura/${pid}/${prox}">${feitos.size>=n?'🎉 Plano concluído!':`Ler o dia ${prox} →`}</a></div>`
+        : `<button class="btn btn-navy btn-block" onclick="plEntrar(${pid},this)">Começar este plano</button>`}
+      ${recentes.length ? `<h3 class="pl-h">💬 Últimos comentários</h3><div class="card">${recentes.map(c=>`<a class="pl-com" href="#leitura/${pid}/${c.dia}" style="text-decoration:none;color:var(--ink)">${avatarDe(c.nome, c.foto_url, 'xs')}<div><b>${esc(primeiroN(c.nome))}</b><small> · dia ${c.dia} · ${quandoFoi(c.criado_em)}</small><p>${esc(String(c.texto).slice(0,140))}</p></div></a>`).join('')}</div>` : ''}
+      <h3 class="pl-h">Dias do plano</h3>
+      <div class="card pl-dias">${P.dias.map((d,k)=>`<a class="pl-d ${feitos.has(k+1)?'ok':''} ${k+1===prox&&info.inscrito?'prox':''}" href="#leitura/${pid}/${k+1}"><span class="pl-n">${feitos.has(k+1)?'✓':k+1}</span><span>${plRefsTexto(d)}</span></a>`).join('')}</div>
+      <div style="margin-top:14px;display:grid;gap:8px">
+        ${S.admin ? `<button class="btn btn-line btn-block" onclick="plDestaque(${pid},${!P.destaque})">${P.destaque?'Tirar do destaque':'⭐ Colocar em destaque (plano da igreja)'}</button>` : ''}
+        ${info.inscrito && !meu ? `<button class="btn btn-line btn-block" onclick="plSair(${pid},this)">Sair deste plano</button>` : ''}
+        ${meu || S.admin ? `<button class="btn btn-line btn-block" style="color:var(--danger)" onclick="plApagar(${pid},this)">Apagar plano</button>` : ''}</div>`;
+  },
+
   async grupo(r){
     clearInterval(chatTimer);
     if (!S.user) { go('perfil'); return ''; }
@@ -1974,6 +2056,7 @@ const ROTAS = {
     return `<h2>Bíblia Sagrada</h2>
       ${vdd ? `<a class="card bb-vdd" style="display:block;text-decoration:none" href="#biblia/ler/${vdd.id}/${vdd.cap}"><span class="k">VERSÍCULO DO DIA</span><p>“${esc(vdd.texto)}”</p><small>${esc(vdd.ref)}</small></a>` : ''}
       ${ult && livro(ult[0]) ? `<a class="card" href="#biblia/ler/${ult[0]}/${ult[1]}" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${F.biblia.replace('<svg','<svg width="22" height="22"')}</span><div style="flex:1"><b style="color:var(--navy)">Continuar lendo</b><div class="small muted">${esc(livro(ult[0])[1])} ${ult[1]}</div></div><span class="chev">›</span></a>` : ''}
+      ${ehMembro() ? `<a class="card" href="#leitura" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${F.leitura.replace('<svg','<svg width="22" height="22"')}</span><div style="flex:1"><b style="color:var(--navy)">Plano de leitura</b><div class="small muted">Leia no seu ritmo e converse com os irmãos</div></div><span class="chev">›</span></a>` : ''}
       ${Object.keys(lsGet('bb:grifos',{})).length ? `<a class="card" href="#biblia/grifos" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span style="width:40px;height:40px;border-radius:12px;background:#fff176;display:grid;place-items:center;font-size:20px">🖍️</span><div style="flex:1"><b style="color:var(--navy)">Meus grifos</b><div class="small muted">${Object.keys(lsGet('bb:grifos',{})).length} versículos grifados</div></div><span class="chev">›</span></a>` : ''}
       <div class="mb-busca" style="margin-top:14px">${LUPA}<input id="bbQ" type="search" placeholder="Buscar livro ou passagem (ex.: João 3:16, Sl 23)" oninput="bbBuscar(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();bbIrPrimeiro()}" aria-label="Buscar na Bíblia" autocomplete="off"></div>
       <div id="bbRes"></div>
@@ -2832,6 +2915,105 @@ const ms = {
     const {data} = await sb.rpc('perfil_basico', {u:id}); return data && data[0] || {id, nome:'Membro'};
   }
 };
+/* ---- Plano de leitura ---- */
+const pl = {
+  async lista(){
+    if (DEMO){ const me=fd.uid(); return demoDB.planos_leitura.map(x=>({id:x.id, titulo:x.titulo, descricao:x.descricao, n_dias:x.dias.length, autor_id:x.autor_id, autor_nome:fd.pessoa(x.autor_id).nome||S.perfil?.nome, destaque:x.destaque, publico:x.publico, criado_em:x.criado_em,
+      n_participantes:demoDB.plano_inscricoes.filter(i=>i.plano_id===x.id).length, inscrito:demoDB.plano_inscricoes.some(i=>i.plano_id===x.id&&i.user_id===me), feitos:demoDB.plano_marcacoes.filter(m=>m.plano_id===x.id&&m.user_id===me).length}))
+      .filter(x=>x.publico||x.autor_id===me||x.inscrito).sort((a,b)=>(b.destaque-a.destaque)||b.criado_em.localeCompare(a.criado_em)); }
+    const {data,error} = await sb.rpc('planos_lista'); if (error) return []; return data||[];
+  },
+  async um(id){
+    if (DEMO) return demoDB.planos_leitura.find(x=>x.id===id) || null;
+    const {data} = await sb.from('planos_leitura').select('*').eq('id', id).maybeSingle(); return data;
+  },
+  async feitos(id){
+    if (DEMO) return new Set(demoDB.plano_marcacoes.filter(m=>m.plano_id===id&&m.user_id===fd.uid()).map(m=>m.dia));
+    const {data} = await sb.from('plano_marcacoes').select('dia').eq('plano_id', id).eq('user_id', S.user.id); return new Set((data||[]).map(x=>x.dia));
+  },
+  async criar(row){
+    if (DEMO){ const id=++seq; demoDB.planos_leitura.push({id, ...row, autor_id:fd.uid(), destaque:!!(S.admin && row.destaque), criado_em:new Date().toISOString()}); demoDB.plano_inscricoes.push({plano_id:id,user_id:fd.uid()}); return id; }
+    const {data,error} = await sb.from('planos_leitura').insert(row).select('id').single(); if (error) throw error;
+    await sb.from('plano_inscricoes').insert({plano_id:data.id}); return data.id;
+  },
+  async marcar(id, dia, on){
+    if (DEMO){ demoDB.plano_marcacoes = demoDB.plano_marcacoes.filter(m=>!(m.plano_id===id&&m.dia===dia&&m.user_id===fd.uid())); if (on) demoDB.plano_marcacoes.push({plano_id:id,user_id:fd.uid(),dia}); return; }
+    if (on){ const {error} = await sb.from('plano_marcacoes').upsert({plano_id:id, dia, user_id:S.user.id}, {onConflict:'plano_id,user_id,dia'}); if (error) throw error; }
+    else { const {error} = await sb.from('plano_marcacoes').delete().eq('plano_id', id).eq('dia', dia).eq('user_id', S.user.id); if (error) throw error; }
+  },
+  async entrar(id){ if (DEMO){ demoDB.plano_inscricoes.push({plano_id:id,user_id:fd.uid()}); return; } const {error} = await sb.from('plano_inscricoes').insert({plano_id:id}); if (error) throw error; },
+  async sair(id){ if (DEMO){ demoDB.plano_inscricoes = demoDB.plano_inscricoes.filter(i=>!(i.plano_id===id&&i.user_id===fd.uid())); return; } const {error} = await sb.from('plano_inscricoes').delete().eq('plano_id', id).eq('user_id', S.user.id); if (error) throw error; },
+  async apagar(id){ if (DEMO){ demoDB.planos_leitura = demoDB.planos_leitura.filter(x=>x.id!==id); return; } const {error} = await sb.from('planos_leitura').delete().eq('id', id); if (error) throw error; },
+  async destaque(id, on){ if (DEMO){ const x=demoDB.planos_leitura.find(z=>z.id===id); if (x) x.destaque=on; return; } const {error} = await sb.from('planos_leitura').update({destaque:on}).eq('id', id); if (error) throw error; },
+  async comentarios(id, dia){
+    if (DEMO) return demoDB.plano_comentarios.filter(c=>c.plano_id===id && (!dia || c.dia===dia)).map(c=>({...c, nome:fd.pessoa(c.autor_id).nome||S.perfil?.nome, foto_url:fd.pessoa(c.autor_id).foto_url})).sort((a,b)=>b.criado_em.localeCompare(a.criado_em));
+    const {data,error} = await sb.rpc('plano_comentarios_dia', {p_plano:id, p_dia:dia||null}); if (error) return []; return data||[];
+  },
+  async comentar(id, dia, texto){
+    if (DEMO){ demoDB.plano_comentarios.push({id:++seq, plano_id:id, dia, autor_id:fd.uid(), texto, criado_em:new Date().toISOString()}); return; }
+    const {error} = await sb.from('plano_comentarios').insert({plano_id:id, dia, texto}); if (error) throw error;
+  },
+  async apagarCom(cid){ if (DEMO){ demoDB.plano_comentarios = demoDB.plano_comentarios.filter(c=>c.id!==cid); return; } const {error} = await sb.from('plano_comentarios').delete().eq('id', cid); if (error) throw error; }
+};
+// um dia = lista de trechos {l:'GEN', a:1, b:3} (gerado) ou um texto livre
+const plRefsTexto = d => typeof d === 'string' ? esc(d) : (d||[]).map(x=>`${esc(livro(x.l)?.[1]||x.l)} ${x.a}${x.b&&x.b!==x.a?'–'+x.b:''}`).join('; ');
+function plRefsHTML(d){
+  if (typeof d === 'string') return `<p style="white-space:pre-line">${linkificar(d)}</p>`;
+  return (d||[]).map(x=>{ const caps = []; for (let c=x.a;c<=(x.b||x.a);c++) caps.push(c);
+    return `<div class="pl-ref"><b>${esc(livro(x.l)?.[1]||x.l)} ${x.a}${x.b&&x.b!==x.a?'–'+x.b:''}</b><div>${caps.map(c=>`<a class="btn btn-line btn-sm" href="#biblia/ler/${x.l}/${c}">Cap. ${c}</a>`).join('')}</div></div>`; }).join('');
+}
+// divide os capítulos dos livros escolhidos em N dias (o mais igual possível)
+function plGerar(livros, nd){
+  const caps = []; livros.forEach(L=>{ for (let c=1;c<=L[2];c++) caps.push([L[0],c]); });
+  nd = Math.max(1, Math.min(nd, caps.length)); const dias = [];
+  for (let k=0;k<nd;k++){
+    const fatia = caps.slice(Math.round(k*caps.length/nd), Math.round((k+1)*caps.length/nd)), d = [];
+    fatia.forEach(([l,c])=>{ const u = d[d.length-1]; if (u && u.l===l && u.b===c-1) u.b = c; else d.push({l, a:c, b:c}); });
+    dias.push(d);
+  }
+  return dias;
+}
+const PL_MODELOS = {
+  biblia:['Bíblia inteira', ()=>LIVROS], nt:['Novo Testamento', ()=>LIVROS.slice(39)], at:['Antigo Testamento', ()=>LIVROS.slice(0,39)],
+  evangelhos:['Evangelhos', ()=>LIVROS.slice(39,43)], salmos:['Salmos e Provérbios', ()=>LIVROS.filter(l=>['PSA','PRO'].includes(l[0]))]
+};
+function plNovo(){
+  abrirSheet('Criar plano de leitura', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="plCriar(event)">
+    <label for="plTit" style="margin-top:0">Nome do plano</label><input id="plTit" maxlength="80" required placeholder="Ex.: Bíblia em 1 ano">
+    <label for="plDesc">Descrição (opcional)</label><textarea id="plDesc" rows="2" maxlength="500" placeholder="Ex.: Plano anual da igreja — vamos juntos!"></textarea>
+    <label for="plMod">O que ler</label><select id="plMod" onchange="plModMuda()">${Object.entries(PL_MODELOS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('')}<option value="livre">Do meu jeito (escrevo cada dia)</option></select>
+    <div id="plGer"><label for="plDias">Em quantos dias?</label><select id="plDias">${[[365,'1 ano (365 dias)'],[180,'6 meses (180 dias)'],[90,'3 meses (90 dias)'],[60,'2 meses (60 dias)'],[30,'1 mês (30 dias)']].map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
+    <div id="plLiv" hidden><label for="plTxt">Uma leitura por linha (cada linha é um dia)</label><textarea id="plTxt" rows="6" placeholder="Gênesis 1-3&#10;Gênesis 4-7&#10;Salmo 1 e Mateus 1"></textarea></div>
+    ${S.admin ? `<label class="chk" style="margin-top:12px"><input type="checkbox" id="plDest"><span>⭐ Plano da igreja (em destaque para todos)</span></label>` : ''}
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="plPub" checked><span>Outros membros podem ver e participar</span></label>
+    <button class="btn btn-navy btn-block" style="margin-top:14px">Criar plano</button></form>`);
+}
+function plModMuda(){ const livre = $('#plMod').value==='livre'; $('#plGer').hidden = livre; $('#plLiv').hidden = !livre; }
+async function plCriar(ev){
+  ev.preventDefault(); const mod = $('#plMod').value; let dias;
+  if (mod==='livre'){ dias = ($('#plTxt').value||'').split('\n').map(x=>x.trim()).filter(Boolean); if (!dias.length) return toast('Escreva pelo menos um dia de leitura.'); }
+  else dias = plGerar(PL_MODELOS[mod][1](), +$('#plDias').value);
+  const row = {titulo:$('#plTit').value.trim(), descricao:($('#plDesc').value||'').trim()||null, dias, publico:$('#plPub').checked};
+  if (S.admin && $('#plDest')?.checked) row.destaque = true;
+  let id = null; const btn = ev.submitter || ev.target.querySelector('button'); btn.disabled = true;
+  const ok = await acao(async()=>{ id = await pl.criar(row); }, 'Plano criado! Bora ler 📖'); btn.disabled = false;
+  if (ok){ fecharSheet(); go('leitura/'+id); }
+}
+async function plMarcar(id, dia, on){
+  if (await acao(()=>pl.marcar(id, dia, on), on ? 'Dia marcado como lido ✓' : 'Marcação removida.')){
+    router();
+  }
+}
+async function plEntrar(id, btn){ btn.disabled = true; if (await acao(()=>pl.entrar(id), 'Você começou o plano! 📖')) router(); else btn.disabled = false; }
+async function plSair(id, btn){ if (!confirmar2(btn)) return; if (await acao(()=>pl.sair(id), 'Você saiu do plano.')) go('leitura'); }
+async function plApagar(id, btn){ if (!confirmar2(btn)) return; if (await acao(()=>pl.apagar(id), 'Plano apagado.')) go('leitura'); }
+async function plDestaque(id, on){ if (await acao(()=>pl.destaque(id, on), on ? 'Agora é o plano da igreja ⭐' : 'Saiu do destaque.')) router(); }
+async function plComentar(ev, id, dia){
+  ev.preventDefault(); const t = ($('#plCom').value||'').trim(); if (!t) return;
+  if (await acao(()=>pl.comentar(id, dia, t), 'Comentário publicado 🙏')) router();
+}
+async function plApagarCom(cid, id, dia, btn){ if (!confirmar2(btn)) return; if (await acao(()=>pl.apagarCom(cid), 'Comentário apagado.')) router(); }
+
 /* ---- Grupos ---- */
 const gr = {
   async lista(){
