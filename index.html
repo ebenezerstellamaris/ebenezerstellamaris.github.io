@@ -2324,8 +2324,7 @@ const ROTAS = {
           <label for="pEmp">Onde trabalha / estuda *</label><input id="pEmp" maxlength="80" value="${esc(p.empresa)}" placeholder="Ex.: Padaria Pão da Vida, UFBA, Aposentado">
           <label for="pBio">Sobre você (opcional)</label><textarea id="pBio" maxlength="400" placeholder="Conte o que você oferece, sua área, como pode ajudar…">${esc(p.bio)}</textarea>
           <div class="row2"><div><label for="pBairro">Bairro *</label><input id="pBairro" maxlength="60" required value="${esc(p.bairro)}" placeholder="Ex.: Stella Maris"></div><div><label for="pCidade">Cidade *</label><input id="pCidade" maxlength="60" required value="${esc(p.cidade)}" placeholder="Salvador"></div></div>
-          <label for="pInsta">Instagram *</label><input id="pInsta" maxlength="40" value="${esc(p.instagram==='-'?'':p.instagram)}" placeholder="@seuperfil" ${p.instagram==='-'?'disabled':''}>
-          <label class="chk" style="margin-top:6px"><input type="checkbox" id="pSemInsta" ${p.instagram==='-'?'checked':''} onchange="$('#pInsta').disabled=this.checked"><span>Não tenho Instagram</span></label>
+          <label for="pInsta">Instagram (opcional)</label><input id="pInsta" maxlength="40" value="${esc(p.instagram==='-'?'':p.instagram)}" placeholder="@seuperfil">
 
           <p class="small muted" style="margin:10px 0 0">📱 Seu WhatsApp aparece no seu perfil para os irmãos te chamarem, e você aparece nos aniversariantes (só dia e mês, nunca a idade). Isso vale para todos os membros.</p>
           <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button>
@@ -3738,7 +3737,6 @@ function cadastroFalta(){
   if (!String(p.profissao||'').trim()) f.push('profissão');
   if (!String(p.empresa||'').trim()) f.push('onde trabalha');
   if (!String(p.bairro||'').trim() || !String(p.cidade||'').trim()) f.push('endereço');
-  if (!String(p.instagram||'').trim()) f.push('Instagram');
   return f;
 }
 function telaCadastroIncompleto(){
@@ -3754,7 +3752,7 @@ function exigirNascimento(){
   if (!S.user || !S.perfil || $('.sheet') || $('.nasc-obrig') || location.hash.startsWith('#perfil')) return false;
   const faltaNasc = !S.perfil.data_nascimento, faltaVinc = !S.perfil.vinculo && ('vinculo' in S.perfil || DEMO), faltaFoto = !S.perfil.foto_url;
   const faltaProf = !String(S.perfil.profissao||'').trim(), faltaEnd = !String(S.perfil.bairro||'').trim() || !String(S.perfil.cidade||'').trim();
-  const faltaTel = String(S.perfil.telefone||'').replace(/\D/g,'').length < 10, faltaEmp = !String(S.perfil.empresa||'').trim(), faltaBio = !String(S.perfil.instagram||'').trim();
+  const faltaTel = String(S.perfil.telefone||'').replace(/\D/g,'').length < 10, faltaEmp = !String(S.perfil.empresa||'').trim(), faltaBio = false;
   if (!faltaNasc && !faltaVinc && !faltaFoto && !faltaProf && !faltaEnd && !faltaTel && !faltaEmp && !faltaBio) return false;
   window._obFoto = null; const nFalta = [faltaNasc, faltaVinc, faltaFoto, faltaProf, faltaEnd, faltaTel, faltaEmp, faltaBio].filter(Boolean).length;
   const fotoGoogle = S.user?.user_metadata?.avatar_url || S.user?.user_metadata?.picture || '';
@@ -4710,12 +4708,11 @@ async function salvarPerfil(ev){
   if (String($('#pTel')?.value||'').replace(/\D/g,'').length < 10){ toast('Coloque seu WhatsApp com DDD.'); $('#pTel')?.focus(); return; }
   if (!$('#pNasc')?.value){ toast('Preencha sua data de nascimento.'); return; }
   if ($('#pVinc') && !$('#pVinc').value){ toast('Escolha se você é membro, congregado ou visitante.'); return; }
-  if (!$('#pSemInsta')?.checked && !v_('#pInsta')){ toast('Coloque seu Instagram ou marque "Não tenho Instagram".'); $('#pInsta')?.focus(); return; }
   for (const [id, nome] of [['#pProf','sua profissão'],['#pEmp','onde trabalha ou estuda'],['#pBairro','seu bairro'],['#pCidade','sua cidade']])
     if (!v_(id)){ toast(`Preencha ${nome}.`); $(id)?.focus(); return; }
   if (!S.perfil?.foto_url && !DEMO){ toast('Coloque sua foto de perfil.'); return; }
   const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null,
-    profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:$('#pSemInsta')?.checked ? '-' : ((v_('#pInsta')||'').replace(/^@/,'')||null), mostrar_whatsapp:true, mostrar_aniversario:true };
+    profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, mostrar_whatsapp:true, mostrar_aniversario:true };
   await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } let {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error && /mostrar_aniversario/.test(error.message||'')) { delete row.mostrar_aniversario; ({error} = await sb.from('perfis').update(row).eq('id', S.user.id)); } if(error) throw error; }, 'Dados salvos!');
   await carregarSessao(); atualizarTopo();
 }
