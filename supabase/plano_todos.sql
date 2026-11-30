@@ -5,7 +5,7 @@ returns boolean language sql stable security definer set search_path = ''
 as $$ select exists(select 1 from public.planos_leitura x where x.id = p
   and (x.autor_id = auth.uid() or public.is_admin()
        or (public.aprovado() and (x.publico
-            or exists(select 1 from public.plano_inscricoes i where i.plano_id = p and i.user_id = auth.uid())))))) $$;
+            or exists(select 1 from public.plano_inscricoes i where i.plano_id = p and i.user_id = auth.uid()))))) $$;
 
 -- troca a trava "só membros" por: membro aprovado OU a própria pessoa (dono da linha)
 drop policy if exists so_membros on public.planos_leitura;
