@@ -585,6 +585,22 @@ nav.bar a.centro.on::after{display:none}
 .pl-ref{margin-top:10px}
 .pl-ref b{display:block;font-size:17px;color:var(--navy);margin-bottom:6px}
 .pl-ref div{display:flex;flex-wrap:wrap;gap:6px}
+.pl-convite{display:flex;gap:12px;align-items:center;border:2px solid var(--gold);margin-bottom:10px}
+.pl-convite b{display:block;color:var(--navy)}
+.pl-convite small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.pl-conv-b{margin-top:8px}
+.pl-juntos{padding:4px 12px}
+.pl-j{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.pl-j:last-child{border-bottom:0}
+.pl-j>div{flex:1;min-width:0}
+.pl-j b{font-size:14px;font-weight:600}
+.pl-j .pl-bar{height:6px;margin:5px 0 3px}
+.pl-j small{color:var(--muted);font-size:12px}
+.pl-leram{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--muted)}
+.pl-avs{display:flex}
+.pl-avs .av{margin-left:-8px;border:2px solid var(--card)}
+.pl-avs .av:first-child{margin-left:0}
+.pl-avs i{font-style:normal;font-size:11px;font-weight:700;margin-left:4px;align-self:center}
 .pl-nota{border-left:4px solid var(--gold);background:linear-gradient(140deg,var(--tint-warn),var(--card));margin-top:12px}
 .pl-nota .k{font-size:12px;font-weight:800;letter-spacing:.3px;color:var(--adm);text-transform:uppercase}
 .pl-nota p{margin:6px 0 0;white-space:pre-line;line-height:1.55}
@@ -1836,7 +1852,7 @@ const ROTAS = {
 
   async leitura(r){
     if (!S.user) { go('perfil'); return ''; }
-    const parts = r.split('/'), pid = +parts[1], dia = +parts[2] || 0;
+    const parts = r.split('/'), pid = +parts[1], convite = parts[2]==='convite' ? parts[3] : null, dia = convite ? 0 : (+parts[2] || 0);
     const ps = await pl.lista();
     if (!pid){
       window._planos = ps;
@@ -1856,10 +1872,11 @@ const ROTAS = {
     const info = ps.find(x=>x.id===pid) || {}; const feitos = await pl.feitos(pid); window._pl = {P, info, feitos};
     const n = P.dias.length, prox = Array.from({length:n},(_,k)=>k+1).find(d=>!feitos.has(d)) || n;
     if (dia){
-      const coms = await pl.comentarios(pid, dia);
+      const [coms, leram] = await Promise.all([pl.comentarios(pid, dia), pl.leitoresDia(pid, dia)]);
       return `<div class="bb-top"><a href="#leitura/${pid}">‹</a><h2>Dia ${dia} <small style="font-size:14px;color:var(--muted);font-weight:500">de ${n}</small></h2></div>
         <div class="card pl-dia"><span class="k">${esc(P.titulo)}</span><div class="pl-refs">${plRefsHTML(P.dias[dia-1])}</div>
           ${info.inscrito ? `<button class="btn ${feitos.has(dia)?'btn-line':'btn-navy'} btn-block" style="margin-top:12px" onclick="plMarcar(${pid},${dia},${!feitos.has(dia)})">${feitos.has(dia)?'✓ Lido — desmarcar':'Marcar como lido ✓'}</button>` : ''}
+          ${leram.length ? `<div class="pl-leram">${plAvatares(leram, 6)}<span>${leram.length===1 ? `${esc(primeiroN(leram[0].nome))} já leu` : `${leram.length} pessoas já leram`} este dia</span></div>` : ''}
           <div class="row2" style="margin-top:10px">${dia>1?`<a class="btn btn-line btn-sm" href="#leitura/${pid}/${dia-1}">‹ Dia ${dia-1}</a>`:'<span></span>'}${dia<n?`<a class="btn btn-line btn-sm" href="#leitura/${pid}/${dia+1}">Dia ${dia+1} ›</a>`:'<span></span>'}</div></div>
         ${(()=>{ const nota = (P.notas||{})[dia], pode = P.autor_id===fd.uid() || S.admin;
           if (!nota && !pode) return '';
@@ -1870,14 +1887,19 @@ const ROTAS = {
         <div class="card">${coms.length ? coms.map(c=>`<div class="pl-com">${avatarDe(c.nome, c.foto_url, 'xs')}<div><b>${esc(c.nome||'Membro')}</b><small> · ${quandoFoi(c.criado_em)}</small>${c.autor_id===fd.uid()||S.admin?`<button class="pl-x" aria-label="Apagar" onclick="plApagarCom(${c.id},${pid},${dia},this)">✕</button>`:''}<p>${linkificar(c.texto)}</p></div></div>`).join('') : '<div class="ag-vazio" style="padding:14px">Ninguém comentou ainda. Seja o primeiro! 🙏</div>'}</div>`;
     }
     const pct = Math.round(100*feitos.size/n), meu = P.autor_id===fd.uid();
-    const recentes = (await pl.comentarios(pid, null)).slice(0,5);
+    const [recentes, parts_] = await Promise.all([pl.comentarios(pid, null).then(x=>x.slice(0,5)), pl.participantes(pid)]);
+    const quemConvidou = convite && convite !== fd.uid() ? await ms.pessoa(convite).catch(()=>null) : null;
     return `<div class="bb-top"><a href="#leitura">‹</a><h2>${esc(P.titulo)}</h2></div>
       ${P.destaque?'<span class="pl-selo" style="margin-bottom:8px">⭐ Plano da igreja</span>':''}
       ${P.descricao?`<p class="muted" style="margin:0 0 10px;white-space:pre-line">${esc(P.descricao)}</p>`:''}
       <p class="small muted" style="margin:0 0 10px">${n} dias · ${info.n_participantes||0} participantes · criado por ${esc(info.autor_nome||'')}</p>
+      ${quemConvidou && !info.inscrito ? `<div class="card pl-convite">${avatarDe(quemConvidou.nome, quemConvidou.foto_url, 'sm')}<div><b>${esc(primeiroN(quemConvidou.nome))} te convidou para ler junto 📖</b><small>Comece hoje: cada um lê no seu ritmo e vocês acompanham e comentam juntos.</small></div></div>` : ''}
       ${info.inscrito ? `<div class="card pl-prog"><div class="pl-bar big"><i style="width:${pct}%"></i></div><b>${feitos.size} de ${n} dias lidos · ${pct}%</b>
           <a class="btn btn-navy btn-block" style="margin-top:10px" href="#leitura/${pid}/${prox}">${feitos.size>=n?'🎉 Plano concluído!':`Ler o dia ${prox} →`}</a></div>`
-        : `<button class="btn btn-navy btn-block" onclick="plEntrar(${pid},this)">Começar este plano</button>`}
+        : `<button class="btn btn-navy btn-block" onclick="plEntrar(${pid},this)">${quemConvidou?'Aceitar convite e começar':'Começar este plano'}</button>`}
+      <button class="btn btn-line btn-block pl-conv-b" onclick="plConvidar(${pid})">👥 Convidar para ler comigo</button>
+      ${parts_.length ? `<h3 class="pl-h">📖 Lendo juntos (${parts_.length})</h3><div class="card pl-juntos">${parts_.map(x=>{ const pc = Math.round(100*x.feitos/n);
+        return `<div class="pl-j">${avatarDe(x.nome, x.foto_url, 'xs')}<div><b>${esc(x.nome||'Membro')}${x.user_id===fd.uid()?' (você)':''}</b><div class="pl-bar"><i style="width:${pc}%"></i></div><small>${x.feitos ? `${x.feitos} dias lidos · ${pc}%${x.ultimo_dia?` · último: dia ${x.ultimo_dia}`:''}` : 'Ainda não começou'}</small></div></div>`; }).join('')}</div>` : ''}
       ${recentes.length ? `<h3 class="pl-h">💬 Últimos comentários</h3><div class="card">${recentes.map(c=>`<a class="pl-com" href="#leitura/${pid}/${c.dia}" style="text-decoration:none;color:var(--ink)">${avatarDe(c.nome, c.foto_url, 'xs')}<div><b>${esc(primeiroN(c.nome))}</b><small> · dia ${c.dia} · ${quandoFoi(c.criado_em)}</small><p>${esc(String(c.texto).slice(0,140))}</p></div></a>`).join('')}</div>` : ''}
       <h3 class="pl-h">Dias do plano</h3>
       <div class="card pl-dias">${P.dias.map((d,k)=>`<a class="pl-d ${feitos.has(k+1)?'ok':''} ${k+1===prox&&info.inscrito?'prox':''}" href="#leitura/${pid}/${k+1}"><span class="pl-n">${feitos.has(k+1)?'✓':k+1}</span><span>${plRefsTexto(d)}</span>${(P.notas||{})[k+1]?'<span class="pl-tem-nota" title="Tem nota">📝</span>':''}</a>`).join('')}</div>
@@ -3040,6 +3062,15 @@ const pl = {
     if (DEMO){ demoDB.plano_comentarios.push({id:++seq, plano_id:id, dia, autor_id:fd.uid(), texto, criado_em:new Date().toISOString()}); return; }
     const {error} = await sb.from('plano_comentarios').insert({plano_id:id, dia, texto}); if (error) throw error;
   },
+  async participantes(id){
+    if (DEMO) return demoDB.plano_inscricoes.filter(i=>i.plano_id===id).map(i=>{ const ms_=demoDB.plano_marcacoes.filter(m=>m.plano_id===id&&m.user_id===i.user_id); const pp = i.user_id===fd.uid() ? (S.perfil||{}) : fd.pessoa(i.user_id);
+      return {user_id:i.user_id, nome:pp.nome, foto_url:pp.foto_url, feitos:ms_.length, ultimo_dia:ms_.length?Math.max(...ms_.map(m=>m.dia)):null}; }).sort((a,b)=>b.feitos-a.feitos);
+    const {data,error} = await sb.rpc('plano_participantes', {p_plano:id}); if (error) return []; return data||[];
+  },
+  async leitoresDia(id, dia){
+    if (DEMO) return demoDB.plano_marcacoes.filter(m=>m.plano_id===id&&m.dia===dia).map(m=>{ const pp = m.user_id===fd.uid() ? (S.perfil||{}) : fd.pessoa(m.user_id); return {user_id:m.user_id, nome:pp.nome, foto_url:pp.foto_url}; });
+    const {data,error} = await sb.rpc('plano_leitores_dia', {p_plano:id, p_dia:dia}); if (error) return []; return data||[];
+  },
   async apagarCom(cid){ if (DEMO){ demoDB.plano_comentarios = demoDB.plano_comentarios.filter(c=>c.id!==cid); return; } const {error} = await sb.from('plano_comentarios').delete().eq('id', cid); if (error) throw error; }
 };
 // um dia = lista de trechos {l:'GEN', a:1, b:3} (gerado) ou um texto livre
@@ -3102,6 +3133,33 @@ async function plNotaSalvar(ev, id, dia, apagar){
     const {error} = await sb.from('planos_leitura').update({notas}).eq('id', id); if (error) throw error;
   }, t ? 'Nota publicada 📝' : 'Nota apagada.');
   if (ok){ fecharSheet(); router(); }
+}
+const plAvatares = (xs, max) => `<span class="pl-avs">${xs.slice(0,max).map(x=>avatarDe(x.nome, x.foto_url, 'xs')).join('')}${xs.length>max?`<i>+${xs.length-max}</i>`:''}</span>`;
+function plLinkConvite(id){ return `${location.origin+location.pathname}#leitura/${id}/convite/${fd.uid()}`; }
+function plTextoConvite(id){ const P = window._pl?.P; return `📖 Você gostaria de ler comigo o plano "${P?.titulo||'Plano de leitura'}" no app da Igreja Ebenézer? Cada um lê no seu ritmo e a gente acompanha e conversa sobre cada leitura.\n\n👉 ${plLinkConvite(id)}`; }
+async function plConvidar(id){
+  abrirSheet('Convidar para ler comigo', `<div class="sheet-l" style="padding-bottom:16px">
+    <button class="btn btn-navy btn-block" onclick="plConvidarApp(${id})">💬 Convidar membros pelo app</button>
+    <p class="small muted" style="margin:6px 0 12px">Escolha os irmãos: cada um recebe o convite no chat do app, com notificação no celular.</p>
+    <button class="btn btn-block mx-wa-b" style="justify-content:center" onclick="plConvidarShare(${id})">${I.wa.replace('<svg','<svg width="18" height="18"')} Enviar pelo WhatsApp / compartilhar</button>
+    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="copiar(plTextoConvite(${id}),'Convite copiado!')">🔗 Copiar link do convite</button></div>`);
+}
+async function plConvidarShare(id){
+  const t = plTextoConvite(id);
+  if (navigator.share){ try { await navigator.share({text:t}); return; } catch(e){ if (e?.name==='AbortError') return; } }
+  window.open('https://wa.me/?text='+encodeURIComponent(t), '_blank');
+}
+async function plConvidarApp(id){
+  const ja = (await pl.participantes(id)).map(x=>x.user_id);
+  abrirSheet('Convidar membros', `<div class="sheet-l" style="padding-bottom:14px"><div class="spin"></div></div>`);
+  const lista = await escolherPessoas(ja); const box = document.querySelector('.sheet .sheet-l'); if (!box) return;
+  box.innerHTML = `${lista}<button class="btn btn-navy btn-block" id="grOk" data-t="Enviar convite" style="margin-top:12px" onclick="plEnviarConvites(${id}, this)">Enviar convite</button>`;
+}
+async function plEnviarConvites(id, btn){
+  const ids = grMarcados(); if (!ids.length) return toast('Escolha pelo menos uma pessoa.');
+  btn.disabled = true; let ok = 0; const t = plTextoConvite(id);
+  for (const u of ids){ btn.textContent = `Enviando ${ok+1}/${ids.length}…`; try { await ms.enviar(u, t); ok++; } catch(e){} }
+  fecharSheet(); toast(`Convite enviado para ${ok} ${ok===1?'pessoa':'pessoas'} 📖`);
 }
 async function plMarcar(id, dia, on){
   if (await acao(()=>pl.marcar(id, dia, on), on ? 'Dia marcado como lido ✓' : 'Marcação removida.')){
