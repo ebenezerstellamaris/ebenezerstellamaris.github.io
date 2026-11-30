@@ -226,7 +226,30 @@ html[data-tema="escuro"] .bb-text .v.sel:not([class*="g-"]){background:#3a3420;b
 .lv-item:last-child{border-bottom:0}
 .lv-n{width:30px;height:30px;border-radius:50%;background:var(--sage);color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
 .lv-tom{font-size:12px;font-weight:700;color:var(--navy);background:var(--gold-soft);border-radius:8px;padding:3px 8px;flex:none}
-.lv-letra{white-space:pre-line;font-size:18px;line-height:1.7;font-family:Georgia,'Times New Roman',serif;color:#20302b}
+.lv-letra{white-space:pre-line;font-size:18px;line-height:1.7;font-family:Georgia,'Times New Roman',serif;color:var(--ink)}
+.lv-letra.cifra{white-space:pre;font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Roboto Mono','Courier New',monospace;font-size:15px;line-height:1.45;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.lv-l{display:inline}
+.lv-ac{color:#e07a1f;font-weight:700}
+.lv-tag{color:var(--muted);font-style:normal;font-weight:700}
+.lv-tela-b{margin:0 0 10px}
+.lt{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;background:#111;color:#f1f1f1}
+.lt.claro{background:#fff;color:#1d2621}
+.lt.sepia{background:#f4ecd8;color:#3b2f1e}
+.lt .lv-ac{color:#ff9d3d}
+.lt.claro .lv-ac,.lt.sepia .lv-ac{color:#d0620f}
+.lt-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 8px;font-size:15px}
+.lt-top b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-top span{opacity:.7;font-size:13px}
+.lt-x{border:0;background:rgba(128,128,128,.25);color:inherit;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+.lt-txt{flex:1;overflow:auto;padding:8px 14px;-webkit-overflow-scrolling:touch}
+.lt-txt .lv-letra{color:inherit}
+.lt-bar{display:flex;align-items:center;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 10px);border-top:1px solid rgba(128,128,128,.25);background:inherit}
+.lt-bar button{border:0;background:rgba(128,128,128,.18);color:inherit;border-radius:10px;height:38px;min-width:38px;padding:0 8px;font-weight:700;cursor:pointer;font-size:14px}
+.lt-play{width:46px;height:46px!important;border-radius:50%!important;background:#e07a1f!important;color:#fff!important;font-size:16px!important}
+.lt-vel{display:flex;gap:2px;background:rgba(128,128,128,.18);border-radius:10px;padding:2px}
+.lt-vel button{background:none!important;height:34px!important;min-width:34px;letter-spacing:-2px}
+.lt-vel button.on{background:#e07a1f!important;color:#fff}
+.lt-tempo{font-variant-numeric:tabular-nums;font-size:13px;opacity:.8;min-width:36px;text-align:center;margin-right:auto}
 .lv-check{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:500}
 .lv-check input{width:20px;height:20px;flex:none}
 .lv-check .ord{margin-left:auto;font-weight:700;color:var(--navy)}
@@ -2119,10 +2142,12 @@ const ROTAS = {
     const parts = r.split('/'); const modo = parts[1]||'';
     if (modo==='musica'){
       const m = await lv.musica(+parts[2]); if (!m) { go('louvor/musicas'); return ''; }
+      window._musica = m; setTimeout(()=>ajustarLetra($('#lvLetra')), 60);
       return `<div class="bb-top"><a href="#louvor/musicas">‹</a><h2>${esc(m.titulo)}</h2></div>
         <div class="card">${m.artista?`<p class="muted">${esc(m.artista)}</p>`:''}${m.tom?`<p style="margin-top:4px">Tom: <span class="lv-tom">${esc(m.tom)}</span></p>`:''}
         ${(urlOk(m.youtube_url)||urlOk(m.cifra_url))?`<div class="row2" style="margin-top:12px">${urlOk(m.youtube_url)?`<a class="btn btn-navy" target="_blank" rel="noopener" href="${esc(m.youtube_url)}">▶ Ouvir no YouTube</a>`:''}${urlOk(m.cifra_url)?`<a class="btn btn-line" target="_blank" rel="noopener" href="${esc(m.cifra_url)}">Ver letra</a>`:''}</div>`:''}</div>
-        <div class="card">${m.letra ? `<div class="lv-letra">${esc(m.letra)}</div>` : '<p class="muted">A letra desta música ainda não foi cadastrada.</p>'}</div>`;
+        ${m.letra ? `<button class="btn btn-navy btn-block lv-tela-b" onclick="letraTela()">⛶ Tela cheia com rolagem automática</button>` : ''}
+        <div class="card">${m.letra ? `<div class="lv-letra cifra" id="lvLetra">${letraHTML(m.letra)}</div>` : '<p class="muted">A letra desta música ainda não foi cadastrada.</p>'}</div>`;
     }
     const {musicas, reps} = await lv.tudo();
     const seg = `<div class="bb-seg"><button class="${modo!=='musicas'?'on':''}" onclick="go('louvor')">Repertórios</button><button class="${modo==='musicas'?'on':''}" onclick="go('louvor/musicas')">Músicas da igreja</button></div>`;
@@ -2366,7 +2391,7 @@ const ROTAS = {
           <div class="row2"><div><label for="m_artista">Artista / ministério</label><input id="m_artista"></div><div><label for="m_tom">Tom</label><input id="m_tom" placeholder="Ex.: G"></div></div>
           <label for="m_youtube">Link do YouTube</label><input id="m_youtube" type="url" placeholder="https://youtube.com/…">
           <label for="m_cifra">Link da letra (Letras.mus.br, Cifra Club…)</label><input id="m_cifra" type="url" placeholder="https://www.letras.mus.br/…">
-          <label for="m_letra">Letra</label><textarea id="m_letra" style="min-height:180px" placeholder="Cole aqui a letra usada no culto"></textarea>
+          <label for="m_letra">Letra</label><textarea id="m_letra" style="min-height:220px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto" wrap="off" placeholder="Cole aqui a letra (com ou sem cifra). Os acordes ficam na linha de cima, alinhados com a sílaba."></textarea>
           <button class="btn btn-navy btn-block" id="m_btn" style="margin-top:14px">Cadastrar música</button></form></div></section>
         <section><div class="card">${ms.length ? ms.map(m=>`<div class="list-row"><div style="flex:1"><b>${esc(m.titulo)}</b><div class="small muted">${[m.artista,m.tom&&('Tom '+m.tom),m.vezes&&(m.vezes+'× tocada')].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn btn-line btn-sm" onclick="lvEditar(${m.id})">Editar</button><button class="btn btn-danger btn-sm" onclick="lvApagar('musicas',${m.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nenhuma música cadastrada.</div>'}</div></section>`;
     }
@@ -4723,6 +4748,69 @@ function adAcessoMenu(uid){
     <div class="adm-prof" id="admProf"><span class="small muted">Carregando…</span></div></div>`);
 }
 // ícone do instrumento/função na equipe dos ministérios
+/* ---- Letra com cifra: acordes alinhados em cima da sílaba certa ---- */
+const ACORDE = /^[A-G](?:#|b)?(?:maj|min|m|M|dim|aug|sus|add|º|°|\+|-)?[0-9]{0,2}(?:M|m|maj|sus|add|dim|\+|-|b|#)?[0-9]{0,2}(?:\([^)]*\))?(?:\/[A-G](?:#|b)?)?$/;
+function linhaDeAcordes(l){
+  const sem = l.replace(/\[[^\]]*\]/g, ' ').replace(/^[^\[\]]*\]/, ' ').trim(); if (!sem) return /\[.*\]/.test(l);
+  const ts = sem.split(/\s+/).filter(t=>!/^[|\-x0-9()]+$/.test(t)); return ts.length > 0 && ts.every(t=>ACORDE.test(t));
+}
+function limparLetra(t){ return String(t||'').replace(/[​‌‍﻿]/g,'').replace(/\r/g,'').replace(/\t/g,'    ').replace(/ /g,' '); }
+function letraHTML(t){
+  return limparLetra(t).split('\n').map(l => {
+    if (!l.trim()) return '<span class="lv-l"> </span>';
+    if (linhaDeAcordes(l)) return `<span class="lv-l lv-ac">${esc(l).replace(/\[([^\]]*)\]/g, '<i class="lv-tag">[$1]</i>')}</span>`;
+    if (/^\s*\[[^\]]*\]\s*$/.test(l)) return `<span class="lv-l lv-tag">${esc(l)}</span>`;
+    return `<span class="lv-l">${esc(l)}</span>`;
+  }).join('\n');
+}
+// ajusta o tamanho da fonte para a linha mais comprida caber na largura (sem quebrar o alinhamento)
+function ajustarLetra(el, base){
+  if (!el) return; const larg = el.clientWidth - 4; if (larg <= 0) return;
+  const maior = Math.max(1, ...limparLetra(window._musica?.letra).split('\n').map(l=>l.replace(/\s+$/,'').length));
+  const fs = Math.max(11, Math.min(base || 17, Math.floor(larg / (maior * 0.6))));
+  el.style.fontSize = fs + 'px';
+}
+// ---- modo tela cheia (estilo Cifra Club): fundo de cor, só a letra, rolagem automática ----
+const LT = {vel:1, tocando:false, t0:0, gasto:0, raf:0, fs:0, tema: lsGet('lt:tema','escuro'), lock:null, acum:0};
+function letraTela(){
+  const m = window._musica; if (!m) return;
+  const el = document.createElement('div'); el.className = 'lt '+LT.tema; el.id = 'lt';
+  el.innerHTML = `<div class="lt-top"><b>${esc(m.titulo)}</b>${m.tom?`<span>Tom ${esc(m.tom)}</span>`:''}<button class="lt-x" aria-label="Fechar" onclick="letraFechar()">✕</button></div>
+    <div class="lt-txt" id="ltTxt"><div class="lv-letra cifra">${letraHTML(m.letra)}</div><div style="height:60vh"></div></div>
+    <div class="lt-bar">
+      <button class="lt-play" id="ltPlay" aria-label="Rolar" onclick="letraPlay()">▶</button>
+      <div class="lt-vel" role="group" aria-label="Velocidade">${[1,2,3].map(v=>`<button class="${v===LT.vel?'on':''}" data-v="${v}" onclick="letraVel(${v})" aria-label="Velocidade ${v}">${'›'.repeat(v)}</button>`).join('')}</div>
+      <span class="lt-tempo" id="ltTempo">0:00</span>
+      <button onclick="letraFonte(-1)" aria-label="Diminuir letra">A−</button><button onclick="letraFonte(1)" aria-label="Aumentar letra">A+</button>
+      <button onclick="letraTema()" aria-label="Trocar cor do fundo">🎨</button>
+    </div>`;
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  const box = el.querySelector('.lv-letra'); LT.fs = 0; ajustarLetra(box, 22); LT.fs = parseInt(box.style.fontSize)||18;
+  LT.tocando = false; LT.gasto = 0; LT.acum = 0; letraTempo();
+  try { el.requestFullscreen?.().catch(()=>{}); } catch(e){}
+}
+function letraFechar(){ letraPausa(); $('#lt')?.remove(); document.body.style.overflow = ''; try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){} }
+function letraPlay(){ LT.tocando ? letraPausa() : letraIniciar(); }
+async function letraIniciar(){
+  const txt = $('#ltTxt'); if (!txt) return; LT.tocando = true; $('#ltPlay').textContent = '❚❚'; $('#ltPlay').setAttribute('aria-label','Pausar');
+  try { LT.lock = await navigator.wakeLock?.request('screen'); } catch(e){}
+  let ult = performance.now();
+  const passo = agora => {
+    if (!LT.tocando) return; const dt = (agora - ult)/1000; ult = agora; LT.gasto += dt;
+    const pxs = [0, 14, 26, 42][LT.vel] * (LT.fs/18); LT.acum += pxs*dt;
+    if (LT.acum >= 1){ const n = Math.floor(LT.acum); txt.scrollTop += n; LT.acum -= n; }
+    letraTempo();
+    if (txt.scrollTop + txt.clientHeight >= txt.scrollHeight - 2) return letraPausa();
+    LT.raf = requestAnimationFrame(passo);
+  };
+  LT.raf = requestAnimationFrame(passo);
+}
+function letraPausa(){ LT.tocando = false; cancelAnimationFrame(LT.raf); const b = $('#ltPlay'); if (b){ b.textContent = '▶'; b.setAttribute('aria-label','Rolar'); } try { LT.lock?.release(); } catch(e){} LT.lock = null; }
+function letraVel(v){ LT.vel = v; document.querySelectorAll('.lt-vel button').forEach(b=>b.classList.toggle('on', +b.dataset.v===v)); }
+function letraTempo(){ const t = Math.floor(LT.gasto), e = $('#ltTempo'); if (e) e.textContent = `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`; }
+function letraFonte(d){ const box = $('#lt .lv-letra'); if (!box) return; LT.fs = Math.max(11, Math.min(40, (LT.fs||18) + d*2)); box.style.fontSize = LT.fs + 'px'; }
+function letraTema(){ const ts = ['escuro','claro','sepia']; LT.tema = ts[(ts.indexOf(LT.tema)+1)%ts.length]; lsSet('lt:tema', LT.tema); const el = $('#lt'); if (el) el.className = 'lt '+LT.tema; }
+document.addEventListener('keydown', e=>{ if (!$('#lt')) return; if (e.key==='Escape') letraFechar(); if (e.key===' '){ e.preventDefault(); letraPlay(); } });
 function instrumento(f){
   const t = String(f||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
   if (/bater|percuss|cajon/.test(t)) return '🥁';
