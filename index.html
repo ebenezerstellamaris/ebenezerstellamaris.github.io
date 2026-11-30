@@ -473,6 +473,14 @@ nav.bar a.centro.on::after{display:none}
 .stv .zona{position:absolute;top:110px;bottom:0;z-index:3}
 .stv .zona.e{left:0;width:33%}.stv .zona.d{right:0;width:67%}
 .stv.pausado .barras{opacity:.4}
+.stv.com-resp .zona{bottom:76px}
+.stv.com-resp .leg{padding-bottom:84px}
+.st-resp{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:6px;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.st-resp input{-webkit-user-select:text;user-select:text;flex:1;min-width:0;background:rgba(0,0,0,.35);border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;padding:11px 16px;font-size:15px}
+.st-resp input::placeholder{color:rgba(255,255,255,.8)}
+.st-resp button{border:0;background:none;font-size:24px;line-height:1;padding:4px;cursor:pointer;transition:transform .2s}
+.st-resp button.pop{transform:scale(1.5)}
+.st-resp button.env{width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;padding:0;flex:none}
 .mx-ocor{background:var(--glass);border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(4,88,90,.07)}
 .mx-ocor h4{margin:0;font-size:15px;color:var(--navy);display:flex;justify-content:space-between;gap:8px}
 .mx-ocor h4 small{color:var(--muted);font-weight:500;font-size:12px}
@@ -3675,7 +3683,7 @@ function montarGrupos(galeria, sts){
   if (fd.uid()) g.push({meu:true, nome:'Seu story', foto:S.perfil?.foto_url, autor:S.perfil?.nome, itens: meus.map(x=>({id:x.id, url:x.midia_url, tipo:x.midia_tipo, legenda:x.legenda, quando:x.criado_em, meu:true}))});
   if (galeria.length) g.push({oficial:true, nome:'Eventos', itens: galeria.map(x=>({url:x.imagem_url, tipo:'imagem', legenda:x.titulo, sub: x.data ? fmtCurta(x.data) : 'Galeria de eventos'}))});
   const porAutor = {};
-  sts.filter(x=>!x.meu).forEach(x=>{ (porAutor[x.autor_id] = porAutor[x.autor_id] || {nome:x.autor_nome, foto:x.autor_foto, itens:[]}).itens.push({id:x.id, url:x.midia_url, tipo:x.midia_tipo, legenda:x.legenda, quando:x.criado_em}); });
+  sts.filter(x=>!x.meu).forEach(x=>{ (porAutor[x.autor_id] = porAutor[x.autor_id] || {id:x.autor_id, nome:x.autor_nome, foto:x.autor_foto, itens:[]}).itens.push({id:x.id, url:x.midia_url, tipo:x.midia_tipo, legenda:x.legenda, quando:x.criado_em}); });
   Object.values(porAutor).sort((a,b)=>String(b.itens.at(-1).quando).localeCompare(String(a.itens.at(-1).quando))).forEach(x=>g.push(x));
   return g;
 }
@@ -3709,7 +3717,10 @@ function abrirStory(gi, ii=0){
   el.innerHTML = `<div class="fundo"></div><div class="barras"></div>
     <div class="topo"><div class="av sm"></div><div class="tx"><b></b><small></small></div><button class="lixo" hidden aria-label="Apagar story" onclick="apagarStory(this)">🗑</button><button aria-label="Fechar" onclick="fecharStory()">×</button></div>
     <div class="img"></div><div class="leg"></div>
-    <div class="zona e" aria-label="Anterior"></div><div class="zona d" aria-label="Próximo"></div>`;
+    <div class="zona e" aria-label="Anterior"></div><div class="zona d" aria-label="Próximo"></div>
+    <form class="st-resp" hidden onsubmit="responderStory(event)"><input id="stResp" maxlength="1000" placeholder="Responder…" autocomplete="off" onfocus="storyPausa(true)" onblur="setTimeout(()=>{ if(ST && !$('#stResp')?.value) storyPausa(false); },150)">
+      <button type="button" aria-label="Amei" onclick="reagirStory('❤️')">❤️</button><button type="button" aria-label="Amém" onclick="reagirStory('🙏')">🙏</button><button type="button" aria-label="Glória" onclick="reagirStory('🙌')">🙌</button>
+      <button class="env" aria-label="Enviar resposta">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form>`;
   document.body.appendChild(el); document.body.style.overflow='hidden';
   ST = {el, gs, g:gi, i:ii, t0:0, gasto:0, pausado:false, raf:0, dur:STORY_MS};
   let ini=null, y0=0, longo=false;
@@ -3753,6 +3764,9 @@ function storyMostrar(){
     v.play().catch(()=>{ v.muted = true; v.play().catch(()=>{}); });
   } else box.innerHTML = `<img src="${esc(it.url)}" alt="${esc(it.legenda||'')}">`;
   el.querySelector('.leg').textContent = it.legenda || '';
+  const resp = el.querySelector('.st-resp'), podeResp = !!(S.user && gr.id && !gr.meu && !gr.oficial);
+  resp.hidden = !podeResp; el.classList.toggle('com-resp', podeResp);
+  if (podeResp){ const i = resp.querySelector('input'); i.placeholder = `Responder a ${String(gr.nome||'').split(' ')[0]}…`; }
   marcarVisto(it);
   cancelAnimationFrame(ST.raf);
   const passo = (agora) => {
@@ -3765,6 +3779,23 @@ function storyMostrar(){
     ST.raf = requestAnimationFrame(passo);
   };
   ST.raf = requestAnimationFrame(passo);
+}
+async function enviarRespostaStory(texto){
+  if (!ST) return false; const gr = ST.gs[ST.g], it = gr.itens[ST.i];
+  const sobre = it.legenda ? ` "${String(it.legenda).slice(0,60)}"` : '';
+  const msg = `↩️ Respondeu ao seu story${sobre}:\n${texto}`;
+  try { await ms.enviar(gr.id, msg); toast(`Enviado para ${String(gr.nome||'').split(' ')[0]} no chat 💬`); return true; }
+  catch(e){ toast(traduzErro(e)); return false; }
+}
+async function responderStory(ev){
+  ev.preventDefault(); const i = $('#stResp'); const t = (i.value||'').trim(); if (!t) return;
+  i.disabled = true; const ok = await enviarRespostaStory(t); i.disabled = false;
+  if (ok){ i.value = ''; i.blur(); storyPausa(false); }
+}
+async function reagirStory(emoji){
+  storyPausa(true);
+  const b = document.querySelector(`.st-resp button[aria-label][onclick*="${emoji}"]`); if (b){ b.classList.add('pop'); setTimeout(()=>b.classList.remove('pop'), 500); }
+  await enviarRespostaStory(emoji); storyPausa(false);
 }
 function storyPausa(on){ if (!ST) return; ST.pausado = !!on; ST.el.classList.toggle('pausado', !!on); const v=ST.el.querySelector('video'); if (v) on ? v.pause() : v.play().catch(()=>{}); }
 async function apagarStory(btn){
