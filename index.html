@@ -4731,6 +4731,7 @@ function instrumento(f){
   if (/sax|trompete|metais|trombone/.test(t)) return '🎷';
   if (/violino|cordas/.test(t)) return '🎻';
   if (/flauta/.test(t)) return '🪈';
+  if (/sonoplast|mesa de som|operador de som|^som\b/.test(t)) return '🎛️';
   if (/midia|slide|projec|som|audio|tecnic/.test(t)) return '💻';
   if (/vocal|voz|cant|ministr/.test(t)) return '🎤';
   return '';
