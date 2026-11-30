@@ -1441,7 +1441,7 @@ async function router(){
   const view = $('#view');
   const base = r.split('/')[0];
   const fn = ROTAS[base] && !liberada(base) ? async()=>telaBloqueada() : (ROTAS[base] || ROTAS.inicio);
-  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user) setTimeout(()=>{ if (!exigirNascimento() && !window._anivChecado && ehMembro()){ window._anivChecado = true; avisoAniversario(); } }, 1200); }
+  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user) setTimeout(()=>{ if (exigirNascimento()) return; if (!window._pushPedido){ window._pushPedido = true; if (exigirPush()) return; } if (!window._anivChecado && ehMembro()){ window._anivChecado = true; avisoAniversario(); } }, 1200); }
   catch(e){ console.error(e); view.innerHTML = `<div class="card empty">Não foi possível carregar agora. Verifique sua internet e tente de novo.</div>`; }
 }
 
@@ -2009,7 +2009,7 @@ const ROTAS = {
         <button class="claro ${temaAtual()==='claro'?'on':''}" onclick="definirTema('claro')" aria-label="Tema claro" aria-pressed="${temaAtual()==='claro'}" title="Claro"></button>
         <button class="escuro ${temaAtual()==='escuro'?'on':''}" onclick="definirTema('escuro')" aria-label="Tema escuro" aria-pressed="${temaAtual()==='escuro'}" title="Escuro"></button></div>`;
     return `<h2>Conta</h2>${topo}${aviso}<div class="card link-list" style="margin-top:12px">
-      ${S.user ? (pushEstado()==='ligado' ? `<a href="#" onclick="event.preventDefault();desativarNotificacoes()"><span class="ic">🔔</span>Notificações no celular<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativadas ✓</span></a>` : pushEstado()==='sem-suporte' ? '' : `<a href="#" onclick="event.preventDefault();ativarNotificacoes()"><span class="ic">🔕</span>Ativar notificações no celular<span class="chev">›</span></a>`) : ''}
+      ${S.user ? (pushEstado()==='ligado' ? `<a href="#" onclick="event.preventDefault();toast('As notificações ficam sempre ativas para os membros 🔔')"><span class="ic">🔔</span>Notificações no celular<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativadas ✓</span></a>` : pushEstado()==='sem-suporte' ? '' : `<a href="#" onclick="event.preventDefault();ativarNotificacoes()"><span class="ic">🔕</span>Ativar notificações no celular<span class="chev">›</span></a>`) : ''}
       ${ehMembro() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>
       <a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
       <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>` : ''}
@@ -4325,7 +4325,7 @@ async function ativarNotificacoes(){
   if (st === 'bloqueado') return abrirSheet('Notificações bloqueadas', `<div class="sheet-l" style="padding-bottom:16px"><p>As notificações do app foram bloqueadas neste celular.</p><p class="small muted" style="margin-top:8px">${ehIOS?'Abra <b>Ajustes → Notificações → Ebenézer</b> e ative <b>Permitir Notificações</b>.':'Toque no cadeado ao lado do endereço (ou em <b>Informações do app → Notificações</b>) e permita as notificações.'}</p></div>`);
   try {
     const perm = await Notification.requestPermission();
-    if (perm !== 'granted') return toast('Tudo bem! Você pode ativar depois em Conta.');
+    if (perm !== 'granted') return toast('Sem permitir, você não recebe os avisos da igreja. Ative em Conta → Ativar notificações.');
     await inscreverPush();
     toast('Pronto! Você vai receber as notificações 🔔'); router();
   } catch(e){ toast('Não foi possível ativar agora. Tente de novo.'); }
@@ -4347,10 +4347,21 @@ function cartaoPush(onde){
   if (!S.user) return '';
   const st = pushEstado();
   if (st === 'ligado' || st === 'sem-suporte') return '';
-  let disp = null; try { disp = localStorage.getItem('pushDispensado'); } catch(e){}
-  if (onde === 'msg' && disp) return '';
   return `<div class="card push-card"><span class="ic">🔔</span><div style="flex:1"><b style="color:var(--navy)">Receba avisos no celular</b><div class="small muted">Receba na hora os avisos da igreja, mensagens e escalas.</div>
-    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-navy btn-sm" onclick="ativarNotificacoes()">Ativar notificações</button>${onde==='msg'?`<button class="btn btn-line btn-sm" onclick="try{localStorage.setItem('pushDispensado','1')}catch(e){};this.closest('.push-card').remove()">Agora não</button>`:''}</div></div></div>`;
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-navy btn-sm" onclick="ativarNotificacoes()">Ativar notificações</button></div></div></div>`;
+}
+// Notificações obrigatórias: toda vez que o app abre sem elas, pede para ativar (sem "agora não")
+function exigirPush(){
+  if (DEMO && !window._testePush) return false;
+  if (!S.user || !ehMembro() || $('.sheet') || $('.nasc-obrig')) return false;
+  const st = pushEstado(); if (st === 'ligado' || st === 'sem-suporte') return false;
+  const txt = st === 'instalar' ? `<p>Para receber os avisos da igreja, mensagens e escalas, o app precisa estar <b>instalado na Tela de Início</b> do iPhone:</p>
+      <ol style="margin:10px 0 0 18px;line-height:1.7"><li>No Safari, toque em <b>Compartilhar</b> (↑)</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Abra o app pelo ícone novo e ative as notificações</li></ol>`
+    : st === 'bloqueado' ? `<p>As notificações do app estão <b>bloqueadas</b> neste celular, e elas são obrigatórias para os membros.</p><p class="small muted" style="margin-top:8px">${ehIOS?'Abra <b>Ajustes → Notificações → Ebenézer</b> e ative <b>Permitir Notificações</b>.':'Abra <b>Configurações → Apps → Chrome (ou Ebenézer) → Notificações</b> e permita.'}</p>`
+    : `<p>Para os membros, as notificações são <b>obrigatórias</b>: é por elas que chegam os avisos da igreja, as mensagens e as escalas.</p><p class="small muted" style="margin-top:8px">Toque no botão e depois em <b>Permitir</b>.</p>`;
+  abrirSheet('🔔 Ative as notificações', `<div class="sheet-l" style="padding-bottom:16px">${txt}
+    ${st === 'desligado' ? `<button class="btn btn-navy btn-block" style="margin-top:14px" onclick="fecharSheet();ativarNotificacoes()">Ativar notificações</button>` : ''}</div>`);
+  return true;
 }
 // mantém a inscrição em dia (o celular pode trocar o endereço de entrega)
 async function renovarPush(){
