@@ -203,6 +203,12 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .bb-cores .tira[hidden]{display:none!important}
 .bb-bar .bb-cores button.tira{background:transparent;color:#fff;font-size:15px;display:grid;place-items:center}
 .bb-text .v.g-am{background:#fff176}.bb-text .v.g-vd{background:#a5ec9d}.bb-text .v.g-az{background:#b5d3ff}.bb-text .v.g-rs{background:#ffbfdc}.bb-text .v.g-lj{background:#ffcb8c}.bb-text .v.g-rx{background:#d5c6ff}
+.bb-text mark{color:#1d2621;border-radius:3px;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.bb-text mark.g-am,.grf-parc mark.g-am{background:#fff176}.bb-text mark.g-vd,.grf-parc mark.g-vd{background:#a5ec9d}.bb-text mark.g-az,.grf-parc mark.g-az{background:#b5d3ff}.bb-text mark.g-rs,.grf-parc mark.g-rs{background:#ffbfdc}.bb-text mark.g-lj,.grf-parc mark.g-lj{background:#ffcb8c}.bb-text mark.g-rx,.grf-parc mark.g-rx{background:#d5c6ff}
+.grf-l .grf-parc{background:none;color:var(--ink);padding:0}
+.grf-parc mark{color:#1d2621;border-radius:3px}
+.bb-text{-webkit-user-select:text;user-select:text}
+.bb-bar.trecho::before{content:"Grifar o trecho selecionado:";display:block;color:#fff;font-size:12px;font-weight:700;text-align:center;opacity:.85}
 .bb-text .v[class*="g-"]{color:#1d2621;padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .bb-text .v[class*="g-"] sup{color:#1d2621;opacity:.7}
 .bb-text .v.sel[class*="g-"]{box-shadow:0 0 0 2px var(--navy)}
@@ -579,6 +585,11 @@ nav.bar a.centro.on::after{display:none}
 .pl-ref{margin-top:10px}
 .pl-ref b{display:block;font-size:17px;color:var(--navy);margin-bottom:6px}
 .pl-ref div{display:flex;flex-wrap:wrap;gap:6px}
+.pl-nota{border-left:4px solid var(--gold);background:linear-gradient(140deg,var(--tint-warn),var(--card));margin-top:12px}
+.pl-nota .k{font-size:12px;font-weight:800;letter-spacing:.3px;color:var(--adm);text-transform:uppercase}
+.pl-nota p{margin:6px 0 0;white-space:pre-line;line-height:1.55}
+.pl-nota small{display:block;margin-top:6px;color:var(--muted);font-style:italic}
+.pl-tem-nota{margin-left:auto;font-size:14px}
 .pl-com-f{display:flex;gap:8px;align-items:flex-end;margin-bottom:10px}
 .pl-com-f textarea{flex:1;margin:0}
 .pl-com{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);position:relative}
@@ -1850,6 +1861,10 @@ const ROTAS = {
         <div class="card pl-dia"><span class="k">${esc(P.titulo)}</span><div class="pl-refs">${plRefsHTML(P.dias[dia-1])}</div>
           ${info.inscrito ? `<button class="btn ${feitos.has(dia)?'btn-line':'btn-navy'} btn-block" style="margin-top:12px" onclick="plMarcar(${pid},${dia},${!feitos.has(dia)})">${feitos.has(dia)?'✓ Lido — desmarcar':'Marcar como lido ✓'}</button>` : ''}
           <div class="row2" style="margin-top:10px">${dia>1?`<a class="btn btn-line btn-sm" href="#leitura/${pid}/${dia-1}">‹ Dia ${dia-1}</a>`:'<span></span>'}${dia<n?`<a class="btn btn-line btn-sm" href="#leitura/${pid}/${dia+1}">Dia ${dia+1} ›</a>`:'<span></span>'}</div></div>
+        ${(()=>{ const nota = (P.notas||{})[dia], pode = P.autor_id===fd.uid() || S.admin;
+          if (!nota && !pode) return '';
+          return `<div class="card pl-nota">${nota ? `<span class="k">📝 Nota ${P.destaque?'do pastor':'do autor do plano'}</span><p>${linkificar(nota)}</p><small>— ${esc(info.autor_nome||'')}</small>` : '<span class="k">📝 Nota sobre a leitura de hoje</span><p class="small muted" style="margin:4px 0 0">Escreva uma reflexão ou orientação; todos do plano vão ver no topo deste dia.</p>'}
+            ${pode ? `<button class="btn btn-line btn-sm" style="margin-top:8px" onclick="plNotaEditar(${pid},${dia})">${nota?'✏️ Editar nota':'➕ Escrever nota do dia'}</button>` : ''}</div>`; })()}
         <h3 class="pl-h">💬 Conversa do dia ${dia}</h3>
         <form class="card pl-com-f" onsubmit="plComentar(event,${pid},${dia})"><textarea id="plCom" rows="2" maxlength="2000" placeholder="O que Deus falou com você nesta leitura?"></textarea><button class="btn btn-navy btn-sm">Publicar</button></form>
         <div class="card">${coms.length ? coms.map(c=>`<div class="pl-com">${avatarDe(c.nome, c.foto_url, 'xs')}<div><b>${esc(c.nome||'Membro')}</b><small> · ${quandoFoi(c.criado_em)}</small>${c.autor_id===fd.uid()||S.admin?`<button class="pl-x" aria-label="Apagar" onclick="plApagarCom(${c.id},${pid},${dia},this)">✕</button>`:''}<p>${linkificar(c.texto)}</p></div></div>`).join('') : '<div class="ag-vazio" style="padding:14px">Ninguém comentou ainda. Seja o primeiro! 🙏</div>'}</div>`;
@@ -1865,7 +1880,7 @@ const ROTAS = {
         : `<button class="btn btn-navy btn-block" onclick="plEntrar(${pid},this)">Começar este plano</button>`}
       ${recentes.length ? `<h3 class="pl-h">💬 Últimos comentários</h3><div class="card">${recentes.map(c=>`<a class="pl-com" href="#leitura/${pid}/${c.dia}" style="text-decoration:none;color:var(--ink)">${avatarDe(c.nome, c.foto_url, 'xs')}<div><b>${esc(primeiroN(c.nome))}</b><small> · dia ${c.dia} · ${quandoFoi(c.criado_em)}</small><p>${esc(String(c.texto).slice(0,140))}</p></div></a>`).join('')}</div>` : ''}
       <h3 class="pl-h">Dias do plano</h3>
-      <div class="card pl-dias">${P.dias.map((d,k)=>`<a class="pl-d ${feitos.has(k+1)?'ok':''} ${k+1===prox&&info.inscrito?'prox':''}" href="#leitura/${pid}/${k+1}"><span class="pl-n">${feitos.has(k+1)?'✓':k+1}</span><span>${plRefsTexto(d)}</span></a>`).join('')}</div>
+      <div class="card pl-dias">${P.dias.map((d,k)=>`<a class="pl-d ${feitos.has(k+1)?'ok':''} ${k+1===prox&&info.inscrito?'prox':''}" href="#leitura/${pid}/${k+1}"><span class="pl-n">${feitos.has(k+1)?'✓':k+1}</span><span>${plRefsTexto(d)}</span>${(P.notas||{})[k+1]?'<span class="pl-tem-nota" title="Tem nota">📝</span>':''}</a>`).join('')}</div>
       <div style="margin-top:14px;display:grid;gap:8px">
         ${S.admin ? `<button class="btn btn-line btn-block" onclick="plDestaque(${pid},${!P.destaque})">${P.destaque?'Tirar do destaque':'⭐ Colocar em destaque (plano da igreja)'}</button>` : ''}
         ${info.inscrito && !meu ? `<button class="btn btn-line btn-block" onclick="plSair(${pid},this)">Sair deste plano</button>` : ''}
@@ -2026,7 +2041,7 @@ const ROTAS = {
         .sort((a,b)=>LIVROS.findIndex(l=>l[0]===a.id)-LIVROS.findIndex(l=>l[0]===b.id) || a.c-b.c || a.v-b.v);
       const caps = [...new Set(ks.map(x=>x.id+':'+x.c))];
       const blocos = await Promise.all(caps.map(async k=>{ const [id,c]=k.split(':'); const vs = await capitulo(id, +c).catch(()=>[]); const xs = ks.filter(x=>x.id===id && x.c===+c);
-        return `<a href="#biblia/ler/${id}/${c}/${xs[0].v}"><b>${esc(livro(id)[1])} ${c}:${xs.map(x=>x.v).join(', ')}</b>${xs.map(x=>`<span style="background:${(GRIFO_CORES[x.cor]||GRIFO_CORES.am)[0]}"><sup>${x.v}</sup> ${esc((vs.find(y=>y[0]===x.v)||[0,''])[1])}</span>`).join(' ')}</a>`; }));
+        return `<a href="#biblia/ler/${id}/${c}/${xs[0].v}"><b>${esc(livro(id)[1])} ${c}:${xs.map(x=>x.v).join(', ')}</b>${xs.map(x=>{ const t=(vs.find(y=>y[0]===x.v)||[0,''])[1]; return typeof x.cor==='string' ? `<span style="background:${(GRIFO_CORES[x.cor]||GRIFO_CORES.am)[0]}"><sup>${x.v}</sup> ${esc(t)}</span>` : `<span class="grf-parc"><sup>${x.v}</sup> ${grfTexto(t, x.cor)}</span>`; }).join(' ')}</a>`; }));
       return `<div class="bb-top"><a href="#biblia">‹</a><h2>Meus grifos</h2></div>
         ${blocos.length ? `<div class="card grf-l">${blocos.join('')}</div>` : '<div class="card ag-vazio">Você ainda não grifou nenhum versículo.<br><span class="small muted">Abra um capítulo e toque no versículo.</span></div>'}`;
     }
@@ -2043,9 +2058,9 @@ const ROTAS = {
       const ant = cap>1 ? [L[0],cap-1] : idx>0 ? [LIVROS[idx-1][0], LIVROS[idx-1][2]] : null;
       const prox = cap<L[2] ? [L[0],cap+1] : idx<LIVROS.length-1 ? [LIVROS[idx+1][0],1] : null;
       return `<div class="bb-top"><a href="#biblia/livro/${L[0]}">‹</a><h2>${esc(L[1])} ${cap}</h2><button onclick="bbFonte(-2)" aria-label="Diminuir letra">A−</button><button onclick="bbFonte(2)" aria-label="Aumentar letra">A+</button></div>
-        <div class="bb-text" id="bbText" style="font-size:${lsGet('bb:fonte',18)}px;line-height:1.75">${vs.map(([n,t])=>`<span class="v${grf[n]?' g-'+grf[n]:''}" data-v="${n}" onclick="bbToggle(this)"><sup>${n}</sup>${esc(t)}</span> `).join('')}</div>
+        <div class="bb-text" id="bbText" style="font-size:${lsGet('bb:fonte',18)}px;line-height:1.75">${vs.map(([n,t])=>`<span class="v${typeof grf[n]==='string'?' g-'+grf[n]:''}" data-v="${n}" onclick="bbToggle(this)"><sup>${n}</sup>${grfTexto(t, grf[n])}</span> `).join('')}</div>
         <div class="bb-nav">${ant?`<a class="btn btn-line" href="#biblia/ler/${ant[0]}/${ant[1]}">‹ Anterior</a>`:'<span style="flex:1"></span>'}${prox?`<a class="btn btn-navy" href="#biblia/ler/${prox[0]}/${prox[1]}">Próximo ›</a>`:'<span style="flex:1"></span>'}</div>
-        <p class="bb-fonte">Toque no versículo para grifar, copiar ou compartilhar.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
+        <p class="bb-fonte">Toque no versículo para grifar o versículo inteiro — ou segure o dedo no texto e arraste para grifar só uma parte.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
         <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts"><button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
     }
     const test = modo === 'nt' ? 'nt' : 'at';
@@ -2467,6 +2482,7 @@ async function versiculoDoDia(){
 }
 let bbSel = new Set(), bbAtual = null;
 function bbToggle(el){
+  if (window._bbTrecho || !getSelection().isCollapsed) return;
   const n = +el.dataset.v; el.classList.toggle('sel');
   bbSel.has(n) ? bbSel.delete(n) : bbSel.add(n);
   $('#bbBar').classList.toggle('show', bbSel.size>0);
@@ -2485,19 +2501,91 @@ async function grifosCap(id, cap){
   const g = lsGet('bb:grifos',{}), pre = id+':'+cap+':';
   if (grifoSync()){
     try {
-      const {data, error} = await sb.from('biblia_grifos').select('verso,cor').eq('livro', id).eq('cap', cap);
+      const {data, error} = await sb.from('biblia_grifos').select('verso,cor,trechos').eq('livro', id).eq('cap', cap);
       if (error){ if (/biblia_grifos/.test(error.message||'')) window._semGrifos = true; }
-      else { Object.keys(g).filter(k=>k.startsWith(pre)).forEach(k=>delete g[k]); data.forEach(x=>{ g[pre+x.verso] = x.cor; }); lsSet('bb:grifos', g); }
+      else { Object.keys(g).filter(k=>k.startsWith(pre)).forEach(k=>delete g[k]); data.forEach(x=>{ g[pre+x.verso] = Array.isArray(x.trechos) && x.trechos.length ? x.trechos : x.cor; }); lsSet('bb:grifos', g); }
     } catch(e){}
   }
   const out = {}; Object.keys(g).filter(k=>k.startsWith(pre)).forEach(k=>{ out[+k.slice(pre.length)] = g[k]; }); return out;
 }
 async function grifosBaixarTodos(){
   if (!grifoSync()) return;
-  try { const {data, error} = await sb.from('biblia_grifos').select('livro,cap,verso,cor').limit(5000); if (error) return;
-    const g = {}; data.forEach(x=>{ g[x.livro+':'+x.cap+':'+x.verso] = x.cor; }); lsSet('bb:grifos', g); } catch(e){}
+  try { const {data, error} = await sb.from('biblia_grifos').select('livro,cap,verso,cor,trechos').limit(5000); if (error) return;
+    const g = {}; data.forEach(x=>{ g[x.livro+':'+x.cap+':'+x.verso] = Array.isArray(x.trechos) && x.trechos.length ? x.trechos : x.cor; }); lsSet('bb:grifos', g); } catch(e){}
+}
+// trechos: [{s, e, c}] = de s até e (posição no texto do versículo), cor c
+function grfTexto(t, g){
+  if (!Array.isArray(g) || !g.length) return esc(t);
+  const xs = [...g].sort((a,b)=>a.s-b.s); let out = '', i = 0;
+  xs.forEach(x=>{ const a = Math.max(i, x.s), b = Math.min(t.length, x.e); if (b <= a) return; out += esc(t.slice(i, a)) + `<mark class="g-${x.c}">${esc(t.slice(a, b))}</mark>`; i = b; });
+  return out + esc(t.slice(i));
+}
+function grfCortar(segs, s, e){
+  const out = []; segs.forEach(x=>{ if (x.e <= s || x.s >= e) out.push(x); else { if (x.s < s) out.push({s:x.s, e:s, c:x.c}); if (x.e > e) out.push({s:e, e:x.e, c:x.c}); } });
+  return out;
+}
+function grfJuntar(segs){
+  const xs = segs.filter(x=>x.e > x.s).sort((a,b)=>a.s-b.s), out = [];
+  xs.forEach(x=>{ const u = out[out.length-1]; if (u && u.c === x.c && u.e >= x.s) u.e = Math.max(u.e, x.e); else out.push({...x}); });
+  return out;
+}
+// posição (em letras) de um ponto da seleção dentro do texto do versículo, sem contar o número
+function grfPos(v, node, off){
+  try { const r = document.createRange(); r.setStart(v, 0); r.setEnd(node, off); const f = r.cloneContents(); f.querySelectorAll('sup').forEach(x=>x.remove()); return f.textContent.length; } catch(e){ return 0; }
+}
+let _trTimer = null;
+document.addEventListener('selectionchange', ()=>{
+  const box = $('#bbText'); if (!box) return;
+  const sel = getSelection();
+  if (!sel.rangeCount || sel.isCollapsed){
+    clearTimeout(_trTimer);
+    _trTimer = setTimeout(()=>{ if (getSelection().isCollapsed && window._bbTrecho){ window._bbTrecho = null; bbBarModo(); } }, 700);
+    return;
+  }
+  const r = sel.getRangeAt(0); if (!box.contains(r.commonAncestorContainer)) return;
+  clearTimeout(_trTimer);
+  const vs = (bbAtual && bbAtual[2]) || [], segs = [];
+  box.querySelectorAll('.v').forEach(v=>{
+    if (!r.intersectsNode(v)) return; const n = +v.dataset.v, t = (vs.find(x=>x[0]===n)||[0,''])[1];
+    const s = v.contains(r.startContainer) ? grfPos(v, r.startContainer, r.startOffset) : 0;
+    const e = v.contains(r.endContainer) ? grfPos(v, r.endContainer, r.endOffset) : t.length;
+    if (e > s) segs.push({v:n, s:Math.max(0,s), e:Math.min(t.length, e), len:t.length});
+  });
+  window._bbTrecho = segs.length ? {segs, texto: sel.toString()} : null;
+  if (bbSel.size){ bbSel.clear(); document.querySelectorAll('.bb-text .v.sel').forEach(e=>e.classList.remove('sel')); }
+  bbBarModo();
+});
+function bbBarModo(){
+  const bar = $('#bbBar'); if (!bar) return; const tr = window._bbTrecho;
+  bar.classList.toggle('show', !!tr || bbSel.size > 0); bar.classList.toggle('trecho', !!tr);
+  const t = $('#bbTira'); if (t && tr) t.hidden = false;
+}
+async function bbGrifarTrecho(cor){
+  const T = window._bbTrecho; if (!T || !bbAtual) return;
+  const [id, cap, vs] = bbAtual, g = lsGet('bb:grifos',{}), mud = [];
+  T.segs.forEach(({v, s, e, len})=>{
+    const k = id+':'+cap+':'+v, cur = g[k];
+    let segs = Array.isArray(cur) ? cur : (typeof cur === 'string' ? [{s:0, e:len, c:cur}] : []);
+    segs = grfCortar(segs, s, e); if (cor) segs.push({s, e, c:cor}); segs = grfJuntar(segs);
+    if (!segs.length) delete g[k]; else if (segs.length===1 && segs[0].s===0 && segs[0].e>=len) g[k] = segs[0].c; else g[k] = segs;
+    mud.push(v);
+    const el = document.querySelector(`#bbText .v[data-v="${v}"]`), txt = (vs.find(x=>x[0]===v)||[0,''])[1];
+    if (el){ el.className = 'v' + (typeof g[k]==='string' ? ' g-'+g[k] : ''); el.innerHTML = `<sup>${v}</sup>${grfTexto(txt, g[k])}`; }
+  });
+  lsSet('bb:grifos', g); window._bbTrecho = null; try { getSelection().removeAllRanges(); } catch(e){} bbBarModo();
+  toast(cor ? 'Trecho grifado ✓' : 'Grifo removido.');
+  if (grifoSync()){
+    try {
+      const up = mud.filter(v=>g[id+':'+cap+':'+v]).map(v=>{ const x = g[id+':'+cap+':'+v]; return {user_id:S.user.id, livro:id, cap, verso:v, cor: typeof x==='string' ? x : x[0].c, trechos: typeof x==='string' ? null : x}; });
+      const del = mud.filter(v=>!g[id+':'+cap+':'+v]);
+      if (up.length){ const {error} = await sb.from('biblia_grifos').upsert(up, {onConflict:'user_id,livro,cap,verso'}); if (error && /biblia_grifos/.test(error.message||'')) window._semGrifos = true; }
+      if (del.length) await sb.from('biblia_grifos').delete().eq('livro', id).eq('cap', cap).in('verso', del);
+    } catch(e){}
+  }
+  try { navigator.vibrate?.(15); } catch(e){}
 }
 async function bbGrifar(cor){
+  if (window._bbTrecho) return bbGrifarTrecho(cor);
   if (!bbAtual || !bbSel.size) return;
   const [id, cap] = bbAtual, ns = [...bbSel], g = lsGet('bb:grifos',{});
   ns.forEach(n=>{ const k = id+':'+cap+':'+n; if (cor) g[k] = cor; else delete g[k];
@@ -2505,16 +2593,16 @@ async function bbGrifar(cor){
   lsSet('bb:grifos', g); bbLimpar();
   if (grifoSync()){
     try {
-      if (cor){ const {error} = await sb.from('biblia_grifos').upsert(ns.map(n=>({user_id:S.user.id, livro:id, cap, verso:n, cor})), {onConflict:'user_id,livro,cap,verso'}); if (error && /biblia_grifos/.test(error.message||'')) window._semGrifos = true; }
+      if (cor){ const {error} = await sb.from('biblia_grifos').upsert(ns.map(n=>({user_id:S.user.id, livro:id, cap, verso:n, cor, trechos:null})), {onConflict:'user_id,livro,cap,verso'}); if (error && /biblia_grifos/.test(error.message||'')) window._semGrifos = true; }
       else await sb.from('biblia_grifos').delete().eq('livro', id).eq('cap', cap).in('verso', ns);
     } catch(e){}
   }
   try { navigator.vibrate?.(15); } catch(e){}
 }
-function bbLimpar(){ bbSel.clear(); document.querySelectorAll('.bb-text .v.sel').forEach(e=>e.classList.remove('sel')); $('#bbBar')?.classList.remove('show'); }
-function bbCopiar(){ copiar(bbTextoSel(),'Versículo copiado!'); bbLimpar(); }
+function bbLimpar(){ window._bbTrecho = null; try { if ($('#bbText') && !getSelection().isCollapsed) getSelection().removeAllRanges(); } catch(e){} $('#bbBar')?.classList.remove('trecho'); bbSel.clear(); document.querySelectorAll('.bb-text .v.sel').forEach(e=>e.classList.remove('sel')); $('#bbBar')?.classList.remove('show'); }
+function bbCopiar(){ if (window._bbTrecho){ const [id,cap] = bbAtual; copiar(`"${window._bbTrecho.texto.trim()}"\n— ${livro(id)[1]} ${cap} (Bíblia Livre)`, 'Trecho copiado!'); window._bbTrecho = null; try{getSelection().removeAllRanges();}catch(e){} return bbBarModo(); } copiar(bbTextoSel(),'Versículo copiado!'); bbLimpar(); }
 async function bbCompartilhar(){
-  const t = bbTextoSel();
+  const t = window._bbTrecho ? `"${window._bbTrecho.texto.trim()}"\n— ${livro(bbAtual[0])[1]} ${bbAtual[1]} (Bíblia Livre)` : bbTextoSel();
   if (navigator.share){ try { await navigator.share({text:t}); bbLimpar(); return; } catch {} }
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); bbLimpar();
 }
@@ -2997,6 +3085,23 @@ async function plCriar(ev){
   let id = null; const btn = ev.submitter || ev.target.querySelector('button'); btn.disabled = true;
   const ok = await acao(async()=>{ id = await pl.criar(row); }, 'Plano criado! Bora ler 📖'); btn.disabled = false;
   if (ok){ fecharSheet(); go('leitura/'+id); }
+}
+function plNotaEditar(id, dia){
+  const P = window._pl?.P; const atual = (P?.notas||{})[dia] || '';
+  abrirSheet(`Nota do dia ${dia}`, `<form class="sheet-l" style="padding-bottom:16px" onsubmit="plNotaSalvar(event,${id},${dia})">
+    <textarea id="plNota" rows="7" maxlength="4000" placeholder="Ex.: Hoje vemos Deus criando tudo pela Sua palavra. Repare como...">${esc(atual)}</textarea>
+    <button class="btn btn-navy btn-block" style="margin-top:10px">Salvar nota</button>
+    ${atual ? `<button type="button" class="btn btn-line btn-block" style="margin-top:8px;color:var(--danger)" onclick="plNotaSalvar(null,${id},${dia},true)">Apagar nota</button>` : ''}</form>`);
+  setTimeout(()=>$('#plNota')?.focus(), 100);
+}
+async function plNotaSalvar(ev, id, dia, apagar){
+  ev?.preventDefault(); const t = apagar ? '' : ($('#plNota')?.value||'').trim();
+  const P = window._pl?.P; const notas = {...(P?.notas||{})}; if (t) notas[dia] = t; else delete notas[dia];
+  const ok = await acao(async()=>{
+    if (DEMO){ const x = demoDB.planos_leitura.find(z=>z.id===id); if (x) x.notas = notas; return; }
+    const {error} = await sb.from('planos_leitura').update({notas}).eq('id', id); if (error) throw error;
+  }, t ? 'Nota publicada 📝' : 'Nota apagada.');
+  if (ok){ fecharSheet(); router(); }
 }
 async function plMarcar(id, dia, on){
   if (await acao(()=>pl.marcar(id, dia, on), on ? 'Dia marcado como lido ✓' : 'Marcação removida.')){
