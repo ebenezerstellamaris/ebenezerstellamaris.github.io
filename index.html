@@ -601,6 +601,9 @@ nav.bar a.centro.on::after{display:none}
 .pl-status-l{display:flex;align-items:center;gap:10px;margin-top:14px}
 .pl-status{border:2px solid var(--ok);color:var(--ok);font-weight:800;border-radius:99px;padding:5px 14px;font-size:14px}
 .pl-status.atr{border-color:var(--danger);color:var(--danger)}
+.pl-colar{margin-top:12px}
+.pl-colar b{display:block;color:var(--navy)}
+.pl-colar small{display:block;color:var(--muted);margin:4px 0 10px;font-size:13px}
 .pl-conv-tela{text-align:center;padding-bottom:110px}
 .pl-conv-top{display:flex;align-items:center;justify-content:center;position:relative;margin:4px 0 14px}
 .pl-conv-top h2{margin:0;font-size:22px}
@@ -1927,6 +1930,8 @@ const ROTAS = {
         ${!mb ? `<div class="card ag-vazio" style="padding:14px">🔒 Os planos da igreja e a leitura em grupo com os irmãos são para membros. Você pode criar e seguir o <b>seu próprio plano</b>.</div>` : dest.length ? dest.map(card).join('') : `<div class="card ag-vazio" style="padding:14px">⭐ O plano sugerido pelo pastor vai aparecer aqui em destaque.</div>`}
         ${meus.length ? `<h3 class="pl-h">Meus planos</h3>${meus.map(card).join('')}` : ''}
         <button class="btn btn-navy btn-block" style="margin-top:12px" onclick="plNovo()">➕ Criar um plano de leitura</button>
+        <div class="card pl-colar"><b>📩 Recebeu um convite pelo WhatsApp?</b><small>No WhatsApp, segure o dedo no link → <b>Copiar</b>. Depois toque aqui:</small>
+          <button class="btn btn-line btn-block" onclick="abrirConviteCopiado()">📋 Abrir convite copiado</button></div>
         ${outros.length ? `<h3 class="pl-h">Encontrar planos</h3>${outros.map(card).join('')}` : ''}`;
     }
     const P = await pl.um(pid); if (!P) return `<div class="card ag-vazio">Plano não encontrado.<a class="btn btn-line btn-block" style="margin-top:10px" href="#leitura">Voltar</a></div>`;
@@ -3303,6 +3308,21 @@ async function plCapa(pid, input){
     if (DEMO){ const x = demoDB.planos_leitura.find(z=>z.id===pid); if (x) x.capa_url = url; return; }
     const {error} = await sb.from('planos_leitura').update({capa_url:url}).eq('id', pid); if (error) throw error; }, 'Capa atualizada.');
   if (ok){ fecharSheet(); router(); }
+}
+// abre dentro do app um link de convite que a pessoa copiou do WhatsApp
+async function abrirConviteCopiado(){
+  let t = '';
+  try { t = await navigator.clipboard.readText(); } catch(e){}
+  if (!t){ abrirSheet('Colar o convite', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="event.preventDefault();abrirConviteTexto($('#cvTxt').value)">
+      <p class="small muted" style="margin-top:0">Segure o dedo no campo abaixo, toque em <b>Colar</b> e depois em Abrir.</p>
+      <textarea id="cvTxt" rows="3" placeholder="Cole aqui o link ou a mensagem do convite"></textarea>
+      <button class="btn btn-navy btn-block" style="margin-top:10px">Abrir convite</button></form>`); return; }
+  abrirConviteTexto(t);
+}
+function abrirConviteTexto(t){
+  const m = String(t||'').match(/#((?:leitura|grupo|mensagens)\/[\w\-\/]+)/);
+  if (!m) return toast('Não encontrei um link de convite. Copie o link do WhatsApp e tente de novo.');
+  fecharSheet(); go(m[1]);
 }
 async function plMarcar(id, dia, on){
   if (await acao(()=>pl.marcar(id, dia, on), on ? 'Dia marcado como lido ✓' : 'Marcação removida.')){
