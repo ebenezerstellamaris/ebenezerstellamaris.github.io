@@ -1214,12 +1214,28 @@ body.home header.top{display:none}
 .sted-emo-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.sted-emo-g button{font-size:30px;border:0;background:transparent;padding:6px 0;cursor:pointer}
 .se-cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.se-cam video.espelho{transform:scaleX(-1)}
 .se-cam-topo{position:fixed;top:calc(10px + var(--safe-t,0px));left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;color:#fff;font-weight:700;z-index:2}
-.se-cam-baixo{position:fixed;left:0;right:0;bottom:calc(40px + var(--safe-b,0px));display:flex;align-items:center;justify-content:space-around;z-index:2}
-.se-cam-gal{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:26px;cursor:pointer;width:58px}.se-cam-gal small{font-size:11px}
+.se-cam-baixo{position:fixed;left:0;right:0;bottom:calc(34px + var(--safe-b,0px));display:flex;align-items:center;justify-content:space-between;padding:0 26px;z-index:2}
+
 .se-rec{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:transparent;display:grid;place-items:center;cursor:pointer}
-.se-rec i{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#ff7043,#ec407a);transition:all .2s}
+.se-rec i{width:62px;height:62px;border-radius:50%;background:#fff;transition:all .2s}
 .se-rec.gravando i{width:30px;height:30px;border-radius:8px;animation:vddPop .5s infinite}
 .se-cam-dica{position:fixed;left:0;right:0;bottom:calc(130px + var(--safe-b,0px));text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 4px #000;z-index:2;padding:0 20px}
+.se-menu{position:fixed;left:14px;top:calc(36% + var(--safe-t,0px));display:flex;flex-direction:column;gap:18px;z-index:2}
+.se-menu>button{display:flex;align-items:center;gap:14px;background:transparent;border:0;color:#fff;font:600 17px Inter,system-ui,sans-serif;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.5);padding:0}
+.se-menu>button i{width:44px;display:grid;place-items:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.se-menu>button.on span{color:var(--gold)}.se-menu>button.on i{color:var(--gold)}
+.se-aa{font:500 34px/1 Georgia,serif;letter-spacing:-1px}
+.se-layouts-cam[hidden]{display:none}
+.se-layouts-cam{display:flex;gap:8px;margin-left:58px;margin-top:-8px}
+.se-layouts-cam button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-weight:800;cursor:pointer}.se-layouts-cam button.on{background:#fff;color:#111}
+.se-grade{position:absolute;inset:0;pointer-events:none;z-index:1}
+.se-gc{position:absolute;border:1.5px solid rgba(255,255,255,.65);box-sizing:border-box;overflow:hidden}
+.se-gc img{width:100%;height:100%;object-fit:cover}.se-gc.atual{border:3px solid var(--gold)}
+.se-cam-virar{width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:24px;cursor:pointer}
+.se-cam-gal{width:52px;height:52px;border-radius:12px;border:2px solid #fff;background:rgba(0,0,0,.3);display:grid;place-items:center;font-size:24px;cursor:pointer}
+.se-cam-tit{color:#fff;font-weight:700;font-size:16px}
+.se-rec.boom i{background:linear-gradient(135deg,#8e24aa,#ec407a,#ff7043)}
+.se-cam.flash::after{content:'';position:fixed;inset:0;background:#fff;opacity:.7;z-index:4;pointer-events:none}
 .stv .img canvas.bmr{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 </style>
 </head>
@@ -4716,58 +4732,112 @@ const SE_LAYOUTS = { // células em frações [x, y, w, h]
 };
 let SE = null;
 
-function storyCriar(){
-  abrirSheet('Criar story', `<div class="sheet-l se-opcoes" style="padding-bottom:18px">
-    <label class="se-op"><span>📷</span><b>Foto</b><small>Uma foto com texto e emojis</small><input type="file" accept="image/*" hidden onchange="fecharSheet();seFoto(this)"></label>
-    <button class="se-op" onclick="fecharSheet();seMosaicoEscolher()"><span>▦</span><b>Mosaico</b><small>Várias fotos juntas</small></button>
-    <button class="se-op" onclick="fecharSheet();seBoomerang()"><span>♾️</span><b>Boomerang</b><small>Um vai e volta animado</small></button>
-    <button class="se-op" onclick="fecharSheet();seAbrir({modo:'texto'})"><span>Aa</span><b>Texto</b><small>Mensagem com fundo colorido</small></button>
-  </div>`);
-}
 const seCarregar = f => new Promise((ok, err) => { const u = URL.createObjectURL(f), i = new Image(); i.onload = () => ok(i); i.onerror = err; i.src = u; });
-async function seFoto(input){
-  const f = input.files?.[0]; input.value = ''; if (!f) return;
-  if (!/^image\//.test(f.type)) return toast('Escolha uma foto.');
-  try { seAbrir({modo:'foto', fotos:[await seCarregar(f)]}); } catch(e){ toast('Não consegui abrir essa foto.'); }
-}
 function seMosaicoEscolher(){
   const mini = n => `<i class="se-mini">${SE_LAYOUTS[n].map(([x,y,w,h])=>`<b style="left:${x*100}%;top:${y*100}%;width:${w*100}%;height:${h*100}%"></b>`).join('')}</i>`;
   abrirSheet('Mosaico de fotos', `<div class="sheet-l" style="padding-bottom:18px"><p class="small muted">Escolha o formato. Depois toque em cada espaço para colocar a foto.</p>
     <div class="se-layouts">${[2,3,4,6].map(n=>`<button onclick="fecharSheet();seMosaicoLayout(${n})">${mini(n)}<span>${n} fotos</span></button>`).join('')}</div></div>`);
 }
 
-/* ---------- Boomerang: grava ~1 s e anima indo e voltando ---------- */
-async function seBoomerang(){
+// "+" do story: abre a câmera, com as opções no canto (como no Instagram)
+const SE_ICON = {
+  criar:'<b class="se-aa">Aa</b>',
+  boom:'<svg viewBox="0 0 48 24" width="38" height="20" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M24 12c-4-5-7-8-11-8a8 8 0 0 0 0 16c4 0 7-3 11-8s7-8 11-8a8 8 0 0 1 0 16c-4 0-7-3-11-8z"/></svg>',
+  layout:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M11 3v18M11 13h10"/></svg>'
+};
+function storyCriar(){ seCamera('normal'); }
+async function seCamera(modo){
+  seCamFechar();
   const el = document.createElement('div'); el.className = 'se-cam';
-  el.innerHTML = `<video playsinline muted autoplay></video><div class="se-cam-topo"><button aria-label="Fechar" onclick="seCamFechar()">×</button><span>♾️ Boomerang</span><button aria-label="Virar câmera" onclick="seCamVirar()">🔄</button></div>
-    <div class="se-cam-baixo"><label class="se-cam-gal">🖼️<input type="file" accept="video/*" hidden onchange="seBoomVideo(this)"><small>Galeria</small></label>
-    <button class="se-rec" aria-label="Gravar boomerang" onclick="seBoomGravar(this)"><i></i></button><span style="width:58px"></span></div><p class="se-cam-dica">Toque no botão e segure o celular firme por 1 segundo</p>`;
+  el.innerHTML = `<video playsinline muted autoplay></video><div class="se-grade"></div>
+    <div class="se-cam-topo"><button aria-label="Fechar" onclick="seCamFechar()">×</button><span class="se-cam-tit"></span><span style="width:42px"></span></div>
+    <div class="se-menu">
+      <button data-m="texto" onclick="seCamFechar();seAbrir({modo:'texto'})"><i>${SE_ICON.criar}</i><span>Criar</span></button>
+      <button data-m="boomerang" onclick="seCamModo('boomerang')"><i>${SE_ICON.boom}</i><span>Boomerang</span></button>
+      <button data-m="layout" onclick="seCamModo('layout')"><i>${SE_ICON.layout}</i><span>Layout</span></button>
+      <div class="se-layouts-cam" hidden>${[2,3,4,6].map(n=>`<button data-n="${n}" onclick="seCamLayout(${n})">${n}</button>`).join('')}</div>
+    </div>
+    <div class="se-cam-baixo">
+      <label class="se-cam-gal" aria-label="Galeria"><span class="se-gal-ic">🖼️</span><input type="file" hidden onchange="seCamGaleria(this)"></label>
+      <button class="se-rec" aria-label="Tirar foto" onclick="seCamDisparar(this)"><i></i></button>
+      <button class="se-cam-virar" aria-label="Virar câmera" onclick="seCamVirar()">🔄</button>
+    </div><p class="se-cam-dica"></p>`;
   document.body.append(el); document.body.style.overflow = 'hidden';
-  window._seCam = {el, frente:true, stream:null};
-  await seCamLigar();
+  window._seCam = {el, frente: lsGet('se:frente', false), stream:null, modo, layout:4, fotos:[]};
+  seCamModo(modo, true); await seCamLigar();
+}
+function seCamModo(m, inicio){
+  const c = window._seCam; if (!c) return;
+  c.modo = !inicio && c.modo === m ? 'normal' : m;   // tocar de novo volta para foto normal
+  if (c.modo === 'layout') c.fotos = Array(c.layout).fill(null);
+  const el = c.el;
+  el.querySelectorAll('.se-menu > button').forEach(b => b.classList.toggle('on', b.dataset.m === c.modo));
+  el.querySelector('.se-layouts-cam').hidden = c.modo !== 'layout';
+  el.querySelectorAll('.se-layouts-cam button').forEach(b => b.classList.toggle('on', +b.dataset.n === c.layout));
+  el.querySelector('.se-rec').classList.toggle('boom', c.modo === 'boomerang');
+  el.querySelector('.se-cam-tit').textContent = {normal:'', boomerang:'Boomerang', layout:'Layout'}[c.modo];
+  const inp = el.querySelector('.se-cam-gal input'); inp.accept = c.modo === 'boomerang' ? 'video/*' : 'image/*'; inp.multiple = c.modo === 'layout';
+  seCamDica(); seCamGrade();
+}
+function seCamLayout(n){ const c = window._seCam; if (!c) return; c.layout = n; c.fotos = Array(n).fill(null); seCamModo('layout', true); }
+function seCamDica(){
+  const c = window._seCam; if (!c) return;
+  const t = c.erro || ({normal:'Toque no botão para tirar a foto, ou escolha da galeria', boomerang:'Toque no botão e segure firme por 1 segundo', layout:`Foto ${Math.min(c.fotos.filter(Boolean).length+1, c.layout)} de ${c.layout}`})[c.modo];
+  c.el.querySelector('.se-cam-dica').textContent = t;
+}
+function seCamGrade(){
+  const c = window._seCam, g = c.el.querySelector('.se-grade');
+  if (c.modo !== 'layout'){ g.innerHTML = ''; return; }
+  const prox = c.fotos.findIndex(f=>!f);
+  g.innerHTML = SE_LAYOUTS[c.layout].map(([x,y,w,h], i)=>`<div class="se-gc ${i===prox?'atual':''}" style="left:${x*100}%;top:${y*100}%;width:${w*100}%;height:${h*100}%">${c.fotos[i]?`<img src="${c.fotos[i].toDataURL ? c.fotos[i].toDataURL('image/jpeg',.6) : c.fotos[i].src}" alt="">`:''}</div>`).join('');
 }
 async function seCamLigar(){
   const c = window._seCam; if (!c) return;
-  c.stream?.getTracks().forEach(t=>t.stop());
+  c.stream?.getTracks().forEach(t=>t.stop()); c.erro = null;
   try {
-    c.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode: c.frente ? 'user' : 'environment', width:{ideal:1280}, height:{ideal:720}}, audio:false});
+    c.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode: c.frente ? 'user' : 'environment', width:{ideal:1920}, height:{ideal:1080}}, audio:false});
     const v = c.el.querySelector('video'); v.srcObject = c.stream; v.classList.toggle('espelho', c.frente); await v.play().catch(()=>{});
-  } catch(e){ c.el.querySelector('.se-cam-dica').textContent = 'Não consegui abrir a câmera. Toque em "Galeria" para escolher um vídeo curto.'; }
+  } catch(e){ c.erro = 'Não consegui abrir a câmera. Use a galeria 🖼️ ou "Criar".'; }
+  seCamDica();
 }
-function seCamVirar(){ if (window._seCam){ window._seCam.frente = !window._seCam.frente; seCamLigar(); } }
+function seCamVirar(){ const c = window._seCam; if (!c) return; c.frente = !c.frente; lsSet('se:frente', c.frente); seCamLigar(); }
 function seCamFechar(){ const c = window._seCam; if (!c) return; c.stream?.getTracks().forEach(t=>t.stop()); c.el.remove(); window._seCam = null; if (!SE) document.body.style.overflow = ''; }
-// copia um quadro do vídeo num canvas 540x960 (preenchendo, como no story)
-function seQuadro(v, espelho){
-  const W = 540, H = 960, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+// copia o quadro atual do vídeo (W x H, preenchendo)
+function seQuadro(v, espelho, W = 540, H = 960){
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const vw = v.videoWidth, vh = v.videoHeight, k = Math.max(W/vw, H/vh), dw = vw*k, dh = vh*k;
   if (espelho){ g.translate(W, 0); g.scale(-1, 1); }
   g.drawImage(v, (W-dw)/2, (H-dh)/2, dw, dh); return c;
 }
-async function seBoomGravar(btn){
+async function seCamDisparar(btn){
   const c = window._seCam, v = c?.el.querySelector('video'); if (!v?.videoWidth) return toast('A câmera ainda não abriu.');
-  btn.classList.add('gravando'); btn.disabled = true; const quadros = [];
-  for (let i = 0; i < 10; i++){ quadros.push(seQuadro(v, c.frente)); await new Promise(r=>setTimeout(r, 90)); }
-  seCamFechar(); seAbrir({modo:'boomerang', quadros});
+  try { navigator.vibrate?.(15); } catch(e){}
+  if (c.modo === 'boomerang'){
+    btn.classList.add('gravando'); btn.disabled = true; const quadros = [];
+    for (let i = 0; i < 10; i++){ quadros.push(seQuadro(v, c.frente)); await new Promise(r=>setTimeout(r, 90)); }
+    seCamFechar(); return seAbrir({modo:'boomerang', quadros});
+  }
+  c.el.classList.add('flash'); setTimeout(()=>c.el?.classList.remove('flash'), 180);
+  if (c.modo === 'layout'){
+    const i = c.fotos.findIndex(f=>!f); if (i < 0) return;
+    const [,,w,h] = SE_LAYOUTS[c.layout][i]; c.fotos[i] = seQuadro(v, c.frente, Math.round(1080*w), Math.round(1920*h));
+    seCamGrade(); seCamDica();
+    if (c.fotos.every(Boolean)){ const fotos = c.fotos, layout = c.layout; setTimeout(()=>{ seCamFechar(); seAbrir({modo:'mosaico', layout, fotos}); }, 350); }
+    return;
+  }
+  const foto = seQuadro(v, c.frente, 1080, 1920); seCamFechar(); seAbrir({modo:'foto', fotos:[foto]});
+}
+async function seCamGaleria(input){
+  const c = window._seCam; if (!c) return;
+  if (c.modo === 'boomerang') return seBoomVideo(input);
+  const fs = [...(input.files||[])].filter(f=>/^image\//.test(f.type)); input.value = ''; if (!fs.length) return;
+  if (c.modo === 'layout'){
+    for (const f of fs){ const i = c.fotos.findIndex(x=>!x); if (i < 0) break; try { c.fotos[i] = await seCarregar(f); } catch(e){} }
+    seCamGrade(); seCamDica();
+    if (c.fotos.every(Boolean)){ const fotos = c.fotos, layout = c.layout; seCamFechar(); seAbrir({modo:'mosaico', layout, fotos}); }
+    return;
+  }
+  try { const img = await seCarregar(fs[0]); seCamFechar(); seAbrir({modo:'foto', fotos:[img]}); } catch(e){ toast('Não consegui abrir essa foto.'); }
 }
 async function seBoomVideo(input){
   const f = input.files?.[0]; input.value = ''; if (!f) return;
