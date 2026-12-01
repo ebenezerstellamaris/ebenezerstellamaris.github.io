@@ -15,6 +15,22 @@ const primeiro = (n?: string | null) => String(n || "").trim().split(/\s+/)[0] |
 const corta = (t: string, n = 140) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
 
 type Aviso = { title: string; body: string; url: string; tag: string };
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+// só membros aprovados (e administradores) recebem as novidades da igreja
+async function membros(): Promise<string[]> {
+  const [{ data: a }, { data: ad }] = await Promise.all([
+    sb.from("acessos").select("user_id").eq("status", "membro"),
+    sb.from("admins").select("user_id"),
+  ]);
+  return [...new Set([...(a || []), ...(ad || [])].map((x) => x.user_id))];
+}
+// o que falta no cadastro (a descrição e o Instagram são opcionais)
+function faltaNoCadastro(p: Record<string, unknown>): boolean {
+  const t = (k: string) => String(p[k] ?? "").trim();
+  return !p.foto_url || !p.data_nascimento || !p.vinculo || t("telefone").replace(/\D/g, "").length < 10 ||
+    !t("profissao") || !t("empresa") || !t("bairro") || !t("cidade");
+}
 
 async function enviar(alvos: string[] | null, msg: Aviso, excluir: string[] = []) {
   let q = sb.from("push_inscricoes").select("id,user_id,endpoint,p256dh,auth");
@@ -50,9 +66,10 @@ Deno.serve(async (req) => {
     const { data: m } = await sb.from("mensagens").select("id,de,para,texto").eq("id", id).single();
     if (!m) return new Response("ok");
     const { data: p } = await sb.from("perfis").select("nome").eq("id", m.de).single();
+    const convite = /ler comigo o plano/.test(m.texto || "");
     const ok = await enviar([m.para], {
-      title: p?.nome || "Nova mensagem",
-      body: corta(m.texto),
+      title: convite ? `📖 ${primeiro(p?.nome)} te convidou para uma leitura bíblica` : (p?.nome || "Nova mensagem"),
+      body: convite ? corta((m.texto.match(/o plano "([^"]+)"/)?.[1] || "Plano de leitura") + " — toque para ver o convite.") : corta(m.texto),
       url: "#mensagens/" + m.de,
       tag: "msg-" + m.de,
     });
@@ -124,8 +141,67 @@ Deno.serve(async (req) => {
       url: "#admin/membros",
       tag: "cadastro",
     });
+  } else if (tipo === "posts") {
+    const { data: x } = await sb.from("posts").select("id,autor_id,texto,oficial").eq("id", id).single();
+    if (x) {
+      const { data: p } = await sb.from("perfis").select("nome").eq("id", x.autor_id).single();
+      await enviar(await membros(), {
+        title: x.oficial ? "📸 Nova publicação da igreja" : `📸 ${primeiro(p?.nome)} publicou no feed`,
+        body: corta(x.texto || "Toque para ver a foto."),
+        url: "#feed", tag: "feed",
+      }, [x.autor_id]);
+    }
+  } else if (tipo === "stories") {
+    const { data: x } = await sb.from("stories").select("autor_id,legenda").eq("id", id).single();
+    if (x) {
+      const { data: p } = await sb.from("perfis").select("nome").eq("id", x.autor_id).single();
+      await enviar(await membros(), { title: `✨ Novo story de ${primeiro(p?.nome)}`, body: corta(x.legenda || "Toque para ver antes que ele suma em 24 horas."), url: "#feed", tag: "story-" + x.autor_id }, [x.autor_id]);
+    }
+  } else if (tipo === "musicas") {
+    const { data: x } = await sb.from("musicas").select("id,titulo").eq("id", id).single();
+    if (x) await enviar(await membros(), { title: "🎵 Nova canção no app", body: corta(x.titulo) + " — toque para ver a letra.", url: "#louvor/musica/" + x.id, tag: "musica-" + x.id });
+  } else if (tipo === "plano_destaque") {
+    const { data: x } = await sb.from("planos_leitura").select("id,titulo,autor_id").eq("id", id).single();
+    if (x) await enviar(await membros(), { title: "📖 Novo plano de leitura da igreja", body: `"${corta(x.titulo, 80)}" — vamos ler juntos? Toque para começar.`, url: "#leitura/" + x.id, tag: "plano-" + x.id }, [x.autor_id]);
+  } else if (tipo === "lembrete_cadastro") {
+    const ids = await membros();
+    const { data: ps } = await sb.from("perfis").select("*").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+    for (const p of (ps || []).filter(faltaNoCadastro)) {
+      await enviar([p.id], { title: `${primeiro(p.nome)}, falta pouco! 📝`, body: "Seu cadastro no app da Ebenézer está incompleto. Toque para colocar sua foto e seus dados.", url: "#perfil", tag: "lembrete-cadastro" });
+    }
+  } else if (tipo === "lembrete_escala") {
+    const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    const hojeISO = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+    const prox = new Date(agora.getFullYear(), agora.getMonth() + 1, 1);
+    const mesProx = `${prox.getFullYear()}-${String(prox.getMonth() + 1).padStart(2, "0")}`;
+    const { data: mins } = await sb.from("ministerios").select("id,nome").ilike("nome", "%louvor%");
+    for (const mi of mins || []) {
+      // mês cobrado: o que tem prazo ainda aberto; sem prazo, o próximo mês a partir do dia 20
+      const { data: prazos } = await sb.from("escala_prazos").select("mes,prazo").eq("ministerio_id", mi.id).gte("prazo", hojeISO).order("mes").limit(1);
+      const mes = prazos?.[0]?.mes || (agora.getDate() >= 20 ? mesProx : null);
+      if (!mes) continue;
+      const prazo = prazos?.[0]?.prazo as string | undefined;
+      const { data: equipe } = await sb.from("ministerio_membros").select("id,user_id").eq("ministerio_id", mi.id).not("user_id", "is", null);
+      if (!equipe?.length) continue;
+      const fim = new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate();
+      const { data: disp } = await sb.from("disponibilidade").select("membro_id").in("membro_id", (equipe || []).map((e) => e.id)).gte("data", mes + "-01").lte("data", `${mes}-${fim}`);
+      const marcaram = new Set((disp || []).map((d) => d.membro_id));
+      const faltam = [...new Set((equipe || []).filter((e) => !marcaram.has(e.id)).map((e) => e.user_id as string))];
+      if (faltam.length) {
+        await enviar(faltam, {
+          title: "🎸 Marque sua disponibilidade",
+          body: `Falta você marcar os domingos que pode servir em ${MESES[+mes.slice(5, 7) - 1]}${prazo ? ` — prazo até ${prazo.slice(8, 10)}/${prazo.slice(5, 7)}` : ""}. Toque para marcar.`,
+          url: "#servir", tag: "lembrete-escala",
+        });
+      }
+    }
   } else if (tipo === "liberado") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
+    await enviar((await membros()).filter((u) => u !== ref), {
+      title: "👋 Novo membro no app",
+      body: `${String(p?.nome || "Um irmão").split(/\s+/).slice(0, 2).join(" ")} agora faz parte da família Ebenézer no app. Dê as boas-vindas!`,
+      url: "#membros", tag: "novo-membro",
+    });
     await enviar([ref], {
       title: `Acesso liberado, ${primeiro(p?.nome)}! 🎉`,
       body: "Agora você vê o feed, os membros, as mensagens e a EBD da Igreja Ebenézer.",

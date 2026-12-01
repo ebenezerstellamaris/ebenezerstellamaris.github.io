@@ -2388,7 +2388,7 @@ const ROTAS = {
         <button class="claro ${temaAtual()==='claro'?'on':''}" onclick="definirTema('claro')" aria-label="Tema claro" aria-pressed="${temaAtual()==='claro'}" title="Claro"></button>
         <button class="escuro ${temaAtual()==='escuro'?'on':''}" onclick="definirTema('escuro')" aria-label="Tema escuro" aria-pressed="${temaAtual()==='escuro'}" title="Escuro"></button></div>`;
     return `<h2>Conta</h2>${topo}${aviso}<div class="card link-list" style="margin-top:12px">
-      ${S.user ? (pushEstado()==='ligado' ? `<a href="#" onclick="event.preventDefault();notifTesteMenu()"><span class="ic">🔔</span>Notificações no celular<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativadas ✓</span></a>` : pushEstado()==='sem-suporte' ? '' : `<a href="#" onclick="event.preventDefault();ativarNotificacoes()"><span class="ic">🔕</span>Ativar notificações no celular<span class="chev">›</span></a>`) : ''}
+      ${S.user ? (pushEstado()==='ligado' ? `<a href="#" onclick="event.preventDefault();toast('As notificações ficam sempre ativas para os membros 🔔')"><span class="ic">🔔</span>Notificações no celular<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativadas ✓</span></a>` : pushEstado()==='sem-suporte' ? '' : `<a href="#" onclick="event.preventDefault();ativarNotificacoes()"><span class="ic">🔕</span>Ativar notificações no celular<span class="chev">›</span></a>`) : ''}
       ${ehMembro() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>
       <a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
       <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>` : ''}
@@ -5390,20 +5390,6 @@ async function inscreverPush(){
   const {error} = await sb.rpc('push_registrar', {p_endpoint: sub.endpoint, p_p256dh: k.p256dh, p_auth: k.auth});
   if (error) throw error;
   try { localStorage.setItem('pushOk', S.user.id); } catch(e){}
-}
-function notifTesteMenu(){
-  abrirSheet('🔔 Notificações no celular', `<div class="sheet-l" style="padding-bottom:16px">
-    <p>As notificações ficam sempre ativas para os membros.</p>
-    <p class="small muted" style="margin-top:8px">Quer conferir se elas aparecem na central do seu celular? Toque no botão, depois puxe a tela de cima para baixo.</p>
-    <button class="btn btn-navy btn-block" style="margin-top:14px" onclick="notifTeste(this)">Enviar notificação de teste</button></div>`);
-}
-async function notifTeste(btn){
-  try {
-    if (!('serviceWorker' in navigator) || Notification.permission !== 'granted') throw new Error('As notificações não estão permitidas neste aparelho.');
-    const reg = await navigator.serviceWorker.ready;
-    await reg.showNotification('Igreja Ebenézer 🔔', {body:'Notificação de teste: se você está vendo isto na central do celular, está tudo certo!', tag:'teste-'+Date.now(), icon:'icon-192.png', badge:'icon-192.png', data:{url:'./'}});
-    if (btn) btn.textContent = 'Enviada! Puxe a tela de cima para baixo';
-  } catch(e){ toast(e.message || 'Não foi possível enviar o teste.'); }
 }
 async function ativarNotificacoes(){
   if (!S.user) return go('perfil');
