@@ -4535,7 +4535,7 @@ function faixaSemana(a, b){ const x=parseDate(a), y=parseDate(b), M=['janeiro','
   return x.getMonth()===y.getMonth() ? `${x.getDate()} a ${y.getDate()} de ${M[y.getMonth()]}` : `${x.getDate()} de ${M[x.getMonth()]} a ${y.getDate()} de ${M[y.getMonth()]}`; }
 function agSemana(n){ const s = somaDias(window._ag.sem, 7*n); agSet({sem:s, mes:s.slice(0,7)}); }
 function verFotoAg(src){ abrirSheet('', `<img src="${esc(src)}" alt="" style="width:100%;border-radius:14px;display:block">`); }
-const IGREJA_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M10 4h4M12 6l-5 4v11h10V10z"/><path d="M4 21V14l3-2M20 21V14l-3-2M10.5 21v-4a1.5 1.5 0 0 1 3 0v4"/><circle cx="12" cy="11.5" r="1.3"/></svg>';
+const IGREJA_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5C10 6 7 5.5 3 6v12c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V6c-4-.5-7 0-9 1.5z"/><path d="M12 7.5v12"/><path d="M16.5 8.5v5M14.8 10.2h3.4"/></svg>';
 const AG_CAL_SVG = `<svg viewBox="0 0 120 120" fill="none"><rect x="14" y="22" width="88" height="86" rx="10" fill="#fff" stroke="var(--navy)" stroke-width="5"/><rect x="14" y="22" width="88" height="22" rx="10" fill="var(--navy)"/><rect x="14" y="36" width="88" height="8" fill="var(--navy)"/>
   ${[34,58,82].map(x=>`<rect x="${x-6}" y="12" width="12" height="22" rx="6" fill="var(--gold)" stroke="var(--navy)" stroke-width="3"/>`).join('')}
   <g stroke="var(--navy)" stroke-width="3.5" opacity=".85"><path d="M28 58h46M28 74h46M28 90h30M44 50v48M60 50v48"/></g>
