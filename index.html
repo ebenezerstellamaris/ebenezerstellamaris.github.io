@@ -1313,8 +1313,14 @@ document.addEventListener('touchmove', e=>{ if (e.touches && e.touches.length > 
     g={tipo:'pinca', d0:dist(e.touches[0],e.touches[1]), s0:s, cx, cy};
   }, {passive:false, capture:true});
 })();
-const DEMO = !CFG.SUPABASE_URL || !CFG.SUPABASE_KEY;
-const sb = DEMO ? null : window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, { auth: { flowType: 'pkce' } });
+// link de demonstração (?demo=<validade>): abre o app com dados de exemplo, sem cadastro e sem tocar nos dados reais
+const DEMO_LINK = (() => { try {
+  const q = new URLSearchParams(location.search).get('demo') || sessionStorage.getItem('demoLink'); if (!q) return null;
+  const exp = parseInt(q, 36); if (!exp) return null; sessionStorage.setItem('demoLink', q);
+  return {exp, ok: Date.now() < exp};
+} catch(e){ return null; } })();
+const DEMO = !CFG.SUPABASE_URL || !CFG.SUPABASE_KEY || !!DEMO_LINK?.ok;
+const sb = DEMO || (DEMO_LINK && !window.supabase) ? null : window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, { auth: { flowType: 'pkce' } });
 
 const demoDB = (() => {
   const d = new Date(); const add = n => { const x=new Date(d); x.setDate(x.getDate()+n); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
@@ -4807,6 +4813,7 @@ function demoLogin(admin, nome){
   demoDB.ministerio_membros.forEach(m=>{ if (m.user_id==='demo') m.user_id=null; });
   demoDB.ministerio_lideres = lider ? [{ministerio_id:1,user_id:'demo'}] : [];
   const meu = novo ? null : demoDB.ministerio_membros.find(m=>m.id===(lider?1:2)); if (meu) meu.user_id='demo';
+  if (DEMO_LINK) Object.assign(demoUser, {foto_url:'galeria/louvor.jpg', data_nascimento:'1990-05-10', vinculo:'membro', telefone:'71999990000', profissao:'Designer', empresa:'Estúdio de exemplo', bairro:'Stella Maris', cidade:'Salvador'});
   carregarSessao(); atualizarTopo(); toast('Entrou no modo demonstração'); go(admin||lider?'admin':'inicio');
 }
 async function sair(){ try { window.google?.accounts?.id?.disableAutoSelect(); } catch(e){} if (!(await fidGuardarAoSair())) { if (!DEMO) await sb.auth.signOut(); } demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
@@ -5439,7 +5446,14 @@ async function renovarPush(){
 
 /* ===================== Início ===================== */
 (async function(){
+  if (DEMO_LINK && !DEMO_LINK.ok){
+    try { sessionStorage.removeItem('demoLink'); } catch(e){}
+    document.querySelector('main, #view')?.replaceChildren();
+    document.body.innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;font-family:Inter,system-ui,sans-serif;background:#eef6f4;color:#045859"><div><img src="logo-completa.png" alt="Igreja Batista Ebenézer" style="width:200px;max-width:70vw"><h2 style="margin:18px 0 6px">Este link de demonstração expirou</h2><p style="color:#5b6b68">Peça um novo link para a administração da igreja.</p></div></div>`;
+    return;
+  }
   if (DEMO) $('#demo').hidden = false;
+  if (DEMO_LINK){ window._anivChecado = true; const d = new Date(DEMO_LINK.exp); $('#demo').textContent = `Demonstração com dados de exemplo · válida até ${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`; }
   if (!DEMO){
     sb.auth.onAuthStateChange(async (evt) => {
       if (evt === 'PASSWORD_RECOVERY'){
@@ -5454,7 +5468,8 @@ async function renovarPush(){
   fidSuportado().then(ok => { window._fidOk = ok; if (ok && !S.user && location.hash.startsWith('#perfil')) router(); });
   atualizarTopo();
   window.addEventListener('hashchange', router);
-  if (!abrirLinkGuardado()) router();
+  if (DEMO_LINK && !demoUser) demoLogin(false);
+  else if (!abrirLinkGuardado()) router();
 })();
 </script>
 </body>
