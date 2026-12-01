@@ -227,6 +227,8 @@ html[data-tema="escuro"] .bb-text .v.sel:not([class*="g-"]){background:#3a3420;b
 .lv-n{width:30px;height:30px;border-radius:50%;background:var(--sage);color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
 .lv-tom{font-size:12px;font-weight:700;color:var(--navy);background:var(--gold-soft);border-radius:8px;padding:3px 8px;flex:none}
 .lv-letra{white-space:pre-line;font-size:18px;line-height:1.7;font-family:Georgia,'Times New Roman',serif;color:var(--ink)}
+.lv-letra{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lv-letra.cifra.sem-ac{white-space:pre-line;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-weight:500;line-height:1.6;overflow-x:visible}
 .lv-letra.cifra{white-space:pre;font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Roboto Mono','Courier New',monospace;font-size:15px;line-height:1.45;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .lv-l{display:inline}
 .lv-ac{color:#e07a1f;font-weight:700}
@@ -2191,7 +2193,7 @@ const ROTAS = {
         ${(urlOk(m.youtube_url)||urlOk(m.cifra_url))?`<div class="row2" style="margin-top:12px">${urlOk(m.youtube_url)?`<a class="btn btn-navy" target="_blank" rel="noopener" href="${esc(m.youtube_url)}">▶ Ouvir no YouTube</a>`:''}${urlOk(m.cifra_url)?`<a class="btn btn-line" target="_blank" rel="noopener" href="${esc(m.cifra_url)}">Ver letra</a>`:''}</div>`:''}</div>
         ${m.letra ? `<button class="btn btn-navy btn-block lv-tela-b" onclick="letraTela()">⛶ Tela cheia com rolagem automática</button>` : ''}
         ${m.letra && acordesDaLetra(m.letra).length ? `<button class="btn btn-line btn-block" id="lvAcBt" style="margin-bottom:10px" onclick="verAcordes(!+lsGet('lt:acordes',0))">${+lsGet('lt:acordes',0)?'🎸 Ocultar desenhos dos acordes':'🎸 Ver desenhos dos acordes'}</button><div class="card ad-box" ${+lsGet('lt:acordes',0)?'':'hidden'}>${+lsGet('lt:acordes',0)?acordesHTML(m.letra):''}</div>` : ''}
-        <div class="card">${m.letra ? `<div class="lv-letra cifra" id="lvLetra">${letraHTML(m.letra)}</div>` : '<p class="muted">A letra desta música ainda não foi cadastrada.</p>'}</div>`;
+        <div class="card">${m.letra ? `<div class="lv-letra cifra ${comCifra()?'':'sem-ac'}" id="lvLetra">${letraHTML(m.letra)}</div>` : '<p class="muted">A letra desta música ainda não foi cadastrada.</p>'}</div>`;
     }
     const {musicas, reps} = await lv.tudo();
     const seg = `<div class="bb-seg"><button class="${modo!=='musicas'?'on':''}" onclick="go('louvor')">Repertórios</button><button class="${modo==='musicas'?'on':''}" onclick="go('louvor/musicas')">Músicas da igreja</button></div>`;
@@ -4834,6 +4836,11 @@ function linhaDeAcordes(l){
   const ts = sem.split(/\s+/).filter(t=>!/^[|\-x0-9()]+$/.test(t)); return ts.length > 0 && ts.every(t=>ACORDE.test(t));
 }
 function limparLetra(t){ return String(t||'').replace(/[​‌‍﻿]/g,'').replace(/\r/g,'').replace(/\t/g,'    ').replace(/ /g,' '); }
+// a letra das músicas não pode ser copiada
+['copy','cut','contextmenu','selectstart','dragstart'].forEach(ev=>document.addEventListener(ev, e=>{
+  const sel = window.getSelection?.(), dentro = n => n && (n.nodeType===1 ? n : n.parentElement)?.closest?.('.lv-letra');
+  if (dentro(e.target) || (ev!=='contextmenu' && sel && (dentro(sel.anchorNode) || dentro(sel.focusNode)))) e.preventDefault();
+}, true));
 const comCifra = () => !!+lsGet('lt:acordes',0);
 // sem cifra: tira as linhas de acordes (e não deixa linhas em branco duplicadas)
 function linhasLetra(t, cifra){
@@ -4851,7 +4858,8 @@ function letraHTML(t, cifra = comCifra()){
 }
 // ajusta o tamanho da fonte para a linha mais comprida caber na largura (sem quebrar o alinhamento)
 function ajustarLetra(el, base){
-  if (!el) return; const larg = el.clientWidth - 4; if (larg <= 0) return;
+  if (!el) return; if (el.classList.contains('sem-ac')){ el.style.fontSize = (base || 17) + 'px'; return; }
+  const larg = el.clientWidth - 4; if (larg <= 0) return;
   const maior = Math.max(1, ...linhasLetra(window._musica?.letra, comCifra()).map(l=>l.replace(/\s+$/,'').length));
   const fs = Math.max(11, Math.min(base || 17, Math.floor(larg / (maior * 0.6))));
   el.style.fontSize = fs + 'px';
@@ -4938,6 +4946,7 @@ function verAcordes(on){
   const bt = $('#lvAcBt'); if (bt) bt.textContent = on ? '🎸 Ocultar desenhos dos acordes' : '🎸 Ver desenhos dos acordes';
   // cifras em cima da letra aparecem junto com os desenhos
   const m = window._musica; if (!m?.letra) return;
+  document.querySelectorAll('.lv-letra.cifra').forEach(x=>x.classList.toggle('sem-ac', !on));
   const pg = $('#lvLetra'); if (pg){ pg.innerHTML = letraHTML(m.letra, on); ajustarLetra(pg); }
   const tl = $('#lt .lv-letra'); if (tl){ tl.innerHTML = letraHTML(m.letra, on); tl.style.fontSize=''; ajustarLetra(tl, 22); LT.fs = parseInt(tl.style.fontSize)||LT.fs; }
 }
@@ -4947,7 +4956,7 @@ function letraTela(){
   const m = window._musica; if (!m) return;
   const el = document.createElement('div'); el.className = 'lt '+LT.tema; el.id = 'lt';
   el.innerHTML = `<div class="lt-top"><b>${esc(m.titulo)}</b>${m.tom?`<span>Tom ${esc(m.tom)}</span>`:''}<button class="lt-x" aria-label="Fechar" onclick="letraFechar()">✕</button></div>
-    <div class="lt-txt" id="ltTxt"><div class="lv-letra cifra">${letraHTML(m.letra)}</div><div style="height:60vh"></div></div>
+    <div class="lt-txt" id="ltTxt"><div class="lv-letra cifra ${comCifra()?'':'sem-ac'}">${letraHTML(m.letra)}</div><div style="height:60vh"></div></div>
     <button class="lt-mais-flut" id="ltMaisF" onclick="letraMenu()" aria-label="Opções" hidden>⋯</button>
     <div class="ad-box lt-acs" ${+lsGet('lt:acordes',0)?'':'hidden'}>${+lsGet('lt:acordes',0)?acordesHTML(m.letra):''}</div>
     <div class="lt-bar">
