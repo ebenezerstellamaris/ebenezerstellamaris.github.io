@@ -1083,6 +1083,12 @@ body.home header.top{display:none}
 .link-list a .ic{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)}
 .link-list a .ic svg{width:19px;height:19px}
 .chev{margin-left:auto;color:var(--muted)}
+.aviso-sigilo{border-color:var(--gold);background:var(--gold-soft)}
+.aviso-sigilo p{margin-top:6px;font-size:14px;line-height:1.45}
+.ped-op{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;font-weight:400}
+.ped-op input{width:18px!important;height:18px;margin-top:2px;flex:none;accent-color:var(--navy)}
+.ped-op span{display:flex;flex-direction:column;gap:2px}.ped-op small{color:var(--muted);font-size:12.5px}
+.ped-op:has(input:checked){border-color:var(--navy);background:var(--gold-soft)}
 </style>
 </head>
 <body>
@@ -1297,13 +1303,13 @@ let demoUser = null; let demoAdmin = false; let seq = 100;
 const db = {
   async list(t, {order, asc=true, filter}={}){
     if (DEMO){ let r=[...demoDB[t]]; if(filter) r=r.filter(filter.fn); if(order) r.sort((a,b)=> (a[order]>b[order]?1:-1)*(asc?1:-1)); return r; }
-    let q = sb.from(t).select(t==='pedidos_oracao' ? '*, perfis(nome, telefone)' : '*');
+    let q = sb.from(t).select('*');
     if (filter) q = q[filter.op](filter.col, filter.val);
     if (order) q = q.order(order, {ascending:asc});
     const {data, error} = await q; if (error) throw error; return data;
   },
   async insert(t, row){
-    if (DEMO){ const r={id:++seq,...row}; if(t==='pedidos_oracao'){r.user_id=demoUser.id;r.status='novo';r.criado_em=new Date().toISOString();r.perfis={nome:demoUser.nome};} if(t==='avisos') r.publicado_em=new Date().toISOString(); demoDB[t].push(r); return r; }
+    if (DEMO){ const r={id:++seq,...row}; if(t==='pedidos_oracao'){r.user_id=null;r.status='novo';r.criado_em=new Date().toISOString();r.nome=r.com_nome?demoUser.nome:null;r.telefone=r.com_nome?demoUser.telefone:null;} if(t==='avisos') r.publicado_em=new Date().toISOString(); demoDB[t].push(r); return r; }
     const {error} = await sb.from(t).insert(row); if (error) throw error;
   },
   async update(t, id, row){
@@ -1489,15 +1495,16 @@ function escalasPorDia(lista, mostrarMin=true){
 const S = { user:null, perfil:null, admin:false, cfg:null, lider:[], equipes:[] };
 
 async function carregarSessao(){
-  if (DEMO){ S.acesso = demoUser ? (demoUser.acesso||"membro") : null; S.user = demoUser; S.perfil = demoUser; S.admin = demoAdmin; S.lider = demoUser ? demoDB.ministerio_lideres.filter(l=>l.user_id===demoUser.id).map(l=>l.ministerio_id) : []; S.equipes = demoUser ? demoDB.ministerio_membros.filter(m=>m.user_id===demoUser.id) : []; return; }
+  if (DEMO){ S.acesso = demoUser ? (demoUser.acesso||"membro") : null; S.user = demoUser; S.perfil = demoUser; S.admin = demoAdmin; S.pastor = !!demoAdmin; S.lider = demoUser ? demoDB.ministerio_lideres.filter(l=>l.user_id===demoUser.id).map(l=>l.ministerio_id) : []; S.equipes = demoUser ? demoDB.ministerio_membros.filter(m=>m.user_id===demoUser.id) : []; return; }
   const { data:{ session } } = await sb.auth.getSession();
-  S.user = session?.user || null; S.perfil = null; S.admin = false; S.lider = []; S.equipes = [];
+  S.user = session?.user || null; S.perfil = null; S.admin = false; S.lider = []; S.equipes = []; S.pastor = false;
   if (S.user){
     const [{data:p}, {data:a}] = await Promise.all([
       sb.from('perfis').select('*').eq('id', S.user.id).maybeSingle(),
       sb.from('admins').select('user_id').eq('user_id', S.user.id).maybeSingle()
     ]);
     S.perfil = p; S.admin = !!a;
+    sb.rpc('is_pastor_oracao').then(({data})=>{ S.pastor = !!data; }, ()=>{});
     try {
       const [{data:l}, {data:eq}] = await Promise.all([
         sb.from('ministerio_lideres').select('ministerio_id').eq('user_id', S.user.id),
@@ -1671,15 +1678,15 @@ const ROTAS = {
         ${p ? `<a class="next-pill" href="#agenda">Próximo culto: ${esc(p.quando)} · ${hm(p.horario)}</a>` : ''}</div>
       ${S.user && S.perfil && !S.perfil.telefone ? `<a class="card" href="#perfil" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:14px;border-color:var(--gold);background:var(--card)"><span class="ic" style="width:38px;height:38px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${I.user}</span><div style="flex:1"><b style="color:var(--navy)">Complete seu cadastro</b><div class="small muted">Informe seu WhatsApp para a igreja falar com você.</div></div><span class="chev">›</span></a>` : ''}
       <div class="grid9">
-        ${t('#agenda', F.agenda, 'Agenda')}
-        ${t('#louvor', F.louvor, 'Louvor')}
+        ${ehMembro() ? t('#avisos', F.avisos, 'Avisos') : `<a class="tile" href="#" onclick="event.preventDefault();document.querySelector('.gal')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="ic">${F.eventos}</span>Galeria de<br>Eventos</a>`}
         ${t('#biblia', F.biblia, 'Bíblia')}
+        ${t('#louvor', F.louvor, 'Louvor')}
         ${ehMembro() ? t('#oracao', F.oracao, 'Pedidos de<br>Oração') : ''}
         ${ehMembro() ? t('#contribuir', F.pix, 'Dízimos e<br>Ofertas') : ''}
-        ${ehMembro() ? t('#avisos', F.avisos, 'Avisos') : `<a class="tile" href="#" onclick="event.preventDefault();document.querySelector('.gal')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="ic">${F.eventos}</span>Galeria de<br>Eventos</a>`}
+        ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
+        ${t('#agenda', F.agenda, 'Agenda')}
         ${ehMembro() ? t('#ministerios', F.ministerios, 'Ministérios') : ''}
         ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
-        ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
         ${t('#chegar', F.chegar, 'Como<br>Chegar')}
         ${t('#sobre', F.sobre, 'Quem<br>Somos')}
         ${t('#historia', F.historia, 'Nossa<br>História')}
@@ -1783,19 +1790,34 @@ const ROTAS = {
       <div class="card"><p class="verse">"Lancem sobre ele toda a sua ansiedade, porque ele tem cuidado de vocês."</p><p class="small muted" style="margin-top:6px">1 Pedro 5:7 (NVI)</p></div>
       <div class="card"><p>Para enviar um pedido, entre na sua conta. Seu pedido é <b>confidencial</b>: só você e a liderança pastoral podem ver.</p>
       <button class="btn btn-navy btn-block" style="margin-top:12px" onclick="go('perfil')">Entrar ou criar conta</button>${wa}</div>`;
-    const meus = await db.list('pedidos_oracao',{order:'criado_em',asc:false, filter: DEMO?{fn:p=>p.user_id===S.user.id}:{op:'eq',col:'user_id',val:S.user.id}});
+    const meus = lsGet('oracao:meus', []);
+    const recebidos = S.pastor ? await db.list('pedidos_oracao',{order:'criado_em',asc:false}).catch(()=>[]) : [];
+    const ST = {novo:'Recebido',orando:'Em oração',respondido:'Respondido'};
     return `
       <h2>Pedido de oração</h2>
+      <div class="card aviso-sigilo">
+        <b>🔒 Seu pedido é sigiloso</b>
+        <p>Ele vai <b>direto para os pastores</b> <b>Pr. Gabriel Bessa</b> e <b>Pr. Israel Oliveira</b>. <b>Somente eles</b> podem ver os pedidos de oração. Nem a administração do app nem outros membros têm acesso.</p>
+        <p>Se você escolher <b>anônimo</b>, o pedido vai <b>sem nenhum dado seu</b>: sem nome, sem foto, sem telefone. Nem os pastores saberão quem pediu.</p>
+      </div>
       <div class="card">
         <form onsubmit="enviarPedido(event)">
           <label for="pedido">Pelo que podemos orar?</label>
           <textarea id="pedido" required minlength="3" maxlength="2000" placeholder="Escreva seu pedido…"></textarea>
-          <p class="small muted" style="margin-top:6px">🔒 Confidencial: visível apenas para você e a liderança pastoral.</p>
-          <button class="btn btn-navy btn-block" style="margin-top:12px">Enviar pedido</button>
+          <p class="small" style="margin:12px 0 6px;font-weight:700">Como quer enviar?</p>
+          <label class="ped-op"><input type="radio" name="pedQuem" value="anon" checked><span><b>🕊️ Anônimo</b><small>Vai sem nenhum dado de quem pediu.</small></span></label>
+          <label class="ped-op"><input type="radio" name="pedQuem" value="nome"><span><b>🙋 Com meu nome</b><small>Os pastores verão seu nome e WhatsApp para poder falar com você.</small></span></label>
+          <button class="btn btn-navy btn-block" style="margin-top:12px">Enviar aos pastores</button>
         </form>${wa}
       </div>
+      ${S.pastor ? `<section><h2>Pedidos recebidos</h2><p class="small muted" style="margin-bottom:8px">Só você e o outro pastor veem esta lista.</p>
+        ${recebidos.length ? recebidos.map(p=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><b>${p.com_nome && p.nome ? esc(p.nome) : '🕊️ Anônimo'}</b><span class="small muted">${fmtDT(p.criado_em)}</span></div>
+          <p style="margin:6px 0 10px;white-space:pre-line">${esc(p.pedido)}</p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select style="width:auto" onchange="mudarStatus(${p.id},this.value)">${['novo','orando','respondido'].map(x=>`<option value="${x}" ${p.status===x?'selected':''}>${ST[x]}</option>`).join('')}</select>
+          ${p.com_nome && p.telefone?`<a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(String(p.telefone).replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum pedido recebido.</div>'}</section>` : ''}
       <section><h2>Meus pedidos</h2>
-        <div class="card">${meus.length ? meus.map(p=>`<div class="list-row"><div style="flex:1"><p style="white-space:pre-line">${esc(p.pedido)}</p><p class="small muted" style="margin-top:4px">${fmtDT(p.criado_em)}</p></div><span class="tag ${p.status}">${({novo:'Recebido',orando:'Em oração',respondido:'Respondido'})[p.status]}</span></div>`).join('') : '<div class="empty">Você ainda não enviou pedidos.</div>'}</div>
+        <div class="card">${meus.length ? meus.map(p=>`<div class="list-row"><div style="flex:1"><p style="white-space:pre-line">${esc(p.pedido)}</p><p class="small muted" style="margin-top:4px">${fmtDT(p.em)} · ${p.anon?'🕊️ anônimo':'🙋 com seu nome'}</p></div></div>`).join('') : '<div class="empty">Você ainda não enviou pedidos por este aparelho.</div>'}
+        <p class="small muted" style="margin-top:8px">Como os pedidos não guardam quem pediu, esta lista fica só neste aparelho.</p></div>
       </section>`;
   },
 
@@ -2362,10 +2384,10 @@ const ROTAS = {
 
   async admin(r){
     if (!S.admin && !S.lider.length) return `<div class="card empty">Área restrita à administração.</div>`;
-    const aba = r.split('/')[1] || (S.admin ? 'pedidos' : 'escalas');
-    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['pedidos','Pedidos'],['avisos','Avisos'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['historia','História'],['config','Igreja e PIX']];
+    const aba = r.split('/')[1] || (S.admin ? 'avisos' : 'escalas');
+    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['historia','História'],['config','Igreja e PIX']];
     let corpo = '';
-    if (aba==='pedidos'){
+    if (aba==='pedidos' && S.pastor){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
       corpo = ps.length ? ps.map(p=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(p.perfis?.nome||'Membro')}</b><span class="small muted">${fmtDT(p.criado_em)}</span></div>
         <p style="margin:6px 0 10px;white-space:pre-line">${esc(p.pedido)}</p>
@@ -4717,8 +4739,10 @@ async function salvarPerfil(ev){
   await carregarSessao(); atualizarTopo();
 }
 async function enviarPedido(ev){
-  ev.preventDefault(); const pedido = $('#pedido').value.trim();
-  if (await acao(()=>db.insert('pedidos_oracao',{pedido}), 'Pedido enviado. Estaremos orando por você 🙏')) router();
+  ev.preventDefault(); const pedido = $('#pedido').value.trim(), anon = document.querySelector('input[name=pedQuem]:checked')?.value !== 'nome';
+  if (await acao(()=>db.insert('pedidos_oracao',{pedido, com_nome:!anon}), anon ? 'Pedido enviado anonimamente aos pastores 🙏' : 'Pedido enviado aos pastores 🙏')){
+    const xs = lsGet('oracao:meus', []); xs.unshift({pedido, anon, em:new Date().toISOString()}); lsSet('oracao:meus', xs.slice(0,50)); router();
+  }
 }
 function valorDigitado(el){
   let v = el.value.replace(/\./g,'').replace(/[^\d,]/g,'');
