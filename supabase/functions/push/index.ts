@@ -15,6 +15,7 @@ const primeiro = (n?: string | null) => String(n || "").trim().split(/\s+/)[0] |
 const corta = (t: string, n = 140) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
 
 type Aviso = { title: string; body: string; url: string; tag: string };
+const VDD: [string, number, number, string][] = [["JHN",3,16,"João 3:16"],["PSA",23,1,"Salmos 23:1"],["PHP",4,13,"Filipenses 4:13"],["ISA",41,10,"Isaías 41:10"],["ROM",8,28,"Romanos 8:28"],["JER",29,11,"Jeremias 29:11"],["PRO",3,5,"Provérbios 3:5"],["MAT",11,28,"Mateus 11:28"],["PSA",46,1,"Salmos 46:1"],["JOS",1,9,"Josué 1:9"],["1SA",7,12,"1 Samuel 7:12"],["ROM",12,2,"Romanos 12:2"],["2TI",1,7,"2 Timóteo 1:7"],["PSA",119,105,"Salmos 119:105"],["MAT",6,33,"Mateus 6:33"],["1PE",5,7,"1 Pedro 5:7"],["PSA",37,5,"Salmos 37:5"],["HEB",11,1,"Hebreus 11:1"],["GAL",5,22,"Gálatas 5:22"],["EPH",2,8,"Efésios 2:8"],["LAM",3,22,"Lamentações 3:22"],["PSA",91,1,"Salmos 91:1"],["ISA",40,31,"Isaías 40:31"],["JHN",14,6,"João 14:6"],["ROM",5,8,"Romanos 5:8"],["PSA",121,1,"Salmos 121:1"],["2CO",5,17,"2 Coríntios 5:17"],["MAT",5,14,"Mateus 5:14"],["PHP",4,6,"Filipenses 4:6"],["JAS",1,5,"Tiago 1:5"],["PSA",27,1,"Salmos 27:1"],["PRO",16,3,"Provérbios 16:3"],["1JN",4,19,"1 João 4:19"],["ISA",26,3,"Isaías 26:3"],["MIC",6,8,"Miquéias 6:8"],["JHN",16,33,"João 16:33"],["PSA",34,8,"Salmos 34:8"],["ROM",15,13,"Romanos 15:13"],["COL",3,23,"Colossenses 3:23"],["NUM",6,24,"Números 6:24"],["DEU",31,8,"Deuteronômio 31:8"],["PSA",51,10,"Salmos 51:10"],["HEB",13,8,"Hebreus 13:8"],["ZEP",3,17,"Sofonias 3:17"],["MAT",28,20,"Mateus 28:20"]];
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
 // só membros aprovados (e administradores) recebem as novidades da igreja
@@ -195,6 +196,24 @@ Deno.serve(async (req) => {
         });
       }
     }
+  } else if (tipo === "versiculo") {
+    const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    const data = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+    let v: { texto: string; referencia: string } | null = null;
+    const { data: esc } = await sb.from("versiculos_dia").select("texto,referencia").eq("data", data).maybeSingle();
+    if (esc) v = esc;
+    else {
+      // mesma lista padrão do app (versiculoDoDia), pelo dia do ano
+      const dia = Math.floor((+agora - +new Date(agora.getFullYear(), 0, 0)) / 864e5);
+      const [id, cap, vs, ref] = VDD[dia % VDD.length];
+      try {
+        const r = await fetch(`https://bible-api.com/data/blivre/${id}/${cap}`);
+        const j = await r.json();
+        const t = (j.verses || []).find((x: { verse: number }) => x.verse === vs)?.text;
+        if (t) v = { texto: String(t).trim(), referencia: ref as string };
+      } catch (_) { /* sem texto hoje */ }
+    }
+    if (v) await enviar(null, { title: "☀️ Versículo do dia · " + v.referencia, body: corta(v.texto, 170), url: "#versiculo", tag: "versiculo" });
   } else if (tipo === "liberado") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
     await enviar((await membros()).filter((u) => u !== ref), {

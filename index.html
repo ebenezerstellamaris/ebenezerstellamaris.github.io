@@ -1141,6 +1141,18 @@ body.home header.top{display:none}
 .aa-t{flex:1;min-width:120px}.aa-t b{display:block;font-size:14.5px}.aa-t small{color:var(--muted);font-size:12px}
 .aa-off .aa-t b,.aa-off .aa-h{text-decoration:line-through;opacity:.5}
 .aa-vz{padding:4px 0 2px}
+.vdd-mini{margin-bottom:14px;position:relative}.vdd-mini p{font-size:17px}
+.vdd-ir{position:absolute;right:14px;bottom:12px;color:var(--gold);font-weight:700;font-size:13px}
+.vdd-grande{position:relative;background:linear-gradient(150deg,#0d6e6e,#033f40);color:#fff;border-radius:24px;padding:28px 22px 22px;text-align:center;box-shadow:0 14px 30px rgba(4,88,90,.25);overflow:hidden}
+.vdd-grande .k{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.16em}
+.vdd-grande p{font-family:Georgia,serif;font-size:23px;line-height:1.5;margin:16px 0 14px}
+.vdd-grande b{color:var(--gold);font-size:17px}
+.vdd-grande img{display:block;width:120px;margin:18px auto 0;background:#fff;border-radius:12px;padding:6px 10px}
+.vdd-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.vdd-acoes .btn{justify-content:center}
+.vdd-amem{background:var(--card);border:2px solid var(--gold);color:var(--navy);font-weight:800}
+.vdd-amem.on{background:var(--gold);color:#fff;animation:vddPop .35s ease}
+@keyframes vddPop{50%{transform:scale(1.07)}}
 </style>
 </head>
 <body>
@@ -1577,7 +1589,7 @@ async function carregarSessao(){
 // área de membros: feed, membros, mensagens, aniversariantes e EBD
 function ehMembro(){ return !!S.user && (S.admin || S.lider?.length || S.acesso === 'membro'); }
 // Quem ainda não é membro aprovado só vê estas telas; o resto pede cadastro + aprovação
-const PUBLICAS = ['inicio','menu','mais','perfil','agenda','louvor','biblia','leitura','chegar','sobre','historia','eventos'];
+const PUBLICAS = ['versiculo','inicio','menu','mais','perfil','agenda','louvor','biblia','leitura','chegar','sobre','historia','eventos'];
 const liberada = base => PUBLICAS.includes(base) || ehMembro() || (base==='servir' && S.equipes?.length);
 function telaBloqueada(){
   if (!S.user) return `<div class="card bloq"><div class="bloq-ic">🔒</div><b>Área dos membros</b><p>Esta parte do app é exclusiva para os membros da Igreja Ebenézer. Crie sua conta (ou entre) e aguarde a aprovação da administração para ver todo o app.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a><a class="btn btn-line btn-block" style="margin-top:8px" href="#inicio">Voltar ao início</a></div>`;
@@ -1721,11 +1733,29 @@ function proximoCulto(cultos){
 }
 
 const ROTAS = {
+  async versiculo(){
+    let v = null; try { v = await versiculoDoDia(); } catch(e){}
+    if (!v) return `<h2>Versículo do dia</h2><div class="card ag-vazio">Não foi possível carregar o versículo agora. Verifique a internet e tente de novo.</div>`;
+    window._vdd = v; const a = await vddAmens(v.data);
+    const dt = parseDate(v.data);
+    return `<h2>Versículo do dia</h2><p class="small muted" style="margin:-6px 0 10px">${DIAS_LONGOS[dt.getDay()].toLowerCase().replace(/^./,c=>c.toUpperCase())}, ${dt.getDate()} de ${MESN[dt.getMonth()]}</p>
+      <div class="vdd-grande"><span class="k">☀️ VERSÍCULO DO DIA</span><p>“${esc(v.texto)}”</p><b>${esc(v.ref)}</b><img src="logo-completa.png" alt=""></div>
+      <div class="vdd-acoes">
+        <button class="btn vdd-amem ${a.eu?'on':''}" onclick="vddAmem('${v.data}', this)">🙏 Amém${a.eu?'!':''}</button>
+        <button class="btn btn-navy" onclick="vddCompartilhar(this)">${I.wa ? I.wa.replace('<svg','<svg width="18" height="18"') : ''} Compartilhar</button>
+      </div>
+      <p class="small muted" id="vddN" style="text-align:center;margin-top:8px">${vddTxtAmens(a.total)}</p>
+      <div class="card" style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+        <a class="btn btn-line btn-block" href="#biblia/ler/${v.id}/${v.cap}/${v.v}">🖍️ Ler o capítulo e grifar na minha Bíblia</a>
+        ${S.admin ? `<a class="btn btn-line btn-block" href="#admin/versiculo">✏️ Escolher os próximos versículos</a>` : ''}
+      </div>`;
+  },
   async inicio(){
     const [cultos, avisos, galeria] = await Promise.all([db.list('cultos'), db.list('avisos',{order:'publicado_em',asc:false}), galeriaLista().catch(()=>[])]);
     const p = proximoCulto(cultos);
     const av = [...avisos].sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0)).slice(0,5);
     const c = S.cfg;
+    versiculoDoDia().then(v=>{ if (!v) return; window._vdd = v; let n = 0; const pinta = () => { const el = $('#vddHome'); if (el) el.innerHTML = vddCartao(v, true); else if (n++ < 30) setTimeout(pinta, 100); }; pinta(); }).catch(()=>{});
     const capa = c.foto_capa_url || 'capa.svg';
     const t = (href, ic, txt, ext) => `<a class="tile" href="${href}" ${ext?'target="_blank" rel="noopener"':''}><span class="ic">${ic}</span>${txt}</a>`;
     return `
@@ -1735,6 +1765,7 @@ const ROTAS = {
       <div class="welcome"><h2>${S.user && S.perfil?.nome ? 'Olá, '+esc(S.perfil.nome.split(' ')[0])+'!' : 'Bem-vindo!'}</h2><p>Que bom ter você aqui.</p>
         ${p ? `<a class="next-pill" href="#agenda">Próximo culto: ${esc(p.quando)} · ${hm(p.horario)}</a>` : ''}</div>
       ${S.user && S.perfil && !S.perfil.telefone ? `<a class="card" href="#perfil" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:14px;border-color:var(--gold);background:var(--card)"><span class="ic" style="width:38px;height:38px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${I.user}</span><div style="flex:1"><b style="color:var(--navy)">Complete seu cadastro</b><div class="small muted">Informe seu WhatsApp para a igreja falar com você.</div></div><span class="chev">›</span></a>` : ''}
+      <div id="vddHome"></div>
       <div class="grid9">
         ${ehMembro() ? t('#avisos', F.avisos, 'Avisos') : `<a class="tile" href="#" onclick="event.preventDefault();document.querySelector('.gal')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="ic">${F.eventos}</span>Galeria de<br>Eventos</a>`}
         ${t('#biblia', F.biblia, 'Bíblia')}
@@ -2331,7 +2362,7 @@ const ROTAS = {
     const ult = lsGet('bb:ultimo');
     let vdd = null; try { vdd = await versiculoDoDia(); } catch {}
     return `<h2>Bíblia Sagrada</h2>
-      ${vdd ? `<a class="card bb-vdd" style="display:block;text-decoration:none" href="#biblia/ler/${vdd.id}/${vdd.cap}"><span class="k">VERSÍCULO DO DIA</span><p>“${esc(vdd.texto)}”</p><small>${esc(vdd.ref)}</small></a>` : ''}
+      ${vdd ? vddCartao(vdd) : ''}
       ${ult && livro(ult[0]) ? `<a class="card" href="#biblia/ler/${ult[0]}/${ult[1]}" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${F.biblia.replace('<svg','<svg width="22" height="22"')}</span><div style="flex:1"><b style="color:var(--navy)">Continuar lendo</b><div class="small muted">${esc(livro(ult[0])[1])} ${ult[1]}</div></div><span class="chev">›</span></a>` : ''}
       ${true ? `<a class="card" href="#leitura" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${F.leitura.replace('<svg','<svg width="22" height="22"')}</span><div style="flex:1"><b style="color:var(--navy)">📖 Plano de leitura</b><div class="small muted">Leia no seu ritmo e converse com os irmãos</div></div><span class="chev">›</span></a>` : ''}
       ${Object.keys(lsGet('bb:grifos',{})).length ? `<a class="card" href="#biblia/grifos" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span style="width:40px;height:40px;border-radius:12px;background:#fff176;display:grid;place-items:center;font-size:20px">🖍️</span><div style="flex:1"><b style="color:var(--navy)">Meus grifos</b><div class="small muted">${Object.keys(lsGet('bb:grifos',{})).length} versículos grifados</div></div><span class="chev">›</span></a>` : ''}
@@ -2463,7 +2494,7 @@ const ROTAS = {
   async admin(r){
     if (!S.admin && !S.lider.length) return `<div class="card empty">Área restrita à administração.</div>`;
     const aba = r.split('/')[1] || (S.admin ? 'avisos' : 'escalas');
-    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['historia','História'],['config','Igreja e PIX']];
+    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['versiculo','Versículo'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['historia','História'],['config','Igreja e PIX']];
     let corpo = '';
     if (aba==='pedidos' && S.pastor){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
@@ -2483,6 +2514,7 @@ const ROTAS = {
       corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data do evento (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['fixado','Fixar no topo','check']]) + lista(xs,'avisos',a=>`<div style="display:flex;gap:10px;align-items:center">${a.imagem_url?`<span class="av-mini" style="background-image:url('${esc(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.fixado?' <span class="tag">Fixado</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`);
     }
     if (aba==='agenda') corpo = await admAgenda();
+    if (aba==='versiculo') corpo = await admVersiculos();
     if (aba==='eventos'){
       const xs = await db.list('eventos',{order:'data',asc:false});
       corpo = form('eventos',[['titulo','Título','text',1],['visibilidade','Quem vê','vis',1],['data','Data','date',1],['horario','Início','time'],['horario_fim','Término','time'],['local','Local','text'],['descricao','Descrição','textarea'],['imagem_url','Imagem do evento (opcional, aparece ao lado na agenda)','img']]) + lista(xs,'eventos',e=>`<b>${esc(e.titulo)}</b> ${e.visibilidade==='admin'?'<span class="tag" style="background:#f3e7d6;color:var(--adm)">Só adm</span>':''}<div class="small muted">${fmtData(e.data)} ${hm(e.horario)}${e.horario_fim?' – '+hm(e.horario_fim):''}</div>`);
@@ -2745,10 +2777,70 @@ async function capitulo(id, cap){
   return vs;
 }
 async function versiculoDoDia(){
+  const data = hoje();
+  // escolhido pelo pastor/administração para hoje?
+  try {
+    const x = DEMO ? (demoDB.versiculos_dia||[]).find(y=>y.data===data) : (await sb.from('versiculos_dia').select('*').eq('data', data).maybeSingle()).data;
+    if (x) return {id:x.livro, cap:x.cap, v:x.verso, vf:x.verso_fim, texto:x.texto, ref:x.referencia, data};
+  } catch(e){}
   const d = new Date(); const dia = Math.floor((d - new Date(d.getFullYear(),0,0))/864e5);
   const [id,cap,v] = VDD[dia % VDD.length];
   const vs = await capitulo(id,cap); const t = (vs.find(x=>x[0]===v)||[])[1];
-  return t ? {id,cap,v,texto:t,ref:`${livro(id)[1]} ${cap}:${v}`} : null;
+  return t ? {id,cap,v,texto:t,ref:`${livro(id)[1]} ${cap}:${v}`, data} : null;
+}
+async function vddAmens(data){
+  if (DEMO){ const xs = window._demoAmem || (window._demoAmem = {}); return {total: 37 + (xs[data]?1:0), eu: !!xs[data]}; }
+  try { const {data:r} = await sb.rpc('versiculo_amens', {d:data}); return {total:+(r?.[0]?.total||0), eu:!!r?.[0]?.eu}; } catch(e){ return {total:0, eu:false}; }
+}
+async function vddAmem(data, btn){
+  if (!S.user){ toast('Entre na sua conta para dizer amém 🙏'); return; }
+  const a = await vddAmens(data);
+  try {
+    if (DEMO){ window._demoAmem[data] = !a.eu; }
+    else { const r = a.eu ? await sb.from('versiculo_amem').delete().eq('data', data).eq('user_id', S.user.id) : await sb.from('versiculo_amem').insert({data}); if (r.error) throw r.error; }
+  } catch(e){ toast('Não foi possível agora.'); return; }
+  const b = await vddAmens(data);
+  if (btn){ btn.classList.toggle('on', b.eu); btn.innerHTML = `🙏 Amém${b.eu?'!':''}`; }
+  const n = $('#vddN'); if (n) n.textContent = vddTxtAmens(b.total);
+  if (b.eu) try { navigator.vibrate?.(30); } catch(e){}
+}
+const vddTxtAmens = n => n ? `${n} ${n===1?'irmão disse':'irmãos disseram'} amém hoje` : 'Seja o primeiro a dizer amém hoje';
+// imagem do versículo para compartilhar (Status do WhatsApp / Instagram)
+async function vddImagem(v){
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0d6e6e'); gr.addColorStop(1, '#033f40'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.globalAlpha = .08; g.fillStyle = '#fff'; g.beginPath(); g.arc(W*.92, H*.08, 340, 0, 7); g.fill(); g.beginPath(); g.arc(W*.05, H*.95, 280, 0, 7); g.fill(); g.globalAlpha = 1;
+  g.fillStyle = '#C8A57E'; g.font = '700 34px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('VERSÍCULO DO DIA', W/2, 200);
+  g.fillRect(W/2-60, 232, 120, 4);
+  // texto com quebra automática e tamanho ajustado
+  const texto = '“' + v.texto + '”'; let fs = 64, linhas;
+  const quebrar = () => { const ps = texto.split(' '), ls = []; let l = ''; g.font = `500 ${fs}px Georgia, serif`;
+    for (const w of ps){ const t = l ? l+' '+w : w; if (g.measureText(t).width > W-180 && l){ ls.push(l); l = w; } else l = t; } if (l) ls.push(l); return ls; };
+  do { linhas = quebrar(); if (linhas.length * fs * 1.4 > 720) fs -= 4; else break; } while (fs > 34);
+  g.fillStyle = '#fff'; const alt = linhas.length * fs * 1.4, y0 = 330 + (760 - alt)/2 + fs;
+  linhas.forEach((l, i) => g.fillText(l, W/2, y0 + i*fs*1.4));
+  g.fillStyle = '#C8A57E'; g.font = '700 46px Inter, system-ui, sans-serif'; g.fillText(v.ref, W/2, y0 + alt + 40);
+  try { const img = new Image(); img.src = 'logo-completa.png'; await img.decode();
+    const lw = 360, lh = lw * img.height / img.width, bx = W/2 - lw/2 - 30, by = H - lh - 120;
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(bx, by - 20, lw + 60, lh + 40, 28); g.fill(); g.drawImage(img, W/2 - lw/2, by, lw, lh);
+  } catch(e){ g.fillStyle = '#fff'; g.font = '700 40px Inter, sans-serif'; g.fillText('Igreja Batista Ebenézer', W/2, H - 150); }
+  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '500 28px Inter, sans-serif'; g.fillText('Stella Maris · Salvador', W/2, H - 60);
+  return await new Promise(r => c.toBlob(r, 'image/png'));
+}
+async function vddCompartilhar(btn){
+  const v = window._vdd; if (!v) return;
+  const t0 = btn?.innerHTML; if (btn){ btn.disabled = true; btn.textContent = 'Preparando…'; }
+  const txt = `☀️ Versículo do dia\n\n“${v.texto}”\n— ${v.ref}\n\nIgreja Batista Ebenézer Stella Maris\n${location.origin + location.pathname}#versiculo`;
+  try {
+    const blob = await vddImagem(v), f = new File([blob], 'versiculo-do-dia.png', {type:'image/png'});
+    if (navigator.canShare?.({files:[f]})) await navigator.share({files:[f], text: txt});
+    else if (navigator.share) await navigator.share({text: txt});
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'versiculo-do-dia.png'; a.click(); window.open('https://wa.me/?text='+encodeURIComponent(txt), '_blank'); }
+  } catch(e){ if (e?.name !== 'AbortError') toast('Não foi possível compartilhar agora.'); }
+  if (btn){ btn.disabled = false; btn.innerHTML = t0; }
+}
+function vddCartao(v, mini){
+  return `<a class="card bb-vdd ${mini?'vdd-mini':''}" style="display:block;text-decoration:none" href="#versiculo"><span class="k">☀️ VERSÍCULO DO DIA</span><p>“${esc(mini && v.texto.length>170 ? v.texto.slice(0,167)+'…' : v.texto)}”</p><small>${esc(v.ref)}</small>${mini?'<span class="vdd-ir">Abrir ›</span>':''}</a>`;
 }
 let bbSel = new Set(), bbAtual = null;
 function bbToggle(el){
@@ -5181,6 +5273,47 @@ async function mnSalvarPessoa(ev, ministerio_id){
 }
 function mnEditarPessoa(p){ $('#p_id').value=p.id; $('#p_nome').value=p.nome; $('#p_funcao').value=p.funcao; $('#p_fone').value=p.fone; if($('#p_conta')){ $('#p_conta').value=p.conta||''; $('#p_conta').dataset.tinha = p.conta ? '1' : ''; } $('#p_btn').textContent='Salvar alterações'; $('#p_form').scrollIntoView({behavior:'smooth'}); }
 async function mnApagar(t,id,btn){ if(!confirmar2(btn)) return; if (await acao(()=>mn.apagar(t,id),'Apagado.')) router(); }
+/* ===================== Administração: Versículo do dia ===================== */
+async function admVersiculos(){
+  const ini = hoje(), fim = somaDias(ini, 30);
+  const xs = DEMO ? (demoDB.versiculos_dia||[]) : ((await sb.from('versiculos_dia').select('*').gte('data', ini).lte('data', fim).order('data')).data || []);
+  const por = Object.fromEntries(xs.map(x=>[x.data, x]));
+  const linhas = []; let d = ini;
+  for (let i=0; i<=30; i++, d = somaDias(d,1)){
+    const x = por[d], dt = parseDate(d), dd = new Date(dt.getFullYear(),0,0), padrao = VDD[Math.floor((dt - dd)/864e5) % VDD.length];
+    linhas.push(`<div class="aa-it"><span class="aa-h" style="min-width:58px">${dt.getDate()}/${String(dt.getMonth()+1).padStart(2,'0')}<br><small class="muted" style="font-weight:500">${DIAS[dt.getDay()]}</small></span>
+      <div class="aa-t">${x ? `<b>${esc(x.referencia)}</b><small>Escolhido · “${esc(x.texto.slice(0,70))}${x.texto.length>70?'…':''}”</small>` : `<b style="color:var(--muted);font-weight:600">${esc(livro(padrao[0])[1])} ${padrao[1]}:${padrao[2]}</b><small>Automático (lista padrão)</small>`}</div>
+      <button class="btn btn-line btn-sm" onclick="admVddEditar('${d}')">${x?'Trocar':'Escolher'}</button>${x?`<button class="btn btn-line btn-sm" onclick="admVddLimpar('${d}', this)">Automático</button>`:''}</div>`);
+  }
+  return `<div class="card"><b style="color:var(--navy)">☀️ Versículo do dia</b><p class="small muted" style="margin-top:4px">Todo dia às 6h30 o app manda o versículo como notificação. Escolha o versículo de cada dia ou deixe no automático.</p>${linhas.join('')}</div>`;
+}
+function admVddEditar(d){
+  abrirSheet('Versículo de '+d.split('-').reverse().slice(0,2).join('/'), `<form class="sheet-l" style="padding-bottom:16px" onsubmit="admVddSalvar(event,'${d}')">
+    <label for="vdL">Livro</label><select id="vdL" onchange="admVddPrevia()">${LIVROS.map(l=>`<option value="${l[0]}">${esc(l[1])}</option>`).join('')}</select>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label for="vdC">Capítulo</label><input id="vdC" type="number" min="1" required oninput="admVddPrevia()"></div><div><label for="vdV">Versículo</label><input id="vdV" type="number" min="1" required oninput="admVddPrevia()"></div><div><label for="vdF">Até (opcional)</label><input id="vdF" type="number" min="1" oninput="admVddPrevia()"></div></div>
+    <label for="vdT">Texto</label><textarea id="vdT" rows="4" required placeholder="Escolha livro, capítulo e versículo: o texto aparece aqui sozinho"></textarea>
+    <button class="btn btn-navy btn-block" style="margin-top:12px">Salvar</button></form>`);
+}
+let _vddT;
+function admVddPrevia(){
+  clearTimeout(_vddT); _vddT = setTimeout(async()=>{
+    const id = $('#vdL').value, c = +$('#vdC').value, v = +$('#vdV').value, f = +$('#vdF').value || v; if (!c || !v) return;
+    try { const vs = await capitulo(id, c); const t = vs.filter(x=>x[0]>=v && x[0]<=f).map(x=>x[1]).join(' '); if (t) $('#vdT').value = t; else toast('Versículo não encontrado.'); } catch(e){ toast('Não consegui buscar o texto agora; pode digitar.'); }
+  }, 400);
+}
+async function admVddSalvar(ev, d){
+  ev.preventDefault();
+  const id = $('#vdL').value, c = +$('#vdC').value, v = +$('#vdV').value, f = +$('#vdF').value || null;
+  const row = {data:d, livro:id, cap:c, verso:v, verso_fim: f && f>v ? f : null, texto:$('#vdT').value.trim(), referencia:`${livro(id)[1]} ${c}:${v}${f && f>v ? '-'+f : ''}`};
+  const ok = await acao(async()=>{ if (DEMO){ demoDB.versiculos_dia = (demoDB.versiculos_dia||[]).filter(x=>x.data!==d).concat(row); return; } const r = await sb.from('versiculos_dia').upsert(row); if (r.error) throw r.error; }, 'Versículo salvo ☀️');
+  if (ok){ fecharSheet(); const y = scrollY; router().then(()=>scrollTo(0,y)); }
+}
+async function admVddLimpar(d, btn){
+  if (!confirmar2(btn)) return;
+  await acao(async()=>{ if (DEMO){ demoDB.versiculos_dia = (demoDB.versiculos_dia||[]).filter(x=>x.data!==d); return; } const r = await sb.from('versiculos_dia').delete().eq('data', d); if (r.error) throw r.error; }, 'Voltou para o automático.');
+  const y = scrollY; router().then(()=>scrollTo(0,y));
+}
+
 /* ===================== Administração: Agenda (cultos do dia + eventos) ===================== */
 async function admAgenda(){
   const A = window._admAg || (window._admAg = {mes: hoje().slice(0,7)});
