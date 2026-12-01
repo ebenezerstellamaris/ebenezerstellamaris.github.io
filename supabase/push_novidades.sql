@@ -18,10 +18,10 @@ end; $$;
 drop trigger if exists push_planos on public.planos_leitura;
 create trigger push_planos after insert or update of destaque on public.planos_leitura for each row execute function public.push_plano_destaque();
 
--- lembretes a cada 2 dias: cadastro incompleto (19h) e disponibilidade do louvor (12h) — horário de Brasília
+-- lembretes: cadastro incompleto a cada 2 dias (19h) e disponibilidade do louvor todo dia (12h) até a pessoa marcar — horário de Brasília
 do $$ begin
   perform cron.unschedule('push-lembrete-cadastro'); exception when others then null; end $$;
 do $$ begin
   perform cron.unschedule('push-lembrete-escala'); exception when others then null; end $$;
 select cron.schedule('push-lembrete-cadastro', '0 22 */2 * *', $c$ select public.push_chamar('lembrete_cadastro', 0) $c$);
-select cron.schedule('push-lembrete-escala', '0 15 */2 * *', $c$ select public.push_chamar('lembrete_escala', 0) $c$);
+select cron.schedule('push-lembrete-escala', '0 15 * * *', $c$ select public.push_chamar('lembrete_escala', 0) $c$);
