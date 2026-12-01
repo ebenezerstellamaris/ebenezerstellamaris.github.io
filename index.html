@@ -1124,6 +1124,9 @@ body.home header.top{display:none}
 .agp-tag{display:inline-block;font-size:11.5px;font-weight:700;color:var(--c);margin-top:2px}
 .agp-img{flex:none;width:84px;height:84px;object-fit:cover;border-radius:12px;cursor:zoom-in}
 .ag-modo{grid-template-columns:1fr 1fr 1fr!important}
+.agp-cancel h3,.agp-cancel .agp-h{text-decoration:line-through;opacity:.55}
+.agp-x{margin-top:6px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;cursor:pointer}
+.agp-adm{color:var(--adm)!important;font-weight:600}.agp-adm a{text-decoration:underline;cursor:pointer;margin-left:4px}
 </style>
 </head>
 <body>
@@ -1330,7 +1333,7 @@ const demoDB = (() => {
     musicas:[{id:1,titulo:'Música de exemplo 1',artista:'Ministério de exemplo',tom:'G',letra:'(A letra é cadastrada pela equipe de louvor na Administração.)',youtube_url:'',cifra_url:''},{id:2,titulo:'Música de exemplo 2',artista:'',tom:'D',letra:'',youtube_url:'',cifra_url:''},{id:3,titulo:'Música de exemplo 3',artista:'',tom:'A',letra:'',youtube_url:'',cifra_url:''}],
     repertorios:[{id:1,data:add(1),culto:'Culto da manhã',observacao:''},{id:2,data:add(-6),culto:'Culto da noite',observacao:''}],
     repertorio_musicas:[{repertorio_id:1,musica_id:1,ordem:1},{repertorio_id:1,musica_id:2,ordem:2},{repertorio_id:2,musica_id:1,ordem:1},{repertorio_id:2,musica_id:3,ordem:2}],
-    pedidos_oracao:[], perfis:[]
+    pedidos_oracao:[], perfis:[], cultos_excecoes:[]
   };
 })();
 let demoUser = null; let demoAdmin = false; let seq = 100;
@@ -1763,18 +1766,20 @@ const ROTAS = {
     const [ano, mes] = A.mes.split('-').map(Number);
     const semana = A.modo === 'semana';
     const ult = new Date(ano, mes, 0).getDate(), ini = semana ? A.sem : `${A.mes}-01`, fim = semana ? somaDias(A.sem, 6) : `${A.mes}-${String(ult).padStart(2,'0')}`;
-    const [cultos, evs, escalasMes] = await Promise.all([
+    const [cultos, evs, escalasMes, excecoes] = await Promise.all([
       db.list('cultos'),
       DEMO ? Promise.resolve(demoDB.eventos.filter(e=>e.data>=ini && e.data<=fim && (S.admin || (e.visibilidade||'membros')==='membros')))
            : sb.from('eventos').select('*').gte('data',ini).lte('data',fim).order('data').order('horario').then(x=>{ if(x.error) throw x.error; return x.data; }),
-      S.admin && A.quem==='admin' ? mn.tudo(ini, true).then(x=>x.escalas.filter(e=>e.data<=fim)).catch(()=>[]) : Promise.resolve([])
+      S.admin && A.quem==='admin' ? mn.tudo(ini, true).then(x=>x.escalas.filter(e=>e.data<=fim)).catch(()=>[]) : Promise.resolve([]),
+      DEMO ? Promise.resolve(demoDB.cultos_excecoes.filter(x=>x.data>=ini && x.data<=fim)) : sb.from('cultos_excecoes').select('culto_id,data').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[])
     ]);
+    const cancelado = (id, d) => excecoes.some(x=>x.culto_id===id && x.data===d);
     const adm = A.quem==='admin';
     const dias = {};
     const add_ = (d, it) => (dias[d] = dias[d] || []).push(it);
     for (let d = ini; d <= fim; d = somaDias(d, 1)){
       const wd = parseDate(d).getDay();
-      if (!adm) cultos.filter(c=>c.dia_semana===wd).forEach(c=>add_(d,{tipo:'Culto', titulo:c.nome, h:c.horario}));
+      if (!adm) cultos.filter(c=>c.dia_semana===wd).forEach(c=>{ const cx = cancelado(c.id, d); if (!cx || S.admin) add_(d,{tipo:'Culto', titulo:c.nome, h:c.horario, cultoId:c.id, dia:d, cancelado:cx}); });
     }
     evs.filter(e=>(e.visibilidade||'membros')===(adm?'admin':'membros')).forEach(e=>add_(e.data,{tipo: adm?'Administração':'Evento', titulo:e.titulo, h:e.horario, hf:e.horario_fim, local:e.local, desc:e.descricao, img:e.imagem_url}));
     if (adm){
@@ -1790,11 +1795,12 @@ const ROTAS = {
       ${x.h?`<div class="ln">${ICN.clock} ${hm(x.h)}${x.hf?' – '+hm(x.hf):''}</div>`:''}
       ${x.local?`<div class="ln">${ICN.pin} <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.local+' Salvador BA')}">${esc(x.local)}</a></div>`:''}
       ${x.desc?`<div class="ds ${x.tipo==='Escala'?'':'muted'}">${esc(x.desc)}</div>`:''}</div>`;
-    const itP = x => `<div class="agp-it"><span class="agp-ic">${x.tipo==='Culto' ? IGREJA_SVG : x.tipo==='Escala' ? ICN.people : ICN.clock}</span>
+    const itP = x => `<div class="agp-it ${x.cancelado?'agp-cancel':''}"><span class="agp-ic">${x.tipo==='Culto' ? IGREJA_SVG : x.tipo==='Escala' ? ICN.people : ICN.clock}</span>
       <div class="agp-tx">${x.h?`<b class="agp-h">${horaBr(x.h)}${x.hf?' às '+horaBr(x.hf):''}</b>`:'<b class="agp-h">Durante o dia</b>'}<h3>${esc(x.titulo)}</h3>
         ${x.tipo!=='Culto' && x.tipo!=='Evento' ? `<div class="agp-tag">${esc(x.tipo)}${x.esc?` · ${esc(x.esc)}`:''}</div>` : ''}
         ${x.local?`<p>Local: <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.local+' Salvador BA')}">${esc(x.local)}</a></p>`:''}
-        ${x.desc?`<p class="agp-ds">${esc(x.desc)}</p>`:''}</div>
+        ${x.desc?`<p class="agp-ds">${esc(x.desc)}</p>`:''}
+        ${S.admin && x.cultoId ? (x.cancelado ? `<p class="agp-adm">🚫 Não haverá neste dia (os membros não veem). <a onclick="cultoExcecao(${x.cultoId},'${x.dia}',false)">Desfazer</a></p>` : `<button class="agp-x" onclick="cultoExcecao(${x.cultoId},'${x.dia}',true,this)">Não haverá neste dia</button>`) : ''}</div>
       ${x.img?`<img class="agp-img" src="${esc(x.img)}" alt="" loading="lazy" onclick="event.stopPropagation();verFotoAg(this.src)">`:''}</div>`;
     const cartao = (d, xs, n) => { const dt=parseDate(d), wd=dt.getDay(); return `<div class="agp agp-w${wd} ${adm?'adm':''} ${d<hj?'passou':''} ${d===hj?'hoje':''}" style="animation-delay:${Math.min(n,8)*40}ms">
       <div class="agp-d"><span class="wd">${d===hj?'HOJE':DIAS_LONGOS[wd]}</span><b>${dt.getDate()}</b><span class="mm">${MESN[dt.getMonth()]}</span><i>${xs.some(x=>x.tipo==='Culto')?IGREJA_SVG:ICN.cal}</i></div>
@@ -4540,6 +4546,16 @@ const AG_CAL_SVG = `<svg viewBox="0 0 120 120" fill="none"><rect x="14" y="22" w
   ${[34,58,82].map(x=>`<rect x="${x-6}" y="12" width="12" height="22" rx="6" fill="var(--gold)" stroke="var(--navy)" stroke-width="3"/>`).join('')}
   <g stroke="var(--navy)" stroke-width="3.5" opacity=".85"><path d="M28 58h46M28 74h46M28 90h30M44 50v48M60 50v48"/></g>
   <circle cx="88" cy="92" r="17" fill="var(--navy)"/><path d="M88 83v10l6 4" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+// cancela (ou volta) um culto fixo só numa data — os outros dias continuam normais
+async function cultoExcecao(id, d, cancelar, btn){
+  if (cancelar && btn && !confirmar2(btn)) return;
+  await acao(async()=>{
+    if (DEMO){ if (cancelar) demoDB.cultos_excecoes.push({culto_id:id, data:d}); else demoDB.cultos_excecoes = demoDB.cultos_excecoes.filter(x=>!(x.culto_id===id && x.data===d)); return; }
+    const r = cancelar ? await sb.from('cultos_excecoes').insert({culto_id:id, data:d}) : await sb.from('cultos_excecoes').delete().eq('culto_id',id).eq('data',d);
+    if (r.error) throw r.error;
+  }, cancelar ? 'Pronto: só neste dia não haverá esse culto.' : 'Culto de volta neste dia.');
+  const y = scrollY; router().then(()=>scrollTo(0,y));
+}
 function agSet(o){ Object.assign(window._ag, o); router(); }
 function agMes(d){ const [a,m] = window._ag.mes.split('-').map(Number); const x = new Date(a, m-1+d, 1); agSet({mes:`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`, dia:null, passados:false}); }
 function agDia(d){ window._ag.dia = d; const y = scrollY; router().then(()=>scrollTo(0,y)); }
