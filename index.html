@@ -1127,6 +1127,20 @@ body.home header.top{display:none}
 .agp-cancel h3,.agp-cancel .agp-h{text-decoration:line-through;opacity:.55}
 .agp-x{margin-top:6px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;cursor:pointer}
 .agp-adm{color:var(--adm)!important;font-weight:600}.agp-adm a{text-decoration:underline;cursor:pointer;margin-left:4px}
+.aa-mes{display:flex;align-items:center;justify-content:space-between}
+.aa-mes b{color:var(--navy);font-size:17px;text-transform:capitalize}
+.aa-mes button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:20px;cursor:pointer}
+.aa-dia{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-top:8px;scroll-margin-top:80px}
+.aa-dia.passou{opacity:.6}.aa-dia.hoje{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.aa-cab{display:flex;align-items:center;gap:8px}
+.aa-cab b{font-family:Outfit,system-ui,sans-serif;font-size:22px;color:var(--navy);min-width:28px}
+.aa-cab span{flex:1;font-weight:600;color:var(--muted);font-size:13px}
+.aa-mais{border:0;background:var(--gold-soft);color:var(--navy);font-weight:700;font-size:12.5px;border-radius:999px;padding:5px 11px;cursor:pointer}
+.aa-it{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line);flex-wrap:wrap}
+.aa-h{font-weight:800;color:var(--navy);min-width:44px;font-size:14px}
+.aa-t{flex:1;min-width:120px}.aa-t b{display:block;font-size:14.5px}.aa-t small{color:var(--muted);font-size:12px}
+.aa-off .aa-t b,.aa-off .aa-h{text-decoration:line-through;opacity:.5}
+.aa-vz{padding:4px 0 2px}
 </style>
 </head>
 <body>
@@ -2443,7 +2457,7 @@ const ROTAS = {
   async admin(r){
     if (!S.admin && !S.lider.length) return `<div class="card empty">Área restrita à administração.</div>`;
     const aba = r.split('/')[1] || (S.admin ? 'avisos' : 'escalas');
-    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['historia','História'],['config','Igreja e PIX']];
+    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['historia','História'],['config','Igreja e PIX']];
     let corpo = '';
     if (aba==='pedidos' && S.pastor){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
@@ -2462,6 +2476,7 @@ const ROTAS = {
       const xs = await db.list('avisos',{order:'publicado_em',asc:false});
       corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data do evento (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['fixado','Fixar no topo','check']]) + lista(xs,'avisos',a=>`<div style="display:flex;gap:10px;align-items:center">${a.imagem_url?`<span class="av-mini" style="background-image:url('${esc(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.fixado?' <span class="tag">Fixado</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`);
     }
+    if (aba==='agenda') corpo = await admAgenda();
     if (aba==='eventos'){
       const xs = await db.list('eventos',{order:'data',asc:false});
       corpo = form('eventos',[['titulo','Título','text',1],['visibilidade','Quem vê','vis',1],['data','Data','date',1],['horario','Início','time'],['horario_fim','Término','time'],['local','Local','text'],['descricao','Descrição','textarea'],['imagem_url','Imagem do evento (opcional, aparece ao lado na agenda)','img']]) + lista(xs,'eventos',e=>`<b>${esc(e.titulo)}</b> ${e.visibilidade==='admin'?'<span class="tag" style="background:#f3e7d6;color:var(--adm)">Só adm</span>':''}<div class="small muted">${fmtData(e.data)} ${hm(e.horario)}${e.horario_fim?' – '+hm(e.horario_fim):''}</div>`);
@@ -5159,6 +5174,61 @@ async function mnSalvarPessoa(ev, ministerio_id){
 }
 function mnEditarPessoa(p){ $('#p_id').value=p.id; $('#p_nome').value=p.nome; $('#p_funcao').value=p.funcao; $('#p_fone').value=p.fone; if($('#p_conta')){ $('#p_conta').value=p.conta||''; $('#p_conta').dataset.tinha = p.conta ? '1' : ''; } $('#p_btn').textContent='Salvar alterações'; $('#p_form').scrollIntoView({behavior:'smooth'}); }
 async function mnApagar(t,id,btn){ if(!confirmar2(btn)) return; if (await acao(()=>mn.apagar(t,id),'Apagado.')) router(); }
+/* ===================== Administração: Agenda (cultos do dia + eventos) ===================== */
+async function admAgenda(){
+  const A = window._admAg || (window._admAg = {mes: hoje().slice(0,7)});
+  const [ano, mes] = A.mes.split('-').map(Number), ult = new Date(ano, mes, 0).getDate(), ini = A.mes+'-01', fim = `${A.mes}-${String(ult).padStart(2,'0')}`;
+  const [cultos, evs, exc] = await Promise.all([
+    db.list('cultos'),
+    DEMO ? Promise.resolve(demoDB.eventos.filter(e=>e.data>=ini && e.data<=fim)) : sb.from('eventos').select('*').gte('data',ini).lte('data',fim).order('horario').then(x=>{ if (x.error) throw x.error; return x.data; }),
+    DEMO ? Promise.resolve(demoDB.cultos_excecoes.filter(x=>x.data>=ini && x.data<=fim)) : sb.from('cultos_excecoes').select('culto_id,data').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[])
+  ]);
+  window._admEvs = Object.fromEntries(evs.map(e=>[e.id, e]));
+  const hj = hoje(), dias = [];
+  for (let d = ini; d <= fim; d = somaDias(d, 1)){
+    const wd = parseDate(d).getDay();
+    const its = [
+      ...cultos.filter(c=>c.dia_semana===wd).map(c=>({h:c.horario, html: (cx => `<div class="aa-it ${cx?'aa-off':''}"><span class="aa-h">${horaBr(c.horario)}</span><div class="aa-t"><b>${esc(c.nome)}</b><small>${cx?'🚫 Retirado só neste dia (os membros não veem)':'Culto fixo de toda semana'}</small></div>
+          ${cx ? `<button class="btn btn-line btn-sm" onclick="cultoExcecao(${c.id},'${d}',false)">Voltar</button>` : `<button class="btn btn-line btn-sm" onclick="cultoExcecao(${c.id},'${d}',true,this)">Retirar neste dia</button>`}</div>`)(exc.some(x=>x.culto_id===c.id && x.data===d))})),
+      ...evs.filter(e=>e.data===d).map(e=>({h:e.horario||'99', html:`<div class="aa-it"><span class="aa-h">${e.horario?horaBr(e.horario):'Dia'}</span><div class="aa-t"><b>${esc(e.titulo)}</b><small>${e.visibilidade==='admin'?'🔒 Só a administração vê':'Evento'}${e.local?' · '+esc(e.local):''}${e.imagem_url?' · 🖼️':''}</small></div>
+          <button class="btn btn-line btn-sm" onclick="admAgEvento(${e.id})">Editar</button><button class="btn btn-danger btn-sm" onclick="remover('eventos',${e.id},this)">Apagar</button></div>`}))
+    ].sort((a,b)=>String(a.h).localeCompare(String(b.h)));
+    const dt = parseDate(d);
+    dias.push(`<div class="aa-dia ${d<hj?'passou':''} ${d===hj?'hoje':''}" id="aa-${d}"><div class="aa-cab"><b>${dt.getDate()}</b><span>${DIAS[wd]}${d===hj?' · hoje':''}</span><button class="aa-mais" onclick="admAgEvento(null,'${d}')">+ Adicionar</button></div>${its.map(x=>x.html).join('') || '<p class="small muted aa-vz">Nada marcado.</p>'}</div>`);
+  }
+  if (A.mes===hj.slice(0,7)) setTimeout(()=>document.getElementById('aa-'+hj)?.scrollIntoView({block:'start'}), 80);
+  return `<div class="card" style="padding:10px 12px">
+      <div class="aa-mes"><button aria-label="Mês anterior" onclick="admAgMes(-1)">‹</button><b>${MESN[mes-1]} ${ano}</b><button aria-label="Próximo mês" onclick="admAgMes(1)">›</button></div>
+      <button class="btn btn-navy btn-block" style="margin-top:8px" onclick="admAgEvento(null,'${A.mes===hj.slice(0,7)?hj:ini}')">+ Adicionar culto ou evento</button>
+      <p class="small muted" style="margin-top:8px">Os cultos fixos se repetem toda semana. Em cada dia você pode <b>retirar</b> um culto só daquela data, sem mexer nas outras semanas. Para mudar o horário fixo de toda semana, use a aba <a href="#admin/cultos">Cultos</a>.</p>
+    </div>${dias.join('')}`;
+}
+function admAgMes(n){ const [a,m] = window._admAg.mes.split('-').map(Number), x = new Date(a, m-1+n, 1); window._admAg.mes = `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`; router(); }
+function admAgEvento(id, data){
+  const e = id ? window._admEvs?.[id] : {data, visibilidade:'membros'};
+  if (!e) return;
+  abrirSheet(id ? 'Editar evento' : 'Adicionar na agenda', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="admAgSalvar(event, ${id||'null'})">
+    <label for="aeT">Nome *</label><input id="aeT" required maxlength="120" value="${esc(e.titulo||'')}" placeholder="Ex.: Culto de Batismo">
+    <label for="aeD">Data *</label><input id="aeD" type="date" required value="${esc(e.data||'')}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="aeH">Início</label><input id="aeH" type="time" value="${esc(String(e.horario||'').slice(0,5))}"></div><div><label for="aeF">Término</label><input id="aeF" type="time" value="${esc(String(e.horario_fim||'').slice(0,5))}"></div></div>
+    <label for="aeL">Local</label><input id="aeL" maxlength="120" value="${esc(e.local||'')}" placeholder="Ex.: Templo">
+    <label for="aeX">Descrição</label><textarea id="aeX" rows="3">${esc(e.descricao||'')}</textarea>
+    <label for="aeV">Quem vê</label><select id="aeV"><option value="membros" ${e.visibilidade!=='admin'?'selected':''}>Todos os membros veem</option><option value="admin" ${e.visibilidade==='admin'?'selected':''}>Só a administração vê</option></select>
+    <label>Imagem (opcional)</label><label class="av-img-in ${e.imagem_url?'tem':''}" id="aeIp" style="${e.imagem_url?`background-image:url('${esc(e.imagem_url)}')`:''}"><span>🖼️ ${e.imagem_url?'Trocar':'Escolher'} imagem</span><input id="aeI" type="file" accept="image/*" hidden onchange="const f=this.files[0];if(f){$('#aeIp').style.backgroundImage='url('+URL.createObjectURL(f)+')';$('#aeIp').classList.add('tem');}"></label>
+    ${e.imagem_url?`<label class="chk" style="margin-top:6px"><input type="checkbox" id="aeIx"><span>Tirar a imagem</span></label>`:''}
+    <button class="btn btn-navy btn-block" style="margin-top:14px">${id?'Salvar':'Adicionar'}</button></form>`);
+}
+async function admAgSalvar(ev, id){
+  ev.preventDefault();
+  const row = {titulo:$('#aeT').value.trim(), data:$('#aeD').value, horario:$('#aeH').value||null, horario_fim:$('#aeF').value||null, local:$('#aeL').value.trim()||null, descricao:$('#aeX').value.trim(), visibilidade:$('#aeV').value};
+  if (!row.titulo || !row.data) return toast('Coloque o nome e a data.');
+  const ok = await acao(async()=>{
+    if ($('#aeI')?.files?.[0]) row.imagem_url = await enviarFoto($('#aeI'), 'eventos', 700);
+    else if ($('#aeIx')?.checked) row.imagem_url = null;
+    return id ? db.update('eventos', id, row) : db.insert('eventos', row);
+  }, id ? 'Evento atualizado.' : 'Adicionado na agenda.');
+  if (ok){ fecharSheet(); window._admAg.mes = row.data.slice(0,7); const y = scrollY; router().then(()=>scrollTo(0,y)); }
+}
 async function remover(t,id,btn){ if(!confirmar2(btn)) return; if (await acao(()=>db.remove(t,id),'Apagado.')) router(); }
 async function mudarStatus(id,status){ await acao(()=>db.update('pedidos_oracao',id,{status}),'Status atualizado.'); }
 async function salvarCfg(ev){
