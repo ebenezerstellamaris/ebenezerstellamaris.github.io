@@ -35,6 +35,7 @@ window.APP_CONFIG = {
   --bg:#e9f1ee; --card:#ffffff; --ink:#1d2621; --muted:#6c7570; --line:#d6e4df; --sage:#d6e8e5;
   --adm:#9a7240; --ok:#2f7d4f; --danger:#b4232c; --radius:18px;
   --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
   --glass:rgba(255,255,255,.92); --tint:#eef6f4; --tint-ok:#ecf8f0; --tint-warn:#fff8ec; --tint-bad:#fdf1f2; --tint-gray:#eef1f5;
   --head:#045859;
 }
@@ -1236,6 +1237,57 @@ body.home header.top{display:none}
 .se-cam-tit{color:#fff;font-weight:700;font-size:16px}
 .se-rec.boom i{background:linear-gradient(135deg,#8e24aa,#ec407a,#ff7043)}
 .se-cam.flash::after{content:'';position:fixed;inset:0;background:#fff;opacity:.7;z-index:4;pointer-events:none}
+
+/* --- story: visual do Instagram --- */
+.se-cam{align-items:flex-start;background:#000}
+.se-cam video{top:calc(var(--safe-t) + 4px);bottom:auto;left:0;right:0;height:calc(100% - var(--safe-t) - 100px - var(--safe-b));width:100%;border-radius:18px}
+.se-grade{top:calc(var(--safe-t) + 4px);bottom:calc(96px + var(--safe-b));border-radius:18px;overflow:hidden}
+.se-cam-topo{top:calc(var(--safe-t) + 14px);left:14px;right:14px}
+.se-cam-topo button,.sted-topo button{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.se-cam-baixo{bottom:calc(14px + var(--safe-b))}
+.se-cam-baixo .se-rec{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--safe-b))}
+.se-cam-dica{bottom:calc(200px + var(--safe-b))}
+.se-cam-gal{width:40px;height:40px;border-radius:10px;border:2px solid #fff;font-size:20px}
+.se-cam-virar{width:48px;height:48px;background:rgba(255,255,255,.18);font-size:22px}
+.sted{align-items:flex-start}
+.sted-palco{margin:calc(var(--safe-t) + 4px) auto 0;border-radius:18px}
+.sted-topo{top:calc(var(--safe-t) + 14px);left:12px;right:auto}
+.sted-lado{position:fixed;top:calc(var(--safe-t) + 14px);right:12px;display:flex;flex-direction:column;gap:14px;z-index:2}
+.sted-lado button{width:44px;height:44px;border:0;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.se-aa.sm{font:500 26px/1 Georgia,serif;letter-spacing:-1px}
+.se-bola{width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:conic-gradient(#e53935,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935)}
+.sted-baixo{left:0;right:0;bottom:calc(14px + var(--safe-b));padding:0 12px;justify-content:space-between;align-items:center}
+.sted-seus{display:flex;align-items:center;gap:8px;background:#262626;color:#fff;border-radius:999px;padding:6px 14px 6px 6px;font-weight:600;font-size:14px}
+.sted-seus i{width:26px;height:26px;border-radius:50%;background:#555 center/cover;border:2px solid #fff}
+.sted-env{width:46px;height:46px;border-radius:50%;border:0;background:#3797f0;color:#fff;display:grid;place-items:center;cursor:pointer}
+.sted-env.env-ando{opacity:.6;animation:vddPop .6s infinite}
+.sted-lixo{display:flex;flex-direction:column;align-items:center;gap:8px;width:auto;height:auto;border:0;background:transparent;border-radius:0;bottom:calc(84px + var(--safe-b));color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.sted-lixo i{width:48px;height:48px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;background:rgba(0,0,0,.35);transition:transform .15s}
+.sted-lixo.sobre{transform:translateX(-50%);background:transparent}.sted-lixo.sobre i{transform:scale(1.25);background:#e53935;border-color:#e53935}
+.sted-txt{padding:calc(var(--safe-t) + 8px) 0 0;background:rgba(0,0,0,.55);left:0;right:0;inset:auto;top:0;height:100%;width:100%}
+.sted-txt-topo{padding:0 14px}
+.sted-ok{background:transparent;border:0;color:#fff;font:700 17px Inter,system-ui,sans-serif;padding:8px 6px;cursor:pointer}
+.sted-txt-area{flex:1;display:flex;align-items:center;justify-content:center;padding:0 40px}
+.sted-txt textarea{flex:none;margin:0;width:100%;line-height:1.25;padding:.1em .3em;border-radius:.25em;max-height:none;overflow:hidden}
+.sted-tam{position:absolute;left:10px;top:22%;height:34%;width:26px;cursor:pointer;touch-action:none}
+.sted-tam i{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);width:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:100% solid rgba(255,255,255,.85);clip-path:polygon(0 0,100% 0,50% 100%);background:rgba(255,255,255,.85);width:12px}
+.sted-tam b{position:absolute;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.sted-txt-baixo{padding:8px 0 10px;background:linear-gradient(transparent,rgba(0,0,0,.35))}
+.sted-fontes,.sted-cores{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none}
+.sted-fontes::-webkit-scrollbar,.sted-cores::-webkit-scrollbar{display:none}
+.sted-fontes[hidden],.sted-cores[hidden]{display:none}
+.sted-fontes button{flex:none;border:0;border-radius:10px;padding:7px 12px;background:rgba(0,0,0,.45);color:#fff;cursor:pointer}
+.sted-fontes button.on{background:#fff;color:#111}
+.sted-cores{justify-content:flex-start;flex-wrap:nowrap}.sted-cores button{flex:none}
+.sted-ferr{display:flex;justify-content:center;gap:26px;padding:4px 0}
+.sted-ferr button{width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.sted-ferr button.on{background:rgba(255,255,255,.22)}
+.se-roda{width:24px;height:24px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.2)}
+.se-afundo{width:26px;height:26px;border-radius:6px;border:2px solid #fff;display:grid;place-items:center;font:800 15px Inter,sans-serif}
+.se-afundo.f1{background:#fff;color:#111}.se-afundo.f2{background:rgba(255,255,255,.35)}
+.se-al{width:22px;height:18px;background:linear-gradient(#fff,#fff) center 0/100% 2.5px no-repeat,linear-gradient(#fff,#fff) center 50%/60% 2.5px no-repeat,linear-gradient(#fff,#fff) center 100%/100% 2.5px no-repeat}
+.se-al.left{background:linear-gradient(#fff,#fff) left 0/100% 2.5px no-repeat,linear-gradient(#fff,#fff) left 50%/60% 2.5px no-repeat,linear-gradient(#fff,#fff) left 100%/100% 2.5px no-repeat}
+.se-al.right{background:linear-gradient(#fff,#fff) right 0/100% 2.5px no-repeat,linear-gradient(#fff,#fff) right 50%/60% 2.5px no-repeat,linear-gradient(#fff,#fff) right 100%/100% 2.5px no-repeat}
 .stv .img canvas.bmr{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 </style>
 </head>
@@ -4740,6 +4792,10 @@ function seMosaicoEscolher(){
 }
 
 // "+" do story: abre a câmera, com as opções no canto (como no Instagram)
+const SE_X = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+const SE_SETA = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const SE_LIXO = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+const SE_STICKER = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-9-9h4l5 5z"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/></svg>';
 const SE_ICON = {
   criar:'<b class="se-aa">Aa</b>',
   boom:'<svg viewBox="0 0 48 24" width="38" height="20" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M24 12c-4-5-7-8-11-8a8 8 0 0 0 0 16c4 0 7-3 11-8s7-8 11-8a8 8 0 0 1 0 16c-4 0-7-3-11-8z"/></svg>',
@@ -4750,7 +4806,7 @@ async function seCamera(modo){
   seCamFechar();
   const el = document.createElement('div'); el.className = 'se-cam';
   el.innerHTML = `<video playsinline muted autoplay></video><div class="se-grade"></div>
-    <div class="se-cam-topo"><button aria-label="Fechar" onclick="seCamFechar()">×</button><span class="se-cam-tit"></span><span style="width:42px"></span></div>
+    <div class="se-cam-topo"><button aria-label="Fechar" onclick="seCamFechar()">${SE_X}</button><span class="se-cam-tit"></span><span style="width:42px"></span></div>
     <div class="se-menu">
       <button data-m="texto" onclick="seCamFechar();seAbrir({modo:'texto'})"><i>${SE_ICON.criar}</i><span>Criar</span></button>
       <button data-m="boomerang" onclick="seCamModo('boomerang')"><i>${SE_ICON.boom}</i><span>Boomerang</span></button>
@@ -4856,26 +4912,31 @@ function seAbrir(o){
   SE = {modo:'foto', fotos:[], layout:0, quadros:[], fundo:0, camadas:[], seq:0, ...o};
   const el = document.createElement('div'); el.className = 'sted';
   el.innerHTML = `<div class="sted-palco"><canvas class="sted-fundo"></canvas><div class="sted-celulas"></div><div class="sted-camadas"></div>${SE.modo==='texto'?'<div class="sted-dica-txt">Toque em <b>Aa</b> para escrever</div>':''}</div>
-    <div class="sted-topo"><button aria-label="Fechar" onclick="seFechar()">×</button><span style="flex:1"></span>
-      ${SE.modo==='texto'?'<button aria-label="Trocar cor do fundo" onclick="seTrocarFundo()">🎨</button>':''}
-      ${SE.modo==='mosaico'?'<button aria-label="Trocar formato" onclick="seMosaicoEscolher()">▦</button>':''}
-      <button aria-label="Escrever texto" onclick="seTexto()"><b>Aa</b></button><button aria-label="Emojis" onclick="seEmojis()">😊</button></div>
-    <div class="sted-lixo" hidden>🗑️</div>
-    <div class="sted-baixo"><button class="btn btn-gold" onclick="sePublicar(this)">Publicar no story ➜</button></div>`;
+    <div class="sted-topo"><button aria-label="Fechar" onclick="seFechar()">${SE_X}</button></div>
+    <div class="sted-lado">
+      <button aria-label="Escrever texto" onclick="seTexto()"><b class="se-aa sm">Aa</b></button>
+      <button aria-label="Emojis" onclick="seEmojis()">${SE_STICKER}</button>
+      ${SE.modo==='texto'?'<button aria-label="Trocar cor do fundo" onclick="seTrocarFundo()"><i class="se-bola"></i></button>':''}
+      ${SE.modo==='mosaico'?`<button aria-label="Trocar formato" onclick="seMosaicoEscolher()">${SE_ICON.layout}</button>`:''}
+    </div>
+    <div class="sted-lixo" hidden><span>Arraste para excluir</span><i>${SE_LIXO}</i></div>
+    <div class="sted-baixo"><span class="sted-seus"><i style="${S.perfil?.foto_url?`background-image:url('${esc(S.perfil.foto_url)}')`:''}"></i>Seus stories</span>
+      <button class="sted-env" aria-label="Publicar no story" onclick="sePublicar(this)">${SE_SETA}</button></div>`;
   document.body.append(el); document.body.style.overflow = 'hidden'; SE.el = el;
   history.pushState({sted:1}, '');
   seMedir(); SE.rz = () => { seMedir(); seDesenharFundo(); seRenderCamadas(); }; addEventListener('resize', SE.rz);
   seDesenharFundo(); seRenderCamadas(); seGestos();
   if (SE.modo==='boomerang') seAnimar();
-  if (SE.modo==='texto') setTimeout(seTexto, 250);
+  if (SE.modo==='texto') setTimeout(()=>seTexto(), 250);
 }
 function seFechar(semHist){
   if (!SE) return; cancelAnimationFrame(SE.raf); removeEventListener('resize', SE.rz); SE.el.remove(); SE = null; document.body.style.overflow = '';
   if (!semHist && history.state?.sted) history.back();
 }
 addEventListener('popstate', ()=>{ if (SE && !history.state?.sted) seFechar(true); });
+function seSafeTop(){ const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; document.body.append(d); const h = d.offsetHeight; d.remove(); return h; }
 function seMedir(){
-  const p = SE.el.querySelector('.sted-palco'), aw = innerWidth, ah = innerHeight - 70;
+  const p = SE.el.querySelector('.sted-palco'), aw = innerWidth, ah = innerHeight - seSafeTop() - 84;
   let w = Math.min(aw, ah * 9/16), h = w * 16/9; p.style.width = w+'px'; p.style.height = h+'px'; SE.w = w; SE.h = h;
   const c = SE.el.querySelector('.sted-fundo'), dpr = Math.min(2, devicePixelRatio||1); c.width = w*dpr; c.height = h*dpr;
 }
@@ -4914,11 +4975,26 @@ function seAnimar(){
 }
 
 /* camadas (textos e emojis): posição e tamanho em frações da tela */
+const SE_FONTES = {
+  classico:{nome:'Clássico', fam:"Inter,system-ui,-apple-system,sans-serif", w:700},
+  moderno:{nome:'Moderno', fam:"'Arial Black','Helvetica Neue',Arial,sans-serif", w:900, up:true},
+  assinatura:{nome:'Assinatura', fam:"'Snell Roundhand','Segoe Script','Brush Script MT',cursive", w:700},
+  editor:{nome:'Editor', fam:"Georgia,'Times New Roman',serif", w:700, it:true},
+  poster:{nome:'Pôster', fam:"Impact,Haettenschweiler,'Arial Narrow',sans-serif", w:400, up:true},
+  maquina:{nome:'Máquina', fam:"'Courier New',Courier,monospace", w:700}
+};
+const seFonte = (c, px) => { const f = SE_FONTES[c.fonte||'classico']; return `${f.it?'italic ':''}${f.w} ${px}px ${f.fam}`; };
+const seTxt = c => SE_FONTES[c.fonte||'classico'].up ? c.txt.toUpperCase() : c.txt;
+const seModoFundo = c => c.fundo === true ? 1 : (+c.fundo || 0);
+function seEstiloTxt(c, px){
+  const f = seModoFundo(c), cor = f === 1 ? seContraste(c.cor) : c.cor, bg = f === 1 ? c.cor : f === 2 ? 'rgba(0,0,0,.55)' : 'transparent';
+  return `font:${seFonte(c, px)};color:${cor};background:${bg};text-align:${c.al||'center'};${SE_FONTES[c.fonte||'classico'].up?'text-transform:uppercase;':''}`;
+}
 function seRenderCamadas(){
   const box = SE.el.querySelector('.sted-camadas');
   box.style.setProperty('--maxw', (SE.w*.86)+'px');
   box.innerHTML = SE.camadas.map(c => `<div class="sted-cam ${c.tipo}" data-id="${c.id}" style="left:${c.x*100}%;top:${c.y*100}%;font-size:${c.s*SE.w}px;transform:translate(-50%,-50%) rotate(${c.r}rad)">${
-    c.tipo==='emoji' ? c.txt : `<span class="${c.fundo?'com-fundo':''}" style="color:${c.fundo ? seContraste(c.cor) : c.cor};${c.fundo?`background:${c.cor}`:''}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
+    c.tipo==='emoji' ? c.txt : `<span class="${seModoFundo(c)?'com-fundo':''}" style="${seEstiloTxt(c, c.s*SE.w)}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
   const dica = SE.el.querySelector('.sted-dica-txt'); if (dica) dica.hidden = SE.camadas.length > 0;
 }
 const seContraste = cor => ['#ffffff','#fdd835','#c8a57e','#fb8c00'].includes(cor) ? '#111' : '#fff';
@@ -4943,7 +5019,7 @@ function seGestos(){
       const cx = (p[0].x+p[1].x)/2, cy = (p[0].y+p[1].y)/2; alvo.x = ini.x + (cx - ini.cx)/SE.w; alvo.y = ini.y + (cy - ini.cy)/SE.h; }
     else { const dx = p[0].x - ini.p0.x, dy = p[0].y - ini.p0.y; if (Math.abs(dx)+Math.abs(dy) > 4) moveu = true; alvo.x = ini.x + dx/SE.w; alvo.y = ini.y + dy/SE.h; }
     alvo.x = Math.max(0, Math.min(1, alvo.x)); alvo.y = Math.max(0, Math.min(1, alvo.y)); moveu = true;
-    lixo.hidden = false; const lr = lixo.getBoundingClientRect(), sobre = e.clientX > lr.left-20 && e.clientX < lr.right+20 && e.clientY > lr.top-20 && e.clientY < lr.bottom+20;
+    lixo.hidden = false; const lr = lixo.querySelector('i').getBoundingClientRect(), sobre = e.clientX > lr.left-20 && e.clientX < lr.right+20 && e.clientY > lr.top-20 && e.clientY < lr.bottom+20;
     lixo.classList.toggle('sobre', sobre); alvo._lixo = sobre;
     const el = SE.el.querySelector(`.sted-cam[data-id="${alvo.id}"]`);
     if (el){ el.style.left = alvo.x*100+'%'; el.style.top = alvo.y*100+'%'; el.style.fontSize = alvo.s*SE.w+'px'; el.style.transform = `translate(-50%,-50%) rotate(${alvo.r}rad) scale(${alvo._lixo?.5:1})`; }
@@ -4959,24 +5035,58 @@ function seGestos(){
   palco.addEventListener('pointerup', soltar); palco.addEventListener('pointercancel', soltar);
 }
 function seTexto(c){
-  const ed = c || {tipo:'texto', txt:'', cor:'#ffffff', fundo:false, x:.5, y:.42, s:.075, r:0};
+  const ed = c ? {...c} : {tipo:'texto', txt:'', cor:'#ffffff', fundo:0, fonte:'classico', al:'center', x:.5, y:.42, s:.075, r:0};
+  ed.fundo = seModoFundo(ed);
+  if (c){ const el = SE.el.querySelector(`.sted-cam[data-id="${c.id}"]`); if (el) el.style.visibility = 'hidden'; }
   const box = document.createElement('div'); box.className = 'sted-txt';
-  box.innerHTML = `<div class="sted-txt-topo"><button class="sted-fb" aria-label="Fundo no texto">A</button><span style="flex:1"></span><button class="btn btn-gold btn-sm sted-ok">Pronto</button></div>
-    <textarea maxlength="220" rows="3" placeholder="Escreva algo…"></textarea>
-    <div class="sted-cores">${SE_CORES.map(k=>`<button style="background:${k}" data-c="${k}" aria-label="Cor"></button>`).join('')}</div>`;
+  box.innerHTML = `<div class="sted-txt-topo"><span style="flex:1"></span><button class="sted-ok">OK</button></div>
+    <div class="sted-tam" aria-label="Tamanho do texto"><i></i><b></b></div>
+    <div class="sted-txt-area"><textarea maxlength="220" rows="1" placeholder="Digite algo…" autocapitalize="sentences"></textarea></div>
+    <div class="sted-txt-baixo">
+      <div class="sted-fontes">${Object.entries(SE_FONTES).map(([k,f])=>`<button data-f="${k}" style="font:${seFonte({fonte:k},14)}">${f.nome}</button>`).join('')}</div>
+      <div class="sted-cores" hidden>${SE_CORES.map(k=>`<button style="background:${k}" data-c="${k}" aria-label="Cor"></button>`).join('')}</div>
+      <div class="sted-ferr"><button data-t="fontes" class="on" aria-label="Fontes"><b class="se-aa sm">Aa</b></button><button data-t="cores" aria-label="Cor"><i class="se-roda"></i></button>
+        <button data-t="fundo" aria-label="Fundo do texto"><b class="se-afundo">A</b></button><button data-t="al" aria-label="Alinhamento"><i class="se-al"></i></button></div>
+    </div>`;
   SE.el.append(box);
-  const ta = box.querySelector('textarea'), fb = box.querySelector('.sted-fb');
-  const pinta = () => { ta.style.color = ed.fundo ? seContraste(ed.cor) : ed.cor; ta.style.background = ed.fundo ? ed.cor : 'transparent'; fb.classList.toggle('on', ed.fundo);
-    box.querySelectorAll('.sted-cores button').forEach(b => b.classList.toggle('on', b.dataset.c === ed.cor)); };
-  ta.value = ed.txt; pinta(); setTimeout(()=>ta.focus(), 60);
+  const ta = box.querySelector('textarea'), tam = box.querySelector('.sted-tam'), ALS = ['center','left','right'];
+  const pinta = () => {
+    ta.style.cssText = seEstiloTxt(ed, ed.s * SE.w); ajusta();
+    box.querySelectorAll('.sted-fontes button').forEach(b => b.classList.toggle('on', b.dataset.f === ed.fonte));
+    box.querySelectorAll('.sted-cores button').forEach(b => b.classList.toggle('on', b.dataset.c === ed.cor));
+    box.querySelector('.se-afundo').className = 'se-afundo f' + ed.fundo;
+    box.querySelector('.se-al').className = 'se-al ' + ed.al;
+    box.querySelector('.se-roda').style.background = ed.cor;
+    const p = (ed.s - .035) / (.17 - .035); tam.querySelector('b').style.bottom = `calc(${p*100}% - 10px)`;
+  };
+  const ajusta = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, box.clientHeight*.45) + 'px'; };
+  ta.value = ed.txt; ta.oninput = ajusta; pinta(); setTimeout(()=>{ ta.focus(); ajusta(); }, 60);
+  // acompanha o teclado (a barra fica logo acima dele)
+  const vv = window.visualViewport, encaixa = () => { if (!vv) return; box.style.height = vv.height + 'px'; box.style.top = vv.offsetTop + 'px'; };
+  encaixa(); vv?.addEventListener('resize', encaixa); vv?.addEventListener('scroll', encaixa);
+  box.querySelectorAll('.sted-fontes button').forEach(b => b.onclick = () => { ed.fonte = b.dataset.f; pinta(); ta.focus(); });
   box.querySelectorAll('.sted-cores button').forEach(b => b.onclick = () => { ed.cor = b.dataset.c; pinta(); ta.focus(); });
-  fb.onclick = () => { ed.fundo = !ed.fundo; pinta(); ta.focus(); };
-  box.querySelector('.sted-ok').onclick = () => {
+  box.querySelectorAll('.sted-ferr button').forEach(b => b.onclick = () => {
+    const t = b.dataset.t;
+    if (t === 'fontes' || t === 'cores'){ box.querySelector('.sted-fontes').hidden = t !== 'fontes'; box.querySelector('.sted-cores').hidden = t !== 'cores';
+      box.querySelectorAll('.sted-ferr button[data-t="fontes"],.sted-ferr button[data-t="cores"]').forEach(x => x.classList.toggle('on', x === b)); }
+    if (t === 'fundo') ed.fundo = (ed.fundo + 1) % 3;
+    if (t === 'al') ed.al = ALS[(ALS.indexOf(ed.al) + 1) % 3];
+    pinta(); ta.focus();
+  });
+  // tamanho: barra vertical à esquerda
+  const mudaTam = y => { const r = tam.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.bottom - y) / r.height)); ed.s = .035 + p * (.17 - .035); pinta(); };
+  tam.addEventListener('pointerdown', e => { e.preventDefault(); tam.setPointerCapture(e.pointerId); mudaTam(e.clientY); tam.onpointermove = ev => mudaTam(ev.clientY); });
+  tam.addEventListener('pointerup', () => { tam.onpointermove = null; ta.focus(); });
+  const fechar = () => {
+    vv?.removeEventListener('resize', encaixa); vv?.removeEventListener('scroll', encaixa);
     ed.txt = ta.value.trim(); box.remove();
-    if (c){ if (!ed.txt) SE.camadas = SE.camadas.filter(x => x !== c); }
+    if (c){ if (!ed.txt) SE.camadas = SE.camadas.filter(x => x !== c); else Object.assign(c, ed); }
     else if (ed.txt){ ed.id = ++SE.seq; SE.camadas.push(ed); }
     seRenderCamadas();
   };
+  box.querySelector('.sted-ok').onclick = fechar;
+  box.addEventListener('pointerdown', e => { if (e.target === box) fechar(); });
 }
 function seEmojis(){
   const box = document.createElement('div'); box.className = 'sted-emo';
@@ -4990,21 +5100,22 @@ function seCamadasEm(g, W, H){
   for (const c of SE.camadas){
     g.save(); g.translate(c.x*W, c.y*H); g.rotate(c.r); const fs = c.s*W; g.textAlign = 'center'; g.textBaseline = 'middle';
     if (c.tipo === 'emoji'){ g.font = `${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(c.txt, 0, 0); g.restore(); continue; }
-    g.font = `700 ${fs}px Inter, system-ui, -apple-system, sans-serif`;
+    g.font = seFonte(c, fs); const modo = seModoFundo(c), al = c.al || 'center';
     const max = W*.86, linhas = [];
-    for (const par of c.txt.split('\n')){ let l = ''; for (const w of par.split(' ')){ const t = l ? l+' '+w : w; if (g.measureText(t).width > max && l){ linhas.push(l); l = w; } else l = t; } linhas.push(l); }
-    const lh = fs*1.25, y0 = -(linhas.length-1)*lh/2;
-    linhas.forEach((l, i) => { const y = y0 + i*lh;
-      if (c.fundo){ const w = g.measureText(l).width + fs*.6; g.fillStyle = c.cor; g.beginPath(); g.roundRect(-w/2, y - lh/2, w, lh, fs*.25); g.fill(); g.fillStyle = seContraste(c.cor); }
+    for (const par of seTxt(c).split('\n')){ let l = ''; for (const w of par.split(' ')){ const t = l ? l+' '+w : w; if (g.measureText(t).width > max && l){ linhas.push(l); l = w; } else l = t; } linhas.push(l); }
+    const lh = fs*1.25, y0 = -(linhas.length-1)*lh/2, larg = Math.max(...linhas.map(l=>g.measureText(l).width));
+    g.textAlign = al; const x = al === 'left' ? -larg/2 : al === 'right' ? larg/2 : 0;
+    linhas.forEach((l, i) => { const y = y0 + i*lh, w = g.measureText(l).width, bx = al === 'left' ? x : al === 'right' ? x - w : -w/2;
+      if (modo){ g.fillStyle = modo === 1 ? c.cor : 'rgba(0,0,0,.55)'; g.beginPath(); g.roundRect(bx - fs*.3, y - lh/2, w + fs*.6, lh, fs*.25); g.fill(); g.fillStyle = modo === 1 ? seContraste(c.cor) : c.cor; }
       else { g.fillStyle = c.cor; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = fs*.12; }
-      g.fillText(l, 0, y); g.shadowBlur = 0; });
+      g.fillText(l, x, y); g.shadowBlur = 0; });
     g.restore();
   }
 }
 async function sePublicar(btn){
   if (SE.modo==='mosaico' && SE.fotos.some(f=>!f)) return toast('Coloque uma foto em cada espaço do mosaico.');
   if (SE.modo==='texto' && !SE.camadas.length) return toast('Escreva algum texto antes de publicar.');
-  btn.disabled = true; btn.textContent = 'Publicando…';
+  btn.disabled = true; btn.classList.add('env-ando');
   try {
     let blob, n = 0;
     if (SE.modo==='boomerang'){
@@ -5020,7 +5131,7 @@ async function sePublicar(btn){
     if (DEMO){ (demoDB.stories = demoDB.stories||[]).push({id:++seq, autor_id:fd.uid(), midia_url:url, midia_tipo:'imagem', legenda:null, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); }
     else { const {error} = await sb.from('stories').insert({midia_url:url, midia_tipo:'imagem'}); if (error) throw error; }
     seFechar(); toast('Story publicado! Fica no ar por 24 horas.'); router();
-  } catch(e){ btn.disabled = false; btn.textContent = 'Publicar no story ➜'; toast(traduzErro(e)); }
+  } catch(e){ btn.disabled = false; btn.classList.remove('env-ando'); toast(traduzErro(e)); }
 }
 // boomerang guardado como uma tira de quadros (#bmr=N no fim do endereço): toca indo e voltando
 function bmrQuadros(url){ const m = String(url||'').match(/#bmr=(\d+)/); return m ? +m[1] : 0; }
