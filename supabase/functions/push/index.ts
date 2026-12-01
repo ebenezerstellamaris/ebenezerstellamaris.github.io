@@ -213,7 +213,19 @@ Deno.serve(async (req) => {
         if (t) v = { texto: String(t).trim(), referencia: ref as string };
       } catch (_) { /* sem texto hoje */ }
     }
-    if (v) await enviar(null, { title: "☀️ Versículo do dia · " + v.referencia, body: corta(v.texto, 170), url: "#versiculo", tag: "versiculo" });
+    if (v) {
+      // "Bom dia, Fulano!" — uma notificação com o nome de cada pessoa
+      const { data: subs } = await sb.from("push_inscricoes").select("user_id");
+      const ids = [...new Set((subs || []).map((x) => x.user_id))];
+      const { data: ps } = await sb.from("perfis").select("id,nome").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+      const nomes = Object.fromEntries((ps || []).map((p) => [p.id, p.nome]));
+      for (let i = 0; i < ids.length; i += 20) {
+        await Promise.all(ids.slice(i, i + 20).map((u) => {
+          const n = String(nomes[u] || "").trim().split(/\s+/)[0];
+          return enviar([u], { title: `☀️ Bom dia${n ? ", " + n : ""}!`, body: corta(`Versículo do dia · ${v!.referencia} — “${v!.texto}”`, 180), url: "#versiculo", tag: "versiculo" });
+        }));
+      }
+    }
   } else if (tipo === "liberado") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
     await enviar((await membros()).filter((u) => u !== ref), {

@@ -1153,6 +1153,8 @@ body.home header.top{display:none}
 .vdd-amem{background:var(--card);border:2px solid var(--gold);color:var(--navy);font-weight:800}
 .vdd-amem.on{background:var(--gold);color:#fff;animation:vddPop .35s ease}
 @keyframes vddPop{50%{transform:scale(1.07)}}
+.nt-vdd .nt-sol{width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,#f6d98f,#c8a57e);display:grid;place-items:center;font-size:20px;flex:none}
+.nt-vdd{text-decoration:none;color:inherit}.nt-vdd.visto{opacity:.75}
 </style>
 </head>
 <body>
@@ -1617,13 +1619,17 @@ async function atualizarSino(){
   const [msgs, pend] = await Promise.all([notifsMsgs(), pendentesAdm()]);
   window._pendAdm = pend; window._msgsNovas = msgs;
   if (!S.user){ b.hidden = true; return; }
-  const nMsg = msgs.reduce((a,c)=>a+(+c.nao_lidas||0),0), total = nMsg + pend.length;
+  const nMsg = msgs.reduce((a,c)=>a+(+c.nao_lidas||0),0), total = nMsg + pend.length + (vddVisto() ? 0 : 1);
   const fm = $('#fdMsgN'); if (fm){ fm.hidden = !nMsg; fm.textContent = nMsg > 99 ? '99+' : nMsg; }
   b.hidden = false; const n = $('#sinoN'); n.hidden = !total; n.textContent = total > 9 ? '9+' : total;
   b.classList.toggle('tem', !!total);
 }
+const vddVisto = () => lsGet('vdd:visto') === hoje();
 async function abrirNotificacoesAdm(){
-  const [xs, msgs] = await Promise.all([pendentesAdm(), notifsMsgs()]); window._pendAdm = xs;
+  const [xs, msgs, vdd] = await Promise.all([pendentesAdm(), notifsMsgs(), versiculoDoDia().catch(()=>null)]); window._pendAdm = xs;
+  const nome = String(S.perfil?.nome||'').split(' ')[0];
+  const htmlVdd = vdd ? `<a class="nt nt-vdd ${vddVisto()?'visto':''}" href="#versiculo" onclick="fecharSheet()"><span class="nt-sol">☀️</span>
+      <div class="nt-t"><b>Bom dia${nome?', '+esc(nome):''}!</b> Versículo do dia · ${esc(vdd.ref)}<span class="nt-txt">“${esc(vdd.texto.length>140?vdd.texto.slice(0,137)+'…':vdd.texto)}”</span><small>hoje</small></div>${vddVisto()?'':'<span class="nt-dot"></span>'}</a>` : '';
   window._adPessoas = Object.assign(window._adPessoas||{}, Object.fromEntries(xs.map(p=>[p.id,p])));
   const VINC = {membro:'diz ser membro', congregado:'diz ser congregado', visitante:'diz ser visitante'};
   const htmlMsgs = msgs.map(c=>`<a class="nt nt-msg" href="#${esc(c.link)}" onclick="fecharSheet()">${avatarDe(c.nome, c.foto_url, 'sm')}
@@ -1632,9 +1638,10 @@ async function abrirNotificacoesAdm(){
       <div class="nt-t"><b>${esc(p.nome||'Alguém')}</b> se cadastrou e quer entrar como membro.<small>${quandoFoi(p.criado_em)}${p.vinculo?' · '+VINC[p.vinculo]:''}${p.telefone?' · '+esc(p.telefone):''}</small></div>
       <div class="nt-b"><button class="btn btn-navy btn-sm" onclick="decidirAcesso('${esc(p.id)}',true,this)">Aprovar</button><button class="btn btn-line btn-sm" onclick="decidirAcesso('${esc(p.id)}',false,this)">Recusar</button></div></div>`).join('');
   abrirSheet('Notificações', `<div class="sheet-l nt-lista" style="padding-bottom:14px">
+    ${htmlVdd}
     ${htmlMsgs ? `<p class="nt-sec">💬 Mensagens novas</p>${htmlMsgs}` : ''}
     ${htmlCad ? `<p class="nt-sec">👋 Novos cadastros aguardando você</p>${htmlCad}` : ''}
-    ${!htmlMsgs && !htmlCad ? `<div class="ag-vazio" style="padding:26px 10px">🔔<br>Nenhuma notificação nova.<br><span class="small muted">Mensagens recebidas${S.admin?' e novos cadastros':''} aparecem aqui.</span></div>` : ''}
+    ${!htmlMsgs && !htmlCad && !htmlVdd ? `<div class="ag-vazio" style="padding:26px 10px">🔔<br>Nenhuma notificação nova.<br><span class="small muted">Mensagens recebidas${S.admin?' e novos cadastros':''} aparecem aqui.</span></div>` : ''}
     ${S.admin ? `<a class="btn btn-line btn-block" style="margin-top:10px" href="#admin/membros" onclick="fecharSheet()">Ver todos os membros</a>` : `<a class="btn btn-line btn-block" style="margin-top:10px" href="#mensagens" onclick="fecharSheet()">Ver todas as mensagens</a>`}</div>`);
 }
 
@@ -1737,6 +1744,7 @@ const ROTAS = {
     let v = null; try { v = await versiculoDoDia(); } catch(e){}
     if (!v) return `<h2>Versículo do dia</h2><div class="card ag-vazio">Não foi possível carregar o versículo agora. Verifique a internet e tente de novo.</div>`;
     window._vdd = v; const a = await vddAmens(v.data);
+    if (!vddVisto()){ lsSet('vdd:visto', hoje()); setTimeout(atualizarSino, 300); }
     const dt = parseDate(v.data);
     return `<h2>Versículo do dia</h2><p class="small muted" style="margin:-6px 0 10px">${DIAS_LONGOS[dt.getDay()].toLowerCase().replace(/^./,c=>c.toUpperCase())}, ${dt.getDate()} de ${MESN[dt.getMonth()]}</p>
       <div class="vdd-grande"><span class="k">☀️ VERSÍCULO DO DIA</span><p>“${esc(v.texto)}”</p><b>${esc(v.ref)}</b><img src="logo-completa.png" alt=""></div>
@@ -1755,7 +1763,6 @@ const ROTAS = {
     const p = proximoCulto(cultos);
     const av = [...avisos].sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0)).slice(0,5);
     const c = S.cfg;
-    versiculoDoDia().then(v=>{ if (!v) return; window._vdd = v; let n = 0; const pinta = () => { const el = $('#vddHome'); if (el) el.innerHTML = vddCartao(v, true); else if (n++ < 30) setTimeout(pinta, 100); }; pinta(); }).catch(()=>{});
     const capa = c.foto_capa_url || 'capa.svg';
     const t = (href, ic, txt, ext) => `<a class="tile" href="${href}" ${ext?'target="_blank" rel="noopener"':''}><span class="ic">${ic}</span>${txt}</a>`;
     return `
@@ -1765,7 +1772,6 @@ const ROTAS = {
       <div class="welcome"><h2>${S.user && S.perfil?.nome ? 'Olá, '+esc(S.perfil.nome.split(' ')[0])+'!' : 'Bem-vindo!'}</h2><p>Que bom ter você aqui.</p>
         ${p ? `<a class="next-pill" href="#agenda">Próximo culto: ${esc(p.quando)} · ${hm(p.horario)}</a>` : ''}</div>
       ${S.user && S.perfil && !S.perfil.telefone ? `<a class="card" href="#perfil" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:14px;border-color:var(--gold);background:var(--card)"><span class="ic" style="width:38px;height:38px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${I.user}</span><div style="flex:1"><b style="color:var(--navy)">Complete seu cadastro</b><div class="small muted">Informe seu WhatsApp para a igreja falar com você.</div></div><span class="chev">›</span></a>` : ''}
-      <div id="vddHome"></div>
       <div class="grid9">
         ${ehMembro() ? t('#avisos', F.avisos, 'Avisos') : `<a class="tile" href="#" onclick="event.preventDefault();document.querySelector('.gal')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="ic">${F.eventos}</span>Galeria de<br>Eventos</a>`}
         ${t('#biblia', F.biblia, 'Bíblia')}
