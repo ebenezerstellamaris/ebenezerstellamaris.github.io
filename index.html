@@ -1155,6 +1155,18 @@ body.home header.top{display:none}
 @keyframes vddPop{50%{transform:scale(1.07)}}
 .nt-vdd .nt-sol{width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,#f6d98f,#c8a57e);display:grid;place-items:center;font-size:20px;flex:none}
 .nt-vdd{text-decoration:none;color:inherit}.nt-vdd.visto{opacity:.75}
+.vdd-fogo{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff3e0,#ffe0b2);border:1px solid #ffcc80;border-radius:16px;padding:10px 14px;margin:0 0 12px;flex-wrap:wrap}
+.vdd-fogo .f{font-size:30px;animation:vddChama 1.6s ease-in-out infinite}
+.vdd-fogo b{display:block;color:#bf360c;font-size:17px}.vdd-fogo small{color:#8d4f1c;font-size:12.5px}
+.vdd-fogo>div{flex:1;min-width:140px}
+.vdd-sem{display:flex;gap:4px}.vdd-sem i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:#fff;color:#c9a27e;border:1px solid #ffcc80}
+.vdd-sem i.ok{background:#ff7043;color:#fff;border-color:#ff7043}
+@keyframes vddChama{50%{transform:scale(1.12) rotate(-4deg)}}
+.nt-fogo{display:inline-block;color:#e64a19;font-weight:700;font-size:12.5px}
+.vdd-marco{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:24px;animation:agIn .3s ease}
+.vdd-marco>div{background:var(--card);border-radius:24px;padding:26px 22px;text-align:center;max-width:340px;width:100%}
+.vdd-marco .big{font-size:72px;animation:vddChama 1.2s ease-in-out infinite}
+.vdd-marco b{display:block;font-size:24px;color:#bf360c;margin:6px 0}.vdd-marco p{color:var(--muted);margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -1629,7 +1641,7 @@ async function abrirNotificacoesAdm(){
   const [xs, msgs, vdd] = await Promise.all([pendentesAdm(), notifsMsgs(), versiculoDoDia().catch(()=>null)]); window._pendAdm = xs;
   const nome = String(S.perfil?.nome||'').split(' ')[0];
   const htmlVdd = vdd ? `<a class="nt nt-vdd ${vddVisto()?'visto':''}" href="#versiculo" onclick="fecharSheet()"><span class="nt-sol">☀️</span>
-      <div class="nt-t"><b>Bom dia${nome?', '+esc(nome):''}!</b> Versículo do dia · ${esc(vdd.ref)}<span class="nt-txt">“${esc(vdd.texto.length>140?vdd.texto.slice(0,137)+'…':vdd.texto)}”</span><small>hoje</small></div>${vddVisto()?'':'<span class="nt-dot"></span>'}</a>` : '';
+      <div class="nt-t"><b>Bom dia${nome?', '+esc(nome):''}!</b> Versículo do dia · ${esc(vdd.ref)}${!vddVisto() && vddSeqAtual()>=2 ? ` <span class="nt-fogo">🔥 mantenha seus ${vddSeqAtual()} dias</span>` : vddVisto() && vddSeqAtual() ? ` <span class="nt-fogo">🔥 ${vddSeqAtual()}</span>` : ''}<span class="nt-txt">“${esc(vdd.texto.length>140?vdd.texto.slice(0,137)+'…':vdd.texto)}”</span><small>hoje</small></div>${vddVisto()?'':'<span class="nt-dot"></span>'}</a>` : '';
   window._adPessoas = Object.assign(window._adPessoas||{}, Object.fromEntries(xs.map(p=>[p.id,p])));
   const VINC = {membro:'diz ser membro', congregado:'diz ser congregado', visitante:'diz ser visitante'};
   const htmlMsgs = msgs.map(c=>`<a class="nt nt-msg" href="#${esc(c.link)}" onclick="fecharSheet()">${avatarDe(c.nome, c.foto_url, 'sm')}
@@ -1743,10 +1755,12 @@ const ROTAS = {
   async versiculo(){
     let v = null; try { v = await versiculoDoDia(); } catch(e){}
     if (!v) return `<h2>Versículo do dia</h2><div class="card ag-vazio">Não foi possível carregar o versículo agora. Verifique a internet e tente de novo.</div>`;
-    window._vdd = v; const a = await vddAmens(v.data);
+    window._vdd = v; const [a, sq] = await Promise.all([vddAmens(v.data), vddMarcarLido(v.data)]);
     if (!vddVisto()){ lsSet('vdd:visto', hoje()); setTimeout(atualizarSino, 300); }
+    const MARCOS = [3,7,15,30,50,100,200,365];
+    if (sq && MARCOS.includes(sq.n) && lsGet('vdd:marco') !== v.data+':'+sq.n){ lsSet('vdd:marco', v.data+':'+sq.n); setTimeout(()=>vddComemorar(sq.n), 600); }
     const dt = parseDate(v.data);
-    return `<h2>Versículo do dia</h2><p class="small muted" style="margin:-6px 0 10px">${DIAS_LONGOS[dt.getDay()].toLowerCase().replace(/^./,c=>c.toUpperCase())}, ${dt.getDate()} de ${MESN[dt.getMonth()]}</p>
+    return `<h2>Versículo do dia</h2>${sq ? `<div class="vdd-fogo ${sq.n>=2?'':'um'}"><span class="f">🔥</span><div><b>${sq.n} ${sq.n===1?'dia':'dias seguidos'}</b><small>${sq.n===1?'Volte amanhã para começar sua sequência!':`Seu recorde: ${Math.max(sq.rec, sq.n)} ${Math.max(sq.rec, sq.n)===1?'dia':'dias'}`}</small></div><span class="vdd-sem">${vddSemana(sq.n)}</span></div>` : ''}<p class="small muted" style="margin:-6px 0 10px">${DIAS_LONGOS[dt.getDay()].toLowerCase().replace(/^./,c=>c.toUpperCase())}, ${dt.getDate()} de ${MESN[dt.getMonth()]}</p>
       <div class="vdd-grande"><span class="k">☀️ VERSÍCULO DO DIA</span><p>“${esc(v.texto)}”</p><b>${esc(v.ref)}</b><img src="logo-completa.png" alt=""></div>
       <div class="vdd-acoes">
         <button class="btn vdd-amem ${a.eu?'on':''}" onclick="vddAmem('${v.data}', this)">🙏 Amém${a.eu?'!':''}</button>
@@ -2809,6 +2823,22 @@ async function vddAmem(data, btn){
   if (btn){ btn.classList.toggle('on', b.eu); btn.innerHTML = `🙏 Amém${b.eu?'!':''}`; }
   const n = $('#vddN'); if (n) n.textContent = vddTxtAmens(b.total);
   if (b.eu) try { navigator.vibrate?.(30); } catch(e){}
+}
+// sequência de dias lendo o versículo (🔥)
+async function vddMarcarLido(data){
+  if (!S.user) return null;
+  let r;
+  if (DEMO){ const xs = new Set(lsGet('vdd:demoLidos', [])); xs.add(data); lsSet('vdd:demoLidos', [...xs]); let n = 0, d = data; while (xs.has(d)){ n++; d = somaDias(d, -1); } r = {n: n + (window._demoSeq ?? 11), rec: 20}; }
+  else { try { const {data:x, error} = await sb.rpc('versiculo_lido', {hoje:data}); if (error) throw error; r = {n:+(x?.[0]?.sequencia||1), rec:+(x?.[0]?.recorde||1)}; } catch(e){ return null; } }
+  lsSet('vdd:seq', {data, n:r.n}); return r;
+}
+// sequência guardada no aparelho: vale se o último dia lido foi hoje ou ontem
+function vddSeqAtual(){ const x = lsGet('vdd:seq'); if (!x) return 0; return x.data === hoje() || x.data === somaDias(hoje(), -1) ? x.n : 0; }
+const vddSemana = n => { const ds = ['D','S','T','Q','Q','S','S'], w = new Date().getDay(); return [...Array(7)].map((_,i)=>{ const k = 6 - i, wd = (w - k + 7) % 7; return `<i class="${k < n ? 'ok' : ''}">${ds[wd]}</i>`; }).join(''); };
+function vddComemorar(n){
+  const el = document.createElement('div'); el.className = 'vdd-marco';
+  el.innerHTML = `<div><div class="big">🔥</div><b>${n} dias seguidos!</b><p>Que bênção! Você está firme na Palavra. Continue assim!</p><button class="btn btn-navy btn-block" onclick="this.closest('.vdd-marco').remove()">Amém! 🙏</button></div>`;
+  document.body.append(el); try { navigator.vibrate?.([40,60,40]); } catch(e){}
 }
 const vddTxtAmens = n => n ? `${n} ${n===1?'irmão disse':'irmãos disseram'} amém hoje` : 'Seja o primeiro a dizer amém hoje';
 // imagem do versículo para compartilhar (Status do WhatsApp / Instagram)

@@ -226,6 +226,21 @@ Deno.serve(async (req) => {
         }));
       }
     }
+  } else if (tipo === "sequencia") {
+    const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    const data = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+    const { data: xs } = await sb.rpc("sequencias_em_risco", { hoje: data });
+    const lista = (xs || []) as { user_id: string; sequencia: number }[];
+    const { data: ps } = await sb.from("perfis").select("id,nome").in("id", lista.length ? lista.map((x) => x.user_id) : ["00000000-0000-0000-0000-000000000000"]);
+    const nomes = Object.fromEntries((ps || []).map((p) => [p.id, p.nome]));
+    for (const x of lista) {
+      const n = primeiro(nomes[x.user_id]);
+      await enviar([x.user_id], {
+        title: x.sequencia >= 2 ? `🔥 ${n}, não perca sua sequência de ${x.sequencia} dias!` : `☀️ ${n}, ainda dá tempo!`,
+        body: "Você ainda não leu o versículo de hoje. Toque e leia: leva menos de um minuto.",
+        url: "#versiculo", tag: "sequencia",
+      });
+    }
   } else if (tipo === "liberado") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
     await enviar((await membros()).filter((u) => u !== ref), {
