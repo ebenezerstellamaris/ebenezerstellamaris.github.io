@@ -1316,6 +1316,29 @@ html.tela-preta body::before{display:none}
 .mx-col-d{min-width:0}.mx-col-d+.mx-col-d{border-left:1px dashed var(--line);padding-left:10px}
 .mx-col-t{font-size:12px;font-weight:800;color:var(--muted);margin:2px 0 6px;text-transform:uppercase;letter-spacing:.03em}.mx-col-t.ok{color:#2e7d4f}
 .mx-cols .mx-chip{max-width:100%;text-align:left}
+.ev-cart{border-radius:22px;overflow:hidden;box-shadow:0 16px 34px rgba(4,59,60,.32)}
+.ev-cab{display:flex;align-items:center;gap:12px;background:#043b3c;color:#fff;padding:12px 14px}
+.ev-ic{width:34px;height:34px;color:var(--gold);flex:none}.ev-ic svg{width:34px;height:34px}
+.ev-cab small{display:block;color:var(--gold);font-weight:700;font-size:11px;letter-spacing:.1em}.ev-cab b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-tot{text-align:right}.ev-tot b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:30px;line-height:1;color:var(--gold)}.ev-tot small{color:#9FE1CB;font-size:11px}
+.ev-arena{position:relative;height:300px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b8a7f 0%,#0b5b5a 45%,#043b3c 100%)}
+.ev-arena::before{content:'';position:absolute;left:-10%;right:-10%;bottom:-40px;height:130px;background:radial-gradient(60% 100% at 50% 100%,rgba(200,165,126,.45),transparent 70%)}
+.ev-raio{position:absolute;top:-20px;width:60px;height:360px;background:linear-gradient(rgba(255,255,255,.1),transparent 70%);transform-origin:top;filter:blur(2px);pointer-events:none}
+.ev-vz{position:absolute;inset:0;display:grid;place-items:center;color:#cfe9e3;font-weight:600;z-index:1}
+.evb{position:absolute;left:0;top:0;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;cursor:pointer;will-change:transform;border:2px solid rgba(255,255,255,.55)}
+.evb span{position:relative;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.evb i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.8) 0 6%,rgba(255,255,255,.22) 14%,transparent 40%),radial-gradient(circle at 70% 85%,rgba(0,0,0,.35),transparent 55%);box-shadow:inset 0 -6px 12px rgba(0,0,0,.35),inset 0 4px 8px rgba(255,255,255,.22);pointer-events:none}
+.evb.eu{border:3px solid var(--gold);box-shadow:0 0 0 3px rgba(200,165,126,.35)}
+.evs{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(rgba(0,0,0,.5),transparent 70%);pointer-events:none}
+.ev-acao{display:flex;align-items:center;gap:10px;margin:12px 0 4px}.ev-acao span{flex:1;font-size:13px;color:var(--muted)}
+.ev-vou{border:2px solid var(--navy);background:var(--card);color:var(--navy);font-weight:800;white-space:nowrap;padding:10px 18px}
+.ev-vou.on{background:var(--navy);color:#fff;animation:vddPop .35s ease}.ev-vou.sm{padding:8px 12px;font-size:16px}
+.ev-it{display:flex;align-items:center;gap:12px;margin-bottom:10px;cursor:pointer}
+.ev-it b{display:block;font-size:15px}.ev-it small{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;margin-top:2px}
+.ev-dt{width:46px;text-align:center;flex:none}.ev-dt small{display:block;color:var(--gold);font-weight:800;font-size:11px}.ev-dt b{font-family:Outfit,system-ui,sans-serif;font-size:22px;color:var(--navy)}
+.ev-pilha{display:inline-flex}.ev-pilha i{width:20px;height:20px;border-radius:50%;border:2px solid var(--card);margin-left:-6px;background:#8fc1b5 center/cover;display:grid;place-items:center;font-size:8px;font-style:normal;color:#fff;font-weight:700}.ev-pilha i:first-child{margin-left:0}
+.tile-ev{position:relative}.ev-badge{position:absolute;top:6px;right:14%;background:#e53935;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:800;line-height:1.5}
+.ev-badge[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1937,6 +1960,99 @@ async function domApagar(id, btn){
   await acao(async()=>{ if (DEMO){ demoDB.mensagens_culto = demoDB.mensagens_culto.filter(x=>x.id!==id); return; } const r = await sb.from('mensagens_culto').delete().eq('id', id); if (r.error) throw r.error; }, 'Apagado.');
   router();
 }
+// ===================== "Eu vou": quem vai a cada culto e evento dos próximos dias =====================
+async function evItens(){
+  const ini = hoje(), fim = somaDias(ini, 6), agoraH = new Date().toTimeString().slice(0,5);
+  const [cultos, exc, evs] = await Promise.all([
+    db.list('cultos'),
+    DEMO ? Promise.resolve(demoDB.cultos_excecoes.filter(x=>x.data>=ini && x.data<=fim)) : sb.from('cultos_excecoes').select('culto_id,data').gte('data', ini).lte('data', fim).then(x=>x.data||[], ()=>[]),
+    DEMO ? Promise.resolve(demoDB.eventos.filter(e=>e.data>=ini && e.data<=fim)) : sb.from('eventos').select('id,titulo,data,horario,local,visibilidade,imagem_url').gte('data', ini).lte('data', fim).then(x=>x.data||[], ()=>[])
+  ]);
+  const xs = [];
+  for (let d = ini; d <= fim; d = somaDias(d, 1)){
+    const wd = parseDate(d).getDay();
+    cultos.filter(c=>c.dia_semana===wd && !exc.some(x=>x.culto_id===c.id && x.data===d)).forEach(c=>xs.push({k:`culto|${c.id}|${d}`, tipo:'culto', ref:c.id, data:d, h:String(c.horario).slice(0,5), titulo:c.nome}));
+  }
+  evs.filter(e=>e.visibilidade!=='admin' || S.admin).forEach(e=>xs.push({k:`evento|${e.id}|${e.data}`, tipo:'evento', ref:e.id, data:e.data, h:e.horario?String(e.horario).slice(0,5):'', titulo:e.titulo, local:e.local, img:e.imagem_url}));
+  // o que já passou hoje sai da lista (com 2 horas de folga)
+  const limite = (()=>{ const n = new Date(); n.setHours(n.getHours()-2); return n.toTimeString().slice(0,5); })();
+  return xs.filter(x => x.data > ini || !x.h || x.h >= limite).sort((a,b)=>(a.data+(a.h||'99')).localeCompare(b.data+(b.h||'99')));
+}
+async function evQuemVai(){
+  const ini = hoje(), fim = somaDias(ini, 6);
+  if (DEMO){
+    const xs = window._demoEv || (window._demoEv = {}), base = ['Dora Leão','Glauber Amaral','Érica','Flávio','Luciana','Davi','Denis','Miguel','Veiga','Elaine','Silvana','Gabriel Bessa','Israel Oliveira','Cleice'];
+    return new Proxy({}, {get:(_, k)=>{ if (typeof k !== 'string') return undefined; const n = (k.length*7)%base.length + 3; const ps = base.slice(0, n).map((nome,i)=>({id:'d'+i, nome, foto:null})); if (xs[k]) ps.push({id:demoUser.id, nome:demoUser.nome, foto:demoUser.foto_url}); return {total:ps.length, eu:!!xs[k], pessoas:ps}; }});
+  }
+  try { const {data:r} = await sb.rpc('quem_vai', {ini, fim}); return Object.fromEntries((r||[]).map(x=>[`${x.tipo}|${x.ref_id}|${x.data}`, {total:+x.total, eu:!!x.eu, pessoas:x.pessoas||[]}])); } catch(e){ return {}; }
+}
+async function evVou(k, btn){
+  if (!S.user){ go('perfil'); return; }
+  const [tipo, ref, data] = k.split('|'), q = (await evQuemVai())[k], eu = !!q?.eu;
+  if (btn) btn.disabled = true;
+  try {
+    if (DEMO) window._demoEv[k] = !eu;
+    else {
+      const t = tipo === 'culto' ? sb.from('culto_presencas') : sb.from('evento_presencas');
+      const r = eu ? (tipo === 'culto' ? await t.delete().eq('data', data).eq('culto_id', +ref).eq('user_id', S.user.id) : await t.delete().eq('evento_id', +ref).eq('user_id', S.user.id))
+                   : (tipo === 'culto' ? await t.insert({data, culto_id:+ref}) : await t.insert({evento_id:+ref}));
+      if (r.error) throw r.error;
+    }
+  } catch(e){ toast('Não foi possível agora.'); if (btn) btn.disabled = false; return; }
+  if (tipo === 'culto' && parseDate(data).getDay() === 0) lsSet('dom:visto', data);
+  if (!eu){ try { navigator.vibrate?.([20,40,20]); } catch(e){} toast('Que bom! Te esperamos lá 🙌'); }
+  window._evSel = k; const y = scrollY; await router(); scrollTo(0, y); atualizarSino();
+  if (!eu) setTimeout(()=>window._evArena?.entra?.(S.user.id), 60);
+}
+const evQuando = d => d === hoje() ? 'HOJE' : d === somaDias(hoje(), 1) ? 'AMANHÃ' : DIAS_LONGOS[parseDate(d).getDay()];
+const evIni = n => String(n||'?').replace(/[^\p{L}\s]/gu,' ').trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase() || '?';
+const EV_CORES = [['#2bb39a','#0b5b5a'],['#e8c99d','#8a6a45'],['#9a93ea','#3c3489'],['#f08a63','#712b13'],['#5ea6ec','#0c447c'],['#e57ea3','#72243e'],['#86c04a','#27500a'],['#f5b04a','#633806']];
+// quadro com as bolinhas flutuando em profundidade (fotos de quem vai)
+function evArena(el, pessoas, euId){
+  if (!el) return; const W = () => el.clientWidth, H = () => el.clientHeight;
+  const bs = [];
+  const add = (p, i, chegando) => {
+    const me = p.id === euId, z = me ? 1 : .35 + ((i * 37) % 65) / 100, b = document.createElement('div'), sh = document.createElement('div');
+    const [c1, c2] = EV_CORES[i % EV_CORES.length];
+    b.className = 'evb' + (me ? ' eu' : ''); sh.className = 'evs';
+    b.style.background = p.foto ? `center/cover url('${String(p.foto).replace(/'/g,'%27')}')` : `radial-gradient(circle at 35% 30%,${c1},${c2})`;
+    b.innerHTML = `${p.foto ? '' : `<span>${esc(evIni(p.nome))}</span>`}<i></i>`; b.title = p.nome;
+    b.onclick = () => { const n = $('#evNome'); if (n) n.textContent = (me ? 'Você' : p.nome) + ' vai 🙌'; b.animate([{scale:1},{scale:1.3},{scale:1}], {duration:450}); };
+    el.append(sh, b);
+    const o = {b, sh, z, r: me ? 30 : 24, ph: i * 1.7, sp: .35 + ((i * 13) % 50) / 100, x: me ? W()/2 : 34 + ((i * 97) % Math.max(1, W() - 68)), y: me ? H()/2 : 40 + ((i * 61) % Math.max(1, H() - 90)), ax: 16 + (i * 7) % 26, ay: 8 + (i * 5) % 14};
+    if (chegando) b.animate([{opacity:0, translate:'0 120px', scale:.3}, {opacity:1, translate:'0 0', scale:1}], {duration:700, easing:'cubic-bezier(.2,1.4,.4,1)'});
+    bs.push(o); bs.sort((a, c) => a.z - c.z); bs.forEach(x => { el.append(x.sh); el.append(x.b); });
+    return o;
+  };
+  pessoas.slice(0, 40).forEach((p, i) => add(p, i, false));
+  const t0 = performance.now();
+  const passo = t => {
+    if (!el.isConnected) return; const s = (t - t0) / 1000, h = H();
+    for (const p of bs){
+      const x = p.x + Math.sin(s*p.sp + p.ph)*p.ax, y = p.y + Math.cos(s*p.sp*.8 + p.ph)*p.ay, k = .55 + p.z*.75, d = p.r*2*k;
+      p.b.style.width = p.b.style.height = d + 'px'; p.b.style.transform = `translate(${x-d/2}px,${y-d/2}px)`;
+      p.b.style.opacity = .6 + p.z*.4; p.b.style.filter = p.z < .5 ? `blur(${((.5-p.z)*2.4).toFixed(2)}px)` : 'none'; p.b.style.zIndex = Math.round(p.z*100);
+      p.sh.style.width = d*1.1 + 'px'; p.sh.style.height = d*.24 + 'px'; p.sh.style.transform = `translate(${x-d*.55}px,${Math.min(h-14, y+d*.62+18*p.z)}px)`; p.sh.style.opacity = .12 + p.z*.3;
+    }
+    requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+  window._evArena = {entra: id => { const b = bs.find(x => x.b.classList.contains('eu')); b?.b.animate([{opacity:0, translate:'0 120px', scale:.3}, {opacity:1, translate:'0 0', scale:1}], {duration:700, easing:'cubic-bezier(.2,1.4,.4,1)'}); }};
+}
+function evPilha(ps){ return `<span class="ev-pilha">${ps.slice(0,4).map((p,i)=>`<i style="${p.foto?`background-image:url('${esc(p.foto)}')`:`background:radial-gradient(circle at 35% 30%,${EV_CORES[i%8][0]},${EV_CORES[i%8][1]})`}">${p.foto?'':esc(evIni(p.nome))}</i>`).join('')}</span>`; }
+function domMensagensHTML(msgs){
+  return `<section style="margin-top:18px"><h2>📝 Mensagem de domingo</h2>
+    ${S.admin ? `<button class="btn btn-line btn-block" style="margin-bottom:10px" onclick="domPublicar()">+ Publicar resumo da mensagem</button>` : ''}
+    ${msgs.length ? msgs.map((m,i)=>`<details class="card dom-msg" ${i===0?'open':''}><summary><b>${esc(m.titulo)}</b><small>${parseDate(m.data).getDate()}/${String(parseDate(m.data).getMonth()+1).padStart(2,'0')}${m.pregador?' · '+esc(m.pregador):''}</small></summary>
+      ${m.versiculo_base?`<p class="dom-vb">📖 ${esc(m.versiculo_base)}</p>`:''}<p style="white-space:pre-line;margin-top:8px">${esc(m.resumo)}</p>
+      ${S.admin?`<button class="btn btn-line btn-sm" style="margin-top:10px" onclick="domApagar(${m.id}, this)">Apagar</button>`:''}</details>`).join('') : '<div class="card ag-vazio">O resumo da pregação aparece aqui depois do culto.</div>'}</section>`;
+}
+// número do ícone "Eu vou" na tela inicial: quantos vão ao próximo culto/evento
+async function evContadorInicio(){
+  try { const [xs, q] = await Promise.all([evItens(), evQuemVai()]); const p = xs[0]; const n = p ? (q[p.k]?.total || 0) : 0;
+    let k = 0; const pinta = () => { const el = $('#evN'); if (el){ el.textContent = n; el.hidden = !n; } else if (k++ < 30) setTimeout(pinta, 100); }; pinta(); } catch(e){}
+}
+
 function domAvisoSino(){
   const n = new Date(), w = n.getDay(), d = domData();
   const perto = (w === 6 && n.getHours() >= 12) || (w === 0 && n.getHours() < 19);
@@ -1944,7 +2060,29 @@ function domAvisoSino(){
 }
 
 const ROTAS = {
-  async domingo(){
+  async euvou(){
+    const [xs, q, msgs] = await Promise.all([evItens(), evQuemVai(),
+      DEMO ? Promise.resolve(demoDB.mensagens_culto||[]) : (S.user ? sb.from('mensagens_culto').select('*').order('data',{ascending:false}).order('id',{ascending:false}).limit(6).then(x=>x.data||[], ()=>[]) : Promise.resolve([]))]);
+    if (!xs.length) return `<h2>Eu vou</h2><div class="card ag-vazio">Nenhum culto ou evento nos próximos dias.</div>${S.user?domMensagensHTML(msgs):''}`;
+    const sel = xs.find(x=>x.k===window._evSel) || xs[0], qs = q[sel.k] || {total:0, eu:false, pessoas:[]};
+    const nome = String(S.perfil?.nome||'').split(' ')[0];
+    setTimeout(()=>evArena($('#evArena'), qs.pessoas, S.user?.id), 30);
+    const dt = parseDate(sel.data);
+    return `<h2>${nome?esc(nome)+', você vai?':'Você vai?'}</h2>
+      <div class="ev-cart">
+        <div class="ev-cab"><span class="ev-ic">${IGREJA_SVG}</span><div style="flex:1;min-width:0"><small>${evQuando(sel.data)} · ${dt.getDate()} DE ${MESN[dt.getMonth()].toUpperCase()}</small><b>${esc(sel.titulo)}${sel.h?' · '+horaBr(sel.h):''}</b></div>
+          <div class="ev-tot"><b>${qs.total}</b><small>${qs.total===1?'vai':'vão'}</small></div></div>
+        <div class="ev-arena" id="evArena">${qs.total?'':'<p class="ev-vz">Seja o primeiro a confirmar 🙋</p>'}<i class="ev-raio" style="left:16%;rotate:12deg"></i><i class="ev-raio" style="left:56%;rotate:-8deg"></i><i class="ev-raio" style="left:80%;rotate:-18deg"></i></div>
+      </div>
+      <div class="ev-acao"><span id="evNome">${qs.total?'Toque numa bolinha para ver quem é':''}</span><button class="btn ev-vou ${qs.eu?'on':''}" onclick="evVou('${sel.k}', this)">${qs.eu?'✓ Eu vou!':'🙋 Eu vou'}</button></div>
+      ${xs.length>1?`<h2 style="margin-top:18px">Próximos dias</h2>${xs.filter(x=>x!==sel).map(x=>{ const r = q[x.k]||{total:0,eu:false,pessoas:[]}, d = parseDate(x.data); return `<div class="card ev-it" onclick="if(!event.target.closest('button')){window._evSel='${x.k}';router().then(()=>scrollTo(0,0))}">
+        <div class="ev-dt"><small>${evQuando(x.data).slice(0,3)}</small><b>${d.getDate()}</b></div>
+        <div style="flex:1;min-width:0"><b>${esc(x.titulo)}</b><small>${x.h?horaBr(x.h)+' · ':''}${r.total?`${evPilha(r.pessoas)} ${r.total} ${r.total===1?'vai':'vão'}`:'ninguém confirmou ainda'}</small></div>
+        <button class="btn ev-vou sm ${r.eu?'on':''}" onclick="evVou('${x.k}', this)">${r.eu?'✓':'🙋'}</button></div>`; }).join('')}`:''}
+      ${S.user ? domMensagensHTML(msgs) : ''}`;
+  },
+  async domingo(){ return ROTAS.euvou(); },
+  async _domingoAntigo(){
     const d = domData(), dt = parseDate(d), ehHoje = d === hoje();
     const [cultos, exc, msgs] = await Promise.all([
       db.list('cultos'),
@@ -1992,6 +2130,7 @@ const ROTAS = {
     const p = proximoCulto(cultos);
     const av = [...avisos].sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0)).slice(0,5);
     const c = S.cfg;
+    if (ehMembro()) evContadorInicio();
     const capa = c.foto_capa_url || 'capa.svg';
     const t = (href, ic, txt, ext) => `<a class="tile" href="${href}" ${ext?'target="_blank" rel="noopener"':''}><span class="ic">${ic}</span>${txt}</a>`;
     return `
@@ -2008,6 +2147,7 @@ const ROTAS = {
         ${ehMembro() ? t('#oracao', F.oracao, 'Pedidos de<br>Oração') : ''}
         ${ehMembro() ? t('#contribuir', F.pix, 'Dízimos e<br>Ofertas') : ''}
         ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
+        ${ehMembro() ? `<a class="tile tile-ev" href="#euvou"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2a1.5 1.5 0 0 1 1.5 1.5V10h.5V4.5a1.5 1.5 0 0 1 3 0V11h.5V7.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6.5 6.5 0 0 1-5.3-2.8L3.3 14a1.6 1.6 0 0 1 2.4-2l2.3 2V5.5a1.5 1.5 0 0 1 3 0V10h.5V3.5A1.5 1.5 0 0 1 12.5 2z"/></svg></span>Eu vou<b class="ev-badge" id="evN" hidden></b></a>` : ''}
         ${t('#agenda', F.agenda, 'Agenda')}
         ${ehMembro() ? t('#ministerios', F.ministerios, 'Ministérios') : ''}
         ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}

@@ -263,6 +263,33 @@ Deno.serve(async (req) => {
         url: "#versiculo", tag: "sequencia",
       });
     }
+  } else if (tipo === "amanha") {
+    // um dia antes de todo culto e evento: "Amanhã tem…  Você vai?"
+    const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    const am = new Date(agora); am.setDate(am.getDate() + 1);
+    const data = `${am.getFullYear()}-${String(am.getMonth() + 1).padStart(2, "0")}-${String(am.getDate()).padStart(2, "0")}`;
+    const [{ data: cs }, { data: exc }, { data: evs }] = await Promise.all([
+      sb.from("cultos").select("id,nome,horario").eq("dia_semana", am.getDay()).order("horario"),
+      sb.from("cultos_excecoes").select("culto_id").eq("data", data),
+      sb.from("eventos").select("titulo,horario").eq("data", data).neq("visibilidade", "admin"),
+    ]);
+    const fora = new Set((exc || []).map((x) => x.culto_id));
+    const h = (x: string | null) => x ? String(x).slice(0, 5).replace(":00", "h").replace(":", "h") : "";
+    const itens = [...(cs || []).filter((c) => !fora.has(c.id)).map((c) => ({ t: c.nome as string, h: c.horario as string, culto: true })),
+      ...(evs || []).map((e) => ({ t: e.titulo as string, h: e.horario as string, culto: /culto/i.test(e.titulo) }))]
+      .sort((a, b) => String(a.h || "99").localeCompare(String(b.h || "99")));
+    if (itens.length) {
+      const texto = itens.map((x) => (x.h ? h(x.h) + " " : "") + x.t).join(" · ");
+      const soCulto = itens.every((x) => x.culto);
+      const ids = await membros();
+      const { data: ps } = await sb.from("perfis").select("id,nome").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+      for (let i = 0; i < (ps || []).length; i += 20) {
+        await Promise.all((ps || []).slice(i, i + 20).map((p) => enviar([p.id], {
+          title: soCulto ? `🙌 Amanhã tem culto, ${primeiro(p.nome)}!` : `📅 Amanhã tem programação, ${primeiro(p.nome)}!`,
+          body: corta(`${texto}. Você vai? Toque em "Eu vou" 🙋`, 180), url: "#euvou", tag: "amanha",
+        })));
+      }
+    }
   } else if (tipo === "domingo") {
     const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
     const am = new Date(agora); am.setDate(am.getDate() + 1);
