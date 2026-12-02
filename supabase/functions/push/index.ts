@@ -33,6 +33,7 @@ function faltaNoCadastro(p: Record<string, unknown>): boolean {
     !t("profissao") || !t("empresa") || !t("bairro") || !t("cidade");
 }
 
+const ULTIMOS_ERROS: string[] = [];
 async function enviar(alvos: string[] | null, msg: Aviso, excluir: string[] = []) {
   let q = sb.from("push_inscricoes").select("id,user_id,endpoint,p256dh,auth");
   if (alvos) q = q.in("user_id", alvos.length ? alvos : ["00000000-0000-0000-0000-000000000000"]);
@@ -49,6 +50,9 @@ async function enviar(alvos: string[] | null, msg: Aviso, excluir: string[] = []
       entregues.add(s.user_id);
     } catch (e) {
       const st = (e as { statusCode?: number }).statusCode;
+      const corpo = String((e as { body?: string }).body || (e as Error).message || "").slice(0, 200);
+      console.error("push falhou", st, s.endpoint.slice(0, 40), corpo);
+      ULTIMOS_ERROS.push(`${st} ${s.endpoint.slice(8, 30)} ${corpo}`);
       if (st === 404 || st === 410) await sb.from("push_inscricoes").delete().eq("id", s.id); // celular desinstalou/desativou
     }
   }));
@@ -63,6 +67,12 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails("mailto:contato@ebenezer.app", cfg.vapid_publica, cfg.vapid_privada);
   const { tipo, id, ref } = await req.json();
 
+  if (tipo === "teste") {
+    // teste de diagnóstico: manda só para uma pessoa e devolve o resultado
+    ULTIMOS_ERROS.length = 0;
+    const ok = await enviar([ref], { title: "🔔 Teste do app Ebenézer", body: "Se você está vendo isto, as notificações estão chegando!", url: "#inicio", tag: "teste" });
+    return new Response(JSON.stringify({ entregues: ok.size, erros: ULTIMOS_ERROS }), { headers: { "content-type": "application/json" } });
+  }
   if (tipo === "mensagens") {
     const { data: m } = await sb.from("mensagens").select("id,de,para,texto").eq("id", id).single();
     if (!m) return new Response("ok");
