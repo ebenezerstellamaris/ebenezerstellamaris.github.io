@@ -237,45 +237,32 @@ Deno.serve(async (req) => {
       }
     }
   } else if (tipo === "sequencia") {
+    // 20h: todo membro que ainda não abriu o versículo de hoje recebe um lembrete
     const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
     const data = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
-    const { data: xs } = await sb.rpc("sequencias_em_risco", { hoje: data });
-    const lista = (xs || []) as { user_id: string; sequencia: number }[];
-    const { data: ps } = await sb.from("perfis").select("id,nome").in("id", lista.length ? lista.map((x) => x.user_id) : ["00000000-0000-0000-0000-000000000000"]);
+    const [ids, { data: lidos }, { data: risco }] = await Promise.all([
+      membros(),
+      sb.from("versiculo_leituras").select("user_id").eq("data", data),
+      sb.rpc("sequencias_em_risco", { hoje: data }),
+    ]);
+    const jaLeu = new Set((lidos || []).map((x) => x.user_id));
+    const seq = Object.fromEntries(((risco || []) as { user_id: string; sequencia: number }[]).map((x) => [x.user_id, x.sequencia]));
+    const faltam = ids.filter((u) => !jaLeu.has(u));
+    const { data: ps } = await sb.from("perfis").select("id,nome").in("id", faltam.length ? faltam : ["00000000-0000-0000-0000-000000000000"]);
     const nomes = Object.fromEntries((ps || []).map((p) => [p.id, p.nome]));
-    for (const x of lista) {
-      const n = primeiro(nomes[x.user_id]);
-      await enviar([x.user_id], {
-        title: x.sequencia >= 2 ? `🔥 ${n}, não perca sua sequência de ${x.sequencia} dias!` : `☀️ ${n}, ainda dá tempo!`,
-        body: "Você ainda não leu o versículo de hoje. Toque e leia: leva menos de um minuto.",
+    const FRASES = [
+      "A Palavra de hoje ainda está te esperando. Leva menos de um minuto! 🙏",
+      "Não deixe o dia terminar sem a bênção de hoje. Toque e leia o versículo. ✨",
+      "Ainda dá tempo! Deus tem uma palavra para você hoje. 📖",
+    ];
+    for (const u of faltam) {
+      const n = primeiro(nomes[u]), s = seq[u] || 0;
+      await enviar([u], {
+        title: s >= 2 ? `🔥 ${n}, não perca sua sequência de ${s} dias!` : `🙏 ${n}, não perca a bênção de hoje!`,
+        body: s >= 2 ? "Você ainda não leu o versículo de hoje. Toque e mantenha sua chama acesa!" : FRASES[agora.getDate() % FRASES.length],
         url: "#versiculo", tag: "sequencia",
       });
     }
-  } else if (tipo === "domingo") {
-    const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
-    const am = new Date(agora); am.setDate(am.getDate() + 1);
-    const data = `${am.getFullYear()}-${String(am.getMonth() + 1).padStart(2, "0")}-${String(am.getDate()).padStart(2, "0")}`;
-    const [{ data: cs }, { data: exc }] = await Promise.all([
-      sb.from("cultos").select("id,nome,horario").eq("dia_semana", am.getDay()).order("horario"),
-      sb.from("cultos_excecoes").select("culto_id").eq("data", data),
-    ]);
-    const fora = new Set((exc || []).map((x) => x.culto_id));
-    const lista = (cs || []).filter((c) => !fora.has(c.id));
-    const { data: evs } = await sb.from("eventos").select("titulo,horario").eq("data", data).neq("visibilidade", "admin");
-    const itens = [...lista.map((c) => ({ t: c.nome, h: c.horario })), ...(evs || []).filter((e) => /culto/i.test(e.titulo)).map((e) => ({ t: e.titulo, h: e.horario }))]
-      .filter((x) => !/ebd|escola/i.test(x.t)).sort((a, b) => String(a.h).localeCompare(String(b.h)));
-    if (itens.length) {
-      const hs = itens.map((x) => x.h ? String(x.h).slice(0, 5).replace(":00", "h").replace(":", "h") : "").filter(Boolean);
-      const quando = hs.length > 1 ? hs.slice(0, -1).join(", ") + " e " + hs.at(-1) : hs[0] || "";
-      const ids = await membros();
-      const { data: ps } = await sb.from("perfis").select("id,nome").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
-      for (const p of ps || []) {
-        await enviar([p.id], { title: `🙌 Amanhã tem culto, ${primeiro(p.nome)}!`, body: `${itens.length === 1 ? itens[0].t : "Cultos"} às ${quando}. Você vai? Toque em "Eu vou" 🙋`, url: "#domingo", tag: "domingo" });
-      }
-    }
-  } else if (tipo === "mensagens_culto") {
-    const { data: m } = await sb.from("mensagens_culto").select("id,titulo,pregador,versiculo_base,autor_id").eq("id", id).single();
-    if (m) await enviar(await membros(), { title: "📝 Resumo da mensagem: " + corta(m.titulo, 60), body: corta([m.pregador, m.versiculo_base].filter(Boolean).join(" · ") || "Toque para ler o resumo da pregação."), url: "#domingo", tag: "mensagem-culto" }, m.autor_id ? [m.autor_id] : []);
   } else if (tipo === "liberado") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
     await enviar((await membros()).filter((u) => u !== ref), {
