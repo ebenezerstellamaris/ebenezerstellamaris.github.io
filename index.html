@@ -1312,6 +1312,10 @@ html.tela-preta body::before{display:none}
 .tom-grade button.orig{border-color:var(--navy)}.tom-grade button.on{background:var(--navy);color:#fff}
 .lt-tom{display:flex;align-items:center;gap:8px;padding:8px 10px}.lt-tom span{flex:1}
 .lt-tom button{width:auto!important;padding:8px 14px!important;border-radius:10px}
+.mx-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mx-col-d{min-width:0}.mx-col-d+.mx-col-d{border-left:1px dashed var(--line);padding-left:10px}
+.mx-col-t{font-size:12px;font-weight:800;color:var(--muted);margin:2px 0 6px;text-transform:uppercase;letter-spacing:.03em}.mx-col-t.ok{color:#2e7d4f}
+.mx-cols .mx-chip{max-width:100%;text-align:left}
 </style>
 </head>
 <body>
@@ -2868,8 +2872,11 @@ const ROTAS = {
             <div class="mx-legenda"><span><i style="background:#f1faf4;border:1.5px solid #9fd0b4"></i>disponível</span><span><i style="background:#fff;border:1.5px solid var(--line)"></i>não marcou</span><span><i style="background:var(--navy)"></i>escalado</span></div>
             <p class="small muted">Toque no nome para escalar ou tirar. Depois toque em <b>Salvar escala</b>.</p></div>
           ${!min.membros.length ? '<div class="card empty">Este ministério ainda não tem equipe. Cadastre na aba Equipe.</div>' : ocor.length ? ocor.map(o=>{ const nd = min.membros.filter(p=>temDisp(p.id,o)).length;
-            return `<div class="mx-ocor"><h4><span>${diaCurto(o.data)} · ${Turno(o.horario)}</span><small>${esc(o.nome||'')} · ${nd} disponível(is)</small></h4><div class="mx-chips">${min.membros.map(p=>{ const e=escDe(p.id,o), k=p.id+'|'+o.data+'|'+(e ? hh(e.horario) : o.horario), mud=(M.mud||{})[k], on = mud!==undefined ? mud : !!e;
-              return `<button type="button" class="mx-chip ${temDisp(p.id,o)?'disp':''} ${on?'on':''} ${mud!==undefined?'mud':''}" data-k="${k}" data-on="${e?'1':'0'}" onclick="mxToggle(this)">${temDisp(p.id,o)?'✓ ':''}${esc(p.nome.split(' ')[0])}${p.funcao?` <span class="s">· ${esc(p.funcao)}</span>`:''}${e&&on?` <span class="s">${ICS[e.status]}</span>`:''}</button>`; }).join('')}</div></div>`; }).join('') : '<div class="card empty">Nenhum culto neste mês. Cadastre os cultos em Administração → Cultos, ou adicione uma data extra abaixo.</div>'}
+            return `<div class="mx-ocor"><h4><span>${diaCurto(o.data)} · ${Turno(o.horario)}</span><small>${esc(o.nome||'')} · ${nd} disponível(is)</small></h4>${(()=>{ const chip = p=>{ const e=escDe(p.id,o), k=p.id+'|'+o.data+'|'+(e ? hh(e.horario) : o.horario), mud=(M.mud||{})[k], on = mud!==undefined ? mud : !!e;
+              return `<button type="button" class="mx-chip ${temDisp(p.id,o)?'disp':''} ${on?'on':''} ${mud!==undefined?'mud':''}" data-k="${k}" data-on="${e?'1':'0'}" onclick="mxToggle(this)">${temDisp(p.id,o)?'✓ ':''}${esc(p.nome.split(' ')[0])}${p.funcao?` <span class="s">· ${esc(p.funcao)}</span>`:''}${e&&on?` <span class="s">${ICS[e.status]}</span>`:''}</button>`; };
+              const sim = min.membros.filter(p=>temDisp(p.id,o)), nao = min.membros.filter(p=>!temDisp(p.id,o));
+              return `<div class="mx-cols"><div class="mx-col-d"><p class="mx-col-t ok">✓ Disponíveis (${sim.length})</p><div class="mx-chips">${sim.map(chip).join('') || '<span class="small muted">Ninguém marcou</span>'}</div></div>
+                <div class="mx-col-d"><p class="mx-col-t">Não marcaram (${nao.length})</p><div class="mx-chips">${nao.map(chip).join('') || '<span class="small muted">Todos marcaram 🙌</span>'}</div></div></div>`; })()}</div>`; }).join('') : '<div class="card empty">Nenhum culto neste mês. Cadastre os cultos em Administração → Cultos, ou adicione uma data extra abaixo.</div>'}
           <details class="card" style="margin-top:4px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">+ Adicionar data extra (ensaio, evento…)</summary><div class="row2" style="margin-top:8px"><div><label for="mxXd">Data</label><input id="mxXd" type="date" min="${ini}" max="${fim}"></div><div><label for="mxXh">Horário</label><input id="mxXh" type="time"></div></div><button type="button" class="btn btn-line btn-block btn-sm" style="margin-top:10px" onclick="mxExtra()">Adicionar ao mês</button></details>
           <button class="btn btn-navy btn-block mx-salvar" id="mxSalvar" hidden onclick="mxSalvar()">Salvar escala</button>
           <div class="card mx-lembrar"><b>🔔 Equipe ainda não marcou?</b><p class="small muted" style="margin:4px 0 10px">Mande no chat do app um lembrete para todos do ${esc(M.minNome||'ministério')} marcarem a disponibilidade (AM/PM) de ${esc(MESN[+String(M.mes).split('-')[1]-1]||'')}.</p>
@@ -6035,14 +6042,15 @@ async function admAgenda(){
       ...evs.filter(e=>e.data===d).map(e=>({h:e.horario||'99', html:`<div class="aa-it"><span class="aa-h">${e.horario?horaBr(e.horario):'Dia'}</span><div class="aa-t"><b>${esc(e.titulo)}</b><small>${e.visibilidade==='admin'?'🔒 Só a administração vê':'Evento'}${e.local?' · '+esc(e.local):''}${e.imagem_url?' · 🖼️':''}</small></div>
           <button class="btn btn-line btn-sm" onclick="admAgEvento(${e.id})">Editar</button><button class="btn btn-danger btn-sm" onclick="remover('eventos',${e.id},this)">Apagar</button></div>`}))
     ].sort((a,b)=>String(a.h).localeCompare(String(b.h)));
+    if (!its.length) continue;   // só mostra os dias de culto (quarta, quinta e domingo) e os dias com evento
     const dt = parseDate(d);
     dias.push(`<div class="aa-dia ${d<hj?'passou':''} ${d===hj?'hoje':''}" id="aa-${d}"><div class="aa-cab"><b>${dt.getDate()}</b><span>${DIAS[wd]}${d===hj?' · hoje':''}</span><button class="aa-mais" onclick="admAgEvento(null,'${d}')">+ Adicionar</button></div>${its.map(x=>x.html).join('') || '<p class="small muted aa-vz">Nada marcado.</p>'}</div>`);
   }
-  if (A.mes===hj.slice(0,7)) setTimeout(()=>document.getElementById('aa-'+hj)?.scrollIntoView({block:'start'}), 80);
+  if (A.mes===hj.slice(0,7)) setTimeout(()=>{ const alvo = [...document.querySelectorAll('.aa-dia')].find(x=>x.id.slice(3) >= hj); alvo?.scrollIntoView({block:'start'}); }, 80);
   return `<div class="card" style="padding:10px 12px">
       <div class="aa-mes"><button aria-label="Mês anterior" onclick="admAgMes(-1)">‹</button><b>${MESN[mes-1]} ${ano}</b><button aria-label="Próximo mês" onclick="admAgMes(1)">›</button></div>
       <button class="btn btn-navy btn-block" style="margin-top:8px" onclick="admAgEvento(null,'${A.mes===hj.slice(0,7)?hj:ini}')">+ Adicionar culto ou evento</button>
-      <p class="small muted" style="margin-top:8px">Os cultos fixos se repetem toda semana. Em cada dia você pode <b>retirar</b> um culto só daquela data, sem mexer nas outras semanas. Para mudar o horário fixo de toda semana, use a aba <a href="#admin/cultos">Cultos</a>.</p>
+      <p class="small muted" style="margin-top:8px">Aqui aparecem só os dias de culto (quarta, quinta e domingo) e os dias que têm evento. Para marcar algo em outro dia, use o botão acima. Os cultos fixos se repetem toda semana. Em cada dia você pode <b>retirar</b> um culto só daquela data, sem mexer nas outras semanas. Para mudar o horário fixo de toda semana, use a aba <a href="#admin/cultos">Cultos</a>.</p>
     </div>${dias.join('')}`;
 }
 function admAgMes(n){ const [a,m] = window._admAg.mes.split('-').map(Number), x = new Date(a, m-1+n, 1); window._admAg.mes = `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`; router(); }
