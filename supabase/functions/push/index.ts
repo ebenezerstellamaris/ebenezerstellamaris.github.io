@@ -263,6 +263,31 @@ Deno.serve(async (req) => {
         url: "#versiculo", tag: "sequencia",
       });
     }
+  } else if (tipo === "domingo") {
+    const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    const am = new Date(agora); am.setDate(am.getDate() + 1);
+    const data = `${am.getFullYear()}-${String(am.getMonth() + 1).padStart(2, "0")}-${String(am.getDate()).padStart(2, "0")}`;
+    const [{ data: cs }, { data: exc }] = await Promise.all([
+      sb.from("cultos").select("id,nome,horario").eq("dia_semana", am.getDay()).order("horario"),
+      sb.from("cultos_excecoes").select("culto_id").eq("data", data),
+    ]);
+    const fora = new Set((exc || []).map((x) => x.culto_id));
+    const lista = (cs || []).filter((c) => !fora.has(c.id));
+    const { data: evs } = await sb.from("eventos").select("titulo,horario").eq("data", data).neq("visibilidade", "admin");
+    const itens = [...lista.map((c) => ({ t: c.nome, h: c.horario })), ...(evs || []).filter((e) => /culto/i.test(e.titulo)).map((e) => ({ t: e.titulo, h: e.horario }))]
+      .filter((x) => !/ebd|escola/i.test(x.t)).sort((a, b) => String(a.h).localeCompare(String(b.h)));
+    if (itens.length) {
+      const hs = itens.map((x) => x.h ? String(x.h).slice(0, 5).replace(":00", "h").replace(":", "h") : "").filter(Boolean);
+      const quando = hs.length > 1 ? hs.slice(0, -1).join(", ") + " e " + hs.at(-1) : hs[0] || "";
+      const ids = await membros();
+      const { data: ps } = await sb.from("perfis").select("id,nome").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+      for (const p of ps || []) {
+        await enviar([p.id], { title: `🙌 Amanhã tem culto, ${primeiro(p.nome)}!`, body: `${itens.length === 1 ? itens[0].t : "Cultos"} às ${quando}. Você vai? Toque em "Eu vou" 🙋`, url: "#domingo", tag: "domingo" });
+      }
+    }
+  } else if (tipo === "mensagens_culto") {
+    const { data: m } = await sb.from("mensagens_culto").select("id,titulo,pregador,versiculo_base,autor_id").eq("id", id).single();
+    if (m) await enviar(await membros(), { title: "📝 Resumo da mensagem: " + corta(m.titulo, 60), body: corta([m.pregador, m.versiculo_base].filter(Boolean).join(" · ") || "Toque para ler o resumo da pregação."), url: "#domingo", tag: "mensagem-culto" }, m.autor_id ? [m.autor_id] : []);
   } else if (tipo === "liberado") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
     await enviar((await membros()).filter((u) => u !== ref), {
