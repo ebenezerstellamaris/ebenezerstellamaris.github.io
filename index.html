@@ -1301,6 +1301,17 @@ html.tela-preta body::before{display:none}
 .sted-ce{display:inline;outline:none;white-space:pre-wrap;word-break:break-word;line-height:1.25;padding:.08em .3em;border-radius:.25em;-webkit-box-decoration-break:clone;box-decoration-break:clone;caret-color:#fff;min-width:1px}
 .sted-ce:empty::before{content:attr(data-ph);color:rgba(255,255,255,.55);background:transparent}
 .sted-txt-area{display:block;text-align:center;align-self:stretch;margin:auto 0;max-height:55%;overflow-y:auto;padding:0 44px}
+.tom-bt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.tom-bt small{color:var(--muted)}.tom-mudar{margin-left:auto;color:var(--navy-2);font-weight:700;font-size:13px}
+.lv-tom.mudou{background:var(--navy);color:#fff}
+.tom-top{display:grid;grid-template-columns:52px 1fr 1fr;gap:8px}
+.tom-top button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 6px;font-weight:700;font-size:15px;cursor:pointer}
+.tom-top button:disabled{opacity:.35}
+.tom-grade{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+.tom-grade button{border:2px solid transparent;background:var(--gold-soft);color:var(--ink);border-radius:12px;padding:12px 0;font-weight:800;font-size:15px;cursor:pointer}
+.tom-grade button.orig{border-color:var(--navy)}.tom-grade button.on{background:var(--navy);color:#fff}
+.lt-tom{display:flex;align-items:center;gap:8px;padding:8px 10px}.lt-tom span{flex:1}
+.lt-tom button{width:auto!important;padding:8px 14px!important;border-radius:10px}
 </style>
 </head>
 <body>
@@ -2516,7 +2527,7 @@ const ROTAS = {
       const m = await lv.musica(+parts[2]); if (!m) { go('louvor/musicas'); return ''; }
       window._musica = m; setTimeout(()=>ajustarLetra($('#lvLetra')), 60);
       return `<div class="bb-top"><a href="#louvor/musicas">‹</a><h2>${esc(m.titulo)}</h2></div>
-        <div class="card">${m.artista?`<p class="muted">${esc(m.artista)}</p>`:''}${m.tom?`<p style="margin-top:4px">Tom: <span class="lv-tom">${esc(m.tom)}</span></p>`:''}
+        <div class="card">${m.artista?`<p class="muted">${esc(m.artista)}</p>`:''}${tomOriginal(m)?`<button class="tom-bt" onclick="tomPainel()">🎼 Tom: <span class="lv-tom tom-at ${tomDesl()?'mudou':''}">${esc(tomAtual(m))}</span>${m.tom && notaN(tomAtual(m))!==notaN(tomOriginal(m))?` <small>(original ${esc(m.tom)})</small>`:''} <span class="tom-mudar">Mudar o tom ›</span></button>`:''}
         ${(urlOk(m.youtube_url)||urlOk(m.cifra_url))?`<div class="row2" style="margin-top:12px">${urlOk(m.youtube_url)?`<a class="btn btn-navy" target="_blank" rel="noopener" href="${esc(m.youtube_url)}">▶ Ouvir no YouTube</a>`:''}${urlOk(m.cifra_url)?`<a class="btn btn-line" target="_blank" rel="noopener" href="${esc(m.cifra_url)}">Ver letra</a>`:''}</div>`:''}</div>
         ${m.letra ? `<button class="btn btn-navy btn-block lv-tela-b" onclick="letraTela()">⛶ Tela cheia com rolagem automática</button>` : ''}
         ${m.letra && acordesDaLetra(m.letra).length ? `<button class="btn btn-line btn-block" id="lvAcBt" style="margin-bottom:10px" onclick="verAcordes(!+lsGet('lt:acordes',0))">${+lsGet('lt:acordes',0)?'🎸 Ocultar desenhos dos acordes':'🎸 Ver desenhos dos acordes'}</button><div class="card ad-box" ${+lsGet('lt:acordes',0)?'':'hidden'}>${+lsGet('lt:acordes',0)?acordesHTML(m.letra):''}</div>` : ''}
@@ -5675,7 +5686,62 @@ function linhasLetra(t, cifra){
   const out = []; ls.forEach(l=>{ if (linhaDeAcordes(l) && !/^\s*\[[^\]]*\]\s*$/.test(l)) return; if (!l.trim() && (!out.length || !out[out.length-1].trim())) return; out.push(l); });
   return out;
 }
+/* ---- Mudar o tom (como no Cifra Club): cada aparelho guarda o tom escolhido para cada música ---- */
+const TONS = ['A','Bb','B','C','Db','D','Eb','E','F','F#','G','Ab'];
+const SUSTENIDOS = ['C','C#','D','D#','E','F','F#','G','G#','A','Bb','B'], BEMOIS = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const notaN = n => ({C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,'E#':5,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11,'B#':0})[n];
+// tom original: o cadastrado na música ou, se não tiver, o primeiro acorde da cifra
+function tomOriginal(m){
+  const t = String(m?.tom||'').trim().match(/^([A-G](?:#|b)?)/); if (t) return t[1];
+  const a = acordesDaLetra(m?.letra||'', 0)[0]; return a ? a.match(/^[A-G](?:#|b)?/)[0] : null;
+}
+const tomDesl = () => window._musica ? (+lsGet('tom:'+window._musica.id, 0) || 0) : 0;
+function tomAtual(m = window._musica){ const o = tomOriginal(m); if (o == null) return null; return TONS.find(t => notaN(t) === (notaN(o) + tomDesl() + 120) % 12); }
+// escreve a nota com # ou b conforme o tom de destino (tons com sustenido usam #, os outros usam b)
+function nomeNota(n, alvo){ const sus = ['G','D','A','E','B','F#'].includes(alvo); return (sus ? SUSTENIDOS : BEMOIS)[(n + 120) % 12]; }
+function transporAcorde(a, d, alvo){
+  return a.replace(/^([A-G](?:#|b)?)/, r => nomeNota(notaN(r) + d, alvo)).replace(/\/([A-G](?:#|b)?)/, (_, r) => '/' + nomeNota(notaN(r) + d, alvo));
+}
+// troca os acordes de uma linha mantendo cada um em cima da mesma sílaba
+function transporLinha(l, d, alvo){
+  if (!d || !linhaDeAcordes(l)) return l;
+  let out = '', fim = 0; const re = /\[[^\]]*\]|\S+/g; let m;
+  while ((m = re.exec(l))){
+    const tk = m[0], novo = !tk.startsWith('[') && ACORDE.test(tk) ? transporAcorde(tk, d, alvo) : tk;
+    const pos = Math.max(m.index, fim ? fim + 1 : 0); out += ' '.repeat(Math.max(0, pos - out.length)) + novo; fim = out.length;
+  }
+  return out;
+}
+function letraNoTom(t){ const d = tomDesl(); if (!d) return t; const alvo = tomAtual(); return limparLetra(t).split('\n').map(l => transporLinha(l, d, alvo)).join('\n'); }
+function tomPainel(){
+  const m = window._musica, o = tomOriginal(m); if (!o) return toast('Esta música não tem cifra para mudar o tom.');
+  const at = tomAtual();
+  abrirSheet('Mudar o tom', `<div class="sheet-l tom-p" style="padding-bottom:16px">
+    <div class="tom-top"><button aria-label="Restaurar o tom original" onclick="tomMudar(null)" ${tomDesl()?'':'disabled'}>↺</button><button onclick="tomMudar(-1)">−½ tom</button><button onclick="tomMudar(1)">+½ tom</button></div>
+    <div class="tom-grade">${TONS.map(t=>`<button class="${t===at?'on':''} ${notaN(t)===notaN(o)?'orig':''}" onclick="tomIr('${t}')">${t}</button>`).join('')}</div>
+    <p class="small muted" style="margin-top:10px">Tom original: <b>${esc(o)}</b>${tomDesl()?` · você está vendo em <b>${esc(at)}</b>`:''}. A mudança vale só para o seu celular.</p>
+    ${tomDesl()?`<button class="btn btn-line btn-block" style="margin-top:8px" onclick="tomMudar(null)">↺ Restaurar o tom original</button>`:''}</div>`);
+}
+function tomIr(t){ const o = tomOriginal(window._musica); let d = (notaN(t) - notaN(o) + 12) % 12; if (d > 6) d -= 12; tomSalvar(d); }
+function tomMudar(n){ let d = n == null ? 0 : tomDesl() + n; d = ((d % 12) + 12) % 12; if (d > 6) d -= 12; tomSalvar(d); }
+function tomSalvar(d){
+  const m = window._musica; if (!m) return; lsSet('tom:'+m.id, d);
+  if (!comCifra()) verAcordes(true);
+  tomRedesenhar();
+  if (document.querySelector('.tom-p')) tomPainel();
+  if ($('#ltMenu') && !$('#ltMenu').hidden){ $('#ltMenu').hidden = true; letraMenu(); }
+}
+function tomRedesenhar(){
+  const m = window._musica; if (!m?.letra) return; const on = comCifra(), at = tomAtual();
+  document.querySelectorAll('.tom-at').forEach(x => { x.textContent = at || ''; x.classList.toggle('mudou', !!tomDesl()); });
+  const ob = document.querySelector('.tom-bt small'), o = tomOriginal(m);
+  if (document.querySelector('.tom-bt')){ if (ob) ob.remove(); if (tomDesl()) document.querySelector('.tom-bt .tom-at').insertAdjacentHTML('afterend', ` <small>(original ${esc(m.tom||o)})</small>`); }
+  document.querySelectorAll('.ad-box').forEach(b => { if (!b.hidden) b.innerHTML = acordesHTML(m.letra); });
+  const pg = $('#lvLetra'); if (pg){ pg.innerHTML = letraHTML(m.letra, on); ajustarLetra(pg); }
+  const tl = $('#lt .lv-letra'); if (tl){ tl.innerHTML = letraHTML(m.letra, on); tl.style.fontSize=''; ajustarLetra(tl, 22); LT.fs = parseInt(tl.style.fontSize)||LT.fs; }
+}
 function letraHTML(t, cifra = comCifra()){
+  if (cifra) t = letraNoTom(t);
   return linhasLetra(t, cifra).map(l => {
     if (!l.trim()) return '<span class="lv-l"> </span>';
     if (linhaDeAcordes(l)) return `<span class="lv-l lv-ac">${esc(l).replace(/\[([^\]]*)\]/g, '<i class="lv-tag">[$1]</i>')}</span>`;
@@ -5687,7 +5753,7 @@ function letraHTML(t, cifra = comCifra()){
 function ajustarLetra(el, base){
   if (!el) return; if (el.classList.contains('sem-ac')){ el.style.fontSize = (base || 17) + 'px'; return; }
   const larg = el.clientWidth - 4; if (larg <= 0) return;
-  const maior = Math.max(1, ...linhasLetra(window._musica?.letra, comCifra()).map(l=>l.replace(/\s+$/,'').length));
+  const maior = Math.max(1, ...linhasLetra(comCifra() ? letraNoTom(window._musica?.letra) : window._musica?.letra, comCifra()).map(l=>l.replace(/\s+$/,'').length));
   const fs = Math.max(11, Math.min(base || 17, Math.floor(larg / (maior * 0.6))));
   el.style.fontSize = fs + 'px';
 }
@@ -5761,7 +5827,8 @@ function desenhoAcorde(nome){
     else if (f !== pest) g += `<circle cx="${x}" cy="${y0+dy*(f-ini)+dy/2}" r="4.2" class="ad-p"/>`; });
   return `<svg class="ad" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Acorde ${esc(nome)}">${g}</svg>`;
 }
-function acordesDaLetra(t){
+function acordesDaLetra(t, noTom = 1){
+  if (noTom && window._musica && t === window._musica.letra) t = letraNoTom(t);
   const out = []; limparLetra(t).split('\n').forEach(l=>{ if (!linhaDeAcordes(l)) return;
     l.replace(/\[[^\]]*\]/g,' ').replace(/^[^\[\]]*\]/,' ').split(/\s+/).forEach(x=>{ if (x && ACORDE.test(x) && !out.includes(x)) out.push(x); }); });
   return out;
@@ -5782,7 +5849,7 @@ const LT = {vel:1, tocando:false, t0:0, gasto:0, raf:0, fs:0, tema: lsGet('lt:te
 function letraTela(){
   const m = window._musica; if (!m) return;
   const el = document.createElement('div'); el.className = 'lt '+LT.tema; el.id = 'lt';
-  el.innerHTML = `<div class="lt-top"><b>${esc(m.titulo)}</b>${m.tom?`<span>Tom ${esc(m.tom)}</span>`:''}<button class="lt-x" aria-label="Fechar" onclick="letraFechar()">✕</button></div>
+  el.innerHTML = `<div class="lt-top"><b>${esc(m.titulo)}</b>${tomOriginal(m)?`<span>Tom <b class="tom-at">${esc(tomAtual(m))}</b></span>`:''}<button class="lt-x" aria-label="Fechar" onclick="letraFechar()">✕</button></div>
     <div class="lt-txt" id="ltTxt"><div class="lv-letra cifra ${comCifra()?'':'sem-ac'}">${letraHTML(m.letra)}</div><div style="height:60vh"></div></div>
     <button class="lt-mais-flut" id="ltMaisF" onclick="letraMenu()" aria-label="Opções" hidden>⋯</button>
     <div class="ad-box lt-acs" ${+lsGet('lt:acordes',0)?'':'hidden'}>${+lsGet('lt:acordes',0)?acordesHTML(m.letra):''}</div>
@@ -5805,7 +5872,8 @@ function letraMenu(){
   const ac = +lsGet('lt:acordes',0), barra = !$('#lt .lt-bar')?.hidden, temAc = acordesDaLetra(window._musica?.letra).length;
   mn.innerHTML = `${temAc ? `<button onclick="verAcordes(${!ac});letraMenu()">🎸 ${ac?'Ocultar':'Ver'} desenhos dos acordes</button>` : '<p>Esta letra não tem cifra para desenhar.</p>'}
     <button onclick="letraBarra(${!barra});letraMenu()">${barra?'🙈 Ocultar a barra de rolagem':'👁️ Mostrar a barra de rolagem'}</button>
-    <button onclick="letraTema();letraMenu()">🎨 Trocar a cor do fundo</button>`;
+    <button onclick="letraTema();letraMenu()">🎨 Trocar a cor do fundo</button>
+    ${tomOriginal(window._musica) ? `<div class="lt-tom"><span>🎼 Tom <b>${esc(tomAtual())}</b></span><button onclick="tomMudar(-1)">−½</button><button onclick="tomMudar(1)">+½</button>${tomDesl()?'<button onclick="tomMudar(null)" aria-label="Restaurar o tom original">↺</button>':''}</div>` : ''}`;
   mn.hidden = false;
 }
 function letraBarra(on){ const b = $('#lt .lt-bar'), f = $('#ltMaisF'); if (!b) return; b.hidden = !on; if (f) f.hidden = on; lsSet('lt:semBarra', on?0:1); const a = $('#lt .lt-acs'); $('#lt')?.style.setProperty('--ac-h', a && !a.hidden ? a.offsetHeight+'px' : '0px'); }
