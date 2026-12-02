@@ -1289,6 +1289,18 @@ body.home header.top{display:none}
 .se-al.left{background:linear-gradient(#fff,#fff) left 0/100% 2.5px no-repeat,linear-gradient(#fff,#fff) left 50%/60% 2.5px no-repeat,linear-gradient(#fff,#fff) left 100%/100% 2.5px no-repeat}
 .se-al.right{background:linear-gradient(#fff,#fff) right 0/100% 2.5px no-repeat,linear-gradient(#fff,#fff) right 50%/60% 2.5px no-repeat,linear-gradient(#fff,#fff) right 100%/100% 2.5px no-repeat}
 .stv .img canvas.bmr{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.se-cam video{opacity:0;transition:opacity .15s;background:#000}.se-cam video.pronto{opacity:1}
+.se-cam,.sted{animation:none}
+html.tela-preta,html.tela-preta body{background:#000}
+html.tela-preta body::before{display:none}
+.sted:has(.sted-txt) .sted-baixo,.sted:has(.sted-txt) .sted-lado,.sted:has(.sted-txt) .sted-topo{display:none}
+.sted-emo-fundo{position:fixed;inset:0;z-index:4;background:rgba(0,0,0,.25)}
+.sted-emo{background:rgba(38,38,38,.96);color:#fff;max-height:60vh}
+.sted-emo.saindo{transform:translateY(100%);transition:transform .18s ease-in}
+.sted-puxa{display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.45);margin:0 auto 10px}
+.sted-ce{display:inline;outline:none;white-space:pre-wrap;word-break:break-word;line-height:1.25;padding:.08em .3em;border-radius:.25em;-webkit-box-decoration-break:clone;box-decoration-break:clone;caret-color:#fff;min-width:1px}
+.sted-ce:empty::before{content:attr(data-ph);color:rgba(255,255,255,.55);background:transparent}
+.sted-txt-area{display:block;text-align:center;align-self:stretch;margin:auto 0;max-height:55%;overflow-y:auto;padding:0 44px}
 </style>
 </head>
 <body>
@@ -4801,6 +4813,12 @@ const SE_ICON = {
   boom:'<svg viewBox="0 0 48 24" width="38" height="20" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M24 12c-4-5-7-8-11-8a8 8 0 0 0 0 16c4 0 7-3 11-8s7-8 11-8a8 8 0 0 1 0 16c-4 0-7-3-11-8z"/></svg>',
   layout:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M11 3v18M11 13h10"/></svg>'
 };
+// a barra de cima do iPhone (hora, bateria) fica preta enquanto a câmera, o editor ou o story estão abertos
+function barraEscura(on){
+  const m = document.querySelector('meta[name="theme-color"]'); if (!m) return;
+  if (on){ if (!m.dataset.antes) m.dataset.antes = m.content; m.content = '#000000'; document.documentElement.classList.add('tela-preta'); }
+  else if (!window._seCam && !SE && !ST){ if (m.dataset.antes){ m.content = m.dataset.antes; delete m.dataset.antes; } document.documentElement.classList.remove('tela-preta'); }
+}
 function storyCriar(){ seCamera('normal'); }
 async function seCamera(modo){
   seCamFechar();
@@ -4818,7 +4836,7 @@ async function seCamera(modo){
       <button class="se-rec" aria-label="Tirar foto" onclick="seCamDisparar(this)"><i></i></button>
       <button class="se-cam-virar" aria-label="Virar câmera" onclick="seCamVirar()">🔄</button>
     </div><p class="se-cam-dica"></p>`;
-  document.body.append(el); document.body.style.overflow = 'hidden';
+  document.body.append(el); document.body.style.overflow = 'hidden'; barraEscura(true);
   window._seCam = {el, frente: lsGet('se:frente', false), stream:null, modo, layout:4, fotos:[]};
   seCamModo(modo, true); await seCamLigar();
 }
@@ -4852,12 +4870,12 @@ async function seCamLigar(){
   c.stream?.getTracks().forEach(t=>t.stop()); c.erro = null;
   try {
     c.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode: c.frente ? 'user' : 'environment', width:{ideal:1920}, height:{ideal:1080}}, audio:false});
-    const v = c.el.querySelector('video'); v.srcObject = c.stream; v.classList.toggle('espelho', c.frente); await v.play().catch(()=>{});
+    const v = c.el.querySelector('video'); v.classList.remove('pronto'); v.onplaying = () => v.classList.add('pronto'); v.srcObject = c.stream; v.classList.toggle('espelho', c.frente); await v.play().catch(()=>{});
   } catch(e){ c.erro = 'Não consegui abrir a câmera. Use a galeria 🖼️ ou "Criar".'; }
   seCamDica();
 }
 function seCamVirar(){ const c = window._seCam; if (!c) return; c.frente = !c.frente; lsSet('se:frente', c.frente); seCamLigar(); }
-function seCamFechar(){ const c = window._seCam; if (!c) return; c.stream?.getTracks().forEach(t=>t.stop()); c.el.remove(); window._seCam = null; if (!SE) document.body.style.overflow = ''; }
+function seCamFechar(){ const c = window._seCam; if (!c) return; c.stream?.getTracks().forEach(t=>t.stop()); c.el.remove(); window._seCam = null; if (!SE) document.body.style.overflow = ''; setTimeout(()=>barraEscura(false), 0); }
 // copia o quadro atual do vídeo (W x H, preenchendo)
 function seQuadro(v, espelho, W = 540, H = 960){
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
@@ -4922,7 +4940,7 @@ function seAbrir(o){
     <div class="sted-lixo" hidden><span>Arraste para excluir</span><i>${SE_LIXO}</i></div>
     <div class="sted-baixo"><span class="sted-seus"><i style="${S.perfil?.foto_url?`background-image:url('${esc(S.perfil.foto_url)}')`:''}"></i>Seus stories</span>
       <button class="sted-env" aria-label="Publicar no story" onclick="sePublicar(this)">${SE_SETA}</button></div>`;
-  document.body.append(el); document.body.style.overflow = 'hidden'; SE.el = el;
+  document.body.append(el); document.body.style.overflow = 'hidden'; SE.el = el; barraEscura(true);
   history.pushState({sted:1}, '');
   seMedir(); SE.rz = () => { seMedir(); seDesenharFundo(); seRenderCamadas(); }; addEventListener('resize', SE.rz);
   seDesenharFundo(); seRenderCamadas(); seGestos();
@@ -4930,7 +4948,7 @@ function seAbrir(o){
   if (SE.modo==='texto') setTimeout(()=>seTexto(), 250);
 }
 function seFechar(semHist){
-  if (!SE) return; cancelAnimationFrame(SE.raf); removeEventListener('resize', SE.rz); SE.el.remove(); SE = null; document.body.style.overflow = '';
+  if (!SE) return; cancelAnimationFrame(SE.raf); removeEventListener('resize', SE.rz); SE.el.remove(); SE = null; document.body.style.overflow = ''; setTimeout(()=>barraEscura(false), 0);
   if (!semHist && history.state?.sted) history.back();
 }
 addEventListener('popstate', ()=>{ if (SE && !history.state?.sted) seFechar(true); });
@@ -4983,7 +5001,7 @@ const SE_FONTES = {
   poster:{nome:'Pôster', fam:"Impact,Haettenschweiler,'Arial Narrow',sans-serif", w:400, up:true},
   maquina:{nome:'Máquina', fam:"'Courier New',Courier,monospace", w:700}
 };
-const seFonte = (c, px) => { const f = SE_FONTES[c.fonte||'classico']; return `${f.it?'italic ':''}${f.w} ${px}px ${f.fam}`; };
+const seFonte = (c, px) => { const f = SE_FONTES[c.fonte||'classico']; return `${f.it?'italic ':''}${f.w} ${typeof px==='number' ? px+'px' : px} ${f.fam}`; };
 const seTxt = c => SE_FONTES[c.fonte||'classico'].up ? c.txt.toUpperCase() : c.txt;
 const seModoFundo = c => c.fundo === true ? 1 : (+c.fundo || 0);
 function seEstiloTxt(c, px){
@@ -4994,7 +5012,7 @@ function seRenderCamadas(){
   const box = SE.el.querySelector('.sted-camadas');
   box.style.setProperty('--maxw', (SE.w*.86)+'px');
   box.innerHTML = SE.camadas.map(c => `<div class="sted-cam ${c.tipo}" data-id="${c.id}" style="left:${c.x*100}%;top:${c.y*100}%;font-size:${c.s*SE.w}px;transform:translate(-50%,-50%) rotate(${c.r}rad)">${
-    c.tipo==='emoji' ? c.txt : `<span class="${seModoFundo(c)?'com-fundo':''}" style="${seEstiloTxt(c, c.s*SE.w)}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
+    c.tipo==='emoji' ? c.txt : `<span class="${seModoFundo(c)?'com-fundo':''}" style="${seEstiloTxt(c, '1em')}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
   const dica = SE.el.querySelector('.sted-dica-txt'); if (dica) dica.hidden = SE.camadas.length > 0;
 }
 const seContraste = cor => ['#ffffff','#fdd835','#c8a57e','#fb8c00'].includes(cor) ? '#111' : '#fff';
@@ -5041,7 +5059,7 @@ function seTexto(c){
   const box = document.createElement('div'); box.className = 'sted-txt';
   box.innerHTML = `<div class="sted-txt-topo"><span style="flex:1"></span><button class="sted-ok">OK</button></div>
     <div class="sted-tam" aria-label="Tamanho do texto"><i></i><b></b></div>
-    <div class="sted-txt-area"><textarea maxlength="220" rows="1" placeholder="Digite algo…" autocapitalize="sentences"></textarea></div>
+    <div class="sted-txt-area"><span class="sted-ce" contenteditable="true" role="textbox" aria-label="Texto do story" data-ph="Digite algo…" autocapitalize="sentences" spellcheck="false"></span></div>
     <div class="sted-txt-baixo">
       <div class="sted-fontes">${Object.entries(SE_FONTES).map(([k,f])=>`<button data-f="${k}" style="font:${seFonte({fonte:k},14)}">${f.nome}</button>`).join('')}</div>
       <div class="sted-cores" hidden>${SE_CORES.map(k=>`<button style="background:${k}" data-c="${k}" aria-label="Cor"></button>`).join('')}</div>
@@ -5049,9 +5067,10 @@ function seTexto(c){
         <button data-t="fundo" aria-label="Fundo do texto"><b class="se-afundo">A</b></button><button data-t="al" aria-label="Alinhamento"><i class="se-al"></i></button></div>
     </div>`;
   SE.el.append(box);
-  const ta = box.querySelector('textarea'), tam = box.querySelector('.sted-tam'), ALS = ['center','left','right'];
+  const ta = box.querySelector('.sted-ce'), tam = box.querySelector('.sted-tam'), ALS = ['center','left','right'];
+  const lerTexto = () => ta.innerText.replace(/\u00a0/g,' ').replace(/\n{3,}/g,'\n\n').slice(0, 220);
   const pinta = () => {
-    ta.style.cssText = seEstiloTxt(ed, ed.s * SE.w); ajusta();
+    ta.style.cssText = seEstiloTxt(ed, ed.s * SE.w); box.querySelector('.sted-txt-area').style.textAlign = ed.al;
     box.querySelectorAll('.sted-fontes button').forEach(b => b.classList.toggle('on', b.dataset.f === ed.fonte));
     box.querySelectorAll('.sted-cores button').forEach(b => b.classList.toggle('on', b.dataset.c === ed.cor));
     box.querySelector('.se-afundo').className = 'se-afundo f' + ed.fundo;
@@ -5059,28 +5078,31 @@ function seTexto(c){
     box.querySelector('.se-roda').style.background = ed.cor;
     const p = (ed.s - .035) / (.17 - .035); tam.querySelector('b').style.bottom = `calc(${p*100}% - 10px)`;
   };
-  const ajusta = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, box.clientHeight*.45) + 'px'; };
-  ta.value = ed.txt; ta.oninput = ajusta; pinta(); setTimeout(()=>{ ta.focus(); ajusta(); }, 60);
+  ta.textContent = ed.txt; pinta();
+  const foca = () => { ta.focus(); const r = document.createRange(); r.selectNodeContents(ta); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); };
+  setTimeout(foca, 60);
+  ta.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData?.getData('text/plain')||'').slice(0, 220)); });
+  ta.addEventListener('input', () => { if (ta.innerText.length > 220) ta.textContent = lerTexto(); });
   // acompanha o teclado (a barra fica logo acima dele)
   const vv = window.visualViewport, encaixa = () => { if (!vv) return; box.style.height = vv.height + 'px'; box.style.top = vv.offsetTop + 'px'; };
   encaixa(); vv?.addEventListener('resize', encaixa); vv?.addEventListener('scroll', encaixa);
-  box.querySelectorAll('.sted-fontes button').forEach(b => b.onclick = () => { ed.fonte = b.dataset.f; pinta(); ta.focus(); });
-  box.querySelectorAll('.sted-cores button').forEach(b => b.onclick = () => { ed.cor = b.dataset.c; pinta(); ta.focus(); });
+  box.querySelectorAll('.sted-fontes button').forEach(b => b.onclick = () => { ed.fonte = b.dataset.f; pinta(); foca(); });
+  box.querySelectorAll('.sted-cores button').forEach(b => b.onclick = () => { ed.cor = b.dataset.c; pinta(); foca(); });
   box.querySelectorAll('.sted-ferr button').forEach(b => b.onclick = () => {
     const t = b.dataset.t;
     if (t === 'fontes' || t === 'cores'){ box.querySelector('.sted-fontes').hidden = t !== 'fontes'; box.querySelector('.sted-cores').hidden = t !== 'cores';
       box.querySelectorAll('.sted-ferr button[data-t="fontes"],.sted-ferr button[data-t="cores"]').forEach(x => x.classList.toggle('on', x === b)); }
     if (t === 'fundo') ed.fundo = (ed.fundo + 1) % 3;
     if (t === 'al') ed.al = ALS[(ALS.indexOf(ed.al) + 1) % 3];
-    pinta(); ta.focus();
+    pinta(); foca();
   });
   // tamanho: barra vertical à esquerda
   const mudaTam = y => { const r = tam.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.bottom - y) / r.height)); ed.s = .035 + p * (.17 - .035); pinta(); };
   tam.addEventListener('pointerdown', e => { e.preventDefault(); tam.setPointerCapture(e.pointerId); mudaTam(e.clientY); tam.onpointermove = ev => mudaTam(ev.clientY); });
-  tam.addEventListener('pointerup', () => { tam.onpointermove = null; ta.focus(); });
+  tam.addEventListener('pointerup', () => { tam.onpointermove = null; foca(); });
   const fechar = () => {
     vv?.removeEventListener('resize', encaixa); vv?.removeEventListener('scroll', encaixa);
-    ed.txt = ta.value.trim(); box.remove();
+    ed.txt = lerTexto().trim(); box.remove();
     if (c){ if (!ed.txt) SE.camadas = SE.camadas.filter(x => x !== c); else Object.assign(c, ed); }
     else if (ed.txt){ ed.id = ++SE.seq; SE.camadas.push(ed); }
     seRenderCamadas();
@@ -5089,11 +5111,18 @@ function seTexto(c){
   box.addEventListener('pointerdown', e => { if (e.target === box) fechar(); });
 }
 function seEmojis(){
+  const fundo = document.createElement('div'); fundo.className = 'sted-emo-fundo';
   const box = document.createElement('div'); box.className = 'sted-emo';
-  box.innerHTML = `<div class="sted-emo-g">${SE_EMOJIS.map(e=>`<button>${e}</button>`).join('')}</div><button class="btn btn-line btn-block" style="margin-top:10px">Fechar</button>`;
-  SE.el.append(box);
-  box.querySelectorAll('.sted-emo-g button').forEach(b => b.onclick = () => { SE.camadas.push({id:++SE.seq, tipo:'emoji', txt:b.textContent, x:.5+(Math.random()-.5)*.2, y:.4+(Math.random()-.5)*.2, s:.16, r:0}); seRenderCamadas(); box.remove(); });
-  box.querySelector('.btn').onclick = () => box.remove();
+  box.innerHTML = `<i class="sted-puxa"></i><div class="sted-emo-g">${SE_EMOJIS.map(e=>`<button>${e}</button>`).join('')}</div>`;
+  const fechar = () => { box.classList.add('saindo'); fundo.remove(); setTimeout(()=>box.remove(), 180); };
+  fundo.addEventListener('pointerdown', e => { e.preventDefault(); fechar(); });
+  SE.el.append(fundo, box);
+  box.querySelectorAll('.sted-emo-g button').forEach(b => b.onclick = () => { SE.camadas.push({id:++SE.seq, tipo:'emoji', txt:b.textContent, x:.5+(Math.random()-.5)*.2, y:.4+(Math.random()-.5)*.2, s:.16, r:0}); seRenderCamadas(); fechar(); });
+  // arrastar a alça para baixo também fecha
+  let y0 = null; const puxa = box.querySelector('.sted-puxa');
+  box.addEventListener('pointerdown', e => { if (box.scrollTop <= 0) y0 = e.clientY; });
+  box.addEventListener('pointermove', e => { if (y0 !== null && e.clientY - y0 > 70){ y0 = null; fechar(); } });
+  box.addEventListener('pointerup', () => y0 = null);
 }
 // desenha textos e emojis no canvas final (escala k em relação à tela do editor)
 function seCamadasEm(g, W, H){
@@ -5155,7 +5184,7 @@ function abrirStory(gi, ii=0){
     <form class="st-resp" hidden onsubmit="responderStory(event)"><input id="stResp" maxlength="1000" placeholder="Responder…" autocomplete="off" onfocus="storyPausa(true)" onblur="setTimeout(()=>{ if(ST && !$('#stResp')?.value) storyPausa(false); },150)">
       <button type="button" aria-label="Amei" onclick="reagirStory('❤️')">❤️</button><button type="button" aria-label="Amém" onclick="reagirStory('🙏')">🙏</button><button type="button" aria-label="Glória" onclick="reagirStory('🙌')">🙌</button>
       <button class="env" aria-label="Enviar resposta">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form>`;
-  document.body.appendChild(el); document.body.style.overflow='hidden';
+  document.body.appendChild(el); document.body.style.overflow='hidden'; barraEscura(true);
   ST = {el, gs, g:gi, i:ii, t0:0, gasto:0, pausado:false, raf:0, dur:STORY_MS};
   let ini=null, y0=0, longo=false;
   el.querySelectorAll('.zona').forEach(z=>{
@@ -5244,7 +5273,7 @@ async function apagarStory(btn){
 function fecharStory(semHistorico){
   if (!ST) return;
   cancelAnimationFrame(ST.raf); removeEventListener('keydown', ST.tecla); document.removeEventListener('visibilitychange', ST.vis);
-  ST.el.remove(); ST = null; document.body.style.overflow='';
+  ST.el.remove(); ST = null; document.body.style.overflow=''; setTimeout(()=>barraEscura(false), 0);
   if (!semHistorico && history.state && history.state.story) history.back();
   document.querySelectorAll('.story').forEach((b,k)=>{ const gr=(window._grupos||[])[k]; if (gr && gr.itens.length && gr.itens.every(storyVisto)) (b.querySelector('.ring')||b).classList.add(gr.meu?'cinza':'x'), gr.meu||b.classList.add('visto'); });
 }
