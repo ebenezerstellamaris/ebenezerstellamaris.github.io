@@ -4470,7 +4470,39 @@ function abrirEditorFoto(file){
 }
 
 /* ---- Aviso de aniversário do dia ---- */
-const PARABENS = n => `Feliz aniversário, ${n}! 🎉 Que o Senhor te abençoe e te guarde, faça resplandecer o Seu rosto sobre ti e te dê a paz. Muitas felicidades e um novo ano de vida cheio da graça de Deus! 🙏`;
+// mensagens de parabéns: cada irmão recebe uma diferente (e pode trocar por outra)
+const PARABENS_LISTA = [
+  n => `Feliz aniversário, ${n}! 🎉 Que o Senhor te abençoe e te guarde, faça resplandecer o Seu rosto sobre ti e te dê a paz. Muitas felicidades e um novo ano de vida cheio da graça de Deus! 🙏`,
+  n => `Parabéns, ${n}! 🎂 Que este novo ano seja cheio da presença de Deus, de saúde, alegria e muitas vitórias. Você é uma bênção na nossa igreja! 💙`,
+  n => `${n}, feliz aniversário! 🙌 "Até aqui nos ajudou o Senhor" (1 Sm 7:12). Que Ele continue te sustentando em cada passo deste novo ciclo!`,
+  n => `Muitas felicidades, ${n}! 🎉 Que a alegria do Senhor seja a sua força todos os dias deste novo ano. Deus te abençoe grandemente!`,
+  n => `Feliz aniversário, ${n}! ✨ Que Deus renove as suas forças, realize os sonhos que Ele colocou no seu coração e encha sua casa de paz. Um abraço!`,
+  n => `Parabéns pelo seu dia, ${n}! 🎂 "Este é o dia que o Senhor fez; regozijemo-nos e alegremo-nos nele" (Sl 118:24). Celebramos a sua vida! 🙏`,
+  n => `${n}, que alegria celebrar a sua vida! 🎉 Que o Senhor te dê um ano de muita saúde, sabedoria e comunhão com Ele. Feliz aniversário!`,
+  n => `Feliz aniversário, ${n}! 💐 Agradeço a Deus pela sua vida e pela sua amizade. Que este novo ano seja o melhor até aqui!`,
+  n => `Parabéns, ${n}! 🙌 Que a graça e a misericórdia do Senhor te acompanhem todos os dias deste novo ano. Deus abençoe você e sua família!`,
+  n => `Feliz aniversário, ${n}! 🎂 "O Senhor te abençoe e te guarde" (Nm 6:24). Que você seja cada dia mais cheio(a) do amor de Cristo!`,
+  n => `${n}, parabéns pelo seu dia! 🎉 Que Deus multiplique as alegrias, afaste todo o mal e te surpreenda com bênçãos neste novo ano de vida.`,
+  n => `Muitas bênçãos, ${n}! ✨ Que o seu novo ano seja marcado por fé, esperança e muito amor. A família Ebenézer celebra com você! 💙`,
+  n => `Feliz aniversário, ${n}! 🙏 Que o Senhor complete a boa obra que começou em você e te faça crescer em graça e conhecimento.`,
+  n => `Parabéns, ${n}! 🎂 "Ensina-nos a contar os nossos dias, para que alcancemos coração sábio" (Sl 90:12). Que Deus te dê um ano abençoado!`,
+  n => `${n}, hoje o céu e a igreja celebram você! 🎉 Que este novo ano venha cheio de saúde, paz e muitos motivos para louvar a Deus.`,
+  n => `Feliz aniversário, ${n}! 💛 Que Deus guarde a sua saída e a sua entrada, desde agora e para sempre (Sl 121:8). Um forte abraço!`,
+  n => `Parabéns pelo seu aniversário, ${n}! 🙌 Que nunca falte o pão na mesa, a paz no lar e a alegria no coração. Deus te abençoe!`,
+  n => `${n}, feliz aniversário! ✨ "Porque sou eu que conheço os planos que tenho para vocês, planos de paz" (Jr 29:11). Que eles se cumpram neste novo ano!`,
+  n => `Muitas felicidades, ${n}! 🎂 Obrigado por fazer parte da família Ebenézer. Que Deus te encha de saúde e de vitórias!`,
+  n => `Feliz aniversário, ${n}! 🎉 Que o Senhor seja o seu pastor e nada te falte neste novo ano de vida (Sl 23:1). Deus abençoe!`,
+  n => `Parabéns, ${n}! 💙 Que o amor de Deus te envolva hoje e sempre, e que este novo ano seja de crescimento, alegria e muita paz.`,
+  n => `${n}, celebramos a sua vida com gratidão a Deus! 🙏 Que Ele te dê um novo ano cheio de sentido, saúde e bênçãos sem medida.`,
+  n => `Feliz aniversário, ${n}! 🎊 "Deleita-te no Senhor, e Ele satisfará os desejos do teu coração" (Sl 37:4). Que seu ano seja abençoado!`,
+  n => `Parabéns pelo seu dia, ${n}! 🎂 Que Deus renove as suas misericórdias a cada manhã deste novo ano (Lm 3:23). Um abraço carinhoso!`
+];
+const PARABENS = (n, k = 0) => {
+  const semente = String(fd.uid()||'') + String(window._anivAtual?.id||'') + new Date().getFullYear();
+  let h = 0; for (const c of semente) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return PARABENS_LISTA[(h + k) % PARABENS_LISTA.length](n);
+};
+function trocarParabens(){ const a = window._anivAtual; if (!a) return; window._pbK = (window._pbK||0) + 1; $('#pbT').value = PARABENS(String(a.nome||'').split(' ')[0], window._pbK); }
 async function avisoAniversario(){
   if (!fd.uid() || $('.sheet') || $('.stv')) return;
   const hj = new Date(), dia = hj.getDate(), mes = hj.getMonth()+1, chave = 'aniv-'+hoje();
@@ -4484,11 +4516,12 @@ async function avisoAniversario(){
   abrirParabens(a, true);
 }
 function abrirParabens(a, doDia){
-  window._anivAtual = a;
+  window._anivAtual = a; window._pbK = 0;
   const n = String(a.nome||'').split(' ')[0];
   abrirSheet(doDia ? 'Aniversário hoje 🎉' : 'Parabenizar', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="enviarParabens(event)">
     <div style="display:flex;gap:12px;align-items:center;margin:4px 0 10px">${avatarDe(a.nome, a.foto_url, '')}<div><b style="font-size:17px;color:var(--navy)">${doDia?'Hoje é aniversário de ':''}${esc(a.nome)}</b><div class="small muted">${doDia?'Mande uma mensagem de parabéns!':`Aniversário: ${String(a.dia).padStart(2,'0')}/${String(a.mes).padStart(2,'0')}`}</div></div></div>
     <textarea id="pbT" rows="4" maxlength="1000" style="min-height:110px">${esc(PARABENS(n))}</textarea>
+    <button type="button" class="btn btn-line btn-sm" style="margin:6px 0 4px" onclick="trocarParabens()">🔄 Outra mensagem</button>
     <label class="chk"><input type="checkbox" id="pbPriv" checked><span>Mensagem privada para ${esc(n)}<small>Só ${esc(n)} vê.</small></span></label>
     <label class="chk"><input type="checkbox" id="pbFeed"><span>Publicar no feed da igreja<small>Todos os irmãos veem e podem curtir e comentar.</small></span></label>
     <button class="btn btn-navy btn-block" style="margin-top:14px">Enviar parabéns 🎉</button>
