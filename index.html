@@ -486,6 +486,78 @@ nav.bar a.centro.on::after{display:none}
 .mb-perfil{text-align:center;padding-top:10px}
 .mb-perfil .av{width:120px;height:120px;font-size:38px;border-width:4px}
 .mb-perfil h2{margin:10px 0 2px}
+.nv-w{position:relative;display:inline-block;flex:none;border-radius:50%;line-height:0}
+.nv-w>.av{box-shadow:0 0 0 2.5px var(--nv)}
+.nv-w.sm>.av{box-shadow:0 0 0 2px var(--nv)}
+.nv-w .nv-e{position:absolute;right:-4px;bottom:-2px;font-style:normal;font-size:13px;line-height:1;background:var(--card);border-radius:50%;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.nv-w.sm .nv-e,.nv-w.xs .nv-e{font-size:10px;right:-5px;bottom:-3px}
+.nv-w:not(.sm):not(.xs)>.av{margin:0}
+.mb-card .nv-w{margin-bottom:8px}
+.mb-perfil .nv-w .nv-e{right:auto;left:4px;bottom:4px;font-size:18px;padding:3px}
+.nv-chip{display:inline-block;font-size:12px;font-weight:700;color:var(--nv);background:color-mix(in srgb,var(--nv) 14%,transparent);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.lg-eu{border:2px solid color-mix(in srgb,var(--nv) 45%,transparent)}
+.lg-eu-top{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.lg-eu-top>div:last-child{display:flex;flex-direction:column;min-width:0}
+.lg-k{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.lg-nv{font-size:22px;color:var(--nv);line-height:1.2}
+.lg-pts{font-size:13px;color:var(--muted)}
+.lg-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.lg-bar i{display:block;height:100%;background:var(--nv);border-radius:999px;transition:width .6s}
+.lg-pos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}
+.lg-pos div{background:var(--tint);border-radius:12px;padding:8px 4px}
+.lg-pos b{display:block;font-size:20px;color:var(--navy)}
+.lg-pos small{font-size:11.5px;color:var(--muted)}
+.lg-abas{display:flex;gap:6px;background:var(--tint);border-radius:14px;padding:4px;margin:16px 0 8px}
+.lg-abas a{flex:1;text-align:center;padding:9px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:700;font-size:14px}
+.lg-abas a.on{background:var(--card);color:var(--navy);box-shadow:0 2px 8px rgba(4,88,90,.12)}
+.lg-past{background:var(--tint-warn);font-size:13.5px;padding:12px 14px}
+.rk{padding:6px 10px}
+.rk-l{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.rk-l:last-child{border-bottom:0}
+.rk-l.eu{background:var(--tint);border-radius:12px;padding:10px 8px}
+.rk-l.zero{opacity:.6}
+.rk-pos{width:30px;text-align:center;font-weight:800;color:var(--muted);font-size:15px;flex:none}
+.rk-l:nth-child(-n+3) .rk-pos{font-size:24px}
+.rk-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.rk-t b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.rk-p{font-weight:800;color:var(--navy);font-size:16px;text-align:right;flex:none}
+.rk-p small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.rk-sep{text-align:center;color:var(--muted);letter-spacing:4px;padding:4px}
+.lg-selos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.lg-selos.mini{margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+.lg-selo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--tint);border-radius:14px;padding:10px 6px}
+.lg-selo i{font-style:normal;font-size:26px;line-height:1}
+.lg-selo small{font-size:11.5px;color:var(--ink);font-weight:600;line-height:1.2}
+.lg-como>div{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lg-como>div:last-child{border-bottom:0}
+.lg-como span{font-size:20px;width:28px;text-align:center}
+.lg-como p{flex:1;margin:0;font-size:14px}
+.lg-como b{color:var(--ok);font-size:14px;white-space:nowrap}
+.lg-niveis{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.lg-niveis>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:var(--tint);opacity:.55}
+.lg-niveis>div.ok{opacity:.85}
+.lg-niveis>div.on{opacity:1;background:color-mix(in srgb,var(--nv) 16%,var(--card));box-shadow:0 0 0 2px var(--nv)}
+.lg-niveis span{font-size:24px}
+.lg-niveis b{font-size:12.5px;color:var(--ink)}
+.lg-niveis small{font-size:11px;color:var(--muted)}
+.hp{padding:14px;margin-bottom:14px;border:1.5px solid color-mix(in srgb,var(--gold) 55%,transparent)}
+.hp.feito{border-color:var(--line)}
+.hp-top{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);margin-bottom:10px}
+.hp-top>div:not(.pl-capa){flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.hp .pl-capa.mini{width:58px;height:58px;border-radius:12px;padding:4px}
+.hp .pl-capa.sem span{font-size:24px}
+.hp-top b{font-size:15.5px;line-height:1.25}
+.hp-hoje{background:var(--tint-warn);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.hp-hoje small{display:block;font-size:12px;color:var(--adm);font-weight:700}
+.hp-hoje b{font-size:14.5px}
+.hp .row2 .btn small{font-size:11px;opacity:.8;margin-left:2px}
+.hp-ig{margin-top:10px}
+.hp-ig small{display:block;font-size:12.5px;color:var(--muted);margin-top:5px}
+.hp-ok{margin:0 0 6px;font-weight:600;color:var(--ok);font-size:14px}
+.lg-em{font-weight:800;color:var(--navy)}
+.lg-festa .big{animation:lgPulo .7s ease both}
+@keyframes lgPulo{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+
 .mb-tit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.mb-tit h2{margin:0}
 .mb-total{flex:none;background:var(--navy);color:#fff;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(4,88,90,.18)}
 .mb-foto-bt{position:relative;display:inline-block;border:0;background:none;padding:0;cursor:zoom-in;border-radius:50%;-webkit-tap-highlight-color:transparent}
@@ -1373,6 +1445,7 @@ html.tela-preta body::before{display:none}
 <script>
 /* ===================== Ícones ===================== */
 const F = {
+  trofeu:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a5 5 0 0 1-4.6 5 5 5 0 0 1-3.4 2.9V18h3v2H8v-2h3v-2.1A5 5 0 0 1 7.6 13 5 5 0 0 1 3 8V6a1 1 0 0 1 1-1h3zm10 4v4a3 3 0 0 0 2-2.8V7zM7 7H5v1.2A3 3 0 0 0 7 11z"/></svg>',
   leitura:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h7a2 2 0 0 1 2 2v14.5a1.5 1.5 0 0 0-1.5-1.5H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm16 0h-4a2 2 0 0 0-2 2v6l2-1.4 2 1.4V3h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-7.5A1.5 1.5 0 0 0 11 19.5h1v.5h8a2 2 0 0 0 2-2V4a3 3 0 0 0-2-1z"/></svg>',
   ebd:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1.5 8.2 12 13.4l8.5-4.2V15h2V8.2zM5.5 12.2v3.6c0 1.9 2.9 3.7 6.5 3.7s6.5-1.8 6.5-3.7v-3.6L12 15.4z"/></svg>',
   msg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 1 7.8 13.5L21 21l-4.6-1.2A9 9 0 1 1 12 3zM8 10.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm4 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>',
@@ -1908,7 +1981,7 @@ let feedVisto = Date.now();
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible' && location.hash==='#feed' && Date.now()-feedVisto > 30000 && !$('.sheet') && !$('.lb')) router(); if (document.visibilityState==='hidden') feedVisto = Date.now(); });
 function renderNav(cur){
   const base = cur.split('/')[0];
-  const ativo = ['perfil','admin','servir','mensagens','grupo'].includes(base) ? 'mais' : ['aniversarios','ebd'].includes(base) ? 'inicio' : ['celulas','sobre','biblia','leitura','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
+  const ativo = ['perfil','admin','servir','mensagens','grupo'].includes(base) ? 'mais' : ['aniversarios','ebd','ranking'].includes(base) ? 'inicio' : ['celulas','sobre','biblia','leitura','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
   document.body.classList.toggle('home', base==='inicio' || base==='menu' || base==='feed');
   document.body.classList.toggle('pg-inicio', base==='inicio' || base==='menu');
   if ((base==='inicio' || base==='menu' || base==='feed') && S.user) setTimeout(atualizarSino, 100);
@@ -2152,6 +2225,7 @@ const ROTAS = {
       </div>
       <div class="welcome"><h2>${S.user && S.perfil?.nome ? 'Olá, '+esc(S.perfil.nome.split(' ')[0])+'!' : 'Bem-vindo!'}</h2><p>Que bom ter você aqui.</p>
         ${p ? `<a class="next-pill" href="#agenda">Próximo culto: ${esc(p.quando)} · ${hm(p.horario)}</a>` : ''}</div>
+      ${ehMembro() ? (setTimeout(homePlano, 0), '<div id="homePlano"></div>') : ''}
       ${S.user && S.perfil && !S.perfil.telefone ? `<a class="card" href="#perfil" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:14px;border-color:var(--gold);background:var(--card)"><span class="ic" style="width:38px;height:38px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${I.user}</span><div style="flex:1"><b style="color:var(--navy)">Complete seu cadastro</b><div class="small muted">Informe seu WhatsApp para a igreja falar com você.</div></div><span class="chev">›</span></a>` : ''}
       <div class="grid9">
         ${ehMembro() ? t('#avisos', F.avisos, 'Avisos') : `<a class="tile" href="#" onclick="event.preventDefault();document.querySelector('.gal')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="ic">${F.eventos}</span>Galeria de<br>Eventos</a>`}
@@ -2160,6 +2234,7 @@ const ROTAS = {
         ${ehMembro() ? t('#oracao', F.oracao, 'Pedidos de<br>Oração') : ''}
         ${ehMembro() ? t('#contribuir', F.pix, 'Dízimos e<br>Ofertas') : ''}
         ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
+        ${ehMembro() ? t('#ranking', F.trofeu, 'Ranking') : ''}
         ${t('#agenda', F.agenda, 'Agenda')}
         ${ehMembro() ? t('#ministerios', F.ministerios, 'Ministérios') : ''}
         ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
@@ -2345,6 +2420,7 @@ const ROTAS = {
   },
 
   async feed(){
+    await lg.pts();
     const [posts, galeria, avisos, sts, naoLidasN] = await Promise.all([fd.feed(), galeriaLista().catch(()=>[]), db.list('avisos',{order:'publicado_em',asc:false}).catch(()=>[]), storiesAtivos().catch(()=>[]), naoLidas()]);
     window._posts = {}; posts.forEach(p=>window._posts[p.id]=p);
     window._gal = galeria;
@@ -2392,7 +2468,7 @@ const ROTAS = {
 
   async membros(r){
     if (!S.user) return `<h2>Membros</h2><div class="card ag-vazio"><p>A lista de membros é só para quem tem conta no app.</p><a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar ou criar conta</a></div>`;
-    const xs = await fd.diretorio();
+    const [xs] = await Promise.all([fd.diretorio(), lg.pts()]);
     const id = r.split('/')[1];
     if (id){
       const m = xs.find(x=>x.id===id); if (!m) { go('membros'); return ''; }
@@ -2400,13 +2476,14 @@ const ROTAS = {
       const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
       const MALA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
       return `<div class="bb-top"><a href="#membros">‹</a><h2>Membro</h2></div>
-        <div class="card mb-perfil">${m.foto_url?`<button type="button" class="mb-foto-bt" aria-label="Ver foto ampliada" onclick='fotoAmpliar(this, ${JSON.stringify(String(m.foto_url)).replace(/'/g,"&#39;")}, ${JSON.stringify(String(m.nome||"")).replace(/'/g,"&#39;")})'>${avatarDe(m.nome, m.foto_url, '')}<span class="mb-lupa" aria-hidden="true">${LUPA}</span></button>`:avatarDe(m.nome, m.foto_url, '')}<h2>${esc(m.nome)}</h2>${m.vinculo?`<span class="tag">${VINC[m.vinculo]||''}</span>`:''}
+        <div class="card mb-perfil">${m.foto_url?`<button type="button" class="mb-foto-bt" aria-label="Ver foto ampliada" onclick='fotoAmpliar(this, ${JSON.stringify(String(m.foto_url)).replace(/'/g,"&#39;")}, ${JSON.stringify(String(m.nome||"")).replace(/'/g,"&#39;")})'>${avatarDe(m.nome, m.foto_url, '', false, m.id)}<span class="mb-lupa" aria-hidden="true">${LUPA}</span></button>`:avatarDe(m.nome, m.foto_url, '', false, m.id)}<h2>${esc(m.nome)}</h2>${m.vinculo?`<span class="tag">${VINC[m.vinculo]||''}</span>`:''}${S.pts?.[m.id]!=null?` ${nivelChip(S.pts[m.id])}`:''}
           ${m.profissao?`<p style="color:var(--navy-2);font-weight:600;margin-top:6px">${esc(m.profissao)}</p>`:''}
           <div style="margin-top:12px;text-align:left">
             ${m.empresa?`<div class="mb-info">${MALA}<div><small>Trabalha em / empresa</small>${esc(m.empresa)}</div></div>`:''}
             ${m.bairro||m.cidade?`<div class="mb-info">${PIN}<div><small>Mora em</small>${esc([m.bairro,m.cidade].filter(Boolean).join(', '))}</div></div>`:''}
             ${m.bio?`<div class="mb-info">${I.user}<div><small>Sobre</small><span style="white-space:pre-line">${esc(m.bio)}</span></div></div>`:''}
           </div>
+          <div id="mbSelos" data-u="${esc(m.id)}"></div>${(setTimeout(mbSelos, 0), '')}
           <div class="mb-acts">
             ${m.id!==fd.uid()?`<a class="btn btn-navy" href="#mensagens/${esc(m.id)}">${BALAO.replace('<svg','<svg width="18" height="18"')} Mensagem</a>`:''}
             ${wa?`<a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/${wa}">${I.wa.replace('<svg','<svg width="18" height="18"')} WhatsApp</a>`:''}
@@ -2421,9 +2498,43 @@ const ROTAS = {
       <div class="mb-busca">${LUPA}<input id="mbQ" type="search" placeholder="Buscar por nome, profissão ou bairro" oninput="membrosFiltrar()" aria-label="Buscar membros"></div>
       <div class="mb-lista">${xs.map((m,i)=>{
         return `<div class="mb-card mb-row" data-q="${esc(norm([m.nome,m.profissao,m.empresa,m.bairro,m.cidade].join(' ')))}" style="animation-delay:${Math.min(i,12)*25}ms">
-          <a class="mb-info-l" href="#membros/${esc(m.id)}">${avatarDe(m.nome, m.foto_url, '')}<div class="tx"><b>${esc(m.nome)}</b>${m.profissao?`<div class="pf">${esc(m.profissao)}</div>`:''}${m.empresa?`<div class="ln">${IC_MALA}<span>${esc(m.empresa)}</span></div>`:''}${m.bairro||m.cidade?`<div class="ln">${IC_PIN}<span>${esc([m.bairro,m.cidade].filter(Boolean).join(', '))}</span></div>`:''}${m.bio?`<p class="bio">${esc(m.bio)}</p>`:''}</div></a>
+          <a class="mb-info-l" href="#membros/${esc(m.id)}">${avatarDe(m.nome, m.foto_url, '', false, m.id)}<div class="tx"><b>${esc(m.nome)}</b>${m.profissao?`<div class="pf">${esc(m.profissao)}</div>`:''}${m.empresa?`<div class="ln">${IC_MALA}<span>${esc(m.empresa)}</span></div>`:''}${m.bairro||m.cidade?`<div class="ln">${IC_PIN}<span>${esc([m.bairro,m.cidade].filter(Boolean).join(', '))}</span></div>`:''}${m.bio?`<p class="bio">${esc(m.bio)}</p>`:''}</div></a>
         </div>`; }).join('')}</div>
       <div class="card ag-vazio" id="mbVazio" ${xs.length?'hidden':''}>${xs.length?'Ninguém encontrado com essa busca.':'Ainda não há membros cadastrados.'}</div>`;
+  },
+
+  async ranking(r){
+    if (!S.user || !ehMembro()) return `<h2>Ranking</h2><div class="card ag-vazio">O ranking é para os membros da igreja.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
+    const aba = r.split('/')[1] === 'mes' ? 'mes' : 'legado', me = fd.uid();
+    const [eu, xs] = await Promise.all([lg.meu(), lg.ranking(aba), lg.pts(true)]);
+    const T = eu?.total || 0, v = nivelDe(T), prog = v.prox ? Math.round(100 * (T - v.min) / (v.prox.min - v.min)) : 100;
+    const completa = xs.length > 10 || xs.some(x => !x.pontos);
+    const top = completa ? xs : xs.slice(0, 10), estou = top.some(x => x.user_id === me);
+    const minhaPos = aba === 'mes' ? eu?.pos_mes : eu?.pos_legado, meus = aba === 'mes' ? eu?.mes : T;
+    setTimeout(() => legadoChecar(eu), 600);
+    return `<h2>🏆 Ranking</h2>
+      <div class="card lg-eu" style="--nv:${v.c}">
+        <div class="lg-eu-top">${avatarDe(S.perfil?.nome, S.perfil?.foto_url, '', false, me)}<div><span class="lg-k">Seu legado</span><b class="lg-nv">${v.e} ${v.n}</b><span class="lg-pts">${fmtPts(T)} pontos · nível ${v.i + 1} de ${NIVEIS.length}</span></div></div>
+        <div class="lg-bar"><i style="width:${prog}%"></i></div>
+        <small class="muted">${v.prox ? `Faltam <b>${fmtPts(v.prox.min - T)}</b> pontos para ${v.prox.e} <b>${v.prox.n}</b>` : 'Você chegou ao nível mais alto. Glória a Deus! 🕊️'}</small>
+        ${eu ? `<div class="lg-pos"><div><b>${eu.pos_legado}º</b><small>no Legado</small></div><div><b>${eu.pos_mes}º</b><small>este mês</small></div><div><b>${eu.selos?.length || 0}</b><small>${(eu.selos?.length||0)===1?'selo':'selos'}</small></div></div>` : ''}
+      </div>
+      <div class="lg-abas"><a class="${aba==='legado'?'on':''}" href="#ranking">Legado</a><a class="${aba==='mes'?'on':''}" href="#ranking/mes">Este mês</a></div>
+      <p class="small muted" style="margin:0 0 8px">${aba==='legado' ? 'Todos os pontos desde o primeiro dia. Eles nunca zeram.' : 'Pontos deste mês. No dia 1º o Top 10 ganha o selo 🏆 do mês.'}</p>
+      ${completa ? '<div class="card lg-past">👀 <b>Lista completa</b>: só pastores e administradores veem. Quem está com 0 pode estar precisando de uma visita ou uma ligação.</div>' : ''}
+      <div class="card rk">${top.length ? top.map(x => rankingLinha(x, me)).join('') : '<div class="empty">Ninguém pontuou ainda. Leia o versículo de hoje e seja o primeiro! 🙏</div>'}
+        ${!estou && minhaPos ? `<div class="rk-sep">· · ·</div>${rankingLinha({pos:minhaPos, user_id:me, nome:S.perfil?.nome, foto_url:S.perfil?.foto_url, pontos:meus, total:T}, me)}` : ''}</div>
+      <h3 class="pl-h">🎖️ Meus selos</h3>
+      <div class="card">${eu?.selos?.length ? `<div class="lg-selos">${eu.selos.map(x => `<span class="lg-selo"><i>${esc(x.titulo.split(' ')[0])}</i><small>${esc(x.titulo.split(' ').slice(1).join(' '))}</small></span>`).join('')}</div>` : '<p class="small muted" style="margin:0">Seus selos aparecem aqui: 🔥 sequências de 7, 30, 100 e 365 dias, 📖 planos da igreja concluídos e 🏆 Top 10 do mês.</p>'}</div>
+      <h3 class="pl-h">✨ Como ganhar pontos</h3>
+      <div class="card lg-como">
+        <div><span>☀️</span><p>Ler o versículo do dia</p><b>+10</b></div>
+        <div><span>📖</span><p>Leitura do plano (1 vez por dia)</p><b>+15</b></div>
+        <div><span>⭐</span><p>Concluir o plano da igreja</p><b>+100</b></div>
+        <div><span>🔥</span><p>Sequência de 7 · 30 · 100 · 365 dias</p><b>+50 a +1.500</b></div>
+      </div>
+      <h3 class="pl-h">🌱 Níveis</h3>
+      <div class="card lg-niveis">${NIVEIS.map((x, k) => `<div class="${k===v.i?'on':''} ${k<v.i?'ok':''}" style="--nv:${x.c}"><span>${x.e}</span><b>${x.n}</b><small>${fmtPts(x.min)} pts</small></div>`).join('')}</div>`;
   },
 
   async ebd(r){
@@ -2798,8 +2909,9 @@ const ROTAS = {
   },
 
   async mais(){
+    await lg.pts();
     const eu = S.perfil || {};
-    const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '')}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span></div>${S.admin?'<span class="adm-selo" title="Você é administrador"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin</span>':''}</a>`
+    const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '', false, fd.uid())}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span></div>${S.admin?'<span class="adm-selo" title="Você é administrador"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin</span>':''}</a>`
       : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Entre na sua conta</b><p class="small muted" style="margin:4px 0 10px">Para publicar no feed, falar com os irmãos e ver suas escalas.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
     const aviso = S.user && !ehMembro() ? `<div class="card acesso-st ${S.acesso}">${S.acesso==='visitante' ? '🙏 Você está cadastrado como <b>visitante</b>.' : '⏳ Seu acesso de membro está <b>aguardando liberação</b> da administração.'}</div>` : '';
     const temaCard = `<div class="card tema-op"><span>Aparência</span>
@@ -3200,7 +3312,7 @@ async function vddMarcarLido(data){
   let r;
   if (DEMO){ const xs = new Set(lsGet('vdd:demoLidos', [])); xs.add(data); lsSet('vdd:demoLidos', [...xs]); let n = 0, d = data; while (xs.has(d)){ n++; d = somaDias(d, -1); } r = {n: n + (window._demoSeq ?? 11), rec: 20}; }
   else { try { const {data:x, error} = await sb.rpc('versiculo_lido', {hoje:data}); if (error) throw error; r = {n:+(x?.[0]?.sequencia||1), rec:+(x?.[0]?.recorde||1)}; } catch(e){ return null; } }
-  lsSet('vdd:seq', {data, n:r.n}); return r;
+  lsSet('vdd:seq', {data, n:r.n}); setTimeout(()=>legadoChecar(), 1500); return r;
 }
 // sequência guardada no aparelho: vale se o último dia lido foi hoje ou ontem
 function vddSeqAtual(){ const x = lsGet('vdd:seq'); if (!x) return 0; return x.data === hoje() || x.data === somaDias(hoje(), -1) ? x.n : 0; }
@@ -3476,10 +3588,103 @@ const IC_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>';
 const LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 const MAIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-function avatarDe(nome, foto, cls='sm', oficial){
+/* ===================== Legado: pontos, níveis, selos e ranking ===================== */
+const NIVEIS = [
+  {n:'Semente', e:'🌱', min:0, c:'#9cc58a'}, {n:'Broto', e:'🌿', min:100, c:'#5aa469'}, {n:'Raiz', e:'🪴', min:300, c:'#a0784f'},
+  {n:'Árvore', e:'🌳', min:700, c:'#2f7d4f'}, {n:'Fruto', e:'🍇', min:1500, c:'#7b4fa0'}, {n:'Colheita', e:'🌾', min:3000, c:'#c8a57e'},
+  {n:'Fiel Servo', e:'🕊️', min:6000, c:'#045859'}];
+function nivelDe(p){ p = +p || 0; let i = 0; NIVEIS.forEach((x, k) => { if (p >= x.min) i = k; }); return {...NIVEIS[i], i, prox: NIVEIS[i+1] || null}; }
+const nivelChip = p => { const v = nivelDe(p); return `<span class="nv-chip" style="--nv:${v.c}">${v.e} ${v.n}</span>`; };
+const fmtPts = n => (+n || 0).toLocaleString('pt-BR');
+const DEMO_RANK = [['Pastor (exemplo)',1650],['Ana Exemplo',820],['Bruno Exemplo',310],['Carla Souza',2400],['Daniel Lima',95],['Elisa Rocha',460],['Fábio Nunes',150],['Gabriela Melo',705],['Heitor Dias',40],['Irene Costa',1210],['João Pedro',0]];
+const lg = {
+  _pts: 0,
+  async pts(forcar){
+    if (!S.user || !ehMembro()) return S.pts || {};
+    if (!forcar && S.pts && Date.now() - lg._pts < 120000) return S.pts;
+    if (DEMO){ const m = {}; demoDB.pessoas.forEach((p, k) => m[p.id] = DEMO_RANK[k]?.[1] ?? 50); m[fd.uid()] = lg._demoEu(); S.pts = m; lg._pts = Date.now(); return m; }
+    try { const {data, error} = await sb.rpc('pontos_todos'); if (error) throw error; const m = {}; (data||[]).forEach(x => m[x.user_id] = x.total); S.pts = m; lg._pts = Date.now(); } catch(e){ S.pts = S.pts || {}; }
+    return S.pts;
+  },
+  _demoEu(){ return 340 + 15 * lsGet('lg:demoLi', 0); },
+  async meu(){
+    if (DEMO){ const t = lg._demoEu(); return {total:t, mes:120 + (t - 340), pos_legado:6, pos_mes:2, n:12, selos:[{codigo:'seq-7', titulo:'🔥 7 dias seguidos', em:new Date().toISOString()}, ...(lsGet('lg:demoLi',0) ? [{codigo:'plano-1', titulo:'📖 Plano de exemplo', em:new Date().toISOString()}] : [])]}; }
+    try { const {data, error} = await sb.rpc('meu_legado'); if (error) throw error; return data?.[0] || null; } catch(e){ return null; }
+  },
+  async ranking(periodo){
+    if (DEMO){ const xs = DEMO_RANK.map(([nome, p], k) => ({user_id: demoDB.pessoas[k]?.id || 'd'+k, nome, foto_url:'', pontos: periodo === 'mes' ? Math.round(p / 5) + (k * 37) % 90 : p, total: p}));
+      xs.push({user_id: fd.uid(), nome: S.perfil?.nome || 'Você', foto_url: S.perfil?.foto_url, pontos: periodo === 'mes' ? 120 : lg._demoEu(), total: lg._demoEu()});
+      xs.sort((a, b) => b.pontos - a.pontos); let pos = 0, ant = null; xs.forEach((x, k) => { if (x.pontos !== ant){ pos = k + 1; ant = x.pontos; } x.pos = pos; });
+      return demoAdmin ? xs : xs.filter(x => x.pos <= 10 && x.pontos > 0); }
+    try { const {data, error} = await sb.rpc('ranking', {periodo}); if (error) throw error; return data || []; } catch(e){ return []; }
+  },
+  async selosDe(u){
+    if (DEMO) return u === fd.uid() ? (await lg.meu()).selos : [{codigo:'seq-7', titulo:'🔥 7 dias seguidos'}];
+    try { const {data} = await sb.rpc('selos_de', {u}); return data || []; } catch(e){ return []; }
+  }
+};
+// sobe de nível / ganhou selo novo → comemoração
+async function legadoChecar(eu){
+  if (!S.user || !ehMembro()) return;
+  eu = eu || await lg.meu(); if (!eu) return;
+  const v = nivelDe(eu.total), ant = lsGet('lg:nv'), selosAnt = lsGet('lg:selos');
+  const cods = (eu.selos || []).map(x => x.codigo);
+  lsSet('lg:nv', v.i); lsSet('lg:selos', cods);
+  if (ant != null && v.i > ant) return legadoFesta(`${v.e}`, `Você subiu de nível!`, `Agora você é <span class="lg-em">${v.n}</span>. Seu legado na Palavra está crescendo. Continue firme!`);
+  if (selosAnt){ const novo = (eu.selos || []).find(x => !selosAnt.includes(x.codigo)); if (novo) legadoFesta(novo.titulo.split(' ')[0], 'Selo conquistado!', esc(novo.titulo.split(' ').slice(1).join(' '))); }
+}
+function legadoFesta(ic, tit, txt){
+  if (document.querySelector('.vdd-marco')) return;
+  const el = document.createElement('div'); el.className = 'vdd-marco lg-festa';
+  el.innerHTML = `<div><div class="big">${ic}</div><b>${tit}</b><p>${txt}</p><a class="btn btn-line btn-block" href="#ranking" onclick="this.closest('.vdd-marco').remove()">Ver meu legado</a><button class="btn btn-navy btn-block" style="margin-top:8px" onclick="this.closest('.vdd-marco').remove()">Glória a Deus! 🙏</button></div>`;
+  document.body.append(el); try { navigator.vibrate?.([40,60,40,60,80]); } catch(e){}
+}
+async function mbSelos(){
+  let box; for (let i = 0; i < 40 && !(box = $('#mbSelos')); i++) await new Promise(r => setTimeout(r, 50));
+  if (!box) return;
+  const xs = await lg.selosDe(box.dataset.u); if (!xs.length || !document.body.contains(box)) return;
+  box.innerHTML = `<div class="lg-selos mini">${xs.map(x => `<span class="lg-selo" title="${esc(x.titulo)}"><i>${esc(x.titulo.split(' ')[0])}</i><small>${esc(x.titulo.split(' ').slice(1).join(' '))}</small></span>`).join('')}</div>`;
+}
+const diaLocal = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+// cartão do plano da igreja no início
+async function homePlano(){
+  let box; for (let i = 0; i < 40 && !(box = $('#homePlano')); i++) await new Promise(r => setTimeout(r, 50));
+  if (!box) return;
+  const ps = await pl.lista(); const P = ps.find(x => x.destaque);
+  if (!P){ box.innerHTML = ''; setTimeout(() => legadoChecar(), 300); return; }
+  const [parts, feitos, um] = await Promise.all([pl.participantes(P.id), P.inscrito ? pl.feitos(P.id) : new Set(), pl.um(P.id)]);
+  if (!document.body.contains(box)) return;
+  const n = P.n_dias, lidas = parts.reduce((s, x) => s + (+x.feitos || 0), 0), pct = parts.length && n ? Math.round(100 * lidas / (parts.length * n)) : 0;
+  const eu = parts.find(x => x.user_id === fd.uid()), hojeLeu = (eu?.ultima_leitura && diaLocal(eu.ultima_leitura) === hoje()) || lsGet('lg:hoje:'+P.id) === hoje();
+  const prox = Array.from({length:n}, (_, k) => k + 1).find(d => !feitos.has(d)), ini = P.data_inicio ? String(P.data_inicio).slice(0,10) : null, antes = ini && ini > hoje();
+  const igreja = `<div class="hp-ig"><div class="pl-bar"><i style="width:${pct}%"></i></div><small><b>${parts.length} ${parts.length===1?'irmão':'irmãos'}</b> participando · ${fmtPts(lidas)} ${lidas===1?'leitura feita':'leituras feitas'}</small></div>`;
+  let corpo;
+  if (!P.inscrito) corpo = `${igreja}<button class="btn btn-navy btn-block" onclick="homeEntrar(${P.id},this)">Participar do plano</button>`;
+  else if (!prox) corpo = `${igreja}<p class="hp-ok">🎉 Você concluiu este plano! O selo 📖 está no seu perfil.</p>`;
+  else if (antes) corpo = `${igreja}<p class="hp-ok">📅 Começa ${plDataBonita(ini)}. Prepare o coração!</p>`;
+  else if (hojeLeu) corpo = `<p class="hp-ok">✓ Leitura de hoje feita · dia ${prox - 1 || 1} de ${n}</p>${igreja}`;
+  else corpo = `<div class="hp-hoje"><small>Hoje · dia ${prox} de ${n}</small><b>${plRefsTexto(um?.dias?.[prox-1])}</b></div>
+      <div class="row2"><a class="btn btn-line" href="#leitura/${P.id}/${prox}">Ler agora</a><button class="btn btn-navy" onclick="homeJaLi(${P.id},${prox},this)">Já li ✓ <small>+15</small></button></div>${igreja}`;
+  box.innerHTML = `<div class="card hp ${hojeLeu||!prox?'feito':''}"><a class="hp-top" href="#leitura/${P.id}">${plCapaHTML(P, 'mini')}<div><span class="pl-selo">⭐ Plano da igreja</span><b>${esc(P.titulo)}</b></div><span class="chev">›</span></a>${corpo}</div>`;
+  setTimeout(() => legadoChecar(), 300);
+}
+async function homeJaLi(id, dia, btn){
+  btn.disabled = true;
+  if (await acao(() => pl.marcar(id, dia, true), '+15 pontos no seu legado ✨')){ lsSet('lg:hoje:'+id, hoje()); if (DEMO) lsSet('lg:demoLi', lsGet('lg:demoLi',0) + 1); lg._pts = 0; homePlano(); }
+  else btn.disabled = false;
+}
+async function homeEntrar(id, btn){ btn.disabled = true; if (await acao(() => pl.entrar(id), 'Você entrou no plano da igreja! 📖')) homePlano(); else btn.disabled = false; }
+function rankingLinha(x, eu){
+  const med = ['🥇','🥈','🥉'][x.pos - 1];
+  return `<a class="rk-l ${x.user_id===eu?'eu':''} ${x.pontos?'':'zero'}" href="#membros/${esc(x.user_id)}"><span class="rk-pos">${med || x.pos+'º'}</span>${avatarDe(x.nome, x.foto_url, 'sm', false, x.user_id)}
+    <div class="rk-t"><b>${esc(x.nome || 'Membro')}${x.user_id===eu?' (você)':''}</b>${nivelChip(x.total)}</div><span class="rk-p">${fmtPts(x.pontos)}<small>pts</small></span></a>`;
+}
+function avatarDe(nome, foto, cls='sm', oficial, uid){
   if (oficial) return `<div class="av ${cls} av-of" aria-hidden="true"></div>`;
   const ok = urlOk(foto) || String(foto||'').startsWith('data:image/');
-  return `<div class="av ${cls}" ${ok?`style="background-image:url('${esc(foto)}')"`:''}>${ok?'':esc(iniciais(nome))}</div>`;
+  const nv = uid && S.pts && S.pts[uid] != null ? nivelDe(S.pts[uid]) : null;
+  const av = `<div class="av ${cls}" ${ok?`style="background-image:url('${esc(foto)}')"`:''}>${ok?'':esc(iniciais(nome))}</div>`;
+  return nv ? `<span class="nv-w ${cls}" style="--nv:${nv.c}" title="${nv.e} ${nv.n}">${av}<i class="nv-e">${nv.e}</i></span>` : av;
 }
 function postHTML(p){
   const nome = p.oficial ? 'Igreja Batista Ebenézer' : (p.autor_nome || 'Membro');
@@ -3498,7 +3703,7 @@ function postHTML(p){
   const ig = igLink(p.video_link) ? `<a class="ig-chip" href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">${F.insta} Ver no Instagram</a>` : '';
   const longo = (p.texto||'').length > 280 || (p.texto||'').split('\n').length > 5;
   return `<article class="post" id="post${p.id}">
-    <div class="post-h">${avatarDe(nome, p.autor_foto, 'sm', p.oficial)}<div class="quem"><b>${esc(nome)}${p.oficial?'<span class="selo">✓ Oficial</span>':''}</b><small>${quandoFoi(p.criado_em)}${p.editado_em?' · editado':''}</small></div>
+    <div class="post-h">${avatarDe(nome, p.autor_foto, 'sm', p.oficial, p.autor_id)}<div class="quem"><b>${esc(nome)}${p.oficial?'<span class="selo">✓ Oficial</span>':''}</b><small>${quandoFoi(p.criado_em)}${p.editado_em?' · editado':''}</small></div>
       ${p.meu || S.admin ? `<button class="mn" aria-label="Opções da publicação" onclick="opcoesPost(${p.id})">⋯</button>` : ''}</div>
     ${p.texto ? `<div class="post-t ${longo?'clamp':''}">${linkificar(p.texto)}</div>${longo?`<button class="vermais" onclick="this.previousElementSibling.classList.remove('clamp');this.remove()">ver mais</button>`:''}` : ''}
     ${midia}
