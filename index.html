@@ -7,6 +7,8 @@
 <meta name="description" content="App da Igreja Batista Ebenézer em Stella Maris — cultos, avisos, oração e contribuição.">
 <meta name="theme-color" content="#e9f1ee">
 <script>try{ if(localStorage.getItem("tema")==="escuro"){ document.documentElement.dataset.tema="escuro"; } }catch(e){}</script>
+<script>try{ var pq=new URLSearchParams(location.search).get("paleta"); if(pq){ if(pq==="coral") localStorage.setItem("paleta","coral"); else localStorage.removeItem("paleta"); }
+  if(localStorage.getItem("paleta")==="coral"){ document.documentElement.dataset.paleta="coral"; } }catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -39,6 +41,22 @@ window.APP_CONFIG = {
   --glass:rgba(255,255,255,.92); --tint:#eef6f4; --tint-ok:#ecf8f0; --tint-warn:#fff8ec; --tint-bad:#fdf1f2; --tint-gray:#eef1f5;
   --head:#045859;
 }
+
+/* ===== Prévia de paleta: verde + coral (só aparece com ?paleta=coral) ===== */
+html[data-paleta="coral"]:not([data-tema="escuro"]){
+  --gold:#e2775a; --gold-soft:#fbe4dc; --bg:#f7f8f7; --sage:#fbe4dc; --tint:#f1f6f4; --line:#e4e9e7; --ink:#14201c; --head:#04342c;
+}
+html[data-paleta="coral"]:not([data-tema="escuro"]) body::before{background:radial-gradient(60% 38% at 0% 0%,rgba(13,110,110,.10),rgba(13,110,110,0) 70%),radial-gradient(55% 35% at 100% 8%,rgba(226,119,90,.14),rgba(226,119,90,0) 70%),linear-gradient(180deg,#f4f7f6 0%,#f8f9f8 50%,#f6f7f7 100%)}
+html[data-paleta="coral"]:not([data-tema="escuro"]) body::after{border-color:rgba(226,119,90,.06);box-shadow:0 0 0 46px rgba(226,119,90,.03)}
+html[data-paleta="coral"]:not([data-tema="escuro"]) .next-pill{background:#fbe4dc;color:#993c1d}
+html[data-paleta="coral"]:not([data-tema="escuro"]) .btn-navy{background:#e2775a}
+html[data-paleta="coral"]:not([data-tema="escuro"]) .tile{background:#fff;box-shadow:0 6px 18px rgba(20,32,28,.06)}
+html[data-paleta="coral"]:not([data-tema="escuro"]) .tile:nth-child(3n+2) .ic{color:#d0603f}
+html[data-paleta="coral"]:not([data-tema="escuro"]) .av3-tag.ev{background:#e2775a;color:#fff}
+html[data-paleta="coral"]:not([data-tema="escuro"]) .slide.av3{border-bottom:3px solid #e2775a}
+html[data-paleta="coral"]:not([data-tema="escuro"]) nav.bar a.centro.on .bola{background:linear-gradient(145deg,#ec8d72,#d0603f);box-shadow:0 8px 20px rgba(208,96,63,.35),0 0 0 5px rgba(255,255,255,.95)}
+.paleta-aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--safe-b));white-space:nowrap;z-index:300;background:#14201c;color:#fff;font-size:12.5px;font-weight:600;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.paleta-aviso a{background:#fff;color:#14201c;border-radius:999px;padding:3px 10px;text-decoration:none}
 /* ===== Tema escuro ===== */
 html[data-tema="escuro"]{
   --navy:#1f9a8f; --navy-2:#27b0a3; --gold:#d2b08a; --gold-soft:#27332f;
@@ -5621,6 +5639,7 @@ function seFechar(semHist){
   if (!semHist && history.state?.sted) history.back();
 }
 addEventListener('popstate', ()=>{ if (SE && !history.state?.sted) seFechar(true); });
+if (document.documentElement.dataset.paleta === 'coral') addEventListener('DOMContentLoaded', () => { const d = document.createElement('div'); d.className = 'paleta-aviso'; d.innerHTML = 'Prévia: verde e coral <a href="?paleta=normal">Voltar ao normal</a>'; document.body.append(d); });
 function seSafeTop(){ const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; document.body.append(d); const h = d.offsetHeight; d.remove(); return h; }
 function seMedir(){
   const p = SE.el.querySelector('.sted-palco'), aw = innerWidth, ah = innerHeight - seSafeTop() - 84;
