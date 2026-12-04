@@ -2683,7 +2683,7 @@ const ROTAS = {
       const m = await lv.musica(+parts[2]); if (!m) { go('louvor/musicas'); return ''; }
       window._musica = m; setTimeout(()=>ajustarLetra($('#lvLetra')), 60);
       return `<div class="bb-top"><a href="#louvor/musicas">‹</a><h2>${esc(m.titulo)}</h2></div>
-        <div class="card">${m.artista?`<p class="muted">${esc(m.artista)}</p>`:''}${tomOriginal(m)?`<button class="tom-bt" onclick="tomPainel()">🎼 Tom: <span class="lv-tom tom-at ${tomDesl()?'mudou':''}">${esc(tomAtual(m))}</span>${m.tom && notaN(tomAtual(m))!==notaN(tomOriginal(m))?` <small>(original ${esc(m.tom)})</small>`:''} <span class="tom-mudar">Mudar o tom ›</span></button>`:''}
+        <div class="card">${m.artista?`<p class="muted">${esc(m.artista)}</p>`:''}${tomOriginal(m)?`<button class="tom-bt" onclick="tomPainel()">🎼 Tom: <span class="lv-tom tom-at ${tomDesl()?'mudou':''}">${esc(tomAtual(m))}</span>${notaN(tomAtual(m))!==notaN(tomOriginal(m))?` <small>(original ${esc(tomOriginal(m))})</small>`:''} <span class="tom-mudar">Mudar o tom ›</span></button>`:''}
         ${(urlOk(m.youtube_url)||urlOk(m.cifra_url))?`<div class="row2" style="margin-top:12px">${urlOk(m.youtube_url)?`<a class="btn btn-navy" target="_blank" rel="noopener" href="${esc(m.youtube_url)}">▶ Ouvir no YouTube</a>`:''}${urlOk(m.cifra_url)?`<a class="btn btn-line" target="_blank" rel="noopener" href="${esc(m.cifra_url)}">Ver letra</a>`:''}</div>`:''}</div>
         ${m.letra ? `<button class="btn btn-navy btn-block lv-tela-b" onclick="letraTela()">⛶ Tela cheia com rolagem automática</button>` : ''}
         ${m.letra && acordesDaLetra(m.letra).length ? `<button class="btn btn-line btn-block" id="lvAcBt" style="margin-bottom:10px" onclick="verAcordes(!+lsGet('lt:acordes',0))">${+lsGet('lt:acordes',0)?'🎸 Ocultar desenhos dos acordes':'🎸 Ver desenhos dos acordes'}</button><div class="card ad-box" ${+lsGet('lt:acordes',0)?'':'hidden'}>${+lsGet('lt:acordes',0)?acordesHTML(m.letra):''}</div>` : ''}
@@ -5906,11 +5906,36 @@ const TONS = ['A','Bb','B','C','Db','D','Eb','E','F','F#','G','Ab'];
 const SUSTENIDOS = ['C','C#','D','D#','E','F','F#','G','G#','A','Bb','B'], BEMOIS = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const notaN = n => ({C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,'E#':5,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11,'B#':0})[n];
 // tom original: o cadastrado na música ou, se não tiver, o primeiro acorde da cifra
-function tomOriginal(m){
-  const t = String(m?.tom||'').trim().match(/^([A-G](?:#|b)?)/); if (t) return t[1];
-  const a = acordesDaLetra(m?.letra||'', 0)[0]; return a ? a.match(/^[A-G](?:#|b)?/)[0] : null;
+// O tom original vem dos acordes escritos na letra. O campo "tom" da música só vale
+// quando bate com esses acordes (cifras copiadas de sites às vezes estão em outro tom).
+function tomDosAcordes(letra){
+  const todos = []; limparLetra(letra||'').split('\n').forEach(l=>{ if (!linhaDeAcordes(l)) return;
+    l.replace(/\[[^\]]*\]/g,' ').split(/\s+/).forEach(x=>{ if (x && ACORDE.test(x)) todos.push(x); }); });
+  if (!todos.length) return null;
+  const info = todos.map(a => ({ r: notaN(a.match(/^[A-G](?:#|b)?/)[0]), menor: /^[A-G](?:#|b)?m(?!aj)/.test(a) }));
+  const nota = k => { let sc = 0; info.forEach(c => { const g = (c.r - k + 12) % 12;
+      if (!c.menor && [0,5,7].includes(g)) sc += 2; else if (c.menor && [2,4,9].includes(g)) sc += 2;
+      else if ([0,2,4,5,7,9,11].includes(g)) sc += .5; else sc -= 1; });
+    if (!info[0].menor && info[0].r === k) sc += 3; const u = info[info.length-1]; if (!u.menor && u.r === k) sc += 3; return sc; };
+  const sc = Array.from({length:12}, (_, k) => nota(k));
+  return { sc, melhor: sc.indexOf(Math.max(...sc)) };
 }
-const tomDesl = () => window._musica ? (+lsGet('tom:'+window._musica.id, 0) || 0) : 0;
+function tomOriginal(m){
+  if (!m) return null;
+  if (m._tomO !== undefined) return m._tomO;
+  const t = String(m.tom||'').trim().match(/^([A-G](?:#|b)?)(m(?!aj))?/);
+  const k = tomDosAcordes(m.letra);
+  let o = null;
+  if (!k) o = t ? t[1] : null;
+  else {
+    const campo = t ? (notaN(t[1]) + (t[2] ? 3 : 0)) % 12 : null;   // tom menor → compara com o relativo maior
+    if (campo != null && k.sc[campo] >= k.sc[k.melhor] - 1) o = t[1];
+    else { const n = t && t[2] ? (k.melhor + 9) % 12 : k.melhor; o = TONS.find(x => notaN(x) === n); }
+  }
+  try { Object.defineProperty(m, '_tomO', { value: o, enumerable: false, configurable: true }); } catch(_) {}
+  return o;
+}
+const tomDesl = () => window._musica ? (+lsGet('tom2:'+window._musica.id, 0) || 0) : 0;
 function tomAtual(m = window._musica){ const o = tomOriginal(m); if (o == null) return null; return TONS.find(t => notaN(t) === (notaN(o) + tomDesl() + 120) % 12); }
 // escreve a nota com # ou b conforme o tom de destino (tons com sustenido usam #, os outros usam b)
 function nomeNota(n, alvo){ const sus = ['G','D','A','E','B','F#'].includes(alvo); return (sus ? SUSTENIDOS : BEMOIS)[(n + 120) % 12]; }
@@ -5940,7 +5965,7 @@ function tomPainel(){
 function tomIr(t){ const o = tomOriginal(window._musica); let d = (notaN(t) - notaN(o) + 12) % 12; if (d > 6) d -= 12; tomSalvar(d); }
 function tomMudar(n){ let d = n == null ? 0 : tomDesl() + n; d = ((d % 12) + 12) % 12; if (d > 6) d -= 12; tomSalvar(d); }
 function tomSalvar(d){
-  const m = window._musica; if (!m) return; lsSet('tom:'+m.id, d);
+  const m = window._musica; if (!m) return; lsSet('tom2:'+m.id, d);
   if (!comCifra()) verAcordes(true);
   tomRedesenhar();
   if (document.querySelector('.tom-p')) tomPainel();
@@ -5950,7 +5975,7 @@ function tomRedesenhar(){
   const m = window._musica; if (!m?.letra) return; const on = comCifra(), at = tomAtual();
   document.querySelectorAll('.tom-at').forEach(x => { x.textContent = at || ''; x.classList.toggle('mudou', !!tomDesl()); });
   const ob = document.querySelector('.tom-bt small'), o = tomOriginal(m);
-  if (document.querySelector('.tom-bt')){ if (ob) ob.remove(); if (tomDesl()) document.querySelector('.tom-bt .tom-at').insertAdjacentHTML('afterend', ` <small>(original ${esc(m.tom||o)})</small>`); }
+  if (document.querySelector('.tom-bt')){ if (ob) ob.remove(); if (tomDesl()) document.querySelector('.tom-bt .tom-at').insertAdjacentHTML('afterend', ` <small>(original ${esc(o)})</small>`); }
   document.querySelectorAll('.ad-box').forEach(b => { if (!b.hidden) b.innerHTML = acordesHTML(m.letra); });
   const pg = $('#lvLetra'); if (pg){ pg.innerHTML = letraHTML(m.letra, on); ajustarLetra(pg); }
   const tl = $('#lt .lv-letra'); if (tl){ tl.innerHTML = letraHTML(m.letra, on); tl.style.fontSize=''; ajustarLetra(tl, 22); LT.fs = parseInt(tl.style.fontSize)||LT.fs; }
