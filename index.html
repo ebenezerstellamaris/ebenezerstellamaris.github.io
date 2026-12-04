@@ -1205,7 +1205,10 @@ body.home header.top{display:none}
 .home-brand .logo-home{width:min(280px,74%);height:auto;border-radius:0;box-shadow:none;margin-top:16px}
 .home-brand .user-btn{position:absolute;right:0;top:8px;padding:6px 12px;font-size:12.5px}
 .next-pill{display:inline-flex;gap:6px;align-items:center;background:var(--sage);color:var(--navy);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;margin-top:8px;text-decoration:none}
-.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid9 .tile{min-width:0;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;text-align:center}
+@media (max-width:380px){.grid9{gap:9px}.grid9 .tile{font-size:12px;padding:8px 4px}.grid9 .tile .ic{width:48px;height:48px;border-radius:15px}.grid9 .tile .ic svg{width:26px;height:26px}}
+html,body{overflow-x:clip;max-width:100%}
 .grid9 .tile{aspect-ratio:1/1;justify-content:center;padding:10px 6px;font-size:13px;font-weight:600;color:var(--navy);line-height:1.2}
 .grid9 .tile .ic{width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#e3f1ed,#cfe6e0);box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(4,88,90,.10)}
 .grid9 .tile .ic svg{width:29px;height:29px}
