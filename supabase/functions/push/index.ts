@@ -13,6 +13,9 @@ const APP = "https://ebenezerstellamaris.github.io/";
 const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const primeiro = (n?: string | null) => String(n || "").trim().split(/\s+/)[0] || "Um irmão";
 const corta = (t: string, n = 140) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+// @[Nome](uuid) → @Nome  e a lista de quem foi marcado
+const semMarcas = (t: string) => String(t || "").replace(/@\[([^\]]{1,60})\]\([0-9a-f-]{36}\)/g, "@$1");
+const marcados = (t: string) => [...new Set([...String(t || "").matchAll(/@\[[^\]]{1,60}\]\(([0-9a-f-]{36})\)/g)].map((m) => m[1]))];
 
 type Aviso = { title: string; body: string; url: string; tag: string };
 const VDD: [string, number, number, string][] = [["JHN",3,16,"João 3:16"],["PSA",23,1,"Salmos 23:1"],["PHP",4,13,"Filipenses 4:13"],["ISA",41,10,"Isaías 41:10"],["ROM",8,28,"Romanos 8:28"],["JER",29,11,"Jeremias 29:11"],["PRO",3,5,"Provérbios 3:5"],["MAT",11,28,"Mateus 11:28"],["PSA",46,1,"Salmos 46:1"],["JOS",1,9,"Josué 1:9"],["1SA",7,12,"1 Samuel 7:12"],["ROM",12,2,"Romanos 12:2"],["2TI",1,7,"2 Timóteo 1:7"],["PSA",119,105,"Salmos 119:105"],["MAT",6,33,"Mateus 6:33"],["1PE",5,7,"1 Pedro 5:7"],["PSA",37,5,"Salmos 37:5"],["HEB",11,1,"Hebreus 11:1"],["GAL",5,22,"Gálatas 5:22"],["EPH",2,8,"Efésios 2:8"],["LAM",3,22,"Lamentações 3:22"],["PSA",91,1,"Salmos 91:1"],["ISA",40,31,"Isaías 40:31"],["JHN",14,6,"João 14:6"],["ROM",5,8,"Romanos 5:8"],["PSA",121,1,"Salmos 121:1"],["2CO",5,17,"2 Coríntios 5:17"],["MAT",5,14,"Mateus 5:14"],["PHP",4,6,"Filipenses 4:6"],["JAS",1,5,"Tiago 1:5"],["PSA",27,1,"Salmos 27:1"],["PRO",16,3,"Provérbios 16:3"],["1JN",4,19,"1 João 4:19"],["ISA",26,3,"Isaías 26:3"],["MIC",6,8,"Miquéias 6:8"],["JHN",16,33,"João 16:33"],["PSA",34,8,"Salmos 34:8"],["ROM",15,13,"Romanos 15:13"],["COL",3,23,"Colossenses 3:23"],["NUM",6,24,"Números 6:24"],["DEU",31,8,"Deuteronômio 31:8"],["PSA",51,10,"Salmos 51:10"],["HEB",13,8,"Hebreus 13:8"],["ZEP",3,17,"Sofonias 3:17"],["MAT",28,20,"Mateus 28:20"]];
@@ -156,11 +159,55 @@ Deno.serve(async (req) => {
     const { data: x } = await sb.from("posts").select("id,autor_id,texto,oficial").eq("id", id).single();
     if (x) {
       const { data: p } = await sb.from("perfis").select("nome").eq("id", x.autor_id).single();
+      const mk = marcados(x.texto).filter((u) => u !== x.autor_id);
+      if (mk.length) await enviar(mk, {
+        title: `📣 ${primeiro(p?.nome)} marcou você numa publicação`,
+        body: corta(semMarcas(x.texto)), url: "#feed/p" + x.id, tag: "menc-p" + x.id,
+      });
       await enviar(await membros(), {
         title: x.oficial ? "📸 Nova publicação da igreja" : `📸 ${primeiro(p?.nome)} publicou no feed`,
-        body: corta(x.texto || "Toque para ver a foto."),
-        url: "#feed", tag: "feed",
-      }, [x.autor_id]);
+        body: corta(semMarcas(x.texto) || "Toque para ver a foto."),
+        url: "#feed/p" + x.id, tag: "feed",
+      }, [x.autor_id, ...mk]);
+    }
+  } else if (tipo === "comentarios") {
+    // comentário novo: quem foi marcado, o autor do comentário respondido e o autor da publicação
+    const { data: c } = await sb.from("comentarios").select("id,post_id,autor_id,texto,pai_id").eq("id", id).single();
+    if (c) {
+      const [{ data: po }, { data: eu }] = await Promise.all([
+        sb.from("posts").select("autor_id").eq("id", c.post_id).single(),
+        sb.from("perfis").select("nome").eq("id", c.autor_id).single(),
+      ]);
+      let pai: { autor_id: string } | null = null;
+      if (c.pai_id) pai = (await sb.from("comentarios").select("autor_id").eq("id", c.pai_id).single()).data;
+      const n = primeiro(eu?.nome), txt = corta(semMarcas(c.texto), 120), url = "#feed/c" + c.post_id, ja = new Set([c.autor_id]);
+      for (const u of marcados(c.texto)) {
+        if (ja.has(u)) continue; ja.add(u);
+        await enviar([u], { title: `📣 ${n} marcou você num comentário`, body: txt, url, tag: "cm-" + c.post_id });
+      }
+      if (pai?.autor_id && !ja.has(pai.autor_id)) {
+        ja.add(pai.autor_id);
+        await enviar([pai.autor_id], { title: `↩️ ${n} respondeu seu comentário`, body: txt, url, tag: "cm-" + c.post_id });
+      }
+      if (po?.autor_id && !ja.has(po.autor_id)) {
+        await enviar([po.autor_id], { title: `💬 ${n} comentou na sua publicação`, body: txt, url, tag: "cm-" + c.post_id });
+      }
+    }
+  } else if (tipo === "curtidas") {
+    // agrupado: "❤️ Flávio e mais 4 curtiram sua publicação"
+    const [{ data: po }, { data: cs }] = await Promise.all([
+      sb.from("posts").select("id,autor_id,texto").eq("id", id).single(),
+      sb.from("curtidas").select("user_id,criado_em").eq("post_id", id).order("criado_em", { ascending: false }),
+    ]);
+    const outros = (cs || []).filter((x) => x.user_id !== po?.autor_id);
+    if (po && outros.length) {
+      const { data: p } = await sb.from("perfis").select("nome").eq("id", outros[0].user_id).single();
+      const mais = outros.length - 1;
+      await enviar([po.autor_id], {
+        title: `❤️ ${primeiro(p?.nome)}${mais ? ` e mais ${mais} ${mais === 1 ? "pessoa" : "pessoas"}` : ""} ${mais ? "curtiram" : "curtiu"} sua publicação`,
+        body: po.texto ? `“${corta(semMarcas(po.texto), 90)}”` : "Toque para ver.",
+        url: "#feed/p" + po.id, tag: "curt-" + po.id,
+      });
     }
   } else if (tipo === "stories") {
     const { data: x } = await sb.from("stories").select("autor_id,legenda").eq("id", id).single();

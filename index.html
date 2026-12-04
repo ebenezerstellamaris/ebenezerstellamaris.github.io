@@ -486,6 +486,51 @@ nav.bar a.centro.on::after{display:none}
 .mb-perfil{text-align:center;padding-top:10px}
 .mb-perfil .av{width:120px;height:120px;font-size:38px;border-width:4px}
 .mb-perfil h2{margin:10px 0 2px}
+.menc{color:var(--navy);font-weight:700;text-decoration:none}
+.menc-sug{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.14);margin:0 10px 6px;overflow:hidden;max-height:240px;overflow-y:auto}
+.menc-sug button{display:flex;align-items:center;gap:10px;padding:8px 12px;border:0;background:none;text-align:left;font:inherit;font-size:14.5px;color:var(--ink);border-bottom:1px solid var(--line)}
+.menc-sug button:last-child{border-bottom:0}
+.menc-sug button:active{background:var(--tint)}
+.cm{align-items:flex-start}
+.cm-c{flex:1;min-width:0}
+.cm-c .bx{display:block}
+.cm-a{display:flex;gap:14px;align-items:center;padding:3px 0 0 12px}
+.cm-a small{color:var(--muted);font-size:12px}
+.cm-a button{border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted)}
+.cm-a button.x{position:static;color:var(--danger);font-weight:600}
+.cm-like{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px 0;color:var(--muted);min-width:28px}
+.cm-like svg{fill:none;stroke:currentColor;stroke-width:2}
+.cm-like.on{color:#e0245e}.cm-like.on svg{fill:currentColor}
+.cm-like span{font-size:11px;font-weight:700;min-height:13px}
+.cm-like.pop svg{animation:lgPulo .4s}
+.cm-resps{margin:-4px 0 6px 44px;border-left:2px solid var(--line);padding-left:8px}
+.cm-resps .av.sm,.cm-resps .nv-w.sm{transform:scale(.85)}
+.cm-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 10px 6px;padding:6px 12px;background:var(--tint);border-radius:12px;font-size:13px;font-weight:600;color:var(--navy)}
+.cm-chip[hidden]{display:none}
+.cm-chip button{border:0;background:none;font-size:15px;color:var(--muted)}
+.post.alvo{box-shadow:0 0 0 3px var(--gold);transition:box-shadow .4s}
+.se-enq,.st-enq{width:12.5em;background:#fff;border-radius:.7em;padding:.75em;box-shadow:0 .3em 1.2em rgba(0,0,0,.25);display:flex;flex-direction:column;gap:.45em;text-align:center;font-family:Inter,system-ui,sans-serif}
+.se-enq .q,.st-enq .q{font-size:1em;line-height:1.25;color:#111;font-weight:800;margin-bottom:.15em;white-space:normal;overflow-wrap:anywhere}
+.se-enq .op,.st-enq .op{position:relative;overflow:hidden;border:0;border-radius:.55em;background:#f1f3f2;color:#045859;font:inherit;font-weight:800;font-size:.82em;padding:.6em .8em;display:flex;align-items:center;justify-content:center;gap:.5em;pointer-events:none}
+.st-enq .op{pointer-events:auto;cursor:pointer}
+.st-enq .op.res{justify-content:space-between;cursor:default}
+.st-enq .op i{position:absolute;inset:0 auto 0 0;background:rgba(4,88,90,.16);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.st-enq .op.meu i{background:rgba(200,165,126,.5)}
+.st-enq .op span,.st-enq .op em{position:relative;font-style:normal}
+.st-enq .op.meu span::after{content:' ✓'}
+.st-enq{position:fixed;transform:translate(-50%,-50%);z-index:5;max-width:92vw;font-size:16px}
+.st-enq-quem{border:0;background:none;color:#045859;font:inherit;font-size:.72em;font-weight:700;padding:.2em 0 0;cursor:pointer}
+.se-enq-ed{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+.se-enq-card{width:100%;max-width:320px;background:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.se-enq-card input{border:0;border-radius:10px;background:#f1f3f2;padding:11px 12px;font:inherit;font-size:15px;font-weight:700;text-align:center;color:#045859}
+.se-enq-card #seEnqP{background:none;font-size:18px;color:#111;font-weight:800}
+.se-enq-mais{border:1.5px dashed #b9c9c4;background:none;border-radius:10px;padding:9px;font:inherit;font-weight:700;color:#5b6b66}
+.se-enq-mais[hidden]{display:none}
+.se-enq-bts{display:flex;gap:10px}
+.se-enq-bts button{border:0;border-radius:999px;padding:11px 22px;font:inherit;font-weight:800;font-size:15px}
+.se-enq-ok{background:#fff;color:#045859}
+.se-enq-tirar{background:rgba(255,255,255,.18);color:#fff}
+
 .nv-w{position:relative;display:inline-block;flex:none;border-radius:50%;line-height:0}
 .nv-w>.av{box-shadow:0 0 0 2.5px var(--nv)}
 .nv-w.sm>.av{box-shadow:0 0 0 2px var(--nv)}
@@ -2420,7 +2465,8 @@ const ROTAS = {
       </div>`;
   },
 
-  async feed(){
+  async feed(r){
+    const alvoFd = String(r||'').split('/')[1]; if (alvoFd) setTimeout(()=>feedAlvo(alvoFd), 700);
     await lg.pts();
     const [posts, galeria, avisos, sts, naoLidasN] = await Promise.all([fd.feed(), galeriaLista().catch(()=>[]), db.list('avisos',{order:'publicado_em',asc:false}).catch(()=>[]), storiesAtivos().catch(()=>[]), naoLidas()]);
     window._posts = {}; posts.forEach(p=>window._posts[p.id]=p);
@@ -2450,7 +2496,7 @@ const ROTAS = {
     return `<div class="bb-top"><a href="#feed">‹</a><h2>Nova publicação</h2></div>
       <div class="card"><form onsubmit="publicarPost(event)">
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${avatarDe(S.perfil?.nome, S.perfil?.foto_url)}<b>${esc(S.perfil?.nome||'Você')}</b></div>
-        <textarea id="pubTexto" maxlength="3000" rows="4" placeholder="O que você quer compartilhar com a igreja?" style="min-height:110px"></textarea>
+        <textarea id="pubTexto" maxlength="3000" rows="4" placeholder="O que você quer compartilhar com a igreja? Use @ para marcar um irmão." style="min-height:110px"></textarea>${(setTimeout(()=>mencoesLigar($('#pubTexto')), 60), '')}
         <div id="pubPrev"></div>
         <div class="pub-bt">
           <label class="cam">${CAMERA} Tirar foto<input type="file" ${CAM_FOTO} onchange="pubEscolher(this)"></label>
@@ -3553,9 +3599,31 @@ const fd = {
     if (DEMO) return demoDB.comentarios.filter(c=>c.post_id===id).map(c=>{ const a=fd.pessoa(c.autor_id); return {...c, autor_nome:a.nome, autor_foto:a.foto_url, meu:c.autor_id===fd.uid()}; });
     const {data,error} = await sb.rpc('comentarios_do_post',{p:id}); if (error) throw error; return data;
   },
-  async comentar(id, texto){
-    if (DEMO){ demoDB.comentarios.push({id:++seq, post_id:id, autor_id:fd.uid(), texto, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); return; }
-    const {error} = await sb.from('comentarios').insert({post_id:id, texto}); if (error) throw error;
+  async comentariosExtras(id){
+    if (DEMO){ const cc = demoDB.comentario_curtidas = demoDB.comentario_curtidas || []; return demoDB.comentarios.filter(c=>c.post_id===id).map(c=>({id:c.id, pai_id:c.pai_id||null, curtidas:cc.filter(x=>x.cid===c.id).length, eu:cc.some(x=>x.cid===c.id&&x.u===fd.uid())})); }
+    const {data,error} = await sb.rpc('comentarios_extras', {p:id}); if (error) return []; return data||[];
+  },
+  async curtirComentario(cid, on){
+    if (DEMO){ const cc = demoDB.comentario_curtidas = (demoDB.comentario_curtidas||[]).filter(x=>!(x.cid===cid&&x.u===fd.uid())); if (on) cc.push({cid, u:fd.uid()}); return; }
+    const q = on ? sb.from('comentario_curtidas').insert({comentario_id:cid}) : sb.from('comentario_curtidas').delete().eq('comentario_id', cid).eq('user_id', S.user.id);
+    const {error} = await q; if (error && !String(error.message).includes('duplicate')) throw error;
+  },
+  async storyEnquete(sid){
+    if (DEMO){ const e = (demoDB.story_enquetes||[]).find(x=>x.story_id===sid); if (!e) return null; const vs = (demoDB.story_votos||[]).filter(v=>v.story_id===sid);
+      return {...e, votos:e.opcoes.map((_,k)=>vs.filter(v=>v.opcao===k).length), total:vs.length, meu:vs.find(v=>v.u===fd.uid())?.opcao ?? null, autor:(demoDB.stories||[]).find(x=>x.id===sid)?.autor_id===fd.uid()}; }
+    const {data,error} = await sb.rpc('story_enquete', {sid}); if (error) return null; return data?.[0] || null;
+  },
+  async storyVotar(sid, opcao){
+    if (DEMO){ (demoDB.story_votos = demoDB.story_votos||[]).push({story_id:sid, opcao, u:fd.uid()}); return; }
+    const {error} = await sb.from('story_votos').insert({story_id:sid, opcao}); if (error && !String(error.message).includes('duplicate')) throw error;
+  },
+  async storyVotantes(sid){
+    if (DEMO) return (demoDB.story_votos||[]).filter(v=>v.story_id===sid).map(v=>({opcao:v.opcao, user_id:v.u, nome:(fd.pessoa(v.u)||{}).nome||'Membro'}));
+    const {data} = await sb.rpc('story_votantes', {sid}); return data||[];
+  },
+  async comentar(id, texto, pai){
+    if (DEMO){ demoDB.comentarios.push({id:++seq, post_id:id, autor_id:fd.uid(), texto, pai_id:pai||null, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); return; }
+    const {error} = await sb.from('comentarios').insert(pai ? {post_id:id, texto, pai_id:pai} : {post_id:id, texto}); if (error) throw error;
   },
   async apagar(t, id){
     if (DEMO){ demoDB[t] = demoDB[t].filter(x=>x.id!==id); return; }
@@ -3707,7 +3775,7 @@ function postHTML(p){
   return `<article class="post" id="post${p.id}">
     <div class="post-h">${avatarDe(nome, p.autor_foto, 'sm', p.oficial, p.autor_id)}<div class="quem"><b>${esc(nome)}${p.oficial?'<span class="selo">✓ Oficial</span>':''}</b><small>${quandoFoi(p.criado_em)}${p.editado_em?' · editado':''}</small></div>
       ${p.meu || S.admin ? `<button class="mn" aria-label="Opções da publicação" onclick="opcoesPost(${p.id})">⋯</button>` : ''}</div>
-    ${p.texto ? `<div class="post-t ${longo?'clamp':''}">${linkificar(p.texto)}</div>${longo?`<button class="vermais" onclick="this.previousElementSibling.classList.remove('clamp');this.remove()">ver mais</button>`:''}` : ''}
+    ${p.texto ? `<div class="post-t ${longo?'clamp':''}">${textoRico(p.texto)}</div>${longo?`<button class="vermais" onclick="this.previousElementSibling.classList.remove('clamp');this.remove()">ver mais</button>`:''}` : ''}
     ${midia}
     ${ig}
     <div class="post-a">
@@ -3789,15 +3857,15 @@ function opcoesPost(id){
 function editarPost(id){
   const p = window._posts[id]; if (!p) return;
   abrirSheet('Editar publicação', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="salvarEdicao(event,${id})">
-    <textarea id="edTexto" maxlength="3000" rows="5" style="min-height:120px">${esc(p.texto||'')}</textarea>
+    <textarea id="edTexto" maxlength="3000" rows="5" style="min-height:120px">${esc(textoPlano(p.texto))}</textarea>
     <label for="edLink" style="margin-top:10px">Link do YouTube ou do Instagram (opcional)</label><input id="edLink" inputmode="url" value="${esc(p.video_link||'')}" placeholder="https://…">
     ${p.midia_url?'<p class="small muted" style="margin-top:6px">A foto ou o vídeo continuam os mesmos. Para trocar, apague e publique de novo.</p>':''}
     <button class="btn btn-navy btn-block" style="margin-top:12px">Salvar alterações</button></form>`);
-  setTimeout(()=>{ const t=$('#edTexto'); t?.focus(); t?.setSelectionRange(t.value.length, t.value.length); }, 50);
+  setTimeout(()=>{ const t=$('#edTexto'); if (!t) return; t._menc = mencoesMapa(p.texto); mencoesLigar(t); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 50);
 }
 async function salvarEdicao(ev, id){
   ev.preventDefault();
-  const p = window._posts[id]; const texto = $('#edTexto').value.trim(), link = $('#edLink').value.trim();
+  const p = window._posts[id]; const texto = mencoesCodificar($('#edTexto').value.trim(), $('#edTexto')._menc), link = $('#edLink').value.trim();
   if (!texto && !p.midia_url && !link){ toast('A publicação não pode ficar vazia.'); return; }
   if (link && !/^https?:\/\//i.test(link)){ toast('O link precisa começar com https://'); return; }
   const ok = await acao(async()=>{
@@ -3839,7 +3907,7 @@ async function encEnviar(id){
   const p = window._posts[id]; const alvo = [...document.querySelectorAll('#enL input:checked')].map(i=>i.value); if (!alvo.length) return;
   const autor = p.oficial ? 'Igreja Batista Ebenézer' : (p.autor_nome||'um irmão');
   const extra = ($('#enT').value||'').trim();
-  const txt = `${extra ? extra+'\n\n' : ''}📌 Publicação de ${autor} no feed:\n“${String(p.texto||'(foto/vídeo)').slice(0,280)}${(p.texto||'').length>280?'…':''}”${p.midia_url?'\n'+p.midia_url:''}\n\nVeja no app: ${location.origin+location.pathname}#feed`;
+  const txt = `${extra ? extra+'\n\n' : ''}📌 Publicação de ${autor} no feed:\n“${textoPlano(p.texto||'(foto/vídeo)').slice(0,280)}${textoPlano(p.texto).length>280?'…':''}”${p.midia_url?'\n'+p.midia_url:''}\n\nVeja no app: ${location.origin+location.pathname}#feed`;
   const b = $('#enBtn'); b.disabled = true; b.textContent = 'Enviando…';
   if (await acao(async()=>{ for (const u of alvo) await ms.enviar(u, txt); }, alvo.length>1 ? `Encaminhado para ${alvo.length} irmãos!` : 'Encaminhado!')) fecharSheet();
   else { b.disabled = false; b.textContent = 'Enviar'; }
@@ -3850,29 +3918,153 @@ function compartilharFora(id){
   if (navigator.share) navigator.share({title:'Igreja Batista Ebenézer', text: txt ? txt+'\n\nVeja no app da Ebenézer:' : 'Veja no app da Ebenézer:', url: link}).catch(()=>{});
   else copiar(link, 'Link do app copiado!');
 }
+/* ===================== @menções ===================== */
+const MENC_RE = /@\[([^\]\n]{1,60})\]\(([\w-]{2,40})\)/g;
+const textoPlano = t => String(t||'').replace(MENC_RE, '@$1');
+const textoRico = t => linkificar(t).replace(MENC_RE, (_, n, id) => `<a class="menc" href="#membros/${id}" onclick="event.stopPropagation();fecharSheet()">@${n}</a>`);
+let _dirMenc = null;
+async function dirMembros(){ if (!_dirMenc) _dirMenc = (await fd.diretorio().catch(()=>[])).filter(p => p.nome && p.id !== fd.uid()); return _dirMenc; }
+const normN = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+// liga a sugestão de @nome num campo de texto; antes = elemento antes do qual a lista aparece
+function mencoesLigar(el, antes){
+  if (!el || el._mencOk) return; el._mencOk = 1; el._menc = el._menc || {};
+  const box = document.createElement('div'); box.className = 'menc-sug'; box.hidden = true; (antes || el).before(box);
+  const fechar = () => { box.hidden = true; box.innerHTML = ''; };
+  el.addEventListener('input', async () => {
+    const pos = el.selectionStart, antesTxt = el.value.slice(0, pos), m = antesTxt.match(/(^|\s)@([^\s@]{0,20}(?: [^\s@]{0,20})?)$/);
+    if (!m) return fechar();
+    const q = normN(m[2]), xs = (await dirMembros()).filter(p => !q || normN(p.nome).split(' ').some(w => w.startsWith(q.split(' ')[0])) && normN(p.nome).includes(q)).slice(0, 6);
+    if (!xs.length) return fechar();
+    box.innerHTML = xs.map(p => `<button type="button" data-id="${esc(p.id)}" data-n="${esc(p.nome)}">${avatarDe(p.nome, p.foto_url, 'xs')}<span>${esc(p.nome)}</span></button>`).join('');
+    box.hidden = false;
+    box.querySelectorAll('button').forEach(b => b.onpointerdown = ev => { ev.preventDefault();
+      const nome = b.dataset.n, ini = pos - m[2].length - 1, txt = el.value;
+      el.value = txt.slice(0, ini) + '@' + nome + ' ' + txt.slice(pos); el._menc[nome] = b.dataset.id;
+      const c = ini + nome.length + 2; el.focus(); el.setSelectionRange(c, c); fechar(); });
+  });
+  el.addEventListener('blur', () => setTimeout(fechar, 150));
+}
+function mencoesCodificar(t, mapa){
+  Object.keys(mapa || {}).sort((a, b) => b.length - a.length).forEach(n => {
+    const re = new RegExp('@' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\]\\w])', 'g');
+    t = t.replace(re, `@[${n}](${mapa[n]})`); });
+  return t;
+}
+const mencoesMapa = t => { const m = {}; for (const x of String(t||'').matchAll(MENC_RE)) m[x[1]] = x[2]; return m; };
+/* ===================== Comentários: respostas e curtidas ===================== */
+function cmHTML(c, pid, raiz){
+  return `<div class="cm" id="cm${c.id}">${avatarDe(c.autor_nome, c.autor_foto, 'sm', false, c.autor_id)}<div class="cm-c"><div class="bx"><b>${esc(c.autor_nome||'Membro')}</b>${textoRico(c.texto)}</div>
+    <div class="cm-a"><small>${quandoFoi(c.criado_em)}</small>${fd.uid()?`<button onclick='cmResponder(${pid},${raiz||c.id},${JSON.stringify(String(c.autor_nome||'')).replace(/'/g,"&#39;")},${JSON.stringify(String(c.autor_id||''))})'>Responder</button>`:''}${c.meu||S.admin?`<button class="x" onclick="apagarComentario(${c.id},${pid},this)">Apagar</button>`:''}</div></div>
+    <button class="cm-like ${c.eu?'on':''}" aria-label="Curtir comentário" onclick="cmCurtir(${c.id},this)"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.5 3.6 5 7 5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg><span>${c.curtidas||''}</span></button></div>`;
+}
+function cmResponder(pid, raiz, nome, uid){
+  const i = $('#cmT'); if (!i) return;
+  window._cmPai = {pid, raiz, nome};
+  const n = String(nome||'').trim(); i._menc = i._menc || {}; if (n && uid && uid !== fd.uid()){ i._menc[n] = uid; if (!i.value.includes('@'+n)) i.value = '@' + n + ' ' + i.value.replace(/^@\S+(?: \S+)? /, ''); }
+  const ch = $('#cmChip'); if (ch){ ch.hidden = false; ch.querySelector('span').textContent = `Respondendo a ${primeiroN(n) || 'comentário'}`; }
+  i.focus(); i.setSelectionRange(i.value.length, i.value.length);
+}
+function cmCancelarResp(){ window._cmPai = null; const ch = $('#cmChip'); if (ch) ch.hidden = true; const i = $('#cmT'); if (i) i.value = i.value.replace(/^@\S+(?: \S+)? /, ''); }
+async function cmCurtir(cid, btn){
+  if (!fd.uid()) return toast('Entre para curtir.');
+  const on = !btn.classList.contains('on'), sp = btn.querySelector('span'), n = (+sp.textContent || 0) + (on ? 1 : -1);
+  btn.classList.toggle('on', on); sp.textContent = n > 0 ? n : ''; if (on){ btn.classList.add('pop'); setTimeout(() => btn.classList.remove('pop'), 400); }
+  try { await fd.curtirComentario(cid, on); } catch(e){ btn.classList.toggle('on', !on); sp.textContent = (n + (on ? -1 : 1)) || ''; toast(traduzErro(e)); }
+}
+// abre a publicação vinda de uma notificação: #feed/p123 (rola até ela) ou #feed/c123 (abre os comentários)
+function feedAlvo(a){
+  const id = +String(a).slice(1); if (!id) return;
+  try { history.replaceState(history.state, '', '#feed'); } catch(_){}
+  const el = $('#post'+id); if (el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('alvo'); setTimeout(() => el.classList.remove('alvo'), 2200); }
+  if (a[0] === 'c') setTimeout(() => abrirComentarios(id), el ? 450 : 0);
+}
+/* ===================== Enquete nos stories ===================== */
+const SE_ENQ = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 9h6M7 13h10M7 17h4"/></svg>';
+function seEnquete(){
+  const c = SE.camadas.find(x => x.tipo === 'enquete');
+  const ops = c ? c.opcoes : ['Sim', 'Não'];
+  const p = document.createElement('div'); p.className = 'se-enq-ed';
+  p.innerHTML = `<div class="se-enq-card"><input id="seEnqP" maxlength="80" placeholder="Faça uma pergunta…" value="${esc(c?.pergunta||'')}">
+      <div id="seEnqOps">${ops.map((o, k) => `<input class="se-enq-op" maxlength="30" placeholder="Opção ${k+1}" value="${esc(o)}">`).join('')}</div>
+      <button type="button" class="se-enq-mais" onclick="seEnqMais()">+ Adicionar opção</button></div>
+    <div class="se-enq-bts">${c?'<button type="button" class="se-enq-tirar" onclick="seEnqTirar()">Remover</button>':''}<button type="button" class="se-enq-ok" onclick="seEnqOk()">Pronto</button></div>`;
+  SE.el.append(p); seEnqMaisVis(); setTimeout(() => $('#seEnqP')?.focus(), 50);
+}
+function seEnqMaisVis(){ const b = document.querySelector('.se-enq-mais'); if (b) b.hidden = document.querySelectorAll('.se-enq-op').length >= 4; }
+function seEnqMais(){ const n = document.querySelectorAll('.se-enq-op').length; if (n >= 4) return; $('#seEnqOps').insertAdjacentHTML('beforeend', `<input class="se-enq-op" maxlength="30" placeholder="Opção ${n+1}">`); document.querySelectorAll('.se-enq-op')[n].focus(); seEnqMaisVis(); }
+function seEnqTirar(){ SE.camadas = SE.camadas.filter(x => x.tipo !== 'enquete'); document.querySelector('.se-enq-ed')?.remove(); seRenderCamadas(); }
+function seEnqOk(){
+  const pergunta = ($('#seEnqP').value||'').trim(), opcoes = [...document.querySelectorAll('.se-enq-op')].map(i => i.value.trim()).filter(Boolean);
+  if (!pergunta) return toast('Escreva a pergunta da enquete.');
+  if (opcoes.length < 2) return toast('Coloque pelo menos 2 opções.');
+  let c = SE.camadas.find(x => x.tipo === 'enquete');
+  if (c) Object.assign(c, {pergunta, opcoes}); else SE.camadas.push({id:++SE.seq, tipo:'enquete', pergunta, opcoes, x:.5, y:.6, s:.042, r:0});
+  document.querySelector('.se-enq-ed')?.remove(); seRenderCamadas();
+}
+const seEnqHTML = (c, votos, total, meu, autor) => {
+  const ver = votos && (meu != null || autor);
+  return `<b class="q">${esc(c.pergunta)}</b>${c.opcoes.map((o, k) => { const pc = ver && total ? Math.round(100 * (votos[k]||0) / total) : 0;
+    return `<button type="button" class="op ${ver?'res':''} ${meu===k?'meu':''}" data-k="${k}">${ver?`<i style="width:${pc}%"></i>`:''}<span>${esc(o)}</span>${ver?`<em>${pc}%</em>`:''}</button>`; }).join('')}`;
+};
+async function stEnqMostrar(it){
+  ST?.el.querySelector('.st-enq')?.remove(); if (!it?.id || !ST) return;
+  ST.enq = ST.enq || {};
+  if (!(it.id in ST.enq)) ST.enq[it.id] = await fd.storyEnquete(it.id).catch(() => null);
+  const E = ST.enq[it.id]; if (!E || !ST || ST.el.querySelector('.st-enq')) return;
+  const cur = ST.gs[ST.g]?.itens[ST.i]; if (cur !== it) return;
+  const alvo = ST.el.querySelector('.img img, .img canvas'); if (!alvo) return;
+  const pos = () => { const r = alvo.getBoundingClientRect(); if (!r.width) return null; return r; };
+  let r = pos(); if (!r){ await new Promise(ok => { alvo.onload = ok; setTimeout(ok, 1500); }); r = pos(); } if (!r || !ST) return;
+  const d = document.createElement('div'); d.className = 'st-enq';
+  d.style.cssText = `left:${r.left + E.x*r.width}px;top:${r.top + E.y*r.height}px;font-size:${E.s*r.width}px`;
+  const pintar = () => { d.innerHTML = seEnqHTML(E, E.votos, E.total, E.meu, E.autor) + (E.autor ? `<button type="button" class="st-enq-quem">👥 ${E.total} ${E.total===1?'voto':'votos'} · ver quem votou</button>` : '');
+    d.querySelectorAll('.op').forEach(b => b.onclick = ev => { ev.stopPropagation(); stEnqVotar(it.id, +b.dataset.k); });
+    const q = d.querySelector('.st-enq-quem'); if (q) q.onclick = ev => { ev.stopPropagation(); stEnqVotantes(it.id, E); }; };
+  d.addEventListener('pointerdown', e => e.stopPropagation()); d.addEventListener('pointerup', e => e.stopPropagation());
+  pintar(); d._pintar = pintar; ST.el.append(d);
+}
+async function stEnqVotar(sid, k){
+  const E = ST?.enq?.[sid]; if (!E || E.meu != null || E.autor) return;
+  if (!S.user) return toast('Entre para votar.');
+  E.meu = k; E.votos = E.votos || E.opcoes.map(() => 0); E.votos[k] = (E.votos[k]||0) + 1; E.total = (E.total||0) + 1;
+  ST.el.querySelector('.st-enq')?._pintar(); try { navigator.vibrate?.(15); } catch(_){}
+  try { await fd.storyVotar(sid, k); } catch(e){ toast(traduzErro(e)); }
+}
+async function stEnqVotantes(sid, E){
+  storyPausa(true);
+  const xs = await fd.storyVotantes(sid);
+  abrirSheet('📊 ' + E.pergunta, `<div class="sheet-l" style="padding-bottom:16px">${E.opcoes.map((o, k) => { const q = xs.filter(x => x.opcao === k);
+    return `<h3 class="pl-h" style="margin-top:6px">${esc(o)} <small class="muted">· ${q.length}</small></h3>${q.length ? q.map(x => `<div class="list-row" style="align-items:center">${avatarDe(x.nome, x.foto_url, 'sm')}<b>${esc(x.nome||'Membro')}</b></div>`).join('') : '<p class="small muted">Ninguém ainda.</p>'}`; }).join('')}</div>`);
+  const fe = () => { if (!$('.sheet')) { storyPausa(false); return; } setTimeout(fe, 400); }; setTimeout(fe, 400);
+}
 async function abrirComentarios(id){
   fecharSheet();
   const bg = document.createElement('div'); bg.className='sheet-bg'; bg.onclick=fecharSheet;
   const sh = document.createElement('div'); sh.className='sheet'; sh.setAttribute('role','dialog'); sh.setAttribute('aria-label','Comentários');
   sh.innerHTML = `<div class="sheet-h">Comentários<button aria-label="Fechar" onclick="fecharSheet()">×</button></div><div class="sheet-l" id="cmL"><div class="spin"></div></div>
-    ${fd.uid() ? `<form class="sheet-f" onsubmit="enviarComentario(event,${id})"><input id="cmT" maxlength="1000" placeholder="Escreva um comentário…" autocomplete="off"><button class="btn btn-navy">Enviar</button></form>` : `<div class="sheet-f"><a class="btn btn-navy btn-block" href="#perfil" onclick="fecharSheet()">Entre para comentar</a></div>`}`;
+    ${fd.uid() ? `<div class="cm-chip" id="cmChip" hidden><span></span><button type="button" aria-label="Cancelar resposta" onclick="cmCancelarResp()">✕</button></div><form class="sheet-f" onsubmit="enviarComentario(event,${id})"><input id="cmT" maxlength="1000" placeholder="Escreva um comentário… use @ para marcar" autocomplete="off"><button class="btn btn-navy">Enviar</button></form>` : `<div class="sheet-f"><a class="btn btn-navy btn-block" href="#perfil" onclick="fecharSheet()">Entre para comentar</a></div>`}`;
   document.body.append(bg, sh); document.body.style.overflow='hidden';
+  window._cmPai = null; mencoesLigar($('#cmT'), $('#cmChip'));
   carregarComentarios(id);
 }
 async function carregarComentarios(id){
   const L = $('#cmL'); if (!L) return;
   try {
-    const xs = await fd.comentarios(id);
-    L.innerHTML = xs.length ? xs.map(c=>`<div class="cm">${avatarDe(c.autor_nome, c.autor_foto)}<div class="bx"><b>${esc(c.autor_nome||'Membro')}</b>${linkificar(c.texto)}<br><small>${quandoFoi(c.criado_em)}</small></div>${c.meu||S.admin?`<button class="x" onclick="apagarComentario(${c.id},${id},this)">Apagar</button>`:''}</div>`).join('') : '<div class="ag-vazio">Seja o primeiro a comentar.</div>';
+    const [xs, ex] = await Promise.all([fd.comentarios(id), fd.comentariosExtras(id), lg.pts()]);
+    const E = Object.fromEntries(ex.map(x=>[x.id, x]));
+    xs.forEach(c => Object.assign(c, {pai_id: E[c.id]?.pai_id ?? c.pai_id ?? null, curtidas: E[c.id]?.curtidas || 0, eu: !!E[c.id]?.eu}));
+    const raiz = xs.filter(c => !c.pai_id || !xs.some(p => p.id === c.pai_id)), filhos = r => xs.filter(c => c.pai_id === r);
+    L.innerHTML = xs.length ? raiz.map(c => cmHTML(c, id) + (filhos(c.id).length ? `<div class="cm-resps">${filhos(c.id).map(f => cmHTML(f, id, c.id)).join('')}</div>` : '')).join('') : '<div class="ag-vazio">Seja o primeiro a comentar.</div>';
     L.scrollTop = L.scrollHeight;
     const n = $('#ncm'+id); if (n) n.textContent = xs.length || '';
     if (window._posts[id]) window._posts[id].comentarios = xs.length;
   } catch(e){ L.innerHTML = `<div class="ag-vazio">${esc(traduzErro(e))}</div>`; }
 }
 async function enviarComentario(ev, id){
-  ev.preventDefault(); const t = $('#cmT').value.trim(); if (!t) return;
+  ev.preventDefault(); const inp = $('#cmT'), t0 = inp.value.trim(); if (!t0) return;
+  const t = mencoesCodificar(t0, inp._menc), pai = window._cmPai?.pid === id ? window._cmPai.raiz : null;
   const b = ev.target.querySelector('button'); b.disabled = true;
-  if (await acao(()=>fd.comentar(id, t))) { $('#cmT').value=''; await carregarComentarios(id); }
+  if (await acao(()=>fd.comentar(id, t, pai))) { inp.value=''; inp._menc = {}; window._cmPai = null; const ch = $('#cmChip'); if (ch) ch.hidden = true; await carregarComentarios(id); if (pai) $('#cm'+pai)?.scrollIntoView({block:'nearest'}); }
   b.disabled = false;
 }
 async function apagarComentario(cid, pid, btn){ if(!confirmar2(btn)) return; if (await acao(()=>fd.apagar('comentarios',cid),'Comentário apagado.')) carregarComentarios(pid); }
@@ -3922,7 +4114,7 @@ async function camRapida(input){
 }
 async function publicarPost(ev){
   ev.preventDefault();
-  const texto = $('#pubTexto').value.trim(), link = ($('#pubLink')?.value||'').trim();
+  const texto = mencoesCodificar($('#pubTexto').value.trim(), $('#pubTexto')._menc), link = ($('#pubLink')?.value||'').trim();
   if (!texto && !pubArqs.length && !link){ toast('Escreva algo ou escolha uma foto.'); return; }
   if (link && !/^https?:\/\//i.test(link)){ toast('O link precisa começar com https://'); return; }
   const btn = $('#pubBtn'); btn.disabled = true; btn.textContent = 'Publicando…';
@@ -5367,6 +5559,7 @@ function seAbrir(o){
     <div class="sted-lado">
       <button aria-label="Escrever texto" onclick="seTexto()"><b class="se-aa sm">Aa</b></button>
       <button aria-label="Emojis" onclick="seEmojis()">${SE_STICKER}</button>
+      <button aria-label="Enquete" onclick="seEnquete()">${SE_ENQ}</button>
       ${SE.modo==='texto'?'<button aria-label="Trocar cor do fundo" onclick="seTrocarFundo()"><i class="se-bola"></i></button>':''}
       ${SE.modo==='mosaico'?`<button aria-label="Trocar formato" onclick="seMosaicoEscolher()">${SE_ICON.layout}</button>`:''}
     </div>
@@ -5444,8 +5637,8 @@ function seEstiloTxt(c, px){
 function seRenderCamadas(){
   const box = SE.el.querySelector('.sted-camadas');
   box.style.setProperty('--maxw', (SE.w*.86)+'px');
-  box.innerHTML = SE.camadas.map(c => `<div class="sted-cam ${c.tipo}" data-id="${c.id}" style="left:${c.x*100}%;top:${c.y*100}%;font-size:${c.s*SE.w}px;transform:translate(-50%,-50%) rotate(${c.r}rad)">${
-    c.tipo==='emoji' ? c.txt : `<span class="${seModoFundo(c)?'com-fundo':''}" style="${seEstiloTxt(c, '1em')}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
+  box.innerHTML = SE.camadas.map(c => `<div class="sted-cam ${c.tipo}" data-id="${c.id}" style="left:${c.x*100}%;top:${c.y*100}%;font-size:${c.s*SE.w}px;transform:translate(-50%,-50%) rotate(${c.tipo==='enquete'?0:c.r}rad)">${
+    c.tipo==='enquete' ? `<div class="se-enq">${seEnqHTML(c)}</div>` : c.tipo==='emoji' ? c.txt : `<span class="${seModoFundo(c)?'com-fundo':''}" style="${seEstiloTxt(c, '1em')}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
   const dica = SE.el.querySelector('.sted-dica-txt'); if (dica) dica.hidden = SE.camadas.length > 0;
 }
 const seContraste = cor => ['#ffffff','#fdd835','#c8a57e','#fb8c00'].includes(cor) ? '#111' : '#fff';
@@ -5481,6 +5674,7 @@ function seGestos(){
     const c = alvo; alvo = null; lixo.hidden = true; lixo.classList.remove('sobre');
     if (c?._lixo){ SE.camadas = SE.camadas.filter(x => x !== c); try { navigator.vibrate?.(20); } catch(_){} }
     else if (c && !moveu && c.tipo === 'texto') return seTexto(c);
+    else if (c && !moveu && c.tipo === 'enquete') return seEnquete();
     seRenderCamadas();
   };
   palco.addEventListener('pointerup', soltar); palco.addEventListener('pointercancel', soltar);
@@ -5560,6 +5754,7 @@ function seEmojis(){
 // desenha textos e emojis no canvas final (escala k em relação à tela do editor)
 function seCamadasEm(g, W, H){
   for (const c of SE.camadas){
+    if (c.tipo === 'enquete') continue;
     g.save(); g.translate(c.x*W, c.y*H); g.rotate(c.r); const fs = c.s*W; g.textAlign = 'center'; g.textBaseline = 'middle';
     if (c.tipo === 'emoji'){ g.font = `${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(c.txt, 0, 0); g.restore(); continue; }
     g.font = seFonte(c, fs); const modo = seModoFundo(c), al = c.al || 'center';
@@ -5590,8 +5785,11 @@ async function sePublicar(btn){
     }
     let url = await fd.enviarPronto(blob, 'story');
     if (n) url += '#bmr=' + n;
+    const enq = SE.camadas.find(c => c.tipo === 'enquete'), enqRow = enq ? {pergunta:enq.pergunta, opcoes:enq.opcoes, x:enq.x, y:enq.y, s:enq.s} : null;
+    if (DEMO && enqRow) (demoDB.story_enquetes = demoDB.story_enquetes||[]).push({story_id:seq+1, ...enqRow});
     if (DEMO){ (demoDB.stories = demoDB.stories||[]).push({id:++seq, autor_id:fd.uid(), midia_url:url, midia_tipo:'imagem', legenda:null, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); }
-    else { const {error} = await sb.from('stories').insert({midia_url:url, midia_tipo:'imagem'}); if (error) throw error; }
+    else { const {data:st, error} = await sb.from('stories').insert({midia_url:url, midia_tipo:'imagem'}).select('id').single(); if (error) throw error;
+      if (enqRow){ const {error:e2} = await sb.from('story_enquetes').insert({story_id:st.id, ...enqRow}); if (e2) toast('O story saiu, mas a enquete não foi salva.'); } }
     seFechar(); toast('Story publicado! Fica no ar por 24 horas.'); router();
   } catch(e){ btn.disabled = false; btn.classList.remove('env-ando'); toast(traduzErro(e)); }
 }
@@ -5663,6 +5861,7 @@ function storyMostrar(){
   } else if (nB) bmrTocar(box, it.url, nB);
   else box.innerHTML = `<img src="${esc(it.url)}" alt="${esc(it.legenda||'')}">`;
   el.querySelector('.leg').textContent = it.legenda || '';
+  stEnqMostrar(it);
   const resp = el.querySelector('.st-resp'), podeResp = !!(S.user && gr.id && !gr.meu && !gr.oficial);
   resp.hidden = !podeResp; el.classList.toggle('com-resp', podeResp);
   if (podeResp){ const i = resp.querySelector('input'); i.placeholder = `Responder a ${String(gr.nome||'').split(' ')[0]}…`; }
