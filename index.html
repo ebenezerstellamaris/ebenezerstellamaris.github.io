@@ -486,6 +486,8 @@ nav.bar a.centro.on::after{display:none}
 .mb-perfil{text-align:center;padding-top:10px}
 .mb-perfil .av{width:120px;height:120px;font-size:38px;border-width:4px}
 .mb-perfil h2{margin:10px 0 2px}
+.mb-tit{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.mb-tit h2{margin:0}
+.mb-total{flex:none;background:var(--navy);color:#fff;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(4,88,90,.18)}
 .mb-foto-bt{position:relative;display:inline-block;border:0;background:none;padding:0;cursor:zoom-in;border-radius:50%;-webkit-tap-highlight-color:transparent}
 .mb-foto-bt:active .av{transform:scale(.96)}
 .mb-foto-bt .av{transition:transform .15s}
@@ -2414,7 +2416,7 @@ const ROTAS = {
     }
     const eu = S.perfil || {};
     const norm = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-    return `<h2>Membros</h2><p class="muted" style="margin:-4px 0 12px">Conheça os irmãos da Ebenézer e o que cada um faz.</p>
+    return `<div class="mb-tit"><h2>Membros</h2>${xs.length?`<span class="mb-total" id="mbTotal" data-n="${xs.length}">${xs.length} ${xs.length===1?'membro':'membros'}</span>`:''}</div><p class="muted" style="margin:-4px 0 12px">Conheça os irmãos da Ebenézer e o que cada um faz.</p>
       
       <div class="mb-busca">${LUPA}<input id="mbQ" type="search" placeholder="Buscar por nome, profissão ou bairro" oninput="membrosFiltrar()" aria-label="Buscar membros"></div>
       <div class="mb-lista">${xs.map((m,i)=>{
@@ -3737,6 +3739,7 @@ async function membrosFiltrar(){
   document.querySelectorAll('.mb-card').forEach(c=>{ c.hidden = q && !c.dataset.q.includes(q); });
   const vis = document.querySelectorAll('.mb-card:not([hidden])').length;
   $('#mbVazio').hidden = vis>0;
+  const t = $('#mbTotal'); if (t){ const n = +t.dataset.n; t.textContent = q ? `${vis} de ${n}` : `${n} ${n===1?'membro':'membros'}`; }
 }
 
 /* ===================== Aniversários e mensagens: dados ===================== */
