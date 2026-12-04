@@ -1908,7 +1908,7 @@ async function carregarSessao(){
 // área de membros: feed, membros, mensagens, aniversariantes e EBD
 function ehMembro(){ return !!S.user && (S.admin || S.lider?.length || S.acesso === 'membro'); }
 // Quem ainda não é membro aprovado só vê estas telas; o resto pede cadastro + aprovação
-const PUBLICAS = ['domingo','versiculo','inicio','menu','mais','perfil','agenda','louvor','biblia','leitura','chegar','sobre','historia','eventos'];
+const PUBLICAS = ['domingo','versiculo','avisos','contribuir','inicio','menu','mais','perfil','agenda','louvor','biblia','leitura','chegar','sobre','historia','eventos'];
 const liberada = base => PUBLICAS.includes(base) || ehMembro() || (base==='servir' && S.equipes?.length);
 function telaBloqueada(){
   if (!S.user) return `<div class="card bloq"><div class="bloq-ic">🔒</div><b>Área dos membros</b><p>Esta parte do app é exclusiva para os membros da Igreja Ebenézer. Crie sua conta (ou entre) e aguarde a aprovação da administração para ver todo o app.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a><a class="btn btn-line btn-block" style="margin-top:8px" href="#inicio">Voltar ao início</a></div>`;
@@ -2048,13 +2048,20 @@ async function router(){
 }
 
 /* ===================== Telas ===================== */
-function proximoCulto(cultos){
-  const now = new Date(); const minNow = now.getDay()*1440 + now.getHours()*60 + now.getMinutes();
-  let best=null, bestDiff=Infinity;
-  for (const c of cultos){ const [h,m]=c.horario.split(':').map(Number); let t=c.dia_semana*1440+h*60+m; let diff=t-minNow; if(diff< -60) diff+=7*1440; if(diff<bestDiff){bestDiff=diff;best=c;} }
-  if (!best) return null;
-  const quando = bestDiff < 0 ? 'Acontecendo agora' : bestDiff < 1440 && best.dia_semana===now.getDay() ? 'Hoje' : (best.dia_semana===(now.getDay()+1)%7 ? 'Amanhã' : DIAS[best.dia_semana]);
-  return {...best, quando};
+function proximoCulto(cultos, excecoes=[]){
+  // percorre os próximos 14 dias de verdade e pula cultos cancelados naquela data
+  const now = new Date(), minNow = now.getHours()*60 + now.getMinutes(), hj = hoje();
+  for (let k = 0; k < 15; k++){
+    const d = somaDias(hj, k), w = (now.getDay() + k) % 7;
+    const doDia = cultos.filter(c => c.dia_semana === w && !excecoes.some(x => x.culto_id === c.id && x.data === d))
+      .map(c => { const [h,m] = String(c.horario).split(':').map(Number); return {...c, _min: h*60 + m}; })
+      .filter(c => k > 0 || c._min >= minNow - 60).sort((a, b) => a._min - b._min);
+    if (!doDia.length) continue;
+    const best = doDia[0], diff = k*1440 + best._min - minNow;
+    const quando = diff < 0 ? 'Acontecendo agora' : k === 0 ? 'Hoje' : k === 1 ? 'Amanhã' : k < 7 ? DIAS[w] : `${DIAS[w]}, ${d.slice(8,10)}/${d.slice(5,7)}`;
+    return {...best, quando, data: d};
+  }
+  return null;
 }
 
 // ===================== Domingo: "Eu vou" + resumo da mensagem =====================
@@ -2259,11 +2266,18 @@ const ROTAS = {
       </div>`;
   },
   async inicio(){
-    const [cultos, avisos, galeria] = await Promise.all([db.list('cultos'), db.list('avisos',{order:'publicado_em',asc:false}), galeriaLista().catch(()=>[])]);
-    const p = proximoCulto(cultos);
+    const [cultos, avisos, galeria, excHome] = await Promise.all([db.list('cultos'), db.list('avisos',{order:'publicado_em',asc:false}), galeriaLista().catch(()=>[]),
+      DEMO ? Promise.resolve(demoDB.cultos_excecoes) : sb.from('cultos_excecoes').select('culto_id,data').gte('data', hoje()).then(x=>x.data||[], ()=>[])]);
+    const p = proximoCulto(cultos, excHome);
     const av = [...avisos].sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0)).slice(0,5);
     const c = S.cfg;
     const capa = c.foto_capa_url || 'capa.svg';
+    const carAv = av.length ? `<div class="carousel">
+        <div class="slides" id="slides">
+          ${av.map(a=>`<a class="slide aviso" href="#avisos"><span class="k">${a.fixado?'DESTAQUE':'AVISO'}</span><h3>${esc(a.titulo)}</h3>${avisoQuando(a)?`<p style="font-weight:700;margin:2px 0 4px">${avisoQuando(a)}</p>`:''}${a.texto?`<p>${esc(a.texto)}</p>`:''}<span class="mais">Ver avisos ›</span></a>`).join('')}
+        </div>
+        ${av.length>1 ? `<div class="dots" id="dots">${av.map((_,i)=>`<button aria-label="Slide ${i+1}" class="${i===0?'on':''}" onclick="irSlide(${i})"></button>`).join('')}</div>` : ''}
+      </div>` : '';
     const t = (href, ic, txt, ext) => `<a class="tile" href="${href}" ${ext?'target="_blank" rel="noopener"':''}><span class="ic">${ic}</span>${txt}</a>`;
     return `
       <div class="home-brand">
@@ -2272,15 +2286,17 @@ const ROTAS = {
       <div class="welcome"><h2>${S.user && S.perfil?.nome ? 'Olá, '+esc(S.perfil.nome.split(' ')[0])+'!' : 'Bem-vindo!'}</h2><p>Que bom ter você aqui.</p>
         ${p ? `<a class="next-pill" href="#agenda">Próximo culto: ${esc(p.quando)} · ${hm(p.horario)}</a>` : ''}</div>
       ${ehMembro() ? (setTimeout(homePlano, 0), '<div id="homePlano"></div>') : ''}
+      ${!ehMembro() ? carAv : ''}
       ${S.user && S.perfil && !S.perfil.telefone ? `<a class="card" href="#perfil" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:14px;border-color:var(--gold);background:var(--card)"><span class="ic" style="width:38px;height:38px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${I.user}</span><div style="flex:1"><b style="color:var(--navy)">Complete seu cadastro</b><div class="small muted">Informe seu WhatsApp para a igreja falar com você.</div></div><span class="chev">›</span></a>` : ''}
       <div class="grid9">
-        ${ehMembro() ? t('#avisos', F.avisos, 'Avisos') : `<a class="tile" href="#" onclick="event.preventDefault();document.querySelector('.gal')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="ic">${F.eventos}</span>Galeria de<br>Eventos</a>`}
+        ${t('#avisos', F.avisos, 'Avisos')}
         ${t('#biblia', F.biblia, 'Bíblia')}
         ${t('#louvor', F.louvor, 'Louvor')}
         ${ehMembro() ? t('#oracao', F.oracao, 'Pedidos de<br>Oração') : ''}
-        ${ehMembro() ? t('#contribuir', F.pix, 'Dízimos e<br>Ofertas') : ''}
+        ${t('#contribuir', F.pix, 'Dízimos e<br>Ofertas')}
         ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
         ${t('#agenda', F.agenda, 'Agenda')}
+        ${!ehMembro() ? `<a class="tile" href="#" onclick="event.preventDefault();document.querySelector('.gal')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="ic">${F.eventos}</span>Galeria de<br>Eventos</a>` : ''}
         ${ehMembro() ? t('#ministerios', F.ministerios, 'Ministérios') : ''}
         ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
         ${t('#chegar', F.chegar, 'Como<br>Chegar')}
@@ -2293,12 +2309,7 @@ const ROTAS = {
         ${ehMembro() ? t('#caminhada', F.passos, 'Caminhada') : ''}
       </div>
       ${!ehMembro() ? `<a class="card bloq-home" href="${S.user?'#mais':'#perfil'}"><span>🔒</span><div><b>${!S.user ? 'É membro da Ebenézer? Crie sua conta' : S.acesso==='visitante' ? 'Área exclusiva para membros' : 'Cadastro aguardando aprovação'}</b><small>${!S.user ? 'Depois da aprovação da administração você vê o feed, os irmãos, avisos, mensagens, EBD e muito mais.' : S.acesso==='visitante' ? 'Se você é membro, fale com a secretaria para liberar seu acesso.' : 'Assim que um administrador aprovar, o app inteiro fica liberado para você.'}</small></div></a>` : ''}
-      ${av.length && ehMembro() ? `<div class="carousel">
-        <div class="slides" id="slides">
-          ${av.map(a=>`<a class="slide aviso" href="#avisos"><span class="k">${a.fixado?'DESTAQUE':'AVISO'}</span><h3>${esc(a.titulo)}</h3>${avisoQuando(a)?`<p style="font-weight:700;margin:2px 0 4px">${avisoQuando(a)}</p>`:''}${a.texto?`<p>${esc(a.texto)}</p>`:''}<span class="mais">Ver avisos ›</span></a>`).join('')}
-        </div>
-        ${av.length>1 ? `<div class="dots" id="dots">${av.map((_,i)=>`<button aria-label="Slide ${i+1}" class="${i===0?'on':''}" onclick="irSlide(${i})"></button>`).join('')}</div>` : ''}
-      </div>` : ''}
+      ${ehMembro() ? carAv : ''}
       ${galeriaHTML(galeria)}
       <p class="tagline">Ebenézer — pedra de ajuda</p>
       <section class="install" id="installBox"><div class="card" style="display:flex;gap:12px;align-items:center"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center">${I.dl}</span><div style="flex:1"><b>Instale o app</b><div class="small muted">Acesso rápido pela tela inicial</div></div><button class="btn btn-navy btn-sm" onclick="instalar()">Instalar</button></div></section>`;
