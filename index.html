@@ -82,6 +82,13 @@ html[data-tema="escuro"] .push-card{background:linear-gradient(135deg,#17302b,#1
 html[data-tema="escuro"] .wheel .wc::after{background:linear-gradient(180deg,#18221f 0%,rgba(24,34,31,0) 30%,rgba(24,34,31,0) 70%,#18221f 100%)}
 html[data-tema="escuro"] .bar{background:rgba(16,24,22,.96);border-color:#24312d}
 .conta-top{position:relative}
+
+.adm-troca{display:flex;width:max-content;margin-top:8px;background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
+.adm-troca button{display:inline-flex;align-items:center;gap:3px;border:0;background:none;border-radius:999px;padding:4px 8px;font:inherit;font-size:11px;font-weight:800;color:var(--muted);cursor:pointer}
+.adm-troca button.on{background:var(--adm);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.adm-troca button:last-child.on{background:var(--navy)}
+.visao-bar{position:fixed;bottom:calc(84px + var(--safe-b));left:50%;transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:8px;background:#14201c;color:#fff;font-size:12.5px;font-weight:700;border-radius:999px;padding:6px 6px 6px 14px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap}
+.visao-bar button{border:0;background:#fff;color:#14201c;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .adm-selo{position:absolute;bottom:12px;right:12px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:999px;background:var(--adm);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.3px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .bloq-home{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);margin-top:14px;border-color:var(--gold)}
 .bloq-home>span{font-size:24px}
@@ -1918,16 +1925,16 @@ function escalasPorDia(lista, mostrarMin=true){
 const S = { user:null, perfil:null, admin:false, cfg:null, lider:[], equipes:[] };
 
 async function carregarSessao(){
-  if (DEMO){ S.acesso = demoUser ? (demoUser.acesso||"membro") : null; S.user = demoUser; S.perfil = demoUser; S.admin = demoAdmin; S.pastor = !!demoAdmin; S.lider = demoUser ? demoDB.ministerio_lideres.filter(l=>l.user_id===demoUser.id).map(l=>l.ministerio_id) : []; S.equipes = demoUser ? demoDB.ministerio_membros.filter(m=>m.user_id===demoUser.id) : []; return; }
+  if (DEMO){ S.acesso = demoUser ? (demoUser.acesso||"membro") : null; S.user = demoUser; S.perfil = demoUser; S.admin = demoAdmin; S.pastor = !!demoAdmin; S.lider = demoUser ? demoDB.ministerio_lideres.filter(l=>l.user_id===demoUser.id).map(l=>l.ministerio_id) : []; S.equipes = demoUser ? demoDB.ministerio_membros.filter(m=>m.user_id===demoUser.id) : []; S._visaoOk = 0; S.adminReal = undefined; S.liderReal = undefined; aplicarVisao(); return; }
   const { data:{ session } } = await sb.auth.getSession();
-  S.user = session?.user || null; S.perfil = null; S.admin = false; S.lider = []; S.equipes = []; S.pastor = false;
+  S.user = session?.user || null; S.perfil = null; S.admin = false; S.lider = []; S.equipes = []; S.pastor = false; S._visaoOk = 0; S.adminReal = undefined; S.liderReal = undefined;
   if (S.user){
     const [{data:p}, {data:a}] = await Promise.all([
       sb.from('perfis').select('*').eq('id', S.user.id).maybeSingle(),
       sb.from('admins').select('user_id').eq('user_id', S.user.id).maybeSingle()
     ]);
     S.perfil = p; S.admin = !!a;
-    sb.rpc('is_pastor_oracao').then(({data})=>{ S.pastor = !!data; }, ()=>{});
+    sb.rpc('is_pastor_oracao').then(({data})=>{ S.pastorReal = !!data; S.pastor = S.pastorReal && !S.verMembro; }, ()=>{});
     try {
       const [{data:l}, {data:eq}] = await Promise.all([
         sb.from('ministerio_lideres').select('ministerio_id').eq('user_id', S.user.id),
@@ -1938,6 +1945,25 @@ async function carregarSessao(){
     } catch(e){}
     try { const {data, error} = await sb.rpc('meu_acesso'); S.acesso = error ? 'membro' : (data || 'pendente'); } catch(e){ S.acesso = 'membro'; }
   }
+  aplicarVisao();
+}
+// "Ver como membro": o administrador enxerga o app exatamente como um membro comum
+function aplicarVisao(){
+  if (S.adminReal === undefined || !S._visaoOk){ S.adminReal = S.admin; S.liderReal = S.lider; S._visaoOk = 1; }
+  if (!S.user){ S.adminReal = false; S.verMembro = false; return; }
+  S.adminReal = S.adminReal || S.admin; if (S.lider?.length) S.liderReal = S.lider;
+  S.verMembro = !!(S.adminReal && lsGet('verMembro', 0));
+  S.admin = S.adminReal && !S.verMembro;
+  S.lider = S.verMembro ? [] : (S.liderReal || []);
+  if (S.verMembro) S.pastor = false; else if (S.pastorReal !== undefined) S.pastor = S.pastorReal;
+  let b = document.getElementById('visaoBar');
+  if (S.verMembro){ if (!b){ b = document.createElement('div'); b.id = 'visaoBar'; b.className = 'visao-bar'; b.innerHTML = '👁 Vendo como membro <button onclick="trocarVisao(false)">Voltar a admin</button>'; document.body.append(b); } }
+  else b?.remove();
+}
+function trocarVisao(membro, ev){
+  if (ev){ ev.preventDefault(); ev.stopPropagation(); }
+  lsSet('verMembro', membro ? 1 : 0); aplicarVisao(); toast(membro ? 'Agora você vê o app como um membro.' : 'Modo administrador de volta.');
+  router();
 }
 // área de membros: feed, membros, mensagens, aniversariantes e EBD
 function ehMembro(){ return !!S.user && (S.admin || S.lider?.length || S.acesso === 'membro'); }
@@ -2599,7 +2625,8 @@ const ROTAS = {
     const aba = r.split('/')[1] === 'mes' ? 'mes' : 'legado', me = fd.uid();
     const [eu, xs] = await Promise.all([lg.meu(), lg.ranking(aba), lg.pts(true)]);
     const T = eu?.total || 0, v = nivelDe(T), prog = v.prox ? Math.round(100 * (T - v.min) / (v.prox.min - v.min)) : 100;
-    const completa = xs.length > 10 || xs.some(x => !x.pontos);
+    if (S.verMembro) xs.splice(0, xs.length, ...xs.filter(x => x.pos <= 10 && x.pontos > 0));
+    const completa = !S.verMembro && (xs.length > 10 || xs.some(x => !x.pontos));
     const top = completa ? xs : xs.slice(0, 10), estou = top.some(x => x.user_id === me);
     const minhaPos = aba === 'mes' ? eu?.pos_mes : eu?.pos_legado, meus = aba === 'mes' ? eu?.mes : T;
     setTimeout(() => legadoChecar(eu), 600);
@@ -3002,7 +3029,7 @@ const ROTAS = {
   async mais(){
     await lg.pts();
     const eu = S.perfil || {};
-    const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '', false, fd.uid())}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span></div>${S.admin?'<span class="adm-selo" title="Você é administrador"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin</span>':''}</a>`
+    const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '', false, fd.uid())}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span>${S.adminReal?`<span class="adm-troca" role="group" aria-label="Ver o app como"><button class="${!S.verMembro?'on':''}" onclick="trocarVisao(false,event)" title="Ver como administrador"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>Admin</button><button class="${S.verMembro?'on':''}" onclick="trocarVisao(true,event)" title="Ver como membro"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Membro</button></span>`:''}</div></a>`
       : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Entre na sua conta</b><p class="small muted" style="margin:4px 0 10px">Para publicar no feed, falar com os irmãos e ver suas escalas.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
     const aviso = S.user && !ehMembro() ? `<div class="card acesso-st ${S.acesso}">${S.acesso==='visitante' ? '🙏 Você está cadastrado como <b>visitante</b>.' : '⏳ Seu acesso de membro está <b>aguardando liberação</b> da administração.'}</div>` : '';
     const temaCard = `<div class="card tema-op"><span>Aparência</span>
