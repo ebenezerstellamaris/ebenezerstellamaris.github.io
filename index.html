@@ -1196,6 +1196,22 @@ body.home header.top{display:none}
 .slide.aviso p{opacity:.88;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .slide.aviso .mais{margin-top:10px;font-size:13px;font-weight:600;color:var(--gold)}
 .slide.cover{margin:0;border-radius:0;box-shadow:none}
+.slides:has(.av3){box-shadow:0 10px 26px rgba(4,88,90,.16);border-radius:20px}
+.slide.av3{height:132px;background:var(--navy);display:flex;align-items:center;gap:14px;padding:16px 18px;box-sizing:border-box}
+.av3-q{flex:none;width:64px;height:74px;border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.av3-q.dt small{font-size:11px;font-weight:700;color:#993c1d;letter-spacing:.04em;line-height:1.2}
+.av3-q.dt small:last-child{color:#5f5e5a;font-weight:600;letter-spacing:0}
+.av3-q.dt b{font-size:27px;line-height:1.05;color:#04342c}
+.av3-q.img{background:center/cover no-repeat;border:2px solid #fff}
+.av3-q.ic{color:var(--navy)}.av3-q.ic svg{width:30px;height:30px}
+.av3-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.av3-tag{font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:3px 9px;border-radius:999px}
+.av3-tag.ev{background:var(--gold);color:#04342c}
+.av3-tag.avs{background:#e1f5ee;color:#04342c}
+.av3-tag.com{background:#fac775;color:#412402}
+.av3-t h3{color:#fff;font-size:16.5px;line-height:1.25;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.av3-t p{margin:0;font-size:12.5px;color:#9fe1cb;font-weight:600}
+
 .dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
 .dots button{width:7px;height:7px;border-radius:99px;border:0;background:#b9cfc9;padding:0;cursor:pointer;transition:.25s}
 .dots button.on{width:20px;background:var(--navy)}
@@ -2269,12 +2285,12 @@ const ROTAS = {
     const [cultos, avisos, galeria, excHome] = await Promise.all([db.list('cultos'), db.list('avisos',{order:'publicado_em',asc:false}), galeriaLista().catch(()=>[]),
       DEMO ? Promise.resolve(demoDB.cultos_excecoes) : sb.from('cultos_excecoes').select('culto_id,data').gte('data', hoje()).then(x=>x.data||[], ()=>[])]);
     const p = proximoCulto(cultos, excHome);
-    const av = [...avisos].sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0)).slice(0,5);
+    const av = avisosValidos(avisos).slice(0,5);
     const c = S.cfg;
     const capa = c.foto_capa_url || 'capa.svg';
     const carAv = av.length ? `<div class="carousel">
         <div class="slides" id="slides">
-          ${av.map(a=>`<a class="slide aviso" href="#avisos"><span class="k">${a.fixado?'DESTAQUE':'AVISO'}</span><h3>${esc(a.titulo)}</h3>${avisoQuando(a)?`<p style="font-weight:700;margin:2px 0 4px">${avisoQuando(a)}</p>`:''}${a.texto?`<p>${esc(a.texto)}</p>`:''}<span class="mais">Ver avisos ›</span></a>`).join('')}
+          ${av.map(avSlide).join('')}
         </div>
         ${av.length>1 ? `<div class="dots" id="dots">${av.map((_,i)=>`<button aria-label="Slide ${i+1}" class="${i===0?'on':''}" onclick="irSlide(${i})"></button>`).join('')}</div>` : ''}
       </div>` : '';
@@ -2315,7 +2331,7 @@ const ROTAS = {
 
   async avisos(){
     const avisos = await db.list('avisos',{order:'publicado_em',asc:false});
-    const av = [...avisos].sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0));
+    const av = avisosValidos(avisos);
     return `<h2>Avisos</h2>${av.length ? av.map(a=>`<div class="card av-card">${a.imagem_url?`<span class="av-circ g" style="background-image:url('${esc(a.imagem_url)}')"></span>`:''}<div style="flex:1;min-width:0">${a.fixado?'<span class="tag">Fixado</span> ':''}<h3 style="margin-top:4px">${esc(a.titulo)}</h3>${avisoQuando(a)?`<p class="av-q">${avisoQuando(a)}</p>`:''}${a.texto?`<p class="muted" style="margin-top:4px;white-space:pre-line">${linkificar(a.texto)}</p>`:''}<p class="small muted" style="margin-top:6px">Publicado ${fmtDT(a.publicado_em)}</p></div></div>`).join('') : '<div class="card empty">Nenhum aviso no momento.</div>'}`;
   },
 
@@ -3067,7 +3083,7 @@ const ROTAS = {
     }
     if (aba==='avisos'){
       const xs = await db.list('avisos',{order:'publicado_em',asc:false});
-      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data do evento (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['fixado','Fixar no topo','check']]) + lista(xs,'avisos',a=>`<div style="display:flex;gap:10px;align-items:center">${a.imagem_url?`<span class="av-mini" style="background-image:url('${esc(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.fixado?' <span class="tag">Fixado</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`);
+      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data do evento (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + lista(xs,'avisos',a=>`<div style="display:flex;gap:10px;align-items:center">${a.imagem_url?`<span class="av-mini" style="background-image:url('${esc(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`);
     }
     if (aba==='agenda') corpo = await admAgenda();
     if (aba==='versiculo') corpo = await admVersiculos();
@@ -3269,6 +3285,21 @@ const ROTAS = {
 function eventoRow(e){
   const d = parseDate(e.data);
   return `<div class="list-row"><div class="datebox"><b>${d.getDate()}</b><span>${MESES[d.getMonth()]}</span></div><div style="flex:1"><h3>${esc(e.titulo)}</h3><p class="small muted">${DIAS[d.getDay()]}${e.horario?' · '+hm(e.horario):''}${e.local?' · '+esc(e.local):''}</p>${e.descricao?`<p style="margin-top:4px;white-space:pre-line">${esc(e.descricao)}</p>`:''}</div></div>`;
+}
+// avisos: fixados primeiro; os que têm data somem depois que o dia passa
+const avisosValidos = xs => [...xs].filter(a => !a.data_evento || String(a.data_evento).slice(0,10) >= hoje()).sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0));
+const MESES_C = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+function avSlide(a){
+  const d = a.data_evento ? String(a.data_evento).slice(0,10) : null, h = a.hora_evento ? hm(String(a.hora_evento).slice(0,5)) : '';
+  let quad, sub;
+  if (d){
+    const dt = new Date(d+'T12:00:00'), falta = Math.round((new Date(d+'T12:00:00') - new Date(hoje()+'T12:00:00')) / 864e5);
+    quad = `<div class="av3-q dt"><small>${MESES_C[dt.getMonth()]}</small><b>${dt.getDate()}</b><small>${DIAS[dt.getDay()].slice(0,3).toLowerCase()}</small></div>`;
+    sub = (falta <= 0 ? 'É hoje' : falta === 1 ? 'É amanhã' : `Faltam ${falta} dias`) + (h ? ' · ' + h : '');
+  } else if (a.imagem_url){ quad = `<div class="av3-q img" style="background-image:url('${esc(a.imagem_url)}')"></div>`; sub = h ? h + ' · toque para ver' : 'Toque para ver'; }
+  else { quad = `<div class="av3-q ic">${F.avisos}</div>`; sub = 'Toque para ler'; }
+  const tag = a.comunicado ? ['COMUNICADO','com'] : d ? ['EVENTO','ev'] : ['AVISO','avs'];
+  return `<a class="slide av3" href="#avisos">${quad}<div class="av3-t"><span class="av3-tag ${tag[1]}">${tag[0]}</span><h3>${esc(a.titulo)}</h3><p>${sub}</p></div></a>`;
 }
 function avisoQuando(a){
   if (!a.data_evento && !a.hora_evento) return '';
@@ -6254,7 +6285,10 @@ async function adicionar(ev, t, campos){
   for (const [k,tipo] of campos){ const el = $('#f_'+k); if (tipo==='img'){ if (el.files?.[0]) imgs.push([k, el]); continue; } row[k] = tipo==='check' ? el.checked : tipo==='dia' ? Number(el.value) : (el.value.trim() || null); }
   if (t==='avisos' && row.texto===null) row.texto='';
   if (t==='eventos' && row.descricao===null) row.descricao='';
-  if (await acao(async()=>{ for (const [k,el] of imgs) row[k] = await enviarFoto(el, t, 700); return db.insert(t,row); },'Publicado!')) router();
+  if (t==='avisos' && !row.comunicado) delete row.comunicado;   // só manda quando marcado
+  if (await acao(async()=>{ for (const [k,el] of imgs) row[k] = await enviarFoto(el, t, 700);
+    try { return await db.insert(t,row); }
+    catch(e){ if (t==='avisos' && 'comunicado' in row && /comunicado/.test(String(e?.message||e))){ delete row.comunicado; toast('Publicado como aviso comum (o tipo "comunicado" ainda não está ativo).'); return db.insert(t,row); } throw e; } },'Publicado!')) router();
 }
 async function acessosLista(){
   if (DEMO) return Object.fromEntries([...demoDB.pessoas, demoUser].filter(Boolean).map(p=>[p.id, p.acesso||'membro']));
