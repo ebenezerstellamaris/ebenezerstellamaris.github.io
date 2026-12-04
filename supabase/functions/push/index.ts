@@ -9,7 +9,7 @@ const CHAVE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || chaves.default || Obj
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, CHAVE, {
   auth: { persistSession: false },
 });
-const APP = "https://mxtraderx1-eng.github.io/ebenezer-app/";
+const APP = "https://ebenezerstellamaris.github.io/";
 const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const primeiro = (n?: string | null) => String(n || "").trim().split(/\s+/)[0] || "Um irmão";
 const corta = (t: string, n = 140) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
@@ -261,6 +261,19 @@ Deno.serve(async (req) => {
         title: s >= 2 ? `🔥 ${n}, não perca sua sequência de ${s} dias!` : `🙏 ${n}, não perca a bênção de hoje!`,
         body: s >= 2 ? "Você ainda não leu o versículo de hoje. Toque e mantenha sua chama acesa!" : FRASES[agora.getDate() % FRASES.length],
         url: "#versiculo", tag: "sequencia",
+      });
+    }
+  } else if (tipo === "plano_lembrete") {
+    // 18h: quem participa do plano da igreja e ainda não leu hoje
+    const { data: xs } = await sb.rpc("plano_lembrete_alvos");
+    const alvos = (xs || []) as { user_id: string; plano_id: number; titulo: string; proximo: number; n: number }[];
+    const { data: ps } = await sb.from("perfis").select("id,nome").in("id", alvos.length ? alvos.map((a) => a.user_id) : ["00000000-0000-0000-0000-000000000000"]);
+    const nomes = Object.fromEntries((ps || []).map((p) => [p.id, p.nome]));
+    for (const a of alvos) {
+      await enviar([a.user_id], {
+        title: `📖 ${primeiro(nomes[a.user_id])}, sua leitura de hoje te espera`,
+        body: `${a.titulo} · dia ${a.proximo} de ${a.n}. Leia e some +15 pontos no seu legado!`,
+        url: `#leitura/${a.plano_id}`, tag: "plano_lembrete",
       });
     }
   } else if (tipo === "amanha") {
