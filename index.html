@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Ebenézer Stella Maris</title>
 <meta name="description" content="App da Igreja Batista Ebenézer em Stella Maris — cultos, avisos, oração e contribuição.">
-<meta name="theme-color" content="#e9f1ee">
+<meta name="theme-color" content="#f4f7f6">
 <script>try{ if(localStorage.getItem("tema")==="escuro"){ document.documentElement.dataset.tema="escuro"; } }catch(e){}</script>
-<script>try{ var pq=new URLSearchParams(location.search).get("paleta"); if(pq){ if(pq==="coral") localStorage.setItem("paleta","coral"); else localStorage.removeItem("paleta"); }
-  if(localStorage.getItem("paleta")==="coral"){ document.documentElement.dataset.paleta="coral"; } }catch(e){}</script>
+<script>document.documentElement.dataset.paleta="coral"; try{ localStorage.removeItem("paleta"); }catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -42,7 +41,7 @@ window.APP_CONFIG = {
   --head:#045859;
 }
 
-/* ===== Prévia de paleta: verde + coral (só aparece com ?paleta=coral) ===== */
+/* ===== Paleta verde + coral (padrão do app) ===== */
 html[data-paleta="coral"]:not([data-tema="escuro"]){
   --gold:#e2775a; --gold-soft:#fbe4dc; --bg:#f7f8f7; --sage:#fbe4dc; --tint:#f1f6f4; --line:#e4e9e7; --ink:#14201c; --head:#04342c;
 }
@@ -5639,7 +5638,6 @@ function seFechar(semHist){
   if (!semHist && history.state?.sted) history.back();
 }
 addEventListener('popstate', ()=>{ if (SE && !history.state?.sted) seFechar(true); });
-if (document.documentElement.dataset.paleta === 'coral') addEventListener('DOMContentLoaded', () => { const d = document.createElement('div'); d.className = 'paleta-aviso'; d.innerHTML = 'Prévia: verde e coral <a href="?paleta=normal">Voltar ao normal</a>'; document.body.append(d); });
 function seSafeTop(){ const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden'; document.body.append(d); const h = d.offsetHeight; d.remove(); return h; }
 function seMedir(){
   const p = SE.el.querySelector('.sted-palco'), aw = innerWidth, ah = innerHeight - seSafeTop() - 84;
@@ -6916,7 +6914,7 @@ function temaAtual(){ return document.documentElement.dataset.tema === 'escuro' 
 function definirTema(t){
   if (t === 'escuro') document.documentElement.dataset.tema = 'escuro'; else delete document.documentElement.dataset.tema;
   try { localStorage.setItem('tema', t); } catch(e){}
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'escuro' ? '#0e1614' : '#e9f1ee';
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'escuro' ? '#0e1614' : '#f4f7f6';
   router();
 }
 function pushSuportado(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!CFG.VAPID_PUBLICA; }
