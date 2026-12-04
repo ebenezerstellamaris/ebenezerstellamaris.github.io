@@ -2234,7 +2234,6 @@ const ROTAS = {
         ${ehMembro() ? t('#oracao', F.oracao, 'Pedidos de<br>Oração') : ''}
         ${ehMembro() ? t('#contribuir', F.pix, 'Dízimos e<br>Ofertas') : ''}
         ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
-        ${ehMembro() ? t('#ranking', F.trofeu, 'Ranking') : ''}
         ${t('#agenda', F.agenda, 'Agenda')}
         ${ehMembro() ? t('#ministerios', F.ministerios, 'Ministérios') : ''}
         ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
@@ -2245,6 +2244,7 @@ const ROTAS = {
         ${ehMembro() || S.equipes?.length ? t('#servir', F.escalas, 'Minhas<br>Escalas') : ''}
         <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
         ${ehMembro() ? t('#ebd', F.ebd, 'EBD') : ''}
+        ${ehMembro() ? t('#ranking', F.trofeu, 'Ranking') : ''}
       </div>
       ${!ehMembro() ? `<a class="card bloq-home" href="${S.user?'#mais':'#perfil'}"><span>🔒</span><div><b>${!S.user ? 'É membro da Ebenézer? Crie sua conta' : S.acesso==='visitante' ? 'Área exclusiva para membros' : 'Cadastro aguardando aprovação'}</b><small>${!S.user ? 'Depois da aprovação da administração você vê o feed, os irmãos, avisos, mensagens, EBD e muito mais.' : S.acesso==='visitante' ? 'Se você é membro, fale com a secretaria para liberar seu acesso.' : 'Assim que um administrador aprovar, o app inteiro fica liberado para você.'}</small></div></a>` : ''}
       ${av.length && ehMembro() ? `<div class="carousel">
