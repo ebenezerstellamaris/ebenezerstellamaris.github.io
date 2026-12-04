@@ -7038,7 +7038,15 @@ async function renovarPush(){
       if (evt === 'SIGNED_IN' || evt === 'SIGNED_OUT'){ await carregarSessao(); atualizarTopo(); if (evt === 'SIGNED_IN') setTimeout(abrirLinkGuardado, 300); }
     });
   }
-  try { await comTempo(Promise.all([carregarCfg(), carregarSessao()])); } catch(e){ console.error(e); S.cfg = S.cfg || {}; }
+  // veio do endereço antigo com a sessão: entra sem pedir login de novo
+  const mig = (location.hash.match(/^#migrar=([^&]+)/) || [])[1];
+  if (mig && !DEMO){
+    try { history.replaceState(null, '', location.pathname + '#inicio'); } catch(_){}
+    try { const {data: atual} = await sb.auth.getSession(); if (!atual?.session) await comTempo(sb.auth.refreshSession({refresh_token: decodeURIComponent(mig)}), 10000); } catch(e){ console.warn('migrar sessão', e); }
+  }
+  // sessão lenta (internet fraca) não pode parecer "deslogado": espera e redesenha quando chegar
+  const pSessao = carregarSessao();
+  try { await comTempo(Promise.all([carregarCfg(), pSessao])); } catch(e){ console.error(e); S.cfg = S.cfg || {}; pSessao.then(() => { if (S.user){ atualizarTopo(); router(); } }).catch(()=>{}); }
   setTimeout(checarMensagensNovas, 2500);
   fidSuportado().then(ok => { window._fidOk = ok; if (ok && !S.user && location.hash.startsWith('#perfil')) router(); });
   atualizarTopo();
