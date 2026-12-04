@@ -1445,6 +1445,7 @@ html.tela-preta body::before{display:none}
 <script>
 /* ===================== Ícones ===================== */
 const F = {
+  passos:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.2 2.5c1.9 0 3 2.2 3 4.6 0 2.1-.8 3.4-1.1 4.9H5.6C5.3 10.4 5 9 5 7.4 5 4.6 6.4 2.5 8.2 2.5zM5.8 13.3h4.3l-.1 1.4c-.1 1.6-1.1 2.8-2.3 2.8s-2-1.2-1.9-2.6zM15.8 6.5c1.8 0 3.2 2.1 3.2 4.9 0 1.6-.3 3-.6 4.6h-4.5c-.3-1.5-1.1-2.8-1.1-4.9 0-2.4 1.1-4.6 3-4.6zM13.9 17.3h4.3l.1 1.6c.1 1.4-.7 2.6-1.9 2.6s-2.2-1.2-2.3-2.8z"/></svg>',
   trofeu:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a5 5 0 0 1-4.6 5 5 5 0 0 1-3.4 2.9V18h3v2H8v-2h3v-2.1A5 5 0 0 1 7.6 13 5 5 0 0 1 3 8V6a1 1 0 0 1 1-1h3zm10 4v4a3 3 0 0 0 2-2.8V7zM7 7H5v1.2A3 3 0 0 0 7 11z"/></svg>',
   leitura:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h7a2 2 0 0 1 2 2v14.5a1.5 1.5 0 0 0-1.5-1.5H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm16 0h-4a2 2 0 0 0-2 2v6l2-1.4 2 1.4V3h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-7.5A1.5 1.5 0 0 0 11 19.5h1v.5h8a2 2 0 0 0 2-2V4a3 3 0 0 0-2-1z"/></svg>',
   ebd:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1.5 8.2 12 13.4l8.5-4.2V15h2V8.2zM5.5 12.2v3.6c0 1.9 2.9 3.7 6.5 3.7s6.5-1.8 6.5-3.7v-3.6L12 15.4z"/></svg>',
@@ -1981,7 +1982,7 @@ let feedVisto = Date.now();
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible' && location.hash==='#feed' && Date.now()-feedVisto > 30000 && !$('.sheet') && !$('.lb')) router(); if (document.visibilityState==='hidden') feedVisto = Date.now(); });
 function renderNav(cur){
   const base = cur.split('/')[0];
-  const ativo = ['perfil','admin','servir','mensagens','grupo'].includes(base) ? 'mais' : ['aniversarios','ebd','ranking'].includes(base) ? 'inicio' : ['celulas','sobre','biblia','leitura','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
+  const ativo = ['perfil','admin','servir','mensagens','grupo'].includes(base) ? 'mais' : ['aniversarios','ebd','ranking','caminhada'].includes(base) ? 'inicio' : ['celulas','sobre','biblia','leitura','louvor','ministerios','avisos','eventos','chegar','contribuir','oracao'].includes(base) ? 'inicio' : base==='menu' ? 'inicio' : base==='publicar' ? 'feed' : base==='escala' ? 'inicio' : base;
   document.body.classList.toggle('home', base==='inicio' || base==='menu' || base==='feed');
   document.body.classList.toggle('pg-inicio', base==='inicio' || base==='menu');
   if ((base==='inicio' || base==='menu' || base==='feed') && S.user) setTimeout(atualizarSino, 100);
@@ -2244,7 +2245,7 @@ const ROTAS = {
         ${ehMembro() || S.equipes?.length ? t('#servir', F.escalas, 'Minhas<br>Escalas') : ''}
         <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
         ${ehMembro() ? t('#ebd', F.ebd, 'EBD') : ''}
-        ${ehMembro() ? t('#ranking', F.trofeu, 'Ranking') : ''}
+        ${ehMembro() ? t('#caminhada', F.passos, 'Caminhada') : ''}
       </div>
       ${!ehMembro() ? `<a class="card bloq-home" href="${S.user?'#mais':'#perfil'}"><span>🔒</span><div><b>${!S.user ? 'É membro da Ebenézer? Crie sua conta' : S.acesso==='visitante' ? 'Área exclusiva para membros' : 'Cadastro aguardando aprovação'}</b><small>${!S.user ? 'Depois da aprovação da administração você vê o feed, os irmãos, avisos, mensagens, EBD e muito mais.' : S.acesso==='visitante' ? 'Se você é membro, fale com a secretaria para liberar seu acesso.' : 'Assim que um administrador aprovar, o app inteiro fica liberado para você.'}</small></div></a>` : ''}
       ${av.length && ehMembro() ? `<div class="carousel">
@@ -2503,8 +2504,9 @@ const ROTAS = {
       <div class="card ag-vazio" id="mbVazio" ${xs.length?'hidden':''}>${xs.length?'Ninguém encontrado com essa busca.':'Ainda não há membros cadastrados.'}</div>`;
   },
 
+  async caminhada(r){ return ROTAS.ranking(r); },
   async ranking(r){
-    if (!S.user || !ehMembro()) return `<h2>Ranking</h2><div class="card ag-vazio">O ranking é para os membros da igreja.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
+    if (!S.user || !ehMembro()) return `<h2>Caminhada</h2><div class="card ag-vazio">A caminhada é para os membros da igreja.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
     const aba = r.split('/')[1] === 'mes' ? 'mes' : 'legado', me = fd.uid();
     const [eu, xs] = await Promise.all([lg.meu(), lg.ranking(aba), lg.pts(true)]);
     const T = eu?.total || 0, v = nivelDe(T), prog = v.prox ? Math.round(100 * (T - v.min) / (v.prox.min - v.min)) : 100;
@@ -2512,14 +2514,14 @@ const ROTAS = {
     const top = completa ? xs : xs.slice(0, 10), estou = top.some(x => x.user_id === me);
     const minhaPos = aba === 'mes' ? eu?.pos_mes : eu?.pos_legado, meus = aba === 'mes' ? eu?.mes : T;
     setTimeout(() => legadoChecar(eu), 600);
-    return `<h2>🏆 Ranking</h2>
+    return `<h2>👣 Minha caminhada</h2>
       <div class="card lg-eu" style="--nv:${v.c}">
         <div class="lg-eu-top">${avatarDe(S.perfil?.nome, S.perfil?.foto_url, '', false, me)}<div><span class="lg-k">Seu legado</span><b class="lg-nv">${v.e} ${v.n}</b><span class="lg-pts">${fmtPts(T)} pontos · nível ${v.i + 1} de ${NIVEIS.length}</span></div></div>
         <div class="lg-bar"><i style="width:${prog}%"></i></div>
         <small class="muted">${v.prox ? `Faltam <b>${fmtPts(v.prox.min - T)}</b> pontos para ${v.prox.e} <b>${v.prox.n}</b>` : 'Você chegou ao nível mais alto. Glória a Deus! 🕊️'}</small>
-        ${eu ? `<div class="lg-pos"><div><b>${eu.pos_legado}º</b><small>no Legado</small></div><div><b>${eu.pos_mes}º</b><small>este mês</small></div><div><b>${eu.selos?.length || 0}</b><small>${(eu.selos?.length||0)===1?'selo':'selos'}</small></div></div>` : ''}
+        ${eu ? `<div class="lg-pos"><div><b>${eu.pos_legado}º</b><small>na caminhada</small></div><div><b>${eu.pos_mes}º</b><small>este mês</small></div><div><b>${eu.selos?.length || 0}</b><small>${(eu.selos?.length||0)===1?'selo':'selos'}</small></div></div>` : ''}
       </div>
-      <div class="lg-abas"><a class="${aba==='legado'?'on':''}" href="#ranking">Legado</a><a class="${aba==='mes'?'on':''}" href="#ranking/mes">Este mês</a></div>
+      <div class="lg-abas"><a class="${aba==='legado'?'on':''}" href="#caminhada">Toda a caminhada</a><a class="${aba==='mes'?'on':''}" href="#caminhada/mes">Este mês</a></div>
       <p class="small muted" style="margin:0 0 8px">${aba==='legado' ? 'Todos os pontos desde o primeiro dia. Eles nunca zeram.' : 'Pontos deste mês. No dia 1º o Top 10 ganha o selo 🏆 do mês.'}</p>
       ${completa ? '<div class="card lg-past">👀 <b>Lista completa</b>: só pastores e administradores veem. Quem está com 0 pode estar precisando de uma visita ou uma ligação.</div>' : ''}
       <div class="card rk">${top.length ? top.map(x => rankingLinha(x, me)).join('') : '<div class="empty">Ninguém pontuou ainda. Leia o versículo de hoje e seja o primeiro! 🙏</div>'}
@@ -3636,7 +3638,7 @@ async function legadoChecar(eu){
 function legadoFesta(ic, tit, txt){
   if (document.querySelector('.vdd-marco')) return;
   const el = document.createElement('div'); el.className = 'vdd-marco lg-festa';
-  el.innerHTML = `<div><div class="big">${ic}</div><b>${tit}</b><p>${txt}</p><a class="btn btn-line btn-block" href="#ranking" onclick="this.closest('.vdd-marco').remove()">Ver meu legado</a><button class="btn btn-navy btn-block" style="margin-top:8px" onclick="this.closest('.vdd-marco').remove()">Glória a Deus! 🙏</button></div>`;
+  el.innerHTML = `<div><div class="big">${ic}</div><b>${tit}</b><p>${txt}</p><a class="btn btn-line btn-block" href="#caminhada" onclick="this.closest('.vdd-marco').remove()">Ver meu legado</a><button class="btn btn-navy btn-block" style="margin-top:8px" onclick="this.closest('.vdd-marco').remove()">Glória a Deus! 🙏</button></div>`;
   document.body.append(el); try { navigator.vibrate?.([40,60,40,60,80]); } catch(e){}
 }
 async function mbSelos(){
