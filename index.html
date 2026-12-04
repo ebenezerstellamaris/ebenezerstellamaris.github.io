@@ -486,6 +486,18 @@ nav.bar a.centro.on::after{display:none}
 .mb-perfil{text-align:center;padding-top:10px}
 .mb-perfil .av{width:120px;height:120px;font-size:38px;border-width:4px}
 .mb-perfil h2{margin:10px 0 2px}
+.mb-foto-bt{position:relative;display:inline-block;border:0;background:none;padding:0;cursor:zoom-in;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.mb-foto-bt:active .av{transform:scale(.96)}
+.mb-foto-bt .av{transition:transform .15s}
+.mb-lupa{position:absolute;right:2px;bottom:4px;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;border:3px solid var(--card);box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.mb-lupa svg{width:15px;height:15px}
+.foto-zoom{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .25s;touch-action:none}
+.foto-zoom.on{background:rgba(0,0,0,.94)}
+.foto-zoom img{max-width:94vw;max-height:78vh;border-radius:50%;object-fit:cover;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-radius .3s,opacity .2s;will-change:transform}
+.foto-zoom.on img{border-radius:14px}
+.foto-zoom .fz-nome{color:#fff;font-weight:700;font-size:17px;margin-top:16px;opacity:0;transition:opacity .25s .1s;text-align:center;padding:0 20px}
+.foto-zoom.on .fz-nome{opacity:1}
+.foto-zoom .fz-x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer}
 .mb-info{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
 .mb-info:last-child{border-bottom:0}
 .mb-info svg{width:20px;height:20px;color:var(--navy-2);flex:none;margin-top:2px}
@@ -2386,7 +2398,7 @@ const ROTAS = {
       const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
       const MALA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
       return `<div class="bb-top"><a href="#membros">‹</a><h2>Membro</h2></div>
-        <div class="card mb-perfil">${avatarDe(m.nome, m.foto_url, '')}<h2>${esc(m.nome)}</h2>${m.vinculo?`<span class="tag">${VINC[m.vinculo]||''}</span>`:''}
+        <div class="card mb-perfil">${m.foto_url?`<button type="button" class="mb-foto-bt" aria-label="Ver foto ampliada" onclick='fotoAmpliar(this, ${JSON.stringify(String(m.foto_url)).replace(/'/g,"&#39;")}, ${JSON.stringify(String(m.nome||"")).replace(/'/g,"&#39;")})'>${avatarDe(m.nome, m.foto_url, '')}<span class="mb-lupa" aria-hidden="true">${LUPA}</span></button>`:avatarDe(m.nome, m.foto_url, '')}<h2>${esc(m.nome)}</h2>${m.vinculo?`<span class="tag">${VINC[m.vinculo]||''}</span>`:''}
           ${m.profissao?`<p style="color:var(--navy-2);font-weight:600;margin-top:6px">${esc(m.profissao)}</p>`:''}
           <div style="margin-top:12px;text-align:left">
             ${m.empresa?`<div class="mb-info">${MALA}<div><small>Trabalha em / empresa</small>${esc(m.empresa)}</div></div>`:''}
@@ -5003,6 +5015,28 @@ const SE_ICON = {
   layout:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M11 3v18M11 13h10"/></svg>'
 };
 // a barra de cima do iPhone (hora, bateria) fica preta enquanto a câmera, o editor ou o story estão abertos
+function fotoAmpliar(el, url, nome){
+  if (document.querySelector('.foto-zoom')) return;
+  const av = el.querySelector('.av') || el;
+  const r = av.getBoundingClientRect();
+  const z = document.createElement('div'); z.className = 'foto-zoom';
+  z.innerHTML = `<button class="fz-x" aria-label="Fechar">×</button><img alt=""><div class="fz-nome"></div>`;
+  const img = z.querySelector('img'); img.src = url; z.querySelector('.fz-nome').textContent = nome || '';
+  document.body.appendChild(z); barraEscura(true);
+  const origem = () => { const ir = img.getBoundingClientRect(); const sc = r.width / Math.max(ir.width,1);
+    return `translate(${r.left + r.width/2 - (ir.left + ir.width/2)}px, ${r.top + r.height/2 - (ir.top + ir.height/2)}px) scale(${sc})`; };
+  const abrir = () => { img.style.transition = 'none'; img.style.transform = origem(); img.getBoundingClientRect(); img.style.transition = ''; requestAnimationFrame(()=>{ z.classList.add('on'); img.style.transform = ''; }); };
+  if (img.complete && img.naturalWidth) abrir(); else { img.onload = abrir; img.onerror = abrir; }
+  let y0 = null, dy = 0;
+  const fechar = () => { if (z._fechando) return; z._fechando = 1; z.classList.remove('on'); img.style.transform = origem(); img.style.opacity = '.4'; barraEscura(false);
+    document.removeEventListener('keydown', esc); setTimeout(()=>z.remove(), 300); };
+  const esc = e => { if (e.key === 'Escape') fechar(); };
+  document.addEventListener('keydown', esc);
+  z.addEventListener('click', fechar);
+  z.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; dy = 0; img.style.transition = 'none'; }, {passive:true});
+  z.addEventListener('touchmove', e => { if (y0 === null) return; dy = e.touches[0].clientY - y0; img.style.transform = `translateY(${dy}px) scale(${1 - Math.min(Math.abs(dy),300)/1200})`; z.style.background = `rgba(0,0,0,${.94 - Math.min(Math.abs(dy),300)/500})`; }, {passive:true});
+  z.addEventListener('touchend', () => { img.style.transition = ''; z.style.background = ''; if (Math.abs(dy) > 90) fechar(); else img.style.transform = ''; y0 = null; });
+}
 function barraEscura(on){
   const m = document.querySelector('meta[name="theme-color"]'); if (!m) return;
   if (on){ if (!m.dataset.antes) m.dataset.antes = m.content; m.content = '#000000'; document.documentElement.classList.add('tela-preta'); }
