@@ -1,3 +1,7 @@
+-- ARQUIVO_JA_APLICADO: este script já foi rodado no banco. Rodar de novo pode desfazer correções
+-- de segurança feitas depois (ver seguranca_revisao.sql). Para mudar algo, crie um arquivo novo.
+do $$ begin raise exception 'Arquivo antigo (%): já aplicado. Não rode de novo; crie um arquivo novo para mudanças.', 'ARQUIVO_JA_APLICADO'; end $$;
+
 -- Plano de leitura bíblica: o pastor/admin publica um plano em destaque; cada membro pode criar o seu.
 -- Cada um segue no seu ritmo marcando os dias lidos; cada dia tem comentários (fórum) entre os participantes.
 

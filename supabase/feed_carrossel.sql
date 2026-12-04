@@ -1,3 +1,7 @@
+-- ARQUIVO_JA_APLICADO: este script já foi rodado no banco. Rodar de novo pode desfazer correções
+-- de segurança feitas depois (ver seguranca_revisao.sql). Para mudar algo, crie um arquivo novo.
+do $$ begin raise exception 'Arquivo antigo (%): já aplicado. Não rode de novo; crie um arquivo novo para mudanças.', 'ARQUIVO_JA_APLICADO'; end $$;
+
 -- =====================================================================
 --  Feed: carrossel (várias fotos/vídeos no mesmo post, até 10)
 --  (rodar depois de aniversarios_mensagens.sql; pode rodar mais de uma vez)

@@ -1,3 +1,7 @@
+-- ARQUIVO_JA_APLICADO: este script já foi rodado no banco. Rodar de novo pode desfazer correções
+-- de segurança feitas depois (ver seguranca_revisao.sql). Para mudar algo, crie um arquivo novo.
+do $$ begin raise exception 'Arquivo antigo (%): já aplicado. Não rode de novo; crie um arquivo novo para mudanças.', 'ARQUIVO_JA_APLICADO'; end $$;
+
 -- Stories: some exatamente 24 h depois de postado e o arquivo é apagado para liberar espaço
 -- 1) a lista de stories só traz os das últimas 24 h (reforço da regra)
 create or replace function public.stories_ativos_base()

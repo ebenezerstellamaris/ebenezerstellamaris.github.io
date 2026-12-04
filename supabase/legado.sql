@@ -1,3 +1,7 @@
+-- ARQUIVO_JA_APLICADO: este script já foi rodado no banco. Rodar de novo pode desfazer correções
+-- de segurança feitas depois (ver seguranca_revisao.sql). Para mudar algo, crie um arquivo novo.
+do $$ begin raise exception 'Arquivo antigo (%): já aplicado. Não rode de novo; crie um arquivo novo para mudanças.', 'ARQUIVO_JA_APLICADO'; end $$;
+
 -- Legado: pontos que nunca zeram, níveis (Semente → Fiel Servo), selos e ranking (Legado / Este mês).
 -- Pontos: versículo lido (+10/dia), leitura de plano (+15/dia), plano da igreja concluído (+100),
 -- sequência 🔥 de 7/30/100/365 dias (+50/+150/+500/+1500). Top 10 do mês ganha selo.

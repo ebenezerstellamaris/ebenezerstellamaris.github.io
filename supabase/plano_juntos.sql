@@ -1,3 +1,7 @@
+-- ARQUIVO_JA_APLICADO: este script já foi rodado no banco. Rodar de novo pode desfazer correções
+-- de segurança feitas depois (ver seguranca_revisao.sql). Para mudar algo, crie um arquivo novo.
+do $$ begin raise exception 'Arquivo antigo (%): já aplicado. Não rode de novo; crie um arquivo novo para mudanças.', 'ARQUIVO_JA_APLICADO'; end $$;
+
 -- Plano de leitura "lendo juntos": ver quem participa, o progresso de cada um e quem já leu cada dia
 create or replace function public.plano_participantes(p_plano bigint)
 returns table(user_id uuid, nome text, foto_url text, feitos int, ultimo_dia int, ultima_leitura timestamptz)

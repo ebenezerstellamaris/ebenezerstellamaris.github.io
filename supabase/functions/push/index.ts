@@ -21,13 +21,39 @@ type Aviso = { title: string; body: string; url: string; tag: string };
 const VDD: [string, number, number, string][] = [["JHN",3,16,"João 3:16"],["PSA",23,1,"Salmos 23:1"],["PHP",4,13,"Filipenses 4:13"],["ISA",41,10,"Isaías 41:10"],["ROM",8,28,"Romanos 8:28"],["JER",29,11,"Jeremias 29:11"],["PRO",3,5,"Provérbios 3:5"],["MAT",11,28,"Mateus 11:28"],["PSA",46,1,"Salmos 46:1"],["JOS",1,9,"Josué 1:9"],["1SA",7,12,"1 Samuel 7:12"],["ROM",12,2,"Romanos 12:2"],["2TI",1,7,"2 Timóteo 1:7"],["PSA",119,105,"Salmos 119:105"],["MAT",6,33,"Mateus 6:33"],["1PE",5,7,"1 Pedro 5:7"],["PSA",37,5,"Salmos 37:5"],["HEB",11,1,"Hebreus 11:1"],["GAL",5,22,"Gálatas 5:22"],["EPH",2,8,"Efésios 2:8"],["LAM",3,22,"Lamentações 3:22"],["PSA",91,1,"Salmos 91:1"],["ISA",40,31,"Isaías 40:31"],["JHN",14,6,"João 14:6"],["ROM",5,8,"Romanos 5:8"],["PSA",121,1,"Salmos 121:1"],["2CO",5,17,"2 Coríntios 5:17"],["MAT",5,14,"Mateus 5:14"],["PHP",4,6,"Filipenses 4:6"],["JAS",1,5,"Tiago 1:5"],["PSA",27,1,"Salmos 27:1"],["PRO",16,3,"Provérbios 16:3"],["1JN",4,19,"1 João 4:19"],["ISA",26,3,"Isaías 26:3"],["MIC",6,8,"Miquéias 6:8"],["JHN",16,33,"João 16:33"],["PSA",34,8,"Salmos 34:8"],["ROM",15,13,"Romanos 15:13"],["COL",3,23,"Colossenses 3:23"],["NUM",6,24,"Números 6:24"],["DEU",31,8,"Deuteronômio 31:8"],["PSA",51,10,"Salmos 51:10"],["HEB",13,8,"Hebreus 13:8"],["ZEP",3,17,"Sofonias 3:17"],["MAT",28,20,"Mateus 28:20"]];
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
+// lê todas as linhas (o banco devolve no máximo 1000 por vez)
+// deno-lint-ignore no-explicit-any
+async function todas(fazer: () => any): Promise<any[]> {
+  const out: unknown[] = [];
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await fazer().range(de, de + 999);
+    if (error || !data?.length) break;
+    out.push(...data);
+    if (data.length < 1000) break;
+  }
+  return out;
+}
+// roda em paralelo, poucos por vez (não estoura o tempo nem o limite de conexões)
+async function paralelo<T>(itens: T[], fn: (x: T) => Promise<unknown>, n = 15) {
+  for (let i = 0; i < itens.length; i += n) await Promise.all(itens.slice(i, i + n).map((x) => fn(x).catch(() => null)));
+}
+// busca em pedaços para listas grandes de ids
+// deno-lint-ignore no-explicit-any
+async function emPedacos(ids: string[], fazer: (pedaco: string[]) => any): Promise<any[]> {
+  const out: unknown[] = [];
+  for (let i = 0; i < ids.length; i += 150) { const { data } = await fazer(ids.slice(i, i + 150)); out.push(...(data || [])); }
+  return out;
+}
+const nomesDe = async (ids: string[]) =>
+  Object.fromEntries((await emPedacos(ids, (p) => sb.from("perfis").select("id,nome").in("id", p))).map((x: { id: string; nome: string }) => [x.id, x.nome]));
+
 // só membros aprovados (e administradores) recebem as novidades da igreja
 async function membros(): Promise<string[]> {
-  const [{ data: a }, { data: ad }] = await Promise.all([
-    sb.from("acessos").select("user_id").eq("status", "membro"),
-    sb.from("admins").select("user_id"),
+  const [a, ad] = await Promise.all([
+    todas(() => sb.from("acessos").select("user_id").eq("status", "membro").order("user_id")),
+    todas(() => sb.from("admins").select("user_id").order("user_id")),
   ]);
-  return [...new Set([...(a || []), ...(ad || [])].map((x) => x.user_id))];
+  return [...new Set([...a, ...ad].map((x: { user_id: string }) => x.user_id))];
 }
 // o que falta no cadastro (a descrição e o Instagram são opcionais)
 function faltaNoCadastro(p: Record<string, unknown>): boolean {
@@ -37,13 +63,16 @@ function faltaNoCadastro(p: Record<string, unknown>): boolean {
 }
 
 const ULTIMOS_ERROS: string[] = [];
+type Sub = { id: number; user_id: string; endpoint: string; p256dh: string; auth: string };
 async function enviar(alvos: string[] | null, msg: Aviso, excluir: string[] = []) {
-  let q = sb.from("push_inscricoes").select("id,user_id,endpoint,p256dh,auth");
-  if (alvos) q = q.in("user_id", alvos.length ? alvos : ["00000000-0000-0000-0000-000000000000"]);
-  const { data: subs } = await q;
-  const lista = (subs || []).filter((s) => !excluir.includes(s.user_id));
+  const COLS = "id,user_id,endpoint,p256dh,auth";
+  const subs: Sub[] = alvos
+    ? (alvos.length ? await emPedacos(alvos, (p) => sb.from("push_inscricoes").select(COLS).in("user_id", p)) : [])
+    : await todas(() => sb.from("push_inscricoes").select(COLS).order("id"));
+  const fora = new Set(excluir);
+  const lista = subs.filter((s) => !fora.has(s.user_id));
   const entregues = new Set<string>();
-  await Promise.all(lista.map(async (s) => {
+  await paralelo(lista, async (s) => {
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
@@ -56,9 +85,10 @@ async function enviar(alvos: string[] | null, msg: Aviso, excluir: string[] = []
       const corpo = String((e as { body?: string }).body || (e as Error).message || "").slice(0, 200);
       console.error("push falhou", st, s.endpoint.slice(0, 40), corpo);
       ULTIMOS_ERROS.push(`${st} ${s.endpoint.slice(8, 30)} ${corpo}`);
+      if (ULTIMOS_ERROS.length > 50) ULTIMOS_ERROS.splice(0, ULTIMOS_ERROS.length - 50);
       if (st === 404 || st === 410) await sb.from("push_inscricoes").delete().eq("id", s.id); // celular desinstalou/desativou
     }
-  }));
+  }, 25);
   return entregues;
 }
 
@@ -96,7 +126,8 @@ Deno.serve(async (req) => {
       sb.from("grupo_membros").select("user_id").eq("grupo_id", m.grupo_id),
       sb.from("perfis").select("nome").eq("id", m.de).single(),
     ]);
-    const alvos = (ms || []).map((x) => x.user_id).filter((u) => u !== m.de);
+    const aprovados = new Set(await membros());
+    const alvos = (ms || []).map((x) => x.user_id).filter((u) => u !== m.de && aprovados.has(u));
     if (alvos.length) {
       await enviar(alvos, {
         title: "👥 " + (g?.nome || "Grupo"),
@@ -130,7 +161,7 @@ Deno.serve(async (req) => {
     }
   } else if (tipo === "ebd_aulas") {
     const { data: a } = await sb.from("ebd_aulas").select("id,titulo,descricao,autor_id").eq("id", id).single();
-    if (a) await enviar(null, { title: "📖 Nova aula na EBD", body: corta(a.titulo + (a.descricao ? " — " + a.descricao : "")), url: "#ebd/" + a.id, tag: "ebd-" + a.id }, a.autor_id ? [a.autor_id] : []);
+    if (a) await enviar(await membros(), { title: "📖 Nova aula na EBD", body: corta(a.titulo + (a.descricao ? " — " + a.descricao : "")), url: "#ebd/" + a.id, tag: "ebd-" + a.id }, a.autor_id ? [a.autor_id] : []);
   } else if (tipo === "ebd_comentarios") {
     const { data: k } = await sb.from("ebd_comentarios").select("aula_id,autor_id,texto").eq("id", id).single();
     if (!k) return new Response("ok");
@@ -159,12 +190,13 @@ Deno.serve(async (req) => {
     const { data: x } = await sb.from("posts").select("id,autor_id,texto,oficial").eq("id", id).single();
     if (x) {
       const { data: p } = await sb.from("perfis").select("nome").eq("id", x.autor_id).single();
-      const mk = marcados(x.texto).filter((u) => u !== x.autor_id);
+      const aprov = new Set(await membros());
+      const mk = marcados(x.texto).filter((u) => u !== x.autor_id && aprov.has(u));
       if (mk.length) await enviar(mk, {
         title: `📣 ${primeiro(p?.nome)} marcou você numa publicação`,
         body: corta(semMarcas(x.texto)), url: "#feed/p" + x.id, tag: "menc-p" + x.id,
       });
-      await enviar(await membros(), {
+      await enviar([...aprov], {
         title: x.oficial ? "📸 Nova publicação da igreja" : `📸 ${primeiro(p?.nome)} publicou no feed`,
         body: corta(semMarcas(x.texto) || "Toque para ver a foto."),
         url: "#feed/p" + x.id, tag: "feed",
@@ -181,10 +213,10 @@ Deno.serve(async (req) => {
       let pai: { autor_id: string } | null = null;
       if (c.pai_id) pai = (await sb.from("comentarios").select("autor_id").eq("id", c.pai_id).single()).data;
       const n = primeiro(eu?.nome), txt = corta(semMarcas(c.texto), 120), url = "#feed/c" + c.post_id, ja = new Set([c.autor_id]);
-      for (const u of marcados(c.texto)) {
-        if (ja.has(u)) continue; ja.add(u);
-        await enviar([u], { title: `📣 ${n} marcou você num comentário`, body: txt, url, tag: "cm-" + c.post_id });
-      }
+      const aprov = new Set(await membros());
+      const mk = marcados(c.texto).filter((u) => !ja.has(u) && aprov.has(u));
+      mk.forEach((u) => ja.add(u));
+      if (mk.length) await enviar(mk, { title: `📣 ${n} marcou você num comentário`, body: txt, url, tag: "cm-" + c.post_id });
       if (pai?.autor_id && !ja.has(pai.autor_id)) {
         ja.add(pai.autor_id);
         await enviar([pai.autor_id], { title: `↩️ ${n} respondeu seu comentário`, body: txt, url, tag: "cm-" + c.post_id });
@@ -223,10 +255,9 @@ Deno.serve(async (req) => {
     if (x) await enviar(await membros(), { title: "📖 Novo plano de leitura da igreja", body: `"${corta(x.titulo, 80)}" — vamos ler juntos? Toque para começar.`, url: "#leitura/" + x.id, tag: "plano-" + x.id }, [x.autor_id]);
   } else if (tipo === "lembrete_cadastro") {
     const ids = await membros();
-    const { data: ps } = await sb.from("perfis").select("*").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
-    for (const p of (ps || []).filter(faltaNoCadastro)) {
-      await enviar([p.id], { title: `${primeiro(p.nome)}, falta pouco! 📝`, body: "Seu cadastro no app da Ebenézer está incompleto. Toque para colocar sua foto e seus dados.", url: "#perfil", tag: "lembrete-cadastro" });
-    }
+    const ps = await emPedacos(ids, (p) => sb.from("perfis").select("*").in("id", p));
+    await paralelo(ps.filter(faltaNoCadastro), (p: { id: string; nome: string }) =>
+      enviar([p.id], { title: `${primeiro(p.nome)}, falta pouco! 📝`, body: "Seu cadastro no app da Ebenézer está incompleto. Toque para colocar sua foto e seus dados.", url: "#perfil", tag: "lembrete-cadastro" }));
   } else if (tipo === "lembrete_escala") {
     const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
     const hojeISO = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
@@ -272,10 +303,10 @@ Deno.serve(async (req) => {
     }
     if (v) {
       // "Bom dia, Fulano!" — uma notificação com o nome de cada pessoa
-      const { data: subs } = await sb.from("push_inscricoes").select("user_id");
-      const ids = [...new Set((subs || []).map((x) => x.user_id))];
-      const { data: ps } = await sb.from("perfis").select("id,nome").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
-      const nomes = Object.fromEntries((ps || []).map((p) => [p.id, p.nome]));
+      const subs = await todas(() => sb.from("push_inscricoes").select("user_id").order("id"));
+      const aprov = new Set(await membros());
+      const ids = [...new Set(subs.map((x: { user_id: string }) => x.user_id))].filter((u) => aprov.has(u as string)) as string[];
+      const nomes = await nomesDe(ids);
       for (let i = 0; i < ids.length; i += 20) {
         await Promise.all(ids.slice(i, i + 20).map((u) => {
           const n = String(nomes[u] || "").trim().split(/\s+/)[0];
@@ -295,34 +326,30 @@ Deno.serve(async (req) => {
     const jaLeu = new Set((lidos || []).map((x) => x.user_id));
     const seq = Object.fromEntries(((risco || []) as { user_id: string; sequencia: number }[]).map((x) => [x.user_id, x.sequencia]));
     const faltam = ids.filter((u) => !jaLeu.has(u));
-    const { data: ps } = await sb.from("perfis").select("id,nome").in("id", faltam.length ? faltam : ["00000000-0000-0000-0000-000000000000"]);
-    const nomes = Object.fromEntries((ps || []).map((p) => [p.id, p.nome]));
+    const nomes = await nomesDe(faltam);
     const FRASES = [
       "A Palavra de hoje ainda está te esperando. Leva menos de um minuto! 🙏",
       "Não deixe o dia terminar sem a bênção de hoje. Toque e leia o versículo. ✨",
       "Ainda dá tempo! Deus tem uma palavra para você hoje. 📖",
     ];
-    for (const u of faltam) {
+    await paralelo(faltam, (u) => {
       const n = primeiro(nomes[u]), s = seq[u] || 0;
-      await enviar([u], {
+      return enviar([u], {
         title: s >= 2 ? `🔥 ${n}, não perca sua sequência de ${s} dias!` : `🙏 ${n}, não perca a bênção de hoje!`,
         body: s >= 2 ? "Você ainda não leu o versículo de hoje. Toque e mantenha sua chama acesa!" : FRASES[agora.getDate() % FRASES.length],
         url: "#versiculo", tag: "sequencia",
       });
-    }
+    });
   } else if (tipo === "plano_lembrete") {
     // 18h: quem participa do plano da igreja e ainda não leu hoje
     const { data: xs } = await sb.rpc("plano_lembrete_alvos");
     const alvos = (xs || []) as { user_id: string; plano_id: number; titulo: string; proximo: number; n: number }[];
-    const { data: ps } = await sb.from("perfis").select("id,nome").in("id", alvos.length ? alvos.map((a) => a.user_id) : ["00000000-0000-0000-0000-000000000000"]);
-    const nomes = Object.fromEntries((ps || []).map((p) => [p.id, p.nome]));
-    for (const a of alvos) {
-      await enviar([a.user_id], {
+    const nomes = await nomesDe(alvos.map((a) => a.user_id));
+    await paralelo(alvos, (a) => enviar([a.user_id], {
         title: `📖 ${primeiro(nomes[a.user_id])}, sua leitura de hoje te espera`,
         body: `${a.titulo} · dia ${a.proximo} de ${a.n}. Leia e some +15 pontos no seu legado!`,
         url: `#leitura/${a.plano_id}`, tag: "plano_lembrete",
-      });
-    }
+      }));
   } else if (tipo === "amanha") {
     // um dia antes de todo culto e evento: "Amanhã tem…  Você vai?"
     const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
@@ -367,10 +394,9 @@ Deno.serve(async (req) => {
       const hs = itens.map((x) => x.h ? String(x.h).slice(0, 5).replace(":00", "h").replace(":", "h") : "").filter(Boolean);
       const quando = hs.length > 1 ? hs.slice(0, -1).join(", ") + " e " + hs.at(-1) : hs[0] || "";
       const ids = await membros();
-      const { data: ps } = await sb.from("perfis").select("id,nome").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
-      for (const p of ps || []) {
-        await enviar([p.id], { title: `🙌 Amanhã tem culto, ${primeiro(p.nome)}!`, body: `${itens.length === 1 ? itens[0].t : "Cultos"} às ${quando}. Você vai? Toque em "Eu vou" 🙋`, url: "#domingo", tag: "domingo" });
-      }
+      const nomes = await nomesDe(ids);
+      await paralelo(ids, (u) =>
+        enviar([u], { title: `🙌 Amanhã tem culto, ${primeiro(nomes[u])}!`, body: `${itens.length === 1 ? itens[0].t : "Cultos"} às ${quando}. Você vai? Toque em "Eu vou" 🙋`, url: "#domingo", tag: "domingo" }));
     }
   } else if (tipo === "mensagens_culto") {
     const { data: m } = await sb.from("mensagens_culto").select("id,titulo,pregador,versiculo_base,autor_id").eq("id", id).single();
@@ -390,20 +416,19 @@ Deno.serve(async (req) => {
     });
   } else if (tipo === "aniversario") {
     const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()).slice(5); // MM-DD
-    const { data: ps } = await sb.from("perfis").select("id,nome,data_nascimento,mostrar_aniversario").not("data_nascimento", "is", null);
-    const aniv = (ps || []).filter((p) => p.data_nascimento.slice(5, 10) === hoje && p.mostrar_aniversario !== false && p.nome);
+    const ps = await todas(() => sb.from("perfis").select("id,nome,data_nascimento,mostrar_aniversario").not("data_nascimento", "is", null).order("id"));
+    const aniv = ps.filter((p: { data_nascimento: string; mostrar_aniversario: boolean; nome: string }) => p.data_nascimento.slice(5, 10) === hoje && p.mostrar_aniversario !== false && p.nome);
     if (aniv.length) {
-      const ids = aniv.map((p) => p.id);
-      const nomes = aniv.map((p) => p.nome.split(/\s+/).slice(0, 2).join(" "));
-      await enviar(null, {
+      const ids = aniv.map((p: { id: string }) => p.id);
+      const nomes = aniv.map((p: { nome: string }) => p.nome.split(/\s+/).slice(0, 2).join(" "));
+      await enviar(await membros(), {
         title: "🎂 Aniversariante" + (aniv.length > 1 ? "s" : "") + " do dia",
         body: `Hoje é aniversário de ${nomes.join(", ").replace(/, ([^,]*)$/, " e $1")}. Mande seus parabéns!`,
         url: "#aniversarios",
         tag: "aniversario",
       }, ids);
-      for (const p of aniv) {
-        await enviar([p.id], { title: `Feliz aniversário, ${primeiro(p.nome)}! 🎉`, body: "A Igreja Ebenézer celebra a sua vida hoje. Deus te abençoe!", url: "#aniversarios", tag: "meu-aniversario" });
-      }
+      await paralelo(aniv, (p: { id: string; nome: string }) =>
+        enviar([p.id], { title: `Feliz aniversário, ${primeiro(p.nome)}! 🎉`, body: "A Igreja Ebenézer celebra a sua vida hoje. Deus te abençoe!", url: "#aniversarios", tag: "meu-aniversario" }));
     }
   }
   return new Response("ok");

@@ -1738,11 +1738,12 @@ const demoDB = (() => {
 let demoUser = null; let demoAdmin = false; let seq = 100;
 
 const db = {
-  async list(t, {order, asc=true, filter}={}){
-    if (DEMO){ let r=[...demoDB[t]]; if(filter) r=r.filter(filter.fn); if(order) r.sort((a,b)=> (a[order]>b[order]?1:-1)*(asc?1:-1)); return r; }
+  async list(t, {order, asc=true, filter, limit}={}){
+    if (DEMO){ let r=[...demoDB[t]]; if(filter) r=r.filter(filter.fn); if(order) r.sort((a,b)=> (a[order]>b[order]?1:-1)*(asc?1:-1)); return limit ? r.slice(0, limit) : r; }
     let q = sb.from(t).select('*');
     if (filter) q = q[filter.op](filter.col, filter.val);
     if (order) q = q.order(order, {ascending:asc});
+    if (limit) q = q.limit(limit);
     const {data, error} = await q; if (error) throw error; return data;
   },
   async insert(t, row){
@@ -1765,12 +1766,16 @@ const lv = {
     let musicas, reps, itens;
     if (DEMO){ musicas=[...demoDB.musicas]; reps=[...demoDB.repertorios]; itens=[...demoDB.repertorio_musicas]; }
     else {
-      const [a,b,c] = await Promise.all([
+      // repertórios dos últimos 2 anos (e só os itens deles), para a lista não crescer para sempre
+      const desde = somaDias(hoje(), -730);
+      const [a,b] = await Promise.all([
         sb.from('musicas').select('id,titulo,artista,tom,youtube_url,cifra_url').order('titulo'),
-        sb.from('repertorios').select('*').order('data'),
-        sb.from('repertorio_musicas').select('*')
+        sb.from('repertorios').select('*').gte('data', desde).order('data')
       ]);
-      for (const x of [a,b,c]) if (x.error) throw x.error;
+      for (const x of [a,b]) if (x.error) throw x.error;
+      const ids = (b.data||[]).map(r=>r.id);
+      const c = ids.length ? await sb.from('repertorio_musicas').select('*').in('repertorio_id', ids) : {data:[]};
+      if (c.error) throw c.error;
       musicas=a.data; reps=b.data; itens=c.data;
     }
     reps.sort((a,b)=> a.data<b.data?-1:a.data>b.data?1:a.id-b.id);
@@ -1799,6 +1804,9 @@ const lv = {
   }
 };
 const urlOk = u => /^https?:\/\//i.test(u||'');
+// URL dentro de style="background-image:url('...')": sem aspas/parênteses que fecham o url()
+const cssUrlRaw = u => String(u||'').replace(/['"()\\\s]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2,'0'));
+const cssUrl = u => esc(String(u||'').replace(/['"()\\\s]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2,'0')));
 function repCard(r, destaque){
   return `<div class="card" ${destaque?'style="border-color:var(--navy);border-width:2px"':''}>
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>${esc(r.culto||'Culto')}</h3><span class="small muted">${fmtData(r.data)}</span></div>
@@ -1847,7 +1855,7 @@ const mn = {
       let qe = sb.from('escalas').select(ESC_COLS).order('data').order('horario');
       if (desde) qe = qe.gte('data', desde);
       if (!comEscalas) qe = Promise.resolve({data:[]});
-      const [a,b,c] = await Promise.all([ sb.from('ministerios').select('*').order('ordem').order('nome'), sb.from('ministerio_membros').select('*').order('ordem').order('nome'), qe ]);
+      const [a,b,c] = await Promise.all([ sb.from('ministerios').select('*').order('ordem').order('nome'), sb.from('ministerio_membros').select(S.user ? '*' : 'id,ministerio_id,nome,funcao,foto_url,ordem').order('ordem').order('nome'), qe ]);
       for (const x of [a,b,c]) if (x.error) throw x.error;
       mins=a.data; membros=b.data; escalas=c.data;
     }
@@ -1914,7 +1922,7 @@ async function enviarArquivo(f, pasta, max=800){
   return sb.storage.from('fotos').getPublicUrl(nome).data.publicUrl;
 }
 const iniciais = n => (String(n||'').replace(/[^\p{L}\s]/gu,' ').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('') || '?').toUpperCase();
-const avatar = (p, sm) => `<div class="av${sm?' sm':''}" ${urlOk(p.foto_url)||String(p.foto_url||'').startsWith('data:image/')?`style="background-image:url('${esc(p.foto_url)}')"`:''}>${p.foto_url?'':esc(iniciais(p.nome))}</div>`;
+const avatar = (p, sm) => `<div class="av${sm?' sm':''}" ${urlOk(p.foto_url)||String(p.foto_url||'').startsWith('data:image/')?`style="background-image:url('${cssUrl(p.foto_url)}')"`:''}>${p.foto_url?'':esc(iniciais(p.nome))}</div>`;
 const STATUS = {pendente:'Aguardando', confirmado:'Confirmado', recusado:'Não poderá'};
 const foneWa = t => { let d=String(t||'').replace(/\D/g,''); if (d && !d.startsWith('55') && d.length<=11) d='55'+d; return d; };
 function linkEscala(tk){ return location.origin + location.pathname + '#escala/' + tk; }
@@ -2246,7 +2254,7 @@ function evArena(el, pessoas, euId){
   requestAnimationFrame(passo);
   window._evArena = {entra: id => { const b = bs.find(x => x.b.classList.contains('eu')); b?.b.animate([{opacity:0, translate:'0 120px', scale:.3}, {opacity:1, translate:'0 0', scale:1}], {duration:700, easing:'cubic-bezier(.2,1.4,.4,1)'}); }};
 }
-function evPilha(ps){ return `<span class="ev-pilha">${ps.slice(0,4).map((p,i)=>`<i style="${p.foto?`background-image:url('${esc(p.foto)}')`:`background:radial-gradient(circle at 35% 30%,${EV_CORES[i%8][0]},${EV_CORES[i%8][1]})`}">${p.foto?'':esc(evIni(p.nome))}</i>`).join('')}</span>`; }
+function evPilha(ps){ return `<span class="ev-pilha">${ps.slice(0,4).map((p,i)=>`<i style="${p.foto?`background-image:url('${cssUrl(p.foto)}')`:`background:radial-gradient(circle at 35% 30%,${EV_CORES[i%8][0]},${EV_CORES[i%8][1]})`}">${p.foto?'':esc(evIni(p.nome))}</i>`).join('')}</span>`; }
 function domMensagensHTML(msgs){
   return `<section style="margin-top:18px"><h2>📝 Mensagem de domingo</h2>
     ${S.admin ? `<button class="btn btn-line btn-block" style="margin-bottom:10px" onclick="domPublicar()">+ Publicar resumo da mensagem</button>` : ''}
@@ -2333,7 +2341,7 @@ const ROTAS = {
       </div>`;
   },
   async inicio(){
-    const [cultos, avisos, galeria, excHome] = await Promise.all([db.list('cultos'), db.list('avisos',{order:'publicado_em',asc:false}), galeriaLista().catch(()=>[]),
+    const [cultos, avisos, galeria, excHome] = await Promise.all([db.list('cultos'), db.list('avisos',{order:'publicado_em',asc:false,limit:60}), galeriaLista().catch(()=>[]),
       DEMO ? Promise.resolve(demoDB.cultos_excecoes) : sb.from('cultos_excecoes').select('culto_id,data').gte('data', hoje()).then(x=>x.data||[], ()=>[])]);
     const p = proximoCulto(cultos, excHome);
     const av = avisosValidos(avisos).slice(0,5);
@@ -2381,9 +2389,9 @@ const ROTAS = {
   },
 
   async avisos(){
-    const avisos = await db.list('avisos',{order:'publicado_em',asc:false});
+    const avisos = await db.list('avisos',{order:'publicado_em',asc:false,limit:60});
     const av = avisosValidos(avisos);
-    return `<h2>Avisos</h2>${av.length ? av.map(a=>`<div class="card av-card">${a.imagem_url?`<span class="av-circ g" style="background-image:url('${esc(a.imagem_url)}')"></span>`:''}<div style="flex:1;min-width:0">${a.fixado?'<span class="tag">Fixado</span> ':''}<h3 style="margin-top:4px">${esc(a.titulo)}</h3>${avisoQuando(a)?`<p class="av-q">${avisoQuando(a)}</p>`:''}${a.texto?`<p class="muted" style="margin-top:4px;white-space:pre-line">${linkificar(a.texto)}</p>`:''}<p class="small muted" style="margin-top:6px">Publicado ${fmtDT(a.publicado_em)}</p></div></div>`).join('') : '<div class="card empty">Nenhum aviso no momento.</div>'}`;
+    return `<h2>Avisos</h2>${av.length ? av.map(a=>`<div class="card av-card">${a.imagem_url?`<span class="av-circ g" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div style="flex:1;min-width:0">${a.fixado?'<span class="tag">Fixado</span> ':''}<h3 style="margin-top:4px">${esc(a.titulo)}</h3>${avisoQuando(a)?`<p class="av-q">${avisoQuando(a)}</p>`:''}${a.texto?`<p class="muted" style="margin-top:4px;white-space:pre-line">${linkificar(a.texto)}</p>`:''}<p class="small muted" style="margin-top:6px">Publicado ${fmtDT(a.publicado_em)}</p></div></div>`).join('') : '<div class="card empty">Nenhum aviso no momento.</div>'}`;
   },
 
   async eventos(){
@@ -2544,7 +2552,7 @@ const ROTAS = {
   async feed(r){
     const alvoFd = String(r||'').split('/')[1]; if (alvoFd) setTimeout(()=>feedAlvo(alvoFd), 700);
     await lg.pts();
-    const [posts, galeria, avisos, sts, naoLidasN] = await Promise.all([fd.feed(), galeriaLista().catch(()=>[]), db.list('avisos',{order:'publicado_em',asc:false}).catch(()=>[]), storiesAtivos().catch(()=>[]), naoLidas()]);
+    const [posts, galeria, avisos, sts, naoLidasN] = await Promise.all([fd.feed(), galeriaLista().catch(()=>[]), db.list('avisos',{order:'publicado_em',asc:false,limit:60}).catch(()=>[]), storiesAtivos().catch(()=>[]), naoLidas()]);
     window._posts = {}; posts.forEach(p=>window._posts[p.id]=p);
     window._gal = galeria;
     const eu = S.user ? (S.perfil?.nome||'') : '';
@@ -2556,7 +2564,7 @@ const ROTAS = {
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
         <button aria-label="Atualizar o feed" onclick="atualizarFeed(this)">${RECARREGAR}</button>${S.user?`<a class="ib" href="#mensagens" aria-label="Mensagens" style="position:relative">${BALAO}<span class="badge dot msg-n" id="fdMsgN" ${naoLidasN?'':'hidden'}>${naoLidasN>99?'99+':naoLidasN}</span></a>`:''}${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
       ${storiesHTML(montarGrupos(galeria, sts))}
-      ${fix.length ? `<div class="fd-av-h"><b>📢 Avisos</b><span class="small muted">${fix.length>1?'‹ deslize para os lados ›':''}</span></div><div class="fd-avw">${fix.length>1?'<button class="fd-avb e" aria-label="Aviso anterior" onclick="avisoIr(-1)" hidden>‹</button><button class="fd-avb d" aria-label="Próximo aviso" onclick="avisoIr(1)">›</button>':''}<div class="fd-avs" id="fdAvs" onscroll="avisoScroll(this)">${fix.map(a=>`<a class="fd-av ${a.fixado?'fix':''}" href="#avisos"><span class="fd-av-top">${a.imagem_url?`<span class="av-circ" style="background-image:url('${esc(a.imagem_url)}')"></span>`:''}<span class="fd-av-tx"><span class="fd-av-k">${a.fixado?'📌 Destaque':daSemana(a)?'🆕 Desta semana':'Este mês'}</span><b>${esc(a.titulo)}</b></span></span>${avisoQuando(a)?`<span class="fd-av-q">${avisoQuando(a)}</span>`:''}${a.texto?`<small>${esc(a.texto)}</small>`:''}<span class="fd-av-d">${a.publicado_em?'Publicado '+fmtCurta(String(a.publicado_em).slice(0,10)):''}</span></a>`).join('')}</div>${fix.length>1?`<div class="fd-avdots" id="fdAvDots">${fix.map((_,n)=>`<i class="${n?'':'on'}"></i>`).join('')}</div>`:''}</div>` : ''}
+      ${fix.length ? `<div class="fd-av-h"><b>📢 Avisos</b><span class="small muted">${fix.length>1?'‹ deslize para os lados ›':''}</span></div><div class="fd-avw">${fix.length>1?'<button class="fd-avb e" aria-label="Aviso anterior" onclick="avisoIr(-1)" hidden>‹</button><button class="fd-avb d" aria-label="Próximo aviso" onclick="avisoIr(1)">›</button>':''}<div class="fd-avs" id="fdAvs" onscroll="avisoScroll(this)">${fix.map(a=>`<a class="fd-av ${a.fixado?'fix':''}" href="#avisos"><span class="fd-av-top">${a.imagem_url?`<span class="av-circ" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<span class="fd-av-tx"><span class="fd-av-k">${a.fixado?'📌 Destaque':daSemana(a)?'🆕 Desta semana':'Este mês'}</span><b>${esc(a.titulo)}</b></span></span>${avisoQuando(a)?`<span class="fd-av-q">${avisoQuando(a)}</span>`:''}${a.texto?`<small>${esc(a.texto)}</small>`:''}<span class="fd-av-d">${a.publicado_em?'Publicado '+fmtCurta(String(a.publicado_em).slice(0,10)):''}</span></a>`).join('')}</div>${fix.length>1?`<div class="fd-avdots" id="fdAvDots">${fix.map((_,n)=>`<i class="${n?'':'on'}"></i>`).join('')}</div>`:''}</div>` : ''}
       ${cartaoPush('msg')}
       ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" ${CAM_FOTO} style="display:none" onchange="camRapida(this)"></label></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
@@ -2599,7 +2607,7 @@ const ROTAS = {
       const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
       const MALA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>';
       return `<div class="bb-top"><a href="#membros">‹</a><h2>Membro</h2></div>
-        <div class="card mb-perfil">${m.foto_url?`<button type="button" class="mb-foto-bt" aria-label="Ver foto ampliada" onclick='fotoAmpliar(this, ${JSON.stringify(String(m.foto_url)).replace(/'/g,"&#39;")}, ${JSON.stringify(String(m.nome||"")).replace(/'/g,"&#39;")})'>${avatarDe(m.nome, m.foto_url, '', false, m.id)}<span class="mb-lupa" aria-hidden="true">${LUPA}</span></button>`:avatarDe(m.nome, m.foto_url, '', false, m.id)}<h2>${esc(m.nome)}</h2>${m.vinculo?`<span class="tag">${VINC[m.vinculo]||''}</span>`:''}${S.pts?.[m.id]!=null?` ${nivelChip(S.pts[m.id])}`:''}
+        <div class="card mb-perfil">${m.foto_url?`<button type="button" class="mb-foto-bt" aria-label="Ver foto ampliada" onclick="fotoAmpliar(this, ${jsArg(String(m.foto_url))}, ${jsArg(String(m.nome||""))})">${avatarDe(m.nome, m.foto_url, '', false, m.id)}<span class="mb-lupa" aria-hidden="true">${LUPA}</span></button>`:avatarDe(m.nome, m.foto_url, '', false, m.id)}<h2>${esc(m.nome)}</h2>${m.vinculo?`<span class="tag">${VINC[m.vinculo]||''}</span>`:''}${S.pts?.[m.id]!=null?` ${nivelChip(S.pts[m.id])}`:''}
           ${m.profissao?`<p style="color:var(--navy-2);font-weight:600;margin-top:6px">${esc(m.profissao)}</p>`:''}
           <div style="margin-top:12px;text-align:left">
             ${m.empresa?`<div class="mb-info">${MALA}<div><small>Trabalha em / empresa</small>${esc(m.empresa)}</div></div>`:''}
@@ -2710,12 +2718,14 @@ const ROTAS = {
     clearInterval(chatTimer);
     if (!S.user) return `<h2>Mensagens</h2><div class="card ag-vazio">Entre na sua conta para conversar com os irmãos.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
     const outro = r.split('/')[1];
+    if (outro && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(outro) && !(DEMO && /^[\w-]{2,40}$/.test(outro)))
+      return `<h2>Mensagens</h2><div class="card ag-vazio">Conversa não encontrada.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#mensagens">Ver minhas conversas</a></div>`;
     if (outro){
       const p = await ms.pessoa(outro);
       setTimeout(async()=>{ await atualizarChat(outro, true); chatTimer = setInterval(()=>atualizarChat(outro), 8000); }, 0);
       return `<div class="chat"><div class="bb-top"><a href="#mensagens">‹</a>${avatarDe(p.nome, p.foto_url, 'sm')}<h2 style="font-size:18px;margin:0">${esc(p.nome||'Membro')}</h2></div>
         <div class="chat-l" id="chatL"><div class="spin"></div></div>
-        <form class="chat-f" id="chatF" onsubmit="enviarMsg(event,'${esc(outro)}')"><input id="chatT" maxlength="2000" placeholder="Mensagem…" autocomplete="off" oninput="chatModo()"><button type="button" class="btn btn-navy chat-mic" id="chatMic" aria-label="Gravar mensagem de voz" onclick="gravarAudio('${esc(outro)}')">${MIC}</button><button class="btn btn-navy" id="chatEnv" aria-label="Enviar" hidden>${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form>
+        <form class="chat-f" id="chatF" onsubmit="enviarMsg(event,${jsArg(outro)})"><input id="chatT" maxlength="2000" placeholder="Mensagem…" autocomplete="off" oninput="chatModo()"><button type="button" class="btn btn-navy chat-mic" id="chatMic" aria-label="Gravar mensagem de voz" onclick="gravarAudio(${jsArg(outro)})">${MIC}</button><button class="btn btn-navy" id="chatEnv" aria-label="Enviar" hidden>${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form>
         <div class="chat-rec" id="chatRec" hidden><button type="button" class="rec-x" onclick="pararAudio(false)" aria-label="Cancelar gravação">🗑️</button><span class="rec-dot"></span><b id="recT">0:00</b><span class="small muted" style="flex:1">Gravando…</span><button type="button" class="btn btn-navy rec-ok" onclick="pararAudio(true)" aria-label="Enviar áudio">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></div></div>`;
     }
     const [cs, pubs] = await Promise.all([conversasETodos(), gr.publicos().catch(()=>[])]);
@@ -2871,7 +2881,7 @@ const ROTAS = {
     if (id){
       const m = mins.find(x=>x.id===id); if (!m) { go('ministerios'); return ''; }
       return `<div class="bb-top"><a href="#ministerios">‹</a><h2>${esc(m.nome)}</h2></div>
-        <div class="card mn-card"><div class="mn-capa" ${urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/')?`style="background-image:url('${esc(m.foto_url)}')"`:''}>${m.foto_url?'':F.ministerios}</div>
+        <div class="card mn-card"><div class="mn-capa" ${urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/')?`style="background-image:url('${cssUrl(m.foto_url)}')"`:''}>${m.foto_url?'':F.ministerios}</div>
         <div class="mn-body">${m.lider?`<p class="small muted">Liderança: <b style="color:var(--navy)">${esc(m.lider)}</b></p>`:''}
         ${m.descricao?`<h3 style="margin-top:8px">O que fazemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.descricao)}</p>`:''}
         ${m.historico?`<h3 style="margin-top:14px">O que já fizemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.historico)}</p>`:''}</div></div>
@@ -2879,7 +2889,7 @@ const ROTAS = {
 `;
     }
     return `<h2>Ministérios</h2><p class="muted" style="margin:-4px 0 12px">Conheça quem serve na Ebenézer e como você pode participar.</p>
-      ${mins.length ? mins.map(m=>`<a class="card mn-card" href="#ministerios/${m.id}"><div class="mn-capa" ${urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/')?`style="background-image:url('${esc(m.foto_url)}')"`:''}>${m.foto_url?'':F.ministerios}</div><div class="mn-body"><h3>${esc(m.nome)}</h3>${m.descricao?`<p class="small muted" style="margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(m.descricao)}</p>`:''}<p class="small" style="margin-top:6px;color:var(--navy);font-weight:600">${m.membros.length} ${m.membros.length===1?'pessoa':'pessoas'} ›</p></div></a>`).join('') : '<div class="card empty">Os ministérios serão publicados em breve.</div>'}`;
+      ${mins.length ? mins.map(m=>`<a class="card mn-card" href="#ministerios/${m.id}"><div class="mn-capa" ${urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/')?`style="background-image:url('${cssUrl(m.foto_url)}')"`:''}>${m.foto_url?'':F.ministerios}</div><div class="mn-body"><h3>${esc(m.nome)}</h3>${m.descricao?`<p class="small muted" style="margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(m.descricao)}</p>`:''}<p class="small" style="margin-top:6px;color:var(--navy);font-weight:600">${m.membros.length} ${m.membros.length===1?'pessoa':'pessoas'} ›</p></div></a>`).join('') : '<div class="card empty">Os ministérios serão publicados em breve.</div>'}`;
   },
 
   async chegar(){
@@ -3132,11 +3142,11 @@ const ROTAS = {
       const xs = (await db.list('historia', {order:'ano'})).sort((a,b)=> a.ano-b.ano || (a.mes||0)-(b.mes||0) || a.id-b.id);
       corpo = `<p class="small muted" style="margin-bottom:8px">Cada momento aparece na linha do tempo em <a href="#historia">Nossa história</a>, em ordem de data.</p>` +
         form('historia',[['ano','Ano','number',1],['mes','Mês (opcional, de 1 a 12)','number'],['titulo','Título','text',1],['texto','O que aconteceu','textarea'],['foto_url','Foto (opcional)','img']]) +
-        lista(xs,'historia',h=>`<div style="display:flex;gap:10px;align-items:center">${h.foto_url?`<span class="av-mini" style="background-image:url('${esc(h.foto_url)}');border-radius:10px"></span>`:''}<div><b>${esc(h.titulo)}</b><div class="small muted">${h.mes?String(h.mes).padStart(2,'0')+'/':''}${h.ano}</div></div></div>`);
+        lista(xs,'historia',h=>`<div style="display:flex;gap:10px;align-items:center">${h.foto_url?`<span class="av-mini" style="background-image:url('${cssUrl(h.foto_url)}');border-radius:10px"></span>`:''}<div><b>${esc(h.titulo)}</b><div class="small muted">${h.mes?String(h.mes).padStart(2,'0')+'/':''}${h.ano}</div></div></div>`);
     }
     if (aba==='avisos'){
-      const xs = await db.list('avisos',{order:'publicado_em',asc:false});
-      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data do evento (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + lista(xs,'avisos',a=>`<div style="display:flex;gap:10px;align-items:center">${a.imagem_url?`<span class="av-mini" style="background-image:url('${esc(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`);
+      const xs = await db.list('avisos',{order:'publicado_em',asc:false,limit:60});
+      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data do evento (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + lista(xs,'avisos',a=>`<div style="display:flex;gap:10px;align-items:center">${a.imagem_url?`<span class="av-mini" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`);
     }
     if (aba==='agenda') corpo = await admAgenda();
     if (aba==='versiculo') corpo = await admVersiculos();
@@ -3183,7 +3193,7 @@ const ROTAS = {
           <label for="g_titulo">Título (opcional)</label><input id="g_titulo" placeholder="Ex.: Culto de Ação de Graças">
           <label for="g_data">Data do evento (opcional)</label><input id="g_data" type="date">
           <button class="btn btn-navy btn-block" id="g_btn" style="margin-top:14px">Publicar na galeria</button></form></div>
-        <section><h2 style="font-size:18px">Publicadas (${xs.length})</h2>${xs.length?`<div class="gal-admin">${xs.map(g=>`<div class="it" style="background-image:url('${esc(g.imagem_url)}')"><button class="btn btn-danger btn-sm" onclick="remover('galeria',${g.id},this)">Apagar</button>${g.titulo||g.data?`<div class="t">${esc(g.titulo||'')}${g.data?'<br>'+fmtCurta(g.data):''}</div>`:''}</div>`).join('')}</div>`:'<div class="card empty">Nenhuma imagem ainda.</div>'}</section>`;
+        <section><h2 style="font-size:18px">Publicadas (${xs.length})</h2>${xs.length?`<div class="gal-admin">${xs.map(g=>`<div class="it" style="background-image:url('${cssUrl(g.imagem_url)}')"><button class="btn btn-danger btn-sm" onclick="remover('galeria',${g.id},this)">Apagar</button>${g.titulo||g.data?`<div class="t">${esc(g.titulo||'')}${g.data?'<br>'+fmtCurta(g.data):''}</div>`:''}</div>`).join('')}</div>`:'<div class="card empty">Nenhuma imagem ainda.</div>'}</section>`;
     }
     if (!S.admin && !['escalas','ministerios'].includes(aba)) { go('admin/escalas'); return ''; }
     if (aba==='ministerios'){
@@ -3209,7 +3219,7 @@ const ROTAS = {
             <label for="p_foto">Foto</label><input id="p_foto" type="file" accept="image/*">
             <p class="small muted" style="margin-top:4px">O WhatsApp só aparece pra administração. Use fotos apenas com autorização da pessoa.</p>
             <button class="btn btn-navy btn-block" id="p_btn" style="margin-top:14px">Adicionar à equipe</button></form></div>
-          <section><div class="card">${m.membros.length ? m.membros.map(p=>`<div class="list-row" style="align-items:center">${avatar(p,true)}<div style="flex:1;min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${[p.funcao, fones[p.id]?'📱 '+fones[p.id]:'sem WhatsApp', p.user_id?'✓ conta no app':'sem conta no app'].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn btn-line btn-sm" onclick='mnEditarPessoa(${JSON.stringify({id:p.id,nome:p.nome,funcao:p.funcao||"",fone:fones[p.id]||"",conta:p.user_id||""}).replace(/'/g,"&#39;")})'>Editar</button><button class="btn btn-danger btn-sm" onclick="mnApagar('ministerio_membros',${p.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Ninguém na equipe ainda.</div>'}</div></section>`;
+          <section><div class="card">${m.membros.length ? m.membros.map(p=>`<div class="list-row" style="align-items:center">${avatar(p,true)}<div style="flex:1;min-width:0"><b>${esc(p.nome)}</b><div class="small muted">${[p.funcao, fones[p.id]?'📱 '+fones[p.id]:'sem WhatsApp', p.user_id?'✓ conta no app':'sem conta no app'].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn btn-line btn-sm" onclick="mnEditarPessoa(${jsArg({id:p.id,nome:p.nome,funcao:p.funcao||"",fone:fones[p.id]||"",conta:p.user_id||""})})">Editar</button><button class="btn btn-danger btn-sm" onclick="mnApagar('ministerio_membros',${p.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Ninguém na equipe ainda.</div>'}</div></section>`;
       } else {
         corpo = !S.admin ? `<div class="card">${mins.map(m=>`<div class="list-row" style="align-items:center"><div style="flex:1"><b>${esc(m.nome)}</b><div class="small muted">${m.membros.length} na equipe</div></div><a class="btn btn-navy btn-sm" href="#admin/ministerios/${m.id}">Equipe</a></div>`).join('')}</div>` : `<div class="card" id="mi_form"><form onsubmit="mnSalvarMin(event)"><h3>Ministério</h3><input type="hidden" id="mi_id">
             <label for="mi_nome">Nome</label><input id="mi_nome" required placeholder="Ex.: Ministério de Louvor">
@@ -3218,7 +3228,7 @@ const ROTAS = {
             <label for="mi_hist">O que já fez (eventos, ações, conquistas)</label><textarea id="mi_hist"></textarea>
             <label for="mi_foto">Foto de capa</label><input id="mi_foto" type="file" accept="image/*">
             <button class="btn btn-navy btn-block" id="mi_btn" style="margin-top:14px">Cadastrar ministério</button></form></div>
-          <section><div class="card">${mins.length ? mins.map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:140px"><b>${esc(m.nome)}</b><div class="small muted">${m.membros.length} na equipe</div></div><a class="btn btn-navy btn-sm" href="#admin/ministerios/${m.id}">Equipe</a><button class="btn btn-line btn-sm" onclick='mnEditarMin(${JSON.stringify({id:m.id,nome:m.nome,lider:m.lider||"",descricao:m.descricao||"",historico:m.historico||""}).replace(/'/g,"&#39;")})'>Editar</button><button class="btn btn-danger btn-sm" onclick="mnApagar('ministerios',${m.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nenhum ministério cadastrado.</div>'}</div></section>`;
+          <section><div class="card">${mins.length ? mins.map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:140px"><b>${esc(m.nome)}</b><div class="small muted">${m.membros.length} na equipe</div></div><a class="btn btn-navy btn-sm" href="#admin/ministerios/${m.id}">Equipe</a><button class="btn btn-line btn-sm" onclick="mnEditarMin(${jsArg({id:m.id,nome:m.nome,lider:m.lider||"",descricao:m.descricao||"",historico:m.historico||""})})">Editar</button><button class="btn btn-danger btn-sm" onclick="mnApagar('ministerios',${m.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nenhum ministério cadastrado.</div>'}</div></section>`;
       }
     }
     if (aba==='escalas'){
@@ -3349,7 +3359,7 @@ function avSlide(a){
     const dt = new Date(d+'T12:00:00'), falta = Math.round((new Date(d+'T12:00:00') - new Date(hoje()+'T12:00:00')) / 864e5);
     quad = `<div class="av3-q dt"><small>${MESES_C[dt.getMonth()]}</small><b>${dt.getDate()}</b><small>${DIAS[dt.getDay()].slice(0,3).toLowerCase()}</small></div>`;
     sub = (falta <= 0 ? 'É hoje' : falta === 1 ? 'É amanhã' : `Faltam ${falta} dias`) + (h ? ' · ' + h : '');
-  } else if (a.imagem_url){ quad = `<div class="av3-q img" style="background-image:url('${esc(a.imagem_url)}')"></div>`; sub = h ? h + ' · toque para ver' : 'Toque para ver'; }
+  } else if (a.imagem_url){ quad = `<div class="av3-q img" style="background-image:url('${cssUrl(a.imagem_url)}')"></div>`; sub = h ? h + ' · toque para ver' : 'Toque para ver'; }
   else { quad = `<div class="av3-q ic">${F.avisos}</div>`; sub = 'Toque para ler'; }
   const tag = a.comunicado ? ['COMUNICADO','com'] : d ? ['EVENTO','ev'] : ['AVISO','avs'];
   const txt = String(a.texto||'').trim();
@@ -3844,11 +3854,13 @@ function rankingLinha(x, eu){
   return `<a class="rk-l ${x.user_id===eu?'eu':''} ${x.pontos?'':'zero'}" href="#membros/${esc(x.user_id)}"><span class="rk-pos">${med || x.pos+'º'}</span>${avatarDe(x.nome, x.foto_url, 'sm', false, x.user_id)}
     <div class="rk-t"><b>${esc(x.nome || 'Membro')}${x.user_id===eu?' (você)':''}</b>${nivelChip(x.total)}</div><span class="rk-p">${fmtPts(x.pontos)}<small>pts</small></span></a>`;
 }
+// argumento seguro para onclick="..." (JSON escapado para atributo entre aspas duplas)
+const jsArg = v => esc(JSON.stringify(v));
 function avatarDe(nome, foto, cls='sm', oficial, uid){
   if (oficial) return `<div class="av ${cls} av-of" aria-hidden="true"></div>`;
   const ok = urlOk(foto) || String(foto||'').startsWith('data:image/');
   const nv = uid && S.pts && S.pts[uid] != null ? nivelDe(S.pts[uid]) : null;
-  const av = `<div class="av ${cls}" ${ok?`style="background-image:url('${esc(foto)}')"`:''}>${ok?'':esc(iniciais(nome))}</div>`;
+  const av = `<div class="av ${cls}" ${ok?`style="background-image:url('${cssUrl(foto)}')"`:''}>${ok?'':esc(iniciais(nome))}</div>`;
   return nv ? `<span class="nv-w ${cls}" style="--nv:${nv.c}" title="${nv.e} ${nv.n}">${av}<i class="nv-e">${nv.e}</i></span>` : av;
 }
 function postHTML(p){
@@ -3864,8 +3876,8 @@ function postHTML(p){
     : p.midia_tipo==='imagem' && p.midia_url ? `<div class="post-m" ondblclick="curtirDuplo(${p.id})"><img src="${esc(p.midia_url)}" alt="" loading="lazy"><span class="cor" id="cor${p.id}">${CORACAO_C}</span></div>`
     : p.midia_tipo==='video' && p.midia_url ? `<div class="post-m"><video src="${esc(p.midia_url)}" playsinline muted loop controls preload="metadata" data-auto="1"></video></div>`
     : yt ? `<div class="post-m"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Vídeo do YouTube" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
-    : p.video_link && !igLink(p.video_link) ? `<div class="post-t"><a href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">▶ ${esc(p.video_link.slice(0,50))}</a></div>` : '';
-  const ig = igLink(p.video_link) ? `<a class="ig-chip" href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">${F.insta} Ver no Instagram</a>` : '';
+    : p.video_link && urlOk(p.video_link) && !igLink(p.video_link) ? `<div class="post-t"><a href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">▶ ${esc(p.video_link.slice(0,50))}</a></div>` : '';
+  const ig = igLink(p.video_link) && urlOk(p.video_link) ? `<a class="ig-chip" href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">${F.insta} Ver no Instagram</a>` : '';
   const longo = (p.texto||'').length > 280 || (p.texto||'').split('\n').length > 5;
   return `<article class="post" id="post${p.id}">
     <div class="post-h">${avatarDe(nome, p.autor_foto, 'sm', p.oficial, p.autor_id)}<div class="quem"><b>${esc(nome)}${p.oficial?'<span class="selo">✓ Oficial</span>':''}</b><small>${quandoFoi(p.criado_em)}${p.editado_em?' · editado':''}</small></div>
@@ -4049,7 +4061,7 @@ const mencoesMapa = t => { const m = {}; for (const x of String(t||'').matchAll(
 /* ===================== Comentários: respostas e curtidas ===================== */
 function cmHTML(c, pid, raiz){
   return `<div class="cm" id="cm${c.id}">${avatarDe(c.autor_nome, c.autor_foto, 'sm', false, c.autor_id)}<div class="cm-c"><div class="bx"><b>${esc(c.autor_nome||'Membro')}</b>${textoRico(c.texto)}</div>
-    <div class="cm-a"><small>${quandoFoi(c.criado_em)}</small>${fd.uid()?`<button onclick='cmResponder(${pid},${raiz||c.id},${JSON.stringify(String(c.autor_nome||'')).replace(/'/g,"&#39;")},${JSON.stringify(String(c.autor_id||''))})'>Responder</button>`:''}${c.meu||S.admin?`<button class="x" onclick="apagarComentario(${c.id},${pid},this)">Apagar</button>`:''}</div></div>
+    <div class="cm-a"><small>${quandoFoi(c.criado_em)}</small>${fd.uid()?`<button onclick="cmResponder(${pid},${raiz||c.id},${jsArg(String(c.autor_nome||''))},${jsArg(String(c.autor_id||''))})">Responder</button>`:''}${c.meu||S.admin?`<button class="x" onclick="apagarComentario(${c.id},${pid},this)">Apagar</button>`:''}</div></div>
     <button class="cm-like ${c.eu?'on':''}" aria-label="Curtir comentário" onclick="cmCurtir(${c.id},this)"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.5 3.6 5 7 5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg><span>${c.curtidas||''}</span></button></div>`;
 }
 function cmResponder(pid, raiz, nome, uid){
@@ -4425,7 +4437,7 @@ function plDataBonita(iso, longo){
 function plInicio(x){ if (x.data_inicio) return String(x.data_inicio).slice(0,10); if (x.iniciado_em) return String(x.iniciado_em).slice(0,10); return null; }
 function plCapaHTML(x, tam){
   const u = x.capa_url && (urlOk(x.capa_url) || String(x.capa_url).startsWith('data:image/') || /^galeria\//.test(x.capa_url));
-  return u ? `<div class="pl-capa ${tam}" style="background-image:url('${esc(x.capa_url)}')"></div>`
+  return u ? `<div class="pl-capa ${tam}" style="background-image:url('${cssUrl(x.capa_url)}')"></div>`
     : `<div class="pl-capa ${tam} sem"><span>📖</span>${tam==='grande'?`<b>${esc(x.titulo||'')}</b>`:''}</div>`;
 }
 // itens do dia: cada capítulo vira um item com bolinha (como no YouVersion)
@@ -4597,9 +4609,10 @@ const MIC = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke=
 function chatModo(){ const t = ($('#chatT')?.value||'').trim(); const m=$('#chatMic'), e=$('#chatEnv'); if (m && e){ m.hidden = !!t; e.hidden = !t; } }
 const _audUrls = {};
 async function urlAudio(path){
-  if (_audUrls[path]) return _audUrls[path];
-  if (DEMO) return _audUrls[path] = path;
-  try { const {data} = await sb.storage.from('audios').createSignedUrl(path, 3600*6); return _audUrls[path] = data?.signedUrl || ''; } catch(e){ return ''; }
+  const c = _audUrls[path]; if (c && c.ate > Date.now()) return c.url;   // link assinado vale 6h; renova 30 min antes
+  if (DEMO) return path;
+  try { const {data} = await sb.storage.from('audios').createSignedUrl(path, 3600*6); const url = data?.signedUrl || '';
+    if (url) _audUrls[path] = {url, ate: Date.now() + 5.5*3600e3}; return url; } catch(e){ return ''; }
 }
 let _rec = null;
 async function gravarAudio(outro){
@@ -5093,7 +5106,7 @@ function ebdCapa(a, grande){
   const img = a.capa_url || (a.arquivos||[]).find(x=>x.tipo==='imagem')?.url;
   const yt = ytId(a.youtube_url);
   const fundo = img || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
-  return fundo ? `<div class="ebd-capa ${grande?'g':''}" style="background-image:url('${esc(fundo)}')">${yt && !img ? '<span class="ebd-play">▶</span>' : ''}</div>`
+  return fundo ? `<div class="ebd-capa ${grande?'g':''}" style="background-image:url('${cssUrl(fundo)}')">${yt && !img ? '<span class="ebd-play">▶</span>' : ''}</div>`
     : `<div class="ebd-capa vazia ${grande?'g':''}"><span>📖</span><b>${esc(a.titulo)}</b></div>`;
 }
 function ebdTags(a){
@@ -5104,7 +5117,7 @@ function ebdTags(a){
 }
 function ebdAulaHTML(a){
   const yt = ytId(a.youtube_url);
-  const arq = x => x.tipo==='audio' ? `<div class="ebd-arq"><span class="ebd-ai">🎧</span><div class="ebd-an"><b>${esc(x.nome||'Áudio')}</b><audio controls preload="none" src="${esc(x.url)}"></audio></div></div>`
+  const arq = x => !urlOk(x.url) ? '' : x.tipo==='audio' ? `<div class="ebd-arq"><span class="ebd-ai">🎧</span><div class="ebd-an"><b>${esc(x.nome||'Áudio')}</b><audio controls preload="none" src="${esc(x.url)}"></audio></div></div>`
     : x.tipo==='video' ? `<div class="ebd-arq col"><div class="ebd-an"><b>🎬 ${esc(x.nome||'Vídeo')}</b></div><video controls playsinline preload="metadata" src="${esc(x.url)}"></video></div>`
     : x.tipo==='imagem' ? `<a class="ebd-arq col" href="${esc(x.url)}" target="_blank" rel="noopener"><img class="ebd-img" src="${esc(x.url)}" alt="${esc(x.nome||'')}" loading="lazy"></a>`
     : `<a class="ebd-arq" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="ebd-ai">${TIPOS_EBD[x.tipo]?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD[x.tipo]?.[0]||'Arquivo'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><span class="btn btn-line btn-sm">Abrir</span></a>`;
@@ -5483,7 +5496,7 @@ function storiesHTML(grupos){
   if (!grupos.length) return '';
   return `<div class="stories" aria-label="Stories">${grupos.map((gr,gi)=>{
     const todosVistos = gr.itens.length && gr.itens.every(storyVisto);
-    const capa = gr.oficial ? `background-image:url('${esc(gr.itens[0].url)}')` : (gr.foto ? `background-image:url('${esc(gr.foto)}')` : '');
+    const capa = gr.oficial ? `background-image:url('${cssUrl(gr.itens[0].url)}')` : (gr.foto ? `background-image:url('${cssUrl(gr.foto)}')` : '');
     if (gr.meu) return `<div class="story story-eu">${gr.itens.length ? `<button class="ring-bt" onclick="abrirStory(${gi})" aria-label="Ver seu story"><div class="ring ${todosVistos?'cinza':''}"><i style="${capa}">${gr.foto?'':esc(iniciais(gr.autor))}</i></div></button>` : `<button class="ring-bt" aria-label="Criar story" onclick="storyCriar()"><div class="ring cinza"><i style="${capa}">${gr.foto?'':esc(iniciais(gr.autor))}</i></div></button>`}
       <button class="mais-st" aria-label="Criar story" onclick="storyCriar()">+</button><span>Seu story</span></div>`;
     return `<button class="story ${todosVistos?'visto':''}" onclick="abrirStory(${gi})"><div class="ring"><i style="${capa}" class="${gr.oficial?'':'pessoa'}">${!gr.oficial && !gr.foto ? esc(iniciais(gr.nome)) : ''}</i></div><span>${esc(gr.oficial ? 'Eventos' : String(gr.nome||'').split(' ')[0])}</span></button>`;
@@ -5677,7 +5690,7 @@ function seAbrir(o){
       ${SE.modo==='mosaico'?`<button aria-label="Trocar formato" onclick="seMosaicoEscolher()">${SE_ICON.layout}</button>`:''}
     </div>
     <div class="sted-lixo" hidden><span>Arraste para excluir</span><i>${SE_LIXO}</i></div>
-    <div class="sted-baixo"><span class="sted-seus"><i style="${S.perfil?.foto_url?`background-image:url('${esc(S.perfil.foto_url)}')`:''}"></i>Seus stories</span>
+    <div class="sted-baixo"><span class="sted-seus"><i style="${S.perfil?.foto_url?`background-image:url('${cssUrl(S.perfil.foto_url)}')`:''}"></i>Seus stories</span>
       <button class="sted-env" aria-label="Publicar no story" onclick="sePublicar(this)">${SE_SETA}</button></div>`;
   document.body.append(el); document.body.style.overflow = 'hidden'; SE.el = el; barraEscura(true);
   history.pushState({sted:1}, '');
@@ -5958,10 +5971,10 @@ function storyMostrar(){
   ST.gasto = 0; ST.t0 = performance.now(); ST.dur = STORY_MS;
   el.querySelector('.barras').innerHTML = gr.itens.map((_,k)=>`<i><b style="width:${k<ST.i?100:0}%"></b></i>`).join('');
   const nB = it.tipo==='imagem' ? bmrQuadros(it.url) : 0, fu = el.querySelector('.fundo');
-  fu.style.backgroundImage = it.tipo==='imagem' ? `url('${String(it.url).split('#')[0].replace(/'/g,"%27")}')` : '';
+  fu.style.backgroundImage = it.tipo==='imagem' ? `url('${cssUrlRaw(String(it.url).split('#')[0])}')` : '';
   fu.style.backgroundSize = nB ? `100% ${nB*100}%` : ''; fu.style.backgroundPosition = nB ? 'top center' : '';
   const av = el.querySelector('.topo .av');
-  av.className = 'av sm' + (gr.oficial ? ' av-of' : ''); av.style.backgroundImage = !gr.oficial && gr.foto ? `url('${gr.foto}')` : ''; av.textContent = !gr.oficial && !gr.foto ? iniciais(gr.autor||gr.nome) : '';
+  av.className = 'av sm' + (gr.oficial ? ' av-of' : ''); av.style.backgroundImage = !gr.oficial && gr.foto ? `url('${cssUrlRaw(gr.foto)}')` : ''; av.textContent = !gr.oficial && !gr.foto ? iniciais(gr.autor||gr.nome) : '';
   el.querySelector('.topo b').textContent = gr.oficial ? 'Igreja Batista Ebenézer' : (gr.meu ? (S.perfil?.nome||'Você') : gr.nome);
   el.querySelector('.topo small').textContent = it.quando ? quandoFoi(it.quando) : (it.sub||'');
   el.querySelector('.lixo').hidden = !(it.id && (it.meu || S.admin));
@@ -6062,7 +6075,7 @@ function galeriaHTML(xs){
   if (!xs.length) return '';
   window._gal = xs;
   const n = xs.length, voltas = n>1 ? 3 : 1;
-  const card = (g,i,k) => `<button class="gal-card" data-i="${i}" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}" ${k!==1&&voltas>1?'aria-hidden="true" tabindex="-1"':''}><div class="ft"><div class="bg" style="background-image:url('${esc(g.imagem_url)}')"></div><img src="${esc(g.imagem_url)}" alt="${esc(g.titulo||'')}" loading="${k===1&&i<2?'eager':'lazy'}"><span class="zoom" aria-hidden="true">⤢</span></div>${g.titulo||g.data?`<div class="cap">${g.titulo?`<b>${esc(g.titulo)}</b>`:''}${g.data?`<small>${fmtCurta(g.data)}</small>`:''}</div>`:''}</button>`;
+  const card = (g,i,k) => `<button class="gal-card" data-i="${i}" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}" ${k!==1&&voltas>1?'aria-hidden="true" tabindex="-1"':''}><div class="ft"><div class="bg" style="background-image:url('${cssUrl(g.imagem_url)}')"></div><img src="${esc(g.imagem_url)}" alt="${esc(g.titulo||'')}" loading="${k===1&&i<2?'eager':'lazy'}"><span class="zoom" aria-hidden="true">⤢</span></div>${g.titulo||g.data?`<div class="cap">${g.titulo?`<b>${esc(g.titulo)}</b>`:''}${g.data?`<small>${fmtCurta(g.data)}</small>`:''}</div>`:''}</button>`;
   let html=''; for (let k=0;k<voltas;k++) html += xs.map((g,i)=>card(g,i,voltas>1?k:1)).join('');
   return `<section class="gal" aria-label="Galeria de eventos">
     <div class="gal-head"><h2>Galeria de Eventos Ebenézer</h2></div>
@@ -6819,7 +6832,7 @@ function admAgEvento(id, data){
     <label for="aeL">Local</label><input id="aeL" maxlength="120" value="${esc(e.local||'')}" placeholder="Ex.: Templo">
     <label for="aeX">Descrição</label><textarea id="aeX" rows="3">${esc(e.descricao||'')}</textarea>
     <label for="aeV">Quem vê</label><select id="aeV"><option value="membros" ${e.visibilidade!=='admin'?'selected':''}>Todos os membros veem</option><option value="admin" ${e.visibilidade==='admin'?'selected':''}>Só a administração vê</option></select>
-    <label>Imagem (opcional)</label><label class="av-img-in ${e.imagem_url?'tem':''}" id="aeIp" style="${e.imagem_url?`background-image:url('${esc(e.imagem_url)}')`:''}"><span>🖼️ ${e.imagem_url?'Trocar':'Escolher'} imagem</span><input id="aeI" type="file" accept="image/*" hidden onchange="const f=this.files[0];if(f){$('#aeIp').style.backgroundImage='url('+URL.createObjectURL(f)+')';$('#aeIp').classList.add('tem');}"></label>
+    <label>Imagem (opcional)</label><label class="av-img-in ${e.imagem_url?'tem':''}" id="aeIp" style="${e.imagem_url?`background-image:url('${cssUrl(e.imagem_url)}')`:''}"><span>🖼️ ${e.imagem_url?'Trocar':'Escolher'} imagem</span><input id="aeI" type="file" accept="image/*" hidden onchange="const f=this.files[0];if(f){$('#aeIp').style.backgroundImage='url('+URL.createObjectURL(f)+')';$('#aeIp').classList.add('tem');}"></label>
     ${e.imagem_url?`<label class="chk" style="margin-top:6px"><input type="checkbox" id="aeIx"><span>Tirar a imagem</span></label>`:''}
     <button class="btn btn-navy btn-block" style="margin-top:14px">${id?'Salvar':'Adicionar'}</button></form>`);
 }
@@ -6894,13 +6907,14 @@ async function fidGuardarAoSair(){
     d.nome = S.perfil?.nome || ''; d.foto = S.perfil?.foto_url || '';
     if (DEMO){ d.rt = 'demo'; d.demoAdmin = demoAdmin; localStorage.setItem(FID_KEY, JSON.stringify(d)); return true; }
     const {data} = await sb.auth.getSession(); const rt = data?.session?.refresh_token; if (!rt) return false;
-    d.rt = rt; localStorage.setItem(FID_KEY, JSON.stringify(d));
+    d.rt = rt; d.ate = Date.now() + 14*864e5; localStorage.setItem(FID_KEY, JSON.stringify(d));   // o acesso rápido vale por 14 dias
     await sb.auth.signOut({scope:'local'});   // sai só deste aparelho; a sessão guardada continua válida
     return true;
   } catch(e){ return false; }   // cancelou ou não tem biometria: sai normalmente
 }
 async function fidEntrar(){
   const d = fidDados(); if (!d?.rt) return;
+  if (!d.ate || Date.now() > d.ate){ delete d.rt; localStorage.setItem(FID_KEY, JSON.stringify(d)); toast('Por segurança, entre com sua conta de novo.'); router(); return; }
   try {
     const id = Uint8Array.from(atob(d.id.replace(/-/g,'+').replace(/_/g,'/') + '='.repeat((4-d.id.length%4)%4)), c=>c.charCodeAt(0));
     await navigator.credentials.get({publicKey:{challenge: rnd(32), allowCredentials:[{type:'public-key', id}], userVerification:'required', timeout:60000}});
@@ -7063,7 +7077,10 @@ async function renovarPush(){
   }
   // veio do endereço antigo com a sessão: entra sem pedir login de novo
   const mig = (location.hash.match(/^#migrar=([^&]+)/) || [])[1];
-  if (mig && !DEMO){
+  // só aceita quando veio da página de mudança do endereço antigo (evita alguém logar você na conta dele com um link)
+  const veioDoAntigo = /^https:\/\/mxtraderx1-eng\.github\.io\//.test(document.referrer || '');
+  if (mig && !veioDoAntigo){ try { history.replaceState(null, '', location.pathname + '#inicio'); } catch(_){} }
+  if (mig && veioDoAntigo && !DEMO){
     try { history.replaceState(null, '', location.pathname + '#inicio'); } catch(_){}
     try { const {data: atual} = await sb.auth.getSession(); if (!atual?.session) await comTempo(sb.auth.refreshSession({refresh_token: decodeURIComponent(mig)}), 10000); } catch(e){ console.warn('migrar sessão', e); }
   }

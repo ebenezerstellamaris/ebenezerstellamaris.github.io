@@ -1,3 +1,7 @@
+-- ARQUIVO_JA_APLICADO: este script já foi rodado no banco. Rodar de novo pode desfazer correções
+-- de segurança feitas depois (ver seguranca_revisao.sql). Para mudar algo, crie um arquivo novo.
+do $$ begin raise exception 'Arquivo antigo (%): já aplicado. Não rode de novo; crie um arquivo novo para mudanças.', 'ARQUIVO_JA_APLICADO'; end $$;
+
 -- Corrige "sem permissão" ao criar plano: o autor sempre vê o próprio plano (checagem direta, sem depender da função)
 drop policy if exists pl_ver on public.planos_leitura;
 create policy pl_ver on public.planos_leitura for select to authenticated
