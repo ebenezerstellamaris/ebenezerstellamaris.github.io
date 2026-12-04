@@ -510,6 +510,10 @@ nav.bar a.centro.on::after{display:none}
 .mb-perfil{text-align:center;padding-top:10px}
 .mb-perfil .av{width:120px;height:120px;font-size:38px;border-width:4px}
 .mb-perfil h2{margin:10px 0 2px}
+.sv-mins{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.sv-mins button{flex:1;min-width:110px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;font:inherit;font-weight:800;font-size:14.5px;color:var(--muted);cursor:pointer}
+.sv-mins button.on{border-color:var(--navy);background:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(4,88,90,.2)}
+
 .menc{color:var(--navy);font-weight:700;text-decoration:none}
 .menc-sug{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.14);margin:0 10px 6px;overflow:hidden;max-height:240px;overflow-y:auto}
 .menc-sug button{display:flex;align-items:center;gap:10px;padding:8px 12px;border:0;background:none;text-align:left;font:inherit;font-size:14.5px;color:var(--ink);border-bottom:1px solid var(--line)}
@@ -2831,7 +2835,8 @@ const ROTAS = {
         <div class="md-leg"><span><i class="confirmado"></i>Confirmado</span><span><i class="pendente"></i>Aguardando você</span><span><i class="recusado"></i>Não poderei</span></div>`
       : '<div class="card ag-vazio" style="padding:16px;margin-bottom:16px">Você ainda não foi escalado nos próximos dias.</div>'}`;
     const topo = `${embutido ? '' : '<h2>Minhas escalas</h2>'}${quadros}
-      ${S.equipes.length>1 ? `<select onchange="svSet({membro:+this.value})" style="margin-bottom:10px">${S.equipes.map(e=>`<option value="${e.id}" ${e.id===V.membro?'selected':''}>${esc(mins.find(m=>m.id===e.ministerio_id)?.nome||'Ministério')}</option>`).join('')}</select>` : ''}
+      ${S.equipes.length>1 ? `<div class="sv-mins">${S.equipes.map(e=>{ const mm_ = mins.find(m=>m.id===e.ministerio_id); const nm = ehEnsino(mm_) ? '📖 EBD' : /louvor/i.test(mm_?.nome||'') ? '🎸 Louvor' : esc((mm_?.nome||'Ministério').replace(/^Minist[ée]rio d[eao]s? /i,''));
+        return `<button class="${e.id===V.membro?'on':''}" onclick="svSet({membro:${e.id}})">${nm}</button>`; }).join('')}</div>` : ''}
       <div class="ag-modo"><button class="${V.aba==='disp'?'on':''}" onclick="svSet({aba:'disp'})">Minha disponibilidade</button><button class="${V.aba==='esc'?'on':''}" onclick="svSet({aba:'esc'})">Escala do ministério</button></div>
       <div class="card" style="padding:2px 8px">${mesNav(V.mes, 'svMesNav')}</div>
       ${V.aba==='disp' ? await (async()=>{ const r = await esc_.resumo(eu.ministerio_id, V.mes).catch(()=>null); return r && r.total ? `<div class="card vida">${barraVida(r.marcaram, r.total, r.prazo, MESN[mm-1])}</div>` : ''; })() : ''}`;
@@ -2844,7 +2849,7 @@ const ROTAS = {
           return `<div class="sv-esc ${minha?'eu':''}">${avatar(p,true)}<div style="flex:1;min-width:0"><b>${esc(p.nome)}${minha?' (você)':''}</b><div class="small muted">${esc(e.funcao||p.funcao||'')}</div></div><span class="st ${e.status}">${STATUS[e.status]}</span></div>
             ${minha && e.data>=hoje() ? `<div class="row2" style="margin:6px 0 4px"><button class="btn btn-navy btn-sm" onclick="svResponder(${e.id},true)">✅ Confirmo</button><button class="btn btn-line btn-sm" onclick="svResponder(${e.id},false)">Não poderei</button></div>` : ''}`; }).join('')}</div></div>`; }).join('') : '<div class="card ag-vazio">A escala deste mês ainda não foi publicada.</div>');
     }
-    const ocor = ocorMin(min, cultos, V.mes);
+    await carregarExcecoes(); const ocor = ocorMin(min, cultos, V.mes);
     const disp = await esc_.disp([eu.id], ini, fim);
     const tem = o => disp.some(d=>d.data===o.data && hh(d.horario)===o.horario);
     const porDia = {}; ocor.forEach(o=>{ (porDia[o.data] = porDia[o.data] || []).push(o); });
@@ -2852,7 +2857,7 @@ const ROTAS = {
       if (!hs.length) return `<span class="ampm off" title="Sem culto de ${nome}">${rot}</span>`;
       const on = lista.every(tem);
       return `<button class="ampm ${on?'on':''}" data-m="${eu.id}" data-d="${d}" data-h="${hs.join(',')}" data-on="${on?'1':'0'}" aria-pressed="${on}" aria-label="${nome}: ${on?'posso servir':'não marcado'}" onclick="svMarcar(this)"><b>${rot}</b><small>${nome}</small><i>✓</i></button>`; };
-    return topo + `<p class="small muted" style="margin:4px 0 10px">Marque os dias em que você <b>pode servir</b>: <b>AM</b> = manhã e <b>PM</b> = noite${/louvor/i.test(min?.nome||'')?' (só aos domingos)':''}. O líder vê isso na hora de montar a escala.</p>
+    return topo + `<p class="small muted" style="margin:4px 0 10px">${ehEnsino(min) ? 'Marque os <b>domingos de EBD</b> em que você pode dar aula (os dias sem EBD já ficam de fora).' : `Marque os dias em que você <b>pode servir</b>: <b>AM</b> = manhã e <b>PM</b> = noite${/louvor/i.test(min?.nome||'')?' (só aos domingos)':''}.`} O líder vê isso na hora de montar a escala.</p>
       ${ocor.length ? `<div class="row2" style="margin-bottom:10px"><button class="btn btn-line btn-sm" onclick="svTodos(true)">Marcar todos</button><button class="btn btn-line btn-sm" onclick="svTodos(false)">Limpar</button></div>` + Object.keys(porDia).sort().map(d=>{ const x=parseDate(d), lista=porDia[d];
         const ens = lista.filter(o=>o.horario === ENSAIO), resto = lista.filter(o=>o.horario !== ENSAIO);
         const manha = resto.filter(o=>o.horario < '13:00'), noite = resto.filter(o=>o.horario >= '13:00');
@@ -3230,7 +3235,7 @@ const ROTAS = {
         const telPerfil = Object.fromEntries(dir.filter(x=>x.whatsapp||x.telefone).map(x=>[x.id, x.whatsapp||x.telefone]));
         const fones = Object.fromEntries(min.membros.map(p=>[p.id, fones0[p.id] || (p.user_id && telPerfil[p.user_id]) || null]));
         M.escalas = escalas; M.fones = fones;
-        const ocor = ocorMin(min, cultos, M.mes);
+        await carregarExcecoes(); const ocor = ocorMin(min, cultos, M.mes);
         const chave = o => o.data+'|'+o.horario;
         const vistos = new Set(ocor.map(chave));
         [...escalas.map(e=>({data:e.data, horario:hh(e.horario), nome:'Data extra'})), ...(M.extras||[]).filter(x=>x.data>=ini && x.data<=fim)].forEach(o=>{ if(!vistos.has(chave(o))){ vistos.add(chave(o)); ocor.push(o); } });
@@ -5253,7 +5258,25 @@ const esc_ = {
 const hh = h => String(h||'').slice(0,5);
 // Cultos do mês (a partir de hoje, se for o mês atual)
 // Louvor: só domingo, de manhã e à noite
+// cultos cancelados por data (guardados para a escala respeitar)
+let _excCultos = null;
+async function carregarExcecoes(){
+  if (_excCultos) return _excCultos;
+  try { _excCultos = DEMO ? (demoDB.cultos_excecoes||[]) : ((await sb.from('cultos_excecoes').select('culto_id,data').gte('data', hoje())).data || []); } catch(e){ _excCultos = []; }
+  setTimeout(() => _excCultos = null, 60000); return _excCultos;
+}
+const ehEnsino = min => /ensino|ebd|escola b/i.test(min?.nome||'');
 function ocorMin(min, cultos, mes){
+  // Ensino (EBD): só os domingos de EBD, sem os dias em que a EBD foi cancelada
+  if (ehEnsino(min)){
+    let ebd = cultos.filter(c => /ebd|escola b/i.test(c.nome||''));
+    if (!ebd.length) ebd = [{id:-1, nome:'EBD', dia_semana:0, horario:'10:00'}];
+    const exc = _excCultos || [];
+    const [a,m] = mes.split('-').map(Number), ult = new Date(a,m,0).getDate(), hj = hoje(), out = [];
+    for (let k=1;k<=ult;k++){ const d = `${mes}-${String(k).padStart(2,'0')}`; if (d < hj) continue; const wd = new Date(a,m-1,k).getDay();
+      ebd.filter(c => c.dia_semana === wd && !exc.some(x => x.culto_id === c.id && x.data === d)).forEach(c => out.push({data:d, horario:hh(c.horario), nome:'EBD'})); }
+    return out;
+  }
   if (!/louvor/i.test(min?.nome||'')) return cultosDoMes(cultos, mes);
   const [a,m] = mes.split('-').map(Number), ult = new Date(a,m,0).getDate(), hj = hoje(), out = [];
   for (let k=1;k<=ult;k++){ const d = `${mes}-${String(k).padStart(2,'0')}`; if (d < hj) continue; const wd = new Date(a,m-1,k).getDay();
