@@ -70,14 +70,15 @@ async function enviar(alvos: string[] | null, msg: Aviso, excluir: string[] = []
     ? (alvos.length ? await emPedacos(alvos, (p) => sb.from("push_inscricoes").select(COLS).in("user_id", p)) : [])
     : await todas(() => sb.from("push_inscricoes").select(COLS).order("id"));
   const fora = new Set(excluir);
-  const lista = subs.filter((s) => !fora.has(s.user_id));
+  const OFICIAL = /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)?push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)\//;
+  const lista = subs.filter((s) => !fora.has(s.user_id) && OFICIAL.test(s.endpoint));
   const entregues = new Set<string>();
   await paralelo(lista, async (s) => {
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
         JSON.stringify({ ...msg, url: APP + msg.url }),
-        { TTL: 60 * 60 * 24, urgency: "high" },
+        { TTL: 60 * 60 * 24, urgency: "high", timeout: 10000 },
       );
       entregues.add(s.user_id);
     } catch (e) {
