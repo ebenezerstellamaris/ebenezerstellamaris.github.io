@@ -80,6 +80,9 @@ html[data-tema="escuro"] .ac-b.visitante{background:#1f1f1f;color:#bdbdbd}
 html[data-tema="escuro"] .tile{background:#121212;border-color:#262626;box-shadow:none}
 html[data-tema="escuro"] .tile .ic{background:#1b2b29}
 html[data-tema="escuro"] .tile .ic{color:#7fd3c9}
+/* no escuro também: ícones da coluna do meio em destaque (como no claro) */
+html[data-tema="escuro"] .tile:nth-child(3n+2) .ic{color:#ec8d72;background:#2a1712}
+html[data-tema="escuro"]:not([data-paleta="coral"]) .tile:nth-child(3n+2) .ic{color:var(--gold);background:#2a2218}
 html[data-tema="escuro"] .push-card{background:linear-gradient(135deg,#0d2422,#121212);border-color:#262626}
 html[data-tema="escuro"] .wheel .wc::after{background:linear-gradient(180deg,#121212 0%,rgba(18,18,18,0) 30%,rgba(18,18,18,0) 70%,#121212 100%)}
 html[data-tema="escuro"] .bar{background:rgba(0,0,0,.94);border-color:#1f1f1f}
