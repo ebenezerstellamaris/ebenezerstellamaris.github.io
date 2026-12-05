@@ -103,9 +103,11 @@ Deno.serve(async (req) => {
   if (tipo === "limpar_stories") {
     // stories com mais de 2 dias: apaga o arquivo do armazenamento e depois o registro
     const { data: xs } = await sb.rpc("stories_para_limpar");
-    const lista = (xs || []) as { id: number; midia_url: string }[];
+    const lista = (xs || []) as { id: number; autor_id: string; midia_url: string }[];
     const base = "/storage/v1/object/public/feed/";
-    const caminhos = lista.map((x) => { const u = String(x.midia_url || "").split("#")[0]; const i = u.indexOf(base); return i >= 0 ? decodeURIComponent(u.slice(i + base.length)) : null; })
+    // só apaga arquivo que está na pasta do próprio autor do story
+    const caminhos = lista.map((x) => { const u = String(x.midia_url || "").split("#")[0]; const i = u.indexOf(base); if (i < 0) return null;
+        const c = decodeURIComponent(u.slice(i + base.length)); return x.autor_id && c.startsWith(x.autor_id + "/") && !c.includes("..") ? c : null; })
       .filter((c): c is string => !!c);
     for (let i = 0; i < caminhos.length; i += 100) await sb.storage.from("feed").remove(caminhos.slice(i, i + 100));
     if (lista.length) await sb.from("stories").delete().in("id", lista.map((x) => x.id));

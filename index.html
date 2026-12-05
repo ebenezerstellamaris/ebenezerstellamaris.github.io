@@ -4335,11 +4335,14 @@ const pl = {
   async apagarCom(cid){ if (DEMO){ demoDB.plano_comentarios = demoDB.plano_comentarios.filter(c=>c.id!==cid); return; } const {error} = await sb.from('plano_comentarios').delete().eq('id', cid); if (error) throw error; }
 };
 // um dia = lista de trechos {l:'GEN', a:1, b:3} (gerado) ou um texto livre
-const plRefsTexto = d => typeof d === 'string' ? esc(d) : (d||[]).map(x=>`${esc(livro(x.l)?.[1]||x.l)} ${x.a}${x.b&&x.b!==x.a?'–'+x.b:''}`).join('; ');
+// só aceita trechos com livro conhecido e capítulos numéricos dentro do livro (os dados vêm do banco)
+const plTrechos = d => (Array.isArray(d) ? d : []).map(x=>{ const L = x && livro(x.l); if (!L) return null;
+  const a = Math.min(L[2], Math.max(1, x.a|0)), b = Math.min(L[2], Math.max(a, x.b|0 || a)); return {l:L[0], a, b}; }).filter(Boolean);
+const plRefsTexto = d => typeof d === 'string' ? esc(d) : plTrechos(d).map(x=>`${esc(livro(x.l)[1])} ${x.a}${x.b!==x.a?'–'+x.b:''}`).join('; ');
 function plRefsHTML(d){
   if (typeof d === 'string') return `<p style="white-space:pre-line">${linkificar(d)}</p>`;
-  return (d||[]).map(x=>{ const caps = []; for (let c=x.a;c<=(x.b||x.a);c++) caps.push(c);
-    return `<div class="pl-ref"><b>${esc(livro(x.l)?.[1]||x.l)} ${x.a}${x.b&&x.b!==x.a?'–'+x.b:''}</b><div>${caps.map(c=>`<a class="btn btn-line btn-sm" href="#biblia/ler/${x.l}/${c}">Cap. ${c}</a>`).join('')}</div></div>`; }).join('');
+  return plTrechos(d).map(x=>{ const caps = []; for (let c=x.a;c<=x.b;c++) caps.push(c);
+    return `<div class="pl-ref"><b>${esc(livro(x.l)[1])} ${x.a}${x.b!==x.a?'–'+x.b:''}</b><div>${caps.map(c=>`<a class="btn btn-line btn-sm" href="#biblia/ler/${esc(x.l)}/${c}">Cap. ${c}</a>`).join('')}</div></div>`; }).join('');
 }
 // divide os capítulos dos livros escolhidos em N dias (o mais igual possível)
 function plGerar(livros, nd){
@@ -4443,7 +4446,7 @@ function plCapaHTML(x, tam){
 // itens do dia: cada capítulo vira um item com bolinha (como no YouVersion)
 function plItens(d){
   if (typeof d === 'string') return [{t:d}];
-  const out = []; (d||[]).forEach(x=>{ for (let c=x.a;c<=(x.b||x.a);c++) out.push({l:x.l, c, t:`${livro(x.l)?.[1]||x.l} ${c}`}); }); return out;
+  const out = []; plTrechos(d).forEach(x=>{ for (let c=x.a;c<=x.b;c++) out.push({l:x.l, c, t:`${livro(x.l)[1]} ${c}`}); }); return out;
 }
 const plChecks = (pid, d) => lsGet(`pl:p:${pid}:${d}`, []);
 function plDiaHTML(pid, d){
@@ -4452,11 +4455,11 @@ function plDiaHTML(pid, d){
   return `<div class="pl-dia-h"><h3>Dia ${d} de ${P.dias.length}</h3>${ini?`<span class="small muted">${plDataBonita(plSomaDias(ini, d-1), true)}</span>`:''}</div>
     <div id="plLeram" class="pl-leram" style="margin:2px 0 6px"></div>
     <div class="pl-lista">${itens.map((it,k)=>{ const ok = feito || ch.includes(k);
-      return `<div class="pl-it ${ok?'ok':''}"><button class="pl-ck" aria-label="${ok?'Desmarcar':'Marcar como lido'}" ${info.inscrito?'':'disabled'} onclick="plCheck(${pid},${d},${k})">${ok?'✓':''}</button>${it.l ? `<a href="#biblia/ler/${it.l}/${it.c}">${esc(it.t)}</a>` : `<span>${linkificar(it.t)}</span>`}</div>`; }).join('')}
+      return `<div class="pl-it ${ok?'ok':''}"><button class="pl-ck" aria-label="${ok?'Desmarcar':'Marcar como lido'}" ${info.inscrito?'':'disabled'} onclick="plCheck(${pid},${d},${k})">${ok?'✓':''}</button>${it.l ? `<a href="#biblia/ler/${esc(it.l)}/${it.c|0}">${esc(it.t)}</a>` : `<span>${linkificar(it.t)}</span>`}</div>`; }).join('')}
       ${nota ? `<a class="pl-it" href="#leitura/${pid}/${d}"><span class="pl-ck nota">📝</span><span>Nota ${P.destaque?'do pastor':'do autor'}</span></a>` : ''}
       ${ehMembro() ? `<a class="pl-it" href="#leitura/${pid}/${d}"><span class="pl-ck conv">💬</span><span>Conversar</span></a>` : ''}</div>
     ${info.inscrito ? (()=>{ const prim = itens.findIndex((it,k)=>!(feito || ch.includes(k)) && it.l); const it = itens[prim];
-      return it ? `<a class="btn btn-navy btn-block pl-comecar" href="#biblia/ler/${it.l}/${it.c}">Começar a leitura ▸</a>` : feito ? '' : `<button class="btn btn-navy btn-block pl-comecar" onclick="plMarcar(${pid},${d},true)">Marcar o dia como lido ✓</button>`; })() : ''}`;
+      return it ? `<a class="btn btn-navy btn-block pl-comecar" href="#biblia/ler/${esc(it.l)}/${it.c|0}">Começar a leitura ▸</a>` : feito ? '' : `<button class="btn btn-navy btn-block pl-comecar" onclick="plMarcar(${pid},${d},true)">Marcar o dia como lido ✓</button>`; })() : ''}`;
 }
 async function plSelDia(pid, d){
   window._plSel = {pid, d};
