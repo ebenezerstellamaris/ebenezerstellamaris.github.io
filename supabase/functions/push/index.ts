@@ -180,12 +180,17 @@ Deno.serve(async (req) => {
     const { data: k } = await sb.from("ebd_comentarios").select("aula_id,autor_id,texto").eq("id", id).single();
     if (!k) return new Response("ok");
     const [{ data: a }, { data: p }] = await Promise.all([
-      sb.from("ebd_aulas").select("id,titulo,autor_id").eq("id", k.aula_id).single(),
+      sb.from("ebd_aulas").select("id,titulo,autor_id,ministerio_id").eq("id", k.aula_id).single(),
       sb.from("perfis").select("nome").eq("id", k.autor_id).single(),
     ]);
     if (!a) return new Response("ok");
-    if (a.autor_id && a.autor_id !== k.autor_id) {
-      await enviar([a.autor_id], { title: `❓ Nova dúvida em "${corta(a.titulo, 50)}"`, body: `${primeiro(p?.nome)}: ${corta(k.texto)}`, url: "#ebd/" + a.id, tag: "ebd-duv-" + a.id });
+    // professor = autor da aula ou líder do ministério da aula
+    const { data: lids } = await sb.from("ministerio_lideres").select("user_id").eq("ministerio_id", a.ministerio_id);
+    const lideres = (lids || []).map((l) => l.user_id as string);
+    const ehProfessor = k.autor_id === a.autor_id || lideres.includes(k.autor_id);
+    if (!ehProfessor) {
+      const destino = a.autor_id ? [a.autor_id] : lideres;
+      if (destino.length) await enviar(destino, { title: `❓ Nova dúvida em "${corta(a.titulo, 50)}"`, body: `${primeiro(p?.nome)}: ${corta(k.texto)}`, url: "#ebd/" + a.id, tag: "ebd-duv-" + a.id });
     } else {
       const { data: outros } = await sb.from("ebd_comentarios").select("autor_id").eq("aula_id", a.id).neq("autor_id", k.autor_id);
       const ids = [...new Set((outros || []).map((o) => o.autor_id))];
