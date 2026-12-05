@@ -58,29 +58,37 @@ html[data-paleta="coral"]:not([data-tema="escuro"]) nav.bar a.centro.on .bola{ba
 .paleta-aviso a{background:#fff;color:#14201c;border-radius:999px;padding:3px 10px;text-decoration:none}
 /* ===== Tema escuro ===== */
 html[data-tema="escuro"]{
-  --navy:#1f9a8f; --navy-2:#27b0a3; --gold:#d2b08a; --gold-soft:#27332f;
-  --bg:#0e1614; --card:#18221f; --ink:#e6eeea; --muted:#9aaba5; --line:#2b3a36; --sage:#22302c;
-  --glass:rgba(24,34,31,.94); --tint:#1f2b28; --tint-ok:#16301f; --tint-warn:#33290f; --tint-bad:#3a1a1d; --tint-gray:#232b30;
-  --head:#7fd3c9; --ok:#4cbb7a; --danger:#ef6b73; --adm:#d1a36a;
+  /* escuro = preto de verdade (estilo Instagram/WhatsApp), com o verde da igreja e o dourado como destaque */
+  --navy:#1f9a8f; --navy-2:#27b0a3; --gold:#d2b08a; --gold-soft:#1c1c1c;
+  --bg:#000; --card:#121212; --ink:#f2f2f2; --muted:#9a9a9a; --line:#262626; --sage:#1a1a1a;
+  --glass:rgba(18,18,18,.94); --tint:#1a1a1a; --tint-ok:#0f2a1a; --tint-warn:#2e2408; --tint-bad:#331417; --tint-gray:#1f1f1f;
+  --head:#ffffff; --ok:#4cbb7a; --danger:#ef6b73; --adm:#d1a36a;
   color-scheme:dark;
 }
-html[data-tema="escuro"] body::before{background:radial-gradient(60% 38% at 0% 0%,rgba(31,154,143,.22),rgba(31,154,143,0) 70%),radial-gradient(55% 35% at 100% 8%,rgba(210,176,138,.14),rgba(210,176,138,0) 70%),linear-gradient(180deg,#0c1412 0%,#101a18 50%,#0e1614 100%)}
-html[data-tema="escuro"] body::after{border-color:rgba(127,211,201,.05);box-shadow:0 0 0 46px rgba(127,211,201,.025)}
+html[data-tema="escuro"] body::before{background:radial-gradient(60% 38% at 0% 0%,rgba(31,154,143,.10),rgba(31,154,143,0) 70%),#000}
+html[data-tema="escuro"] body::after{border-color:rgba(255,255,255,.035);box-shadow:0 0 0 46px rgba(255,255,255,.015)}
 html[data-tema="escuro"] h1,html[data-tema="escuro"] h2,html[data-tema="escuro"] h3,html[data-tema="escuro"] header.top{color:var(--head)}
-html[data-tema="escuro"] .logo-h,html[data-tema="escuro"] .fid-logo{filter:brightness(0) invert(1) opacity(.92)}
-html[data-tema="escuro"] input,html[data-tema="escuro"] select,html[data-tema="escuro"] textarea{background:#111a18;border-color:var(--line);color:var(--ink)}
-html[data-tema="escuro"] .card,html[data-tema="escuro"] .sheet,html[data-tema="escuro"] .tile{box-shadow:0 6px 18px rgba(0,0,0,.35)}
+html[data-tema="escuro"] .logo-h,html[data-tema="escuro"] .fid-logo,html[data-tema="escuro"] .logo-home,html[data-tema="escuro"] .fd-top>img{filter:brightness(0) invert(1)}
+html[data-tema="escuro"] input,html[data-tema="escuro"] select,html[data-tema="escuro"] textarea{background:#0a0a0a;border-color:var(--line);color:var(--ink)}
+html[data-tema="escuro"] .card,html[data-tema="escuro"] .sheet,html[data-tema="escuro"] .tile{box-shadow:none;border:1px solid var(--line)}
 html[data-tema="escuro"] .muted,html[data-tema="escuro"] small{color:var(--muted)}
 html[data-tema="escuro"] .btn-line{background:transparent;border-color:var(--line);color:var(--ink)}
-html[data-tema="escuro"] .bolha:not(.eu){background:#22302c;color:var(--ink)}
+html[data-tema="escuro"] .bolha:not(.eu){background:#1f1f1f;color:var(--ink)}
 html[data-tema="escuro"] .ac-b.membro{background:#16301f;color:#7fd7a1}
 html[data-tema="escuro"] .ac-b.pendente{background:#33290f;color:#f0c46a}
-html[data-tema="escuro"] .ac-b.visitante{background:#232b30;color:#b7c2cc}
-html[data-tema="escuro"] .tile{background:linear-gradient(160deg,#1c2724,#16201d);border-color:#26332f;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+html[data-tema="escuro"] .ac-b.visitante{background:#1f1f1f;color:#bdbdbd}
+html[data-tema="escuro"] .tile{background:#121212;border-color:#262626;box-shadow:none}
+html[data-tema="escuro"] .tile .ic{background:#1b2b29}
 html[data-tema="escuro"] .tile .ic{color:#7fd3c9}
-html[data-tema="escuro"] .push-card{background:linear-gradient(135deg,#17302b,#18221f);border-color:#2b3a36}
-html[data-tema="escuro"] .wheel .wc::after{background:linear-gradient(180deg,#18221f 0%,rgba(24,34,31,0) 30%,rgba(24,34,31,0) 70%,#18221f 100%)}
-html[data-tema="escuro"] .bar{background:rgba(16,24,22,.96);border-color:#24312d}
+html[data-tema="escuro"] .push-card{background:linear-gradient(135deg,#0d2422,#121212);border-color:#262626}
+html[data-tema="escuro"] .wheel .wc::after{background:linear-gradient(180deg,#121212 0%,rgba(18,18,18,0) 30%,rgba(18,18,18,0) 70%,#121212 100%)}
+html[data-tema="escuro"] .bar{background:rgba(0,0,0,.94);border-color:#1f1f1f}
+html[data-tema="escuro"] .vdd-fogo{background:linear-gradient(135deg,#2a1606,#1a0f05);border-color:#4a2a0e}
+html[data-tema="escuro"] .vdd-fogo b{color:#ffab70}html[data-tema="escuro"] .vdd-fogo small{color:#d9a27a}
+html[data-tema="escuro"] .vdd-sem i{background:#1a1a1a;border-color:#3a2a1a;color:#a08060}html[data-tema="escuro"] .vdd-sem i.ok{background:#ff7043;color:#fff;border-color:#ff7043}
+html[data-tema="escuro"] .vdd-amem{background:transparent}
+html[data-tema="escuro"] nav.bar a.centro .bola{box-shadow:0 8px 20px rgba(0,0,0,.6),0 0 0 5px #000}
+html[data-tema="escuro"] .slide.av3,html[data-tema="escuro"] .vdd-grande.vdd3,html[data-tema="escuro"] .bb-vdd.vdd3c{background:#0b3b3a}
 .conta-top{position:relative}
 
 .adm-troca{display:flex;width:max-content;margin-top:8px;background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
@@ -518,12 +526,15 @@ nav.bar a.centro.on::after{display:none}
 .menc-sug{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.14);margin:0 10px 6px;overflow:hidden;max-height:240px;overflow-y:auto}
 .menc-sug button{display:flex;align-items:center;gap:10px;padding:8px 12px;border:0;background:none;text-align:left;font:inherit;font-size:14.5px;color:var(--ink);border-bottom:1px solid var(--line)}
 .menc-sug button:last-child{border-bottom:0}
+.menc-sug[hidden]{display:none}
 .menc-sug button:active{background:var(--tint)}
 .cm{align-items:flex-start}
 .cm-c{flex:1;min-width:0}
 .cm-c .bx{display:block}
 .cm-a{display:flex;gap:14px;align-items:center;padding:3px 0 0 12px}
 .cm-a small{color:var(--muted);font-size:12px}
+.cm-ed{width:100%;margin-top:6px;font:inherit;font-size:14px;border-radius:10px;padding:8px 10px;resize:vertical}
+.cm-ed-b{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:6px}.cm-ed-b small{flex:1}
 .cm-a button{border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted)}
 .cm-a button.x{position:static;color:var(--danger);font-weight:600}
 .cm-like{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px 0;color:var(--muted);min-width:28px}
@@ -1973,7 +1984,7 @@ async function carregarSessao(){
     ]);
     S.perfil = p; S.admin = !!a;
     sb.rpc('is_pastor_oracao').then(({data})=>{ S.pastorReal = !!data; S.pastor = S.pastorReal && !S.verMembro; }, ()=>{});
-    // quem aprova novos cadastros (só o Pr. Gabriel)
+    // quem aprova novos cadastros (Pr. Gabriel e Pr. Israel)
     try { const {data} = await sb.rpc('eh_aprovador'); S.aprovador = !!data; } catch(e){ S.aprovador = false; }
     try {
       const [{data:l}, {data:eq}] = await Promise.all([
@@ -2002,6 +2013,7 @@ function aplicarVisao(){
 }
 function trocarVisao(membro, ev){
   if (ev){ ev.preventDefault(); ev.stopPropagation(); }
+  if (!S.adminReal){ lsSet('verMembro', 0); return; }   // a troca admin/membro é só para quem é administrador de verdade
   lsSet('verMembro', membro ? 1 : 0); aplicarVisao(); toast(membro ? 'Agora você vê o app como um membro.' : 'Modo administrador de volta.');
   router();
 }
@@ -2406,6 +2418,7 @@ const ROTAS = {
         ${ehMembro() || S.equipes?.length ? t('#servir', F.escalas, 'Minhas<br>Escalas') : ''}
         <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
         ${ehMembro() ? t('#ebd', F.ebd, 'EBD') : ''}
+        ${ehMembro() ? t('#mensagens', F.msg, 'Chat') : ''}
         ${ehMembro() ? t('#caminhada', F.passos, 'Caminhada') : ''}
       </div>
       ${!ehMembro() ? `<a class="card bloq-home" href="${S.user?'#mais':'#perfil'}"><span>🔒</span><div><b>${!S.user ? 'É membro da Ebenézer? Crie sua conta' : S.acesso==='visitante' ? 'Área exclusiva para membros' : 'Cadastro aguardando aprovação'}</b><small>${!S.user ? 'Depois da aprovação da administração você vê o feed, os irmãos, avisos, mensagens, EBD e muito mais.' : S.acesso==='visitante' ? 'Se você é membro, fale com a secretaria para liberar seu acesso.' : 'Assim que um administrador aprovar, o app inteiro fica liberado para você.'}</small></div></a>` : ''}
@@ -3734,6 +3747,10 @@ const fd = {
     if (DEMO){ const cc = demoDB.comentario_curtidas = demoDB.comentario_curtidas || []; return demoDB.comentarios.filter(c=>c.post_id===id).map(c=>({id:c.id, pai_id:c.pai_id||null, curtidas:cc.filter(x=>x.cid===c.id).length, eu:cc.some(x=>x.cid===c.id&&x.u===fd.uid())})); }
     const {data,error} = await sb.rpc('comentarios_extras', {p:id}); if (error) return []; return data||[];
   },
+  async editarComentario(cid, texto){
+    if (DEMO){ const c = demoDB.comentarios.find(x=>x.id===cid); if (c){ c.texto = texto; c.editado_em = new Date().toISOString(); } return; }
+    const {error} = await sb.rpc('comentario_editar', {cid, txt: texto}); if (error) throw error;
+  },
   async curtirComentario(cid, on){
     if (DEMO){ const cc = demoDB.comentario_curtidas = (demoDB.comentario_curtidas||[]).filter(x=>!(x.cid===cid&&x.u===fd.uid())); if (on) cc.push({cid, u:fd.uid()}); return; }
     const q = on ? sb.from('comentario_curtidas').insert({comentario_id:cid}) : sb.from('comentario_curtidas').delete().eq('comentario_id', cid).eq('user_id', S.user.id);
@@ -4087,8 +4104,29 @@ const mencoesMapa = t => { const m = {}; for (const x of String(t||'').matchAll(
 /* ===================== Comentários: respostas e curtidas ===================== */
 function cmHTML(c, pid, raiz){
   return `<div class="cm" id="cm${c.id}">${avatarDe(c.autor_nome, c.autor_foto, 'sm', false, c.autor_id)}<div class="cm-c"><div class="bx"><b>${esc(c.autor_nome||'Membro')}</b>${textoRico(c.texto)}</div>
-    <div class="cm-a"><small>${quandoFoi(c.criado_em)}</small>${fd.uid()?`<button onclick="cmResponder(${pid},${raiz||c.id},${jsArg(String(c.autor_nome||''))},${jsArg(String(c.autor_id||''))})">Responder</button>`:''}${c.meu||S.admin?`<button class="x" onclick="apagarComentario(${c.id},${pid},this)">Apagar</button>`:''}</div></div>
+    <div class="cm-a"><small>${quandoFoi(c.criado_em)}${c.editado_em?' · editado':''}</small>${c.meu && cmPodeEditar(c) ? `<button onclick="cmEditar(${c.id},${pid})">Editar</button>` : ''}${fd.uid()?`<button onclick="cmResponder(${pid},${raiz||c.id},${jsArg(String(c.autor_nome||''))},${jsArg(String(c.autor_id||''))})">Responder</button>`:''}${c.meu||S.admin?`<button class="x" onclick="apagarComentario(${c.id},${pid},this)">Apagar</button>`:''}</div></div>
     <button class="cm-like ${c.eu?'on':''}" aria-label="Curtir comentário" onclick="cmCurtir(${c.id},this)"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.5 3.6 5 7 5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.5 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg><span>${c.curtidas||''}</span></button></div>`;
+}
+// editar o próprio comentário: só nos primeiros 15 minutos
+const CM_PRAZO = 15*60e3;
+const cmPodeEditar = c => Date.now() - new Date(c.criado_em).getTime() < CM_PRAZO;
+function cmEditar(cid, pid){
+  const c = window._cms?.[cid]; if (!c) return;
+  if (!cmPodeEditar(c)) { toast('O prazo para editar (15 minutos) já passou.'); return carregarComentarios(pid); }
+  const bx = document.querySelector(`#cm${cid} .bx`); if (!bx || bx.querySelector('textarea')) return;
+  const menc = {}; String(c.texto||'').replace(MENC_RE, (_, n, id) => { menc[n] = id; return ''; });
+  bx.innerHTML = `<b>${esc(c.autor_nome||'Membro')}</b><textarea class="cm-ed" rows="2" maxlength="2000"></textarea>
+    <div class="cm-ed-b"><small class="muted" id="cmEdT${cid}"></small><button class="btn btn-line btn-sm" onclick="carregarComentarios(${pid})">Cancelar</button><button class="btn btn-navy btn-sm" onclick="cmSalvarEdicao(${cid},${pid},this)">Salvar</button></div>`;
+  const t = bx.querySelector('textarea'); t.value = textoPlano(c.texto); t._menc = menc; mencoesLigar(t); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+  const rel = () => { const r = Math.max(0, CM_PRAZO - (Date.now() - new Date(c.criado_em).getTime())), el = $('#cmEdT'+cid); if (!el) return clearInterval(iv); el.textContent = `${Math.ceil(r/60e3)} min para editar`; };
+  const iv = setInterval(rel, 15e3); rel();
+}
+async function cmSalvarEdicao(cid, pid, btn){
+  const t = document.querySelector(`#cm${cid} textarea.cm-ed`); if (!t) return;
+  const v = t.value.trim(); if (!v) { toast('Escreva o comentário.'); return; }
+  btn.disabled = true;
+  if (await acao(()=>fd.editarComentario(cid, mencoesCodificar(v, t._menc)), 'Comentário editado.')) await carregarComentarios(pid);
+  else btn.disabled = false;
 }
 function cmResponder(pid, raiz, nome, uid){
   const i = $('#cmT'); if (!i) return;
@@ -4185,7 +4223,8 @@ async function carregarComentarios(id){
   try {
     const [xs, ex] = await Promise.all([fd.comentarios(id), fd.comentariosExtras(id), lg.pts()]);
     const E = Object.fromEntries(ex.map(x=>[x.id, x]));
-    xs.forEach(c => Object.assign(c, {pai_id: E[c.id]?.pai_id ?? c.pai_id ?? null, curtidas: E[c.id]?.curtidas || 0, eu: !!E[c.id]?.eu}));
+    xs.forEach(c => Object.assign(c, {pai_id: E[c.id]?.pai_id ?? c.pai_id ?? null, curtidas: E[c.id]?.curtidas || 0, eu: !!E[c.id]?.eu, editado_em: E[c.id]?.editado_em ?? c.editado_em ?? null}));
+    window._cms = Object.fromEntries(xs.map(c => [c.id, c]));
     const raiz = xs.filter(c => !c.pai_id || !xs.some(p => p.id === c.pai_id)), filhos = r => xs.filter(c => c.pai_id === r);
     L.innerHTML = xs.length ? raiz.map(c => cmHTML(c, id) + (filhos(c.id).length ? `<div class="cm-resps">${filhos(c.id).map(f => cmHTML(f, id, c.id)).join('')}</div>` : '')).join('') : '<div class="ag-vazio">Seja o primeiro a comentar.</div>';
     L.scrollTop = L.scrollHeight;
@@ -6234,7 +6273,8 @@ function traduzErro(e){
   if (m.includes('cadastro_duplicado')){ const [,em,pr] = String(e.message).split('|'); setTimeout(()=>avisoDuplicado(em, pr==='google', true), 50); return 'Você já tem um cadastro no app.'; }
   if (m.includes('so_membros')) return 'Disponível só para membros liberados.';
   if (m.includes('grupo_privado')) return 'Este grupo é privado: só entra quem for adicionado.';
-  if (m.includes('so_aprovador')) return 'Quem aprova novos cadastros é o Pr. Gabriel Bessa.';
+  if (m.includes('prazo_edicao')) return 'O prazo para editar (15 minutos) já passou.';
+  if (m.includes('so_aprovador')) return 'Quem aprova novos cadastros são os pastores Gabriel Bessa e Israel Oliveira.';
   if (m.includes('so_admin_grupo')) return 'Só o administrador do grupo pode fazer isso.';
   if (m.includes('prazo_edicao')) return 'O prazo de 2 minutos para editar já passou.';
   if (m.includes('invalid login')) return 'E-mail ou senha incorretos.';

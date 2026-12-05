@@ -99,7 +99,15 @@ Deno.serve(async (req) => {
     return new Response("negado", { status: 401 });
   }
   webpush.setVapidDetails("mailto:contato@ebenezer.app", cfg.vapid_publica, cfg.vapid_privada);
-  const { tipo, id, ref } = await req.json();
+  const corpo = await req.json();
+  let tipo: string = corpo.tipo; const { id, ref } = corpo;
+  // 6h35: se o versículo das 6h30 não terminou de sair, manda de novo
+  if (tipo === "versiculo_garantia") {
+    const hojeSP = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+    const { data: ja } = await sb.from("push_envios").select("data").eq("tipo", "versiculo").eq("data", hojeSP).maybeSingle();
+    if (ja) return new Response("ja_enviado");
+    tipo = "versiculo";
+  }
 
   if (tipo === "limpar_stories") {
     // stories com mais de 2 dias: apaga o arquivo do armazenamento e depois o registro
@@ -336,6 +344,8 @@ Deno.serve(async (req) => {
           return enviar([u], { title: `☀️ Bom dia${n ? ", " + n : ""}!`, body: corta(`Versículo do dia · ${v!.referencia} — “${v!.texto}”`, 180), url: "#versiculo", tag: "versiculo" });
         }));
       }
+      // marca que o versículo de hoje saiu (a checagem das 6h35 usa isso)
+      await sb.from("push_envios").upsert({ tipo: "versiculo", data, enviado_em: new Date().toISOString() });
     }
   } else if (tipo === "sequencia") {
     // 20h: todo membro que ainda não abriu o versículo de hoje recebe um lembrete
