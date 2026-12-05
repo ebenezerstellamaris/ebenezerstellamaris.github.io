@@ -5482,7 +5482,7 @@ async function storiesAtivos(){
 async function limparMeusStories(){
   try {
     const {data, error} = await sb.rpc('meus_stories_vencidos'); if (error || !data?.length) return;
-    const caminhos = data.map(x=>{ const m = String(x.midia_url||'').match(/\/object\/public\/feed\/(.+)$/); return m ? decodeURIComponent(m[1].split(/[?#]/)[0]) : null; }).filter(Boolean);
+    const caminhos = data.map(x=>{ const m = String(x.midia_url||'').match(/\/object\/public\/feed\/(.+)$/); if (!m) return null; try { return decodeURIComponent(m[1].split(/[?#]/)[0]); } catch(e){ return null; } }).filter(Boolean);
     if (caminhos.length) await sb.storage.from('feed').remove(caminhos).catch(()=>{});
     await sb.from('stories').delete().in('id', data.map(x=>x.id));
   } catch(e){}

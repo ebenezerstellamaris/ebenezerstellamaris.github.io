@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
     const base = "/storage/v1/object/public/feed/";
     // só apaga arquivo que está na pasta do próprio autor do story
     const caminhos = lista.map((x) => { const u = String(x.midia_url || "").split("#")[0]; const i = u.indexOf(base); if (i < 0) return null;
-        const c = decodeURIComponent(u.slice(i + base.length)); return x.autor_id && c.startsWith(x.autor_id + "/") && !c.includes("..") ? c : null; })
+        let c = ""; try { c = decodeURIComponent(u.slice(i + base.length)); } catch { return null; } return x.autor_id && c.startsWith(x.autor_id + "/") && !c.includes("..") ? c : null; })
       .filter((c): c is string => !!c);
     for (let i = 0; i < caminhos.length; i += 100) await sb.storage.from("feed").remove(caminhos.slice(i, i + 100));
     if (lista.length) await sb.from("stories").delete().in("id", lista.map((x) => x.id));
