@@ -100,6 +100,17 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails("mailto:contato@ebenezer.app", cfg.vapid_publica, cfg.vapid_privada);
   const { tipo, id, ref } = await req.json();
 
+  if (tipo === "limpar_stories") {
+    // stories com mais de 2 dias: apaga o arquivo do armazenamento e depois o registro
+    const { data: xs } = await sb.rpc("stories_para_limpar");
+    const lista = (xs || []) as { id: number; midia_url: string }[];
+    const base = "/storage/v1/object/public/feed/";
+    const caminhos = lista.map((x) => { const u = String(x.midia_url || "").split("#")[0]; const i = u.indexOf(base); return i >= 0 ? decodeURIComponent(u.slice(i + base.length)) : null; })
+      .filter((c): c is string => !!c);
+    for (let i = 0; i < caminhos.length; i += 100) await sb.storage.from("feed").remove(caminhos.slice(i, i + 100));
+    if (lista.length) await sb.from("stories").delete().in("id", lista.map((x) => x.id));
+    return new Response(JSON.stringify({ apagados: lista.length }), { headers: { "content-type": "application/json" } });
+  }
   if (tipo === "teste") {
     // teste de diagnóstico: manda só para uma pessoa e devolve o resultado
     ULTIMOS_ERROS.length = 0;
@@ -369,13 +380,11 @@ Deno.serve(async (req) => {
       const texto = itens.map((x) => (x.h ? h(x.h) + " " : "") + x.t).join(" · ");
       const soCulto = itens.every((x) => x.culto);
       const ids = await membros();
-      const { data: ps } = await sb.from("perfis").select("id,nome").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
-      for (let i = 0; i < (ps || []).length; i += 20) {
-        await Promise.all((ps || []).slice(i, i + 20).map((p) => enviar([p.id], {
-          title: soCulto ? `🙌 Amanhã tem culto, ${primeiro(p.nome)}!` : `📅 Amanhã tem programação, ${primeiro(p.nome)}!`,
-          body: corta(`${texto}. Você vai? Toque em "Eu vou" 🙋`, 180), url: "#euvou", tag: "amanha",
-        })));
-      }
+      const nomes = await nomesDe(ids);
+      await paralelo(ids, (u) => enviar([u], {
+        title: soCulto ? `🙌 Amanhã tem culto, ${primeiro(nomes[u])}!` : `📅 Amanhã tem programação, ${primeiro(nomes[u])}!`,
+        body: corta(`${texto}. Você vai? Toque em "Eu vou" 🙋`, 180), url: "#euvou", tag: "amanha",
+      }));
     }
   } else if (tipo === "domingo") {
     const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
