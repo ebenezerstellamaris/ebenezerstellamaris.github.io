@@ -1328,6 +1328,21 @@ html,body{overflow-x:clip;max-width:100%}
 .vdd-grande .k{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.16em}
 .vdd-grande p{font-family:Georgia,serif;font-size:23px;line-height:1.5;margin:16px 0 14px}
 .vdd-grande b{color:var(--gold);font-size:17px}
+/* versículo no estilo do aviso "Comunicado" (sem foto): fundo sólido, quadradinho branco com ícone, etiqueta âmbar */
+.vdd-grande.vdd3{background:var(--navy);text-align:left;padding:20px 20px 18px;box-shadow:0 10px 26px rgba(4,88,90,.18)}
+.vdd3-h{display:flex;align-items:center;gap:12px}
+.vdd3-h>div{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.vdd3-h small{color:#9fe1cb;font-size:12.5px;font-weight:600}
+.vdd3-q{flex:none;width:52px;height:56px;border-radius:13px;background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.vdd3-q svg{width:26px;height:26px}
+.vdd-grande.vdd3 p{font-size:21px;line-height:1.5;margin:16px 0 12px;color:#fff}
+.vdd-grande.vdd3 b{color:#fac775;font-size:16px;letter-spacing:.01em}
+.vdd-grande.vdd3 img{margin:16px 0 0;width:104px}
+.bb-vdd.vdd3c{display:flex;gap:14px;align-items:flex-start;text-decoration:none;background:var(--navy);padding:16px 18px}
+.vdd3c .vdd3-q{width:46px;height:50px;border-radius:12px}.vdd3c .vdd3-q svg{width:22px;height:22px}
+.vdd3-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.vdd3c p{font-size:16.5px;margin:4px 0 2px;color:#fff}
+.vdd3c small{opacity:1;color:#9fe1cb;font-weight:600;font-size:12.5px}.vdd3c small b{color:#fac775}
 .vdd-grande img{display:block;width:120px;margin:18px auto 0;background:#fff;border-radius:12px;padding:6px 10px}
 .vdd-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .vdd-acoes .btn{justify-content:center}
@@ -1382,6 +1397,12 @@ html,body{overflow-x:clip;max-width:100%}
 .sted-baixo{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b,0px));display:flex;justify-content:flex-end;z-index:2}
 .sted-lixo{position:fixed;left:50%;bottom:calc(80px + var(--safe-b,0px));transform:translateX(-50%);width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid #fff;display:grid;place-items:center;font-size:24px;z-index:3;transition:transform .15s}
 .sted-lixo[hidden]{display:none}
+/* guias de alinhamento ao mover texto/figurinha (como no Instagram) */
+.sted-guia{position:absolute;z-index:2;pointer-events:none;background:#ffd60a;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
+.sted-guia[hidden]{display:none}
+.sted-guia.v{left:50%;top:0;bottom:0;width:1.5px;transform:translateX(-50%)}
+.sted-guia.h{top:50%;left:0;right:0;height:1.5px;transform:translateY(-50%)}
+.sted-guia.r{left:0;right:0;height:1.5px;transform:translateY(-50%);background:rgba(255,214,10,.85)}
 .sted-lixo.sobre{transform:translateX(-50%) scale(1.25);background:#e53935}
 .sted-txt{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.6);display:flex;flex-direction:column;padding:calc(12px + var(--safe-t,0px)) 14px 14px}
 .sted-txt-topo{display:flex;align-items:center;gap:8px}
@@ -1716,7 +1737,7 @@ const demoDB = (() => {
     comentarios:[{id:1,post_id:1,autor_id:'ana',texto:'Amém! Ficou lindo.',criado_em:new Date(Date.now()-2*3600e3).toISOString()}],
     pessoas:[{id:'pastor',data_nascimento:'1975-12-08',nome:'Pastor (exemplo)',foto_url:'',profissao:'Pastor',empresa:'Igreja Batista Ebenézer',bio:'',bairro:'Stella Maris',cidade:'Salvador',instagram:'ebenezerstellamaris',telefone:'5571900000000',no_diretorio:true,mostrar_whatsapp:true,vinculo:'membro'},{id:'ana',data_nascimento:`1990-${hoje().slice(5)}`,nome:'Ana Exemplo',foto_url:'',profissao:'Advogada',empresa:'Escritório Exemplo',bio:'Direito de família e consumidor.',bairro:'Itapuã',cidade:'Salvador',instagram:'',telefone:'5571900000001',no_diretorio:true,mostrar_whatsapp:false,vinculo:'membro'},{id:'bruno',nome:'Bruno Exemplo',foto_url:'',profissao:'Eletricista',empresa:'',bio:'Instalações residenciais.',bairro:'Stella Maris',cidade:'Salvador',instagram:'',telefone:'5571900000002',no_diretorio:true,mostrar_whatsapp:true,vinculo:'congregado'}],
     galeria:[{id:1,titulo:'Culto de Adoração e Palavra',data:null,imagem_url:'galeria/culto-adoracao-palavra.jpg',ordem:2},{id:2,titulo:'Culto de Oração e Doutrina',data:null,imagem_url:'galeria/culto-oracao-doutrina.jpg',ordem:1},{id:3,titulo:'Santa Ceia do Senhor',data:'2026-10-04',imagem_url:'galeria/santa-ceia-2026-10-04.jpg',ordem:0}],
-    ministerios:[{id:3,nome:'EBD — Escola Bíblica Dominical',descricao:'Estudo da Palavra aos domingos.',historico:'',lider:'',foto_url:'',ordem:3},{id:1,nome:'Ministério de Louvor',descricao:'Conduzimos a igreja em adoração nos cultos.',historico:'Exemplo: Cantata de Natal 2025.',lider:'Líder de exemplo',foto_url:'',ordem:1},{id:2,nome:'Recepção',descricao:'Acolhe quem chega à igreja.',historico:'',lider:'',foto_url:'',ordem:2}],
+    ministerios:[{id:3,nome:'Ministério de Ensino',descricao:'Estudo da Palavra aos domingos.',historico:'',lider:'',foto_url:'',ordem:3},{id:1,nome:'Ministério de Louvor',descricao:'Conduzimos a igreja em adoração nos cultos.',historico:'Exemplo: Cantata de Natal 2025.',lider:'Líder de exemplo',foto_url:'',ordem:1},{id:2,nome:'Recepção',descricao:'Acolhe quem chega à igreja.',historico:'',lider:'',foto_url:'',ordem:2}],
     ministerio_membros:[{id:1,ministerio_id:1,nome:'Ana Exemplo',funcao:'Vocal',foto_url:'',ordem:1},{id:2,ministerio_id:1,nome:'Bruno Exemplo',funcao:'Violão',foto_url:'',ordem:2},{id:3,ministerio_id:2,nome:'Carla Exemplo',funcao:'Recepção',foto_url:'',ordem:1}],
     ministerio_membros_contato:[{membro_id:1,telefone:'5571900000001'},{membro_id:2,telefone:'5571900000002'}],
     ministerio_lideres:[],
@@ -1944,7 +1965,7 @@ const S = { user:null, perfil:null, admin:false, cfg:null, lider:[], equipes:[] 
 async function carregarSessao(){
   if (DEMO){ S.acesso = demoUser ? (demoUser.acesso||"membro") : null; S.user = demoUser; S.perfil = demoUser; S.admin = demoAdmin; S.pastor = !!demoAdmin; S.lider = demoUser ? demoDB.ministerio_lideres.filter(l=>l.user_id===demoUser.id).map(l=>l.ministerio_id) : []; S.equipes = demoUser ? demoDB.ministerio_membros.filter(m=>m.user_id===demoUser.id) : []; S._visaoOk = 0; S.adminReal = undefined; S.liderReal = undefined; aplicarVisao(); return; }
   const { data:{ session } } = await sb.auth.getSession();
-  S.user = session?.user || null; S.perfil = null; S.admin = false; S.lider = []; S.equipes = []; S.pastor = false; S._visaoOk = 0; S.adminReal = undefined; S.liderReal = undefined;
+  S.user = session?.user || null; S.perfil = null; S.admin = false; S.aprovador = false; S.lider = []; S.equipes = []; S.pastor = false; S._visaoOk = 0; S.adminReal = undefined; S.liderReal = undefined;
   if (S.user){
     const [{data:p}, {data:a}] = await Promise.all([
       sb.from('perfis').select('*').eq('id', S.user.id).maybeSingle(),
@@ -1952,6 +1973,8 @@ async function carregarSessao(){
     ]);
     S.perfil = p; S.admin = !!a;
     sb.rpc('is_pastor_oracao').then(({data})=>{ S.pastorReal = !!data; S.pastor = S.pastorReal && !S.verMembro; }, ()=>{});
+    // quem aprova novos cadastros (só o Pr. Gabriel)
+    try { const {data} = await sb.rpc('eh_aprovador'); S.aprovador = !!data; } catch(e){ S.aprovador = false; }
     try {
       const [{data:l}, {data:eq}] = await Promise.all([
         sb.from('ministerio_lideres').select('ministerio_id').eq('user_id', S.user.id),
@@ -1996,7 +2019,7 @@ async function carregarCfg(){ const r = await db.list('configuracoes'); S.cfg = 
   if (!S.cfg.pix_chave && CFG.PIX?.chave) Object.assign(S.cfg, {pix_chave: CFG.PIX.chave, pix_nome: CFG.PIX.nome, pix_cidade: CFG.PIX.cidade}); }
 
 async function pendentesAdm(){
-  if (!S.admin) return [];
+  if (!S.admin || !(DEMO || S.aprovador)) return [];
   if (DEMO) return [...demoDB.pessoas, demoUser].filter(p=>p && p.acesso==='pendente').map(p=>({...p, criado_em: p.criado_em || new Date(Date.now()-36e5).toISOString()}));
   try { const {data, error} = await sb.rpc('admin_pendentes'); if (!error) return data||[];
     const acs = await acessosLista(); const ids = Object.keys(acs).filter(k=>acs[k]==='pendente'); if (!ids.length) return [];
@@ -2330,8 +2353,9 @@ const ROTAS = {
     const MARCOS = [3,7,15,30,50,100,200,365];
     if (sq && MARCOS.includes(sq.n) && lsGet('vdd:marco') !== v.data+':'+sq.n){ lsSet('vdd:marco', v.data+':'+sq.n); setTimeout(()=>vddComemorar(sq.n), 600); }
     const dt = parseDate(v.data);
-    return `<h2>Versículo do dia</h2>${sq ? `<div class="vdd-fogo ${sq.n>=2?'':'um'}"><span class="f">🔥</span><div><b>${sq.n} ${sq.n===1?'dia':'dias seguidos'}</b><small>${sq.n===1?'Volte amanhã para começar sua sequência!':`Seu recorde: ${Math.max(sq.rec, sq.n)} ${Math.max(sq.rec, sq.n)===1?'dia':'dias'}`}</small></div><span class="vdd-sem">${vddSemana(sq.n)}</span></div>` : ''}<p class="small muted" style="margin:-6px 0 10px">${DIAS_LONGOS[dt.getDay()].toLowerCase().replace(/^./,c=>c.toUpperCase())}, ${dt.getDate()} de ${MESN[dt.getMonth()]}</p>
-      <div class="vdd-grande"><span class="k">☀️ VERSÍCULO DO DIA</span><p>“${esc(v.texto)}”</p><b>${esc(v.ref)}</b><img src="logo-completa.png" alt=""></div>
+    return `<h2>Versículo do dia</h2>${sq ? `<div class="vdd-fogo ${sq.n>=2?'':'um'}"><span class="f">🔥</span><div><b>${sq.n} ${sq.n===1?'dia':'dias seguidos'}</b><small>${sq.n===1?'Volte amanhã para começar sua sequência!':`Seu recorde: ${Math.max(sq.rec, sq.n)} ${Math.max(sq.rec, sq.n)===1?'dia':'dias'}`}</small></div><span class="vdd-sem">${vddSemana(sq.n)}</span></div>` : ''}
+      <div class="vdd-grande vdd3"><div class="vdd3-h"><span class="vdd3-q">${F.biblia}</span><div><span class="av3-tag com">VERSÍCULO DO DIA</span><small>${esc(DIAS_LONGOS[dt.getDay()].toLowerCase().replace(/^./,c=>c.toUpperCase()) + ', ' + dt.getDate() + ' de ' + MESN[dt.getMonth()])}</small></div></div>
+        <p>“${esc(v.texto)}”</p><b>${esc(v.ref)}</b><img src="logo-completa.png" alt=""></div>
       <div class="vdd-acoes">
         <button class="btn vdd-amem ${a.eu?'on':''}" onclick="vddAmem('${v.data}', this)">🙏 Amém${a.eu?'!':''}</button>
         <button class="btn btn-navy" onclick="vddCompartilhar(this)">${I.wa ? I.wa.replace('<svg','<svg width="18" height="18"') : ''} Compartilhar</button>
@@ -3314,7 +3338,7 @@ const ROTAS = {
       const info = m => `${esc(m.telefone||'')}${m.data_nascimento?' · aniversário '+esc(m.data_nascimento.slice(8,10)+'/'+m.data_nascimento.slice(5,7)):''}${m.vinculo?' · diz ser '+esc(VINC[m.vinculo]||'').toLowerCase():''}`;
       const pend = xs.filter(m=>m.id && st(m.id)==='pendente');
       const BADGE = {membro:'<span class="ac-b membro">Membro</span>', visitante:'<span class="ac-b visitante">Visitante</span>', pendente:'<span class="ac-b pendente">Aguardando</span>'};
-      corpo = `${pend.length ? `<div class="card ac-pend"><b class="ac-t">⏳ Aguardando liberação (${pend.length})</b><p class="small muted" style="margin:2px 0 6px">Aprove quem é da igreja. Quem for recusado fica como <b>visitante</b> (vê só avisos, eventos, cultos e Bíblia).</p>
+      corpo = `${pend.length && (DEMO || S.aprovador) ? `<div class="card ac-pend"><b class="ac-t">⏳ Aguardando liberação (${pend.length})</b><p class="small muted" style="margin:2px 0 6px">Aprove quem é da igreja. Quem for recusado fica como <b>visitante</b> (vê só avisos, eventos, cultos e Bíblia).</p>
           ${pend.map(m=>`<div class="list-row" style="flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:170px"><b>${esc(m.nome||'(sem nome)')}</b><div class="small muted">${info(m)}</div></div>
             <div style="display:flex;gap:6px"><button class="btn btn-navy btn-sm" onclick="adAcesso('${esc(m.id)}','membro')">Aprovar</button><button class="btn btn-line btn-sm" onclick="adAcesso('${esc(m.id)}','visitante')">Recusar</button></div></div>`).join('')}</div>` : ''}
         <div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s) · toque em <b>Ministérios</b> para colocar a pessoa numa equipe</p>${xs.filter(m=>!m.id || st(m.id)!=='pendente').map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(m.nome||'(sem nome)')}</b> ${m.id?BADGE[st(m.id)]:''}${minsDe(m.id).length?`<div class="small" style="color:var(--navy-2);font-weight:600">${minsDe(m.id).map(esc).join(' · ')}</div>`:''}<div class="small muted">${info(m)}</div></div>${m.id?`<div style="display:flex;gap:6px"><button class="btn btn-line btn-sm" onclick="adAcessoMenu('${esc(m.id)}')">Acesso</button><button class="btn btn-line btn-sm" onclick="adMinisterios('${esc(m.id)}')">Ministérios</button></div>`:''}</div>`).join('')}</div>`;
@@ -3513,7 +3537,7 @@ async function vddCompartilhar(btn){
   if (btn){ btn.disabled = false; btn.innerHTML = t0; }
 }
 function vddCartao(v, mini){
-  return `<a class="card bb-vdd ${mini?'vdd-mini':''}" style="display:block;text-decoration:none" href="#versiculo"><span class="k">☀️ VERSÍCULO DO DIA</span><p>“${esc(mini && v.texto.length>170 ? v.texto.slice(0,167)+'…' : v.texto)}”</p><small>${esc(v.ref)}</small>${mini?'<span class="vdd-ir">Abrir ›</span>':''}</a>`;
+  return `<a class="card bb-vdd vdd3c ${mini?'vdd-mini':''}" href="#versiculo"><span class="vdd3-q">${F.biblia}</span><div class="vdd3-t"><span class="av3-tag com">VERSÍCULO DO DIA</span><p>“${esc(mini && v.texto.length>170 ? v.texto.slice(0,167)+'…' : v.texto)}”</p><small>${esc(v.ref)} · <b>Abrir ›</b></small></div></a>`;
 }
 let bbSel = new Set(), bbAtual = null;
 function bbToggle(el){
@@ -5077,7 +5101,8 @@ function tipoArquivo(f){
   return 'doc';
 }
 const tamanhoTxt = b => !b ? '' : b < 1048576 ? Math.max(1,Math.round(b/1024))+' KB' : (b/1048576).toFixed(1).replace('.',',')+' MB';
-async function ebdMinisterio(){ const {mins} = await mn.tudo(hoje()); return mins.find(m=>/^ebd|escola b[ií]blica/i.test(m.nome)); }
+// a EBD é do Ministério de Ensino (aceita também um ministério chamado "EBD" ou "Escola Bíblica")
+async function ebdMinisterio(){ const {mins} = await mn.tudo(hoje()); return mins.find(m=>/^ebd|escola b[ií]blica/i.test(m.nome)) || mins.find(m=>ehEnsino(m)); }
 const eb = {
   async aulas(mid){
     if (DEMO){ const me = fd.uid(); return (demoDB.ebd_aulas||[]).filter(a=>a.ministerio_id===mid).sort((a,b)=>b.criado_em.localeCompare(a.criado_em)).map(a=>{ const au = fd.pessoa(a.autor_id);
@@ -5687,7 +5712,7 @@ function seAbrir(o){
   seFechar(true);
   SE = {modo:'foto', fotos:[], layout:0, quadros:[], fundo:0, camadas:[], seq:0, ...o};
   const el = document.createElement('div'); el.className = 'sted';
-  el.innerHTML = `<div class="sted-palco"><canvas class="sted-fundo"></canvas><div class="sted-celulas"></div><div class="sted-camadas"></div>${SE.modo==='texto'?'<div class="sted-dica-txt">Toque em <b>Aa</b> para escrever</div>':''}</div>
+  el.innerHTML = `<div class="sted-palco"><canvas class="sted-fundo"></canvas><div class="sted-celulas"></div><div class="sted-camadas"></div><i class="sted-guia v" hidden></i><i class="sted-guia h" hidden></i><i class="sted-guia r" hidden></i>${SE.modo==='texto'?'<div class="sted-dica-txt">Toque em <b>Aa</b> para escrever</div>':''}</div>
     <div class="sted-topo"><button aria-label="Fechar" onclick="seFechar()">${SE_X}</button></div>
     <div class="sted-lado">
       <button aria-label="Escrever texto" onclick="seTexto()"><b class="se-aa sm">Aa</b></button>
@@ -5792,10 +5817,12 @@ function seGestos(){
   palco.addEventListener('pointermove', e => {
     if (!alvo || !pts.has(e.pointerId)) return;
     pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); const p = [...pts.values()];
+    SE._girando = p.length >= 2;
     if (p.length >= 2 && ini.d){ alvo.s = Math.max(.03, Math.min(.6, ini.s * dist(p[0], p[1]) / ini.d)); alvo.r = ini.r + ang(p[0], p[1]) - ini.a;
       const cx = (p[0].x+p[1].x)/2, cy = (p[0].y+p[1].y)/2; alvo.x = ini.x + (cx - ini.cx)/SE.w; alvo.y = ini.y + (cy - ini.cy)/SE.h; }
     else { const dx = p[0].x - ini.p0.x, dy = p[0].y - ini.p0.y; if (Math.abs(dx)+Math.abs(dy) > 4) moveu = true; alvo.x = ini.x + dx/SE.w; alvo.y = ini.y + dy/SE.h; }
     alvo.x = Math.max(0, Math.min(1, alvo.x)); alvo.y = Math.max(0, Math.min(1, alvo.y)); moveu = true;
+    seGuias(alvo);
     lixo.hidden = false; const lr = lixo.querySelector('i').getBoundingClientRect(), sobre = e.clientX > lr.left-20 && e.clientX < lr.right+20 && e.clientY > lr.top-20 && e.clientY < lr.bottom+20;
     lixo.classList.toggle('sobre', sobre); alvo._lixo = sobre;
     const el = SE.el.querySelector(`.sted-cam[data-id="${alvo.id}"]`);
@@ -5804,13 +5831,32 @@ function seGestos(){
   const soltar = e => {
     if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
     if (pts.size){ const p = [...pts.values()]; ini = {x:alvo.x, y:alvo.y, s:alvo.s, r:alvo.r, p0:p[0], d:0, a:0}; return; }
-    const c = alvo; alvo = null; lixo.hidden = true; lixo.classList.remove('sobre');
+    const c = alvo; alvo = null; lixo.hidden = true; lixo.classList.remove('sobre'); seGuias(null);
     if (c?._lixo){ SE.camadas = SE.camadas.filter(x => x !== c); try { navigator.vibrate?.(20); } catch(_){} }
     else if (c && !moveu && c.tipo === 'texto') return seTexto(c);
     else if (c && !moveu && c.tipo === 'enquete') return seEnquete();
     seRenderCamadas();
   };
   palco.addEventListener('pointerup', soltar); palco.addEventListener('pointercancel', soltar);
+}
+// "Ímã" no centro: perto do meio (na horizontal ou na vertical) ou do nível reto, o item para ali,
+// aparece a linha amarela e o celular dá um toque leve — igual ao Instagram
+function seGuias(c){
+  const g = k => SE.el.querySelector('.sted-guia.'+k); if (!g('v')) return;
+  if (!c){ ['v','h','r'].forEach(k => g(k).hidden = true); SE._guia = {}; return; }
+  const ant = SE._guia || {}, tolX = 10 / SE.w, tolY = 10 / SE.h, tolR = 5 * Math.PI / 180;
+  const naV = Math.abs(c.x - .5) < tolX, naH = Math.abs(c.y - .5) < tolY;
+  if (naV) c.x = .5; if (naH) c.y = .5;
+  let naR = false;
+  if (c.tipo !== 'enquete' && c.r){ const volta = 2 * Math.PI, r = ((c.r % volta) + volta) % volta; const perto = Math.round(r / volta) * volta;
+    if (Math.abs(r - perto) < tolR){ c.r = 0; naR = true; } }
+  else if (c.tipo !== 'enquete' && c.r === 0 && SE._girando) naR = true;
+  g('v').hidden = !naV; g('h').hidden = !naH;
+  const gr = g('r'); gr.hidden = !naR || naH; if (naR) gr.style.top = (c.y * 100) + '%';
+  if ((naV && !ant.v) || (naH && !ant.h) || (naR && !ant.r)) { try { navigator.vibrate?.(8); } catch(_){} }
+  SE._guia = {v:naV, h:naH, r:naR};
+  const el = SE.el.querySelector(`.sted-cam[data-id="${c.id}"]`);
+  if (el){ el.style.left = c.x*100+'%'; el.style.top = c.y*100+'%'; el.style.transform = `translate(-50%,-50%) rotate(${c.tipo==='enquete'?0:c.r}rad) scale(${c._lixo?.5:1})`; }
 }
 function seTexto(c){
   const ed = c ? {...c} : {tipo:'texto', txt:'', cor:'#ffffff', fundo:0, fonte:'classico', al:'center', x:.5, y:.42, s:.075, r:0};
@@ -6188,6 +6234,7 @@ function traduzErro(e){
   if (m.includes('cadastro_duplicado')){ const [,em,pr] = String(e.message).split('|'); setTimeout(()=>avisoDuplicado(em, pr==='google', true), 50); return 'Você já tem um cadastro no app.'; }
   if (m.includes('so_membros')) return 'Disponível só para membros liberados.';
   if (m.includes('grupo_privado')) return 'Este grupo é privado: só entra quem for adicionado.';
+  if (m.includes('so_aprovador')) return 'Quem aprova novos cadastros é o Pr. Gabriel Bessa.';
   if (m.includes('so_admin_grupo')) return 'Só o administrador do grupo pode fazer isso.';
   if (m.includes('prazo_edicao')) return 'O prazo de 2 minutos para editar já passou.';
   if (m.includes('invalid login')) return 'E-mail ou senha incorretos.';

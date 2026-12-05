@@ -198,7 +198,8 @@ Deno.serve(async (req) => {
     }
   } else if (tipo === "cadastro") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
-    const { data: ads } = await sb.from("admins").select("user_id");
+    // só quem aprova novos cadastros (Pr. Gabriel) recebe
+    const { data: ads } = await sb.from("aprovadores").select("user_id");
     await enviar((ads || []).map((a) => a.user_id), {
       title: "Novo cadastro no app 👋",
       body: `${p?.nome || "Uma pessoa"} se cadastrou. Toque para liberar o acesso de membro ou manter como visitante.`,
@@ -314,12 +315,15 @@ Deno.serve(async (req) => {
       const dia = Math.floor((+agora - +new Date(agora.getFullYear(), 0, 0)) / 864e5);
       const [id, cap, vs, ref] = VDD[dia % VDD.length];
       try {
-        const r = await fetch(`https://bible-api.com/data/blivre/${id}/${cap}`);
+        // se o site da Bíblia demorar, não segura a notificação de todo mundo
+        const r = await fetch(`https://bible-api.com/data/blivre/${id}/${cap}`, { signal: AbortSignal.timeout(8000) });
         const j = await r.json();
         const t = (j.verses || []).find((x: { verse: number }) => x.verse === vs)?.text;
         if (t) v = { texto: String(t).trim(), referencia: ref as string };
       } catch (_) { /* sem texto hoje */ }
     }
+    // sem o texto (site fora do ar), manda mesmo assim só com a referência
+    if (!v) { const dia = Math.floor((+agora - +new Date(agora.getFullYear(), 0, 0)) / 864e5); v = { texto: "Toque para ler a Palavra de hoje", referencia: VDD[dia % VDD.length][3] as string }; }
     if (v) {
       // "Bom dia, Fulano!" — uma notificação com o nome de cada pessoa
       const subs = await todas(() => sb.from("push_inscricoes").select("user_id").order("id"));
