@@ -1420,11 +1420,13 @@ html,body{overflow-x:clip;max-width:100%}
 .sted-lixo{position:fixed;left:50%;bottom:calc(80px + var(--safe-b,0px));transform:translateX(-50%);width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid #fff;display:grid;place-items:center;font-size:24px;z-index:3;transition:transform .15s}
 .sted-lixo[hidden]{display:none}
 /* guias de alinhamento ao mover texto/figurinha (como no Instagram) */
-.sted-guia{position:absolute;z-index:2;pointer-events:none;background:#ffd60a;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
+.sted-guia{position:absolute;z-index:2;pointer-events:none}
 .sted-guia[hidden]{display:none}
-.sted-guia.v{left:50%;top:0;bottom:0;width:1.5px;transform:translateX(-50%)}
-.sted-guia.h{top:50%;left:0;right:0;height:1.5px;transform:translateY(-50%)}
-.sted-guia.r{left:0;right:0;height:1.5px;transform:translateY(-50%);background:rgba(255,214,10,.85)}
+/* centro da tela: linha azul fina e contínua (vertical = centro da esquerda p/ direita, horizontal = centro de cima p/ baixo) */
+.sted-guia.v{left:50%;top:0;bottom:0;width:1px;transform:translateX(-50%);background:#33c3f0}
+.sted-guia.h{top:50%;left:0;right:0;height:1px;transform:translateY(-50%);background:#33c3f0}
+/* texto reto (sem inclinação): linha amarela pontilhada passando pelo texto */
+.sted-guia.r{left:0;right:0;height:0;transform:translateY(-50%);border-top:1.5px dashed #ffd60a;z-index:1}
 .sted-lixo.sobre{transform:translateX(-50%) scale(1.25);background:#e53935}
 .sted-txt{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.6);display:flex;flex-direction:column;padding:calc(12px + var(--safe-t,0px)) 14px 14px}
 .sted-txt-topo{display:flex;align-items:center;gap:8px}
@@ -5879,7 +5881,7 @@ function seGestos(){
     if (el){ el.style.left = alvo.x*100+'%'; el.style.top = alvo.y*100+'%'; el.style.fontSize = alvo.s*SE.w+'px'; el.style.transform = `translate(-50%,-50%) rotate(${alvo.r}rad) scale(${alvo._lixo?.5:1})`; }
   });
   const soltar = e => {
-    if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); SE._girando = pts.size >= 2;
     if (pts.size){ const p = [...pts.values()]; ini = {x:alvo.x, y:alvo.y, s:alvo.s, r:alvo.r, p0:p[0], d:0, a:0}; return; }
     const c = alvo; alvo = null; lixo.hidden = true; lixo.classList.remove('sobre'); seGuias(null);
     if (c?._lixo){ SE.camadas = SE.camadas.filter(x => x !== c); try { navigator.vibrate?.(20); } catch(_){} }
@@ -5897,12 +5899,12 @@ function seGuias(c){
   const ant = SE._guia || {}, tolX = 10 / SE.w, tolY = 10 / SE.h, tolR = 5 * Math.PI / 180;
   const naV = Math.abs(c.x - .5) < tolX, naH = Math.abs(c.y - .5) < tolY;
   if (naV) c.x = .5; if (naH) c.y = .5;
+  // nível reto: só enquanto gira com dois dedos (como no Instagram)
   let naR = false;
-  if (c.tipo !== 'enquete' && c.r){ const volta = 2 * Math.PI, r = ((c.r % volta) + volta) % volta; const perto = Math.round(r / volta) * volta;
+  if (c.tipo !== 'enquete' && SE._girando){ const volta = 2 * Math.PI, r = ((c.r % volta) + volta) % volta; const perto = Math.round(r / volta) * volta;
     if (Math.abs(r - perto) < tolR){ c.r = 0; naR = true; } }
-  else if (c.tipo !== 'enquete' && c.r === 0 && SE._girando) naR = true;
   g('v').hidden = !naV; g('h').hidden = !naH;
-  const gr = g('r'); gr.hidden = !naR || naH; if (naR) gr.style.top = (c.y * 100) + '%';
+  const gr = g('r'); gr.hidden = !naR; if (naR) gr.style.top = (c.y * 100) + '%';
   if ((naV && !ant.v) || (naH && !ant.h) || (naR && !ant.r)) { try { navigator.vibrate?.(8); } catch(_){} }
   SE._guia = {v:naV, h:naH, r:naR};
   const el = SE.el.querySelector(`.sted-cam[data-id="${c.id}"]`);
