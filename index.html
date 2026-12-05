@@ -1921,6 +1921,8 @@ async function enviarArquivo(f, pasta, max=800){
   const {error} = await sb.storage.from('fotos').upload(nome, blob, {contentType:'image/jpeg', upsert:false}); if (error) throw error;
   return sb.storage.from('fotos').getPublicUrl(nome).data.publicUrl;
 }
+// o banco recusa nomes com esses símbolos; tira antes de enviar
+const nomeLimpo = v => String(v||'').replace(/[<>&"`\\{}]/g,'').replace(/\s+/g,' ').trim().slice(0,120);
 const iniciais = n => (String(n||'').replace(/[^\p{L}\s]/gu,' ').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('') || '?').toUpperCase();
 const avatar = (p, sm) => `<div class="av${sm?' sm':''}" ${urlOk(p.foto_url)||String(p.foto_url||'').startsWith('data:image/')?`style="background-image:url('${cssUrl(p.foto_url)}')"`:''}>${p.foto_url?'':esc(iniciais(p.nome))}</div>`;
 const STATUS = {pendente:'Aguardando', confirmado:'Confirmado', recusado:'Não poderá'};
@@ -3098,12 +3100,12 @@ const ROTAS = {
         ${S.admin||S.lider?.length?`<a class="btn btn-gold btn-block" style="margin-top:12px" href="#admin">${I.shield.replace('<svg','<svg width="18" height="18"')} Administração</a>`:''}
         <button class="btn btn-line btn-block" style="margin-top:10px" onclick="sair()">Sair da conta</button>`;
     }
-    const modo = r.split('/')[1] || 'entrar';
+    const m0 = r.split('/')[1], modo = ['entrar','criar','senha'].includes(m0) ? m0 : 'entrar';
     return `<h2>${modo==='criar'?'Criar conta':modo==='senha'?'Recuperar senha':'Entrar'}</h2>
       ${modo!=='senha' ? fidBotaoLogin() : ''}
       ${modo!=='senha' && navEmbutido() ? `<div class="card emb-av"><b>⚠️ Abra no navegador para entrar com o Google</b><p class="small" style="margin:4px 0 8px">Você abriu o app por dentro do WhatsApp/Instagram, e o Google não permite entrar por aqui. Toque em <b>•••</b> ou <b>⋮</b> e escolha <b>Abrir no ${ehIOS?'Safari':'Chrome'}</b>, ou copie o link e cole no navegador. Se preferir, crie uma conta com e-mail e senha logo abaixo.</p><button type="button" class="btn btn-line btn-sm" onclick="copiarLinkApp()">Copiar link do app</button></div>` : ''}${modo!=='senha' && (CFG.GOOGLE_LOGIN || DEMO)?`<div id="gBtn" style="min-height:46px;display:flex;justify-content:center"></div><button class="btn btn-line btn-block" id="gBtnAlt" style="padding:13px;font-size:15px;${CFG.GOOGLE_CLIENT_ID&&!DEMO?'display:none':''}" onclick="entrarGoogle()">${GOOGLE_SVG} Continuar com Google</button>${CFG.GOOGLE_CLIENT_ID&&!DEMO?`<p class="small" id="gAltLink" style="text-align:center;margin-top:6px"><a href="#" onclick="event.preventDefault();entrarGoogle()" style="color:var(--muted)">Não funcionou? Entrar pela página do Google</a></p>`:''}
       <div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12.5px"><span style="flex:1;height:1px;background:var(--line)"></span>ou com e-mail<span style="flex:1;height:1px;background:var(--line)"></span></div>`:''}
-      <div class="card"><form onsubmit="authSubmit(event,'${modo}')" novalidate>
+      <div class="card"><form onsubmit="authSubmit(event,${jsArg(modo)})" novalidate>
         ${modo==='criar'?`<div class="cad-sec" style="margin-top:0">Seus dados</div>
         <label for="aNome">Nome completo</label><input id="aNome" required autocomplete="name" placeholder="Seu nome completo">
         <label for="aTel">WhatsApp</label><input id="aTel" inputmode="tel" autocomplete="tel" placeholder="(71) 9…">
@@ -6231,7 +6233,7 @@ async function authSubmit(ev, modo){
   const email = $('#aEmail').value.trim(), senha = $('#aSenha')?.value;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Digite um e-mail válido.'); $('#aEmail').focus(); return; }
   if (modo==='criar'){
-    if (!$('#aNome').value.trim()) { toast('Digite seu nome completo.'); $('#aNome').focus(); return; }
+    if (!nomeLimpo($('#aNome').value)) { toast('Digite seu nome completo.'); $('#aNome').focus(); return; }
     if (!document.querySelector('input[name=aVinc]:checked')) { toast('Escolha se você é membro, congregado ou visitante.'); document.querySelector('.vinc')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
     if (!window._rodaMexeu) { toast('Escolha sua data de nascimento (role as colunas).'); $('#wDia')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
     if ((senha||'').length < 8) { toast('A senha precisa ter pelo menos 8 caracteres.'); $('#aSenha').focus(); return; }
@@ -6242,11 +6244,11 @@ async function authSubmit(ev, modo){
     if (await acao(async()=>{ const {error} = await sb.auth.signInWithPassword({email, password:senha}); if(error) throw error; }, 'Bem-vindo!')) { await carregarSessao(); atualizarTopo(); go('inicio'); }
   } else if (modo==='criar'){
     { const nv0 = window._rodaMexeu ? rodaValor() : null;
-      const dup = await contaParecida($('#aNome').value.trim(), $('#aTel').value.trim(), nv0 ? `${nv0.a}-${String(nv0.m).padStart(2,'0')}-${String(nv0.d).padStart(2,'0')}` : null);
+      const dup = await contaParecida(nomeLimpo($('#aNome').value), $('#aTel').value.trim(), nv0 ? `${nv0.a}-${String(nv0.m).padStart(2,'0')}-${String(nv0.d).padStart(2,'0')}` : null);
       if (dup){ avisoDuplicado(dup.email, dup.google, false); return; } }
     await acao(async()=>{
       const nv = window._rodaMexeu ? rodaValor() : null;
-      const {data, error} = await sb.auth.signUp({email, password:senha, options:{ data:{ nome:$('#aNome').value.trim(), telefone:$('#aTel').value.trim(), data_nascimento: nv ? `${nv.a}-${String(nv.m).padStart(2,'0')}-${String(nv.d).padStart(2,'0')}` : '', vinculo: document.querySelector('input[name=aVinc]:checked')?.value || '' }, emailRedirectTo: location.origin + location.pathname }});
+      const {data, error} = await sb.auth.signUp({email, password:senha, options:{ data:{ nome:nomeLimpo($('#aNome').value), telefone:$('#aTel').value.trim(), data_nascimento: nv ? `${nv.a}-${String(nv.m).padStart(2,'0')}-${String(nv.d).padStart(2,'0')}` : '', vinculo: document.querySelector('input[name=aVinc]:checked')?.value || '' }, emailRedirectTo: location.origin + location.pathname }});
       if (error) throw error;
       if (!data.session){ $('#view').innerHTML = `<h2>Quase lá!</h2><div class="card"><p>Enviamos um link de confirmação para <b>${esc(email)}</b>. Abra seu e-mail e toque no link para ativar a conta.</p><button class="btn btn-line btn-block" style="margin-top:12px" onclick="go('perfil')">Voltar</button></div>`; }
       else { await carregarSessao(); atualizarTopo(); go('inicio'); }
@@ -6323,7 +6325,7 @@ async function salvarPerfil(ev){
   for (const [id, nome] of [['#pProf','sua profissão'],['#pEmp','onde trabalha ou estuda'],['#pBairro','seu bairro'],['#pCidade','sua cidade']])
     if (!v_(id)){ toast(`Preencha ${nome}.`); $(id)?.focus(); return; }
   if (!S.perfil?.foto_url && !DEMO){ toast('Coloque sua foto de perfil.'); return; }
-  const row = { nome:$('#pNome').value.trim(), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null,
+  const row = { nome:nomeLimpo($('#pNome').value), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null,
     profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, mostrar_whatsapp:true, mostrar_aniversario:true };
   await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } let {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error && /mostrar_aniversario/.test(error.message||'')) { delete row.mostrar_aniversario; ({error} = await sb.from('perfis').update(row).eq('id', S.user.id)); } if(error) throw error; }, 'Dados salvos!');
   await carregarSessao(); atualizarTopo();
