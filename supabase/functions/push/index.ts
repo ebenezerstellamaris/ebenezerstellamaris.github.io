@@ -181,6 +181,35 @@ Deno.serve(async (req) => {
       const quando = [a.data_evento ? `📅 ${DIAS[new Date(a.data_evento + "T12:00:00").getDay()]}, ${a.data_evento.slice(8, 10)}/${a.data_evento.slice(5, 7)}` : "", a.hora_evento ? `🕖 ${a.hora_evento.slice(0, 5).replace(":00", "h").replace(":", "h")}` : ""].filter(Boolean).join(" · ");
       await enviar(null, { title: "📢 " + a.titulo, body: corta([quando, a.texto || (quando ? "" : "Novo aviso da igreja")].filter(Boolean).join(" — ")), url: "#avisos", tag: "aviso" });
     }
+  } else if (tipo === "eventos") {
+    // novo evento na agenda: todos os membros (evento só da administração → só admins)
+    const { data: e } = await sb.from("eventos").select("titulo,descricao,data,horario,local,visibilidade").eq("id", id).single();
+    if (e) {
+      const hr = (x: string | null) => x ? String(x).slice(0, 5).replace(":00", "h").replace(":", "h") : "";
+      const dt = new Date(e.data + "T12:00:00");
+      const quando = [`${DIAS[dt.getDay()]}, ${e.data.slice(8, 10)}/${e.data.slice(5, 7)}`, hr(e.horario), e.local || ""].filter(Boolean).join(" · ");
+      const alvo = e.visibilidade === "admin" ? ((await sb.from("admins").select("user_id")).data || []).map((a) => a.user_id as string) : await membros();
+      await enviar(alvo, { title: `🗓️ Novo evento: ${corta(e.titulo, 60)}`, body: corta([quando, e.descricao].filter(Boolean).join(" — ")), url: "#agenda", tag: "evento-" + id });
+    }
+  } else if (tipo === "cultos" || tipo === "cultos_mudou") {
+    // culto novo ou com dia/horário alterado: avisa a igreja toda
+    const { data: c } = await sb.from("cultos").select("nome,dia_semana,horario").eq("id", id).single();
+    if (c) {
+      const hr = String(c.horario || "").slice(0, 5).replace(":00", "h").replace(":", "h");
+      await enviar(null, {
+        title: tipo === "cultos" ? `⛪ Novo culto: ${corta(c.nome, 60)}` : `⛪ Mudança no culto: ${corta(c.nome, 60)}`,
+        body: `Agora ${c.dia_semana === 0 || c.dia_semana === 6 ? "todo" : "toda"} ${DIAS[c.dia_semana]}${hr ? " às " + hr : ""}. Toque para ver a agenda.`,
+        url: "#agenda", tag: "culto-" + id,
+      });
+    }
+  } else if (tipo === "cultos_excecoes") {
+    // "não haverá culto" num dia específico
+    const { data: x } = await sb.from("cultos_excecoes").select("data,culto_id").eq("id", id).single();
+    if (x && x.data >= new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date())) {
+      const { data: c } = await sb.from("cultos").select("nome").eq("id", x.culto_id).single();
+      const dt = new Date(x.data + "T12:00:00");
+      await enviar(null, { title: `⚠️ Não haverá ${corta(c?.nome || "culto", 60)}`, body: `No dia ${DIAS[dt.getDay()]}, ${x.data.slice(8, 10)}/${x.data.slice(5, 7)}. Fique atento à agenda da igreja.`, url: "#agenda", tag: "culto-exc-" + id });
+    }
   } else if (tipo === "ebd_aulas") {
     const { data: a } = await sb.from("ebd_aulas").select("id,titulo,descricao,autor_id").eq("id", id).single();
     if (a) await enviar(await membros(), { title: "📖 Nova aula na EBD", body: corta(a.titulo + (a.descricao ? " — " + a.descricao : "")), url: "#ebd/" + a.id, tag: "ebd-" + a.id }, a.autor_id ? [a.autor_id] : []);
