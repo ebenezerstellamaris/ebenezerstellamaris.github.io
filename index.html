@@ -3092,7 +3092,7 @@ const ROTAS = {
           <label for="pEmp">Onde trabalha / estuda *</label><input id="pEmp" maxlength="80" value="${esc(p.empresa)}" placeholder="Ex.: Padaria Pão da Vida, UFBA, Aposentado">
           <label for="pBio">Sobre você (opcional)</label><textarea id="pBio" maxlength="400" placeholder="Conte o que você oferece, sua área, como pode ajudar…">${esc(p.bio)}</textarea>
           <div class="row2"><div><label for="pBairro">Bairro *</label><input id="pBairro" maxlength="60" required value="${esc(p.bairro)}" placeholder="Ex.: Stella Maris"></div><div><label for="pCidade">Cidade *</label><input id="pCidade" maxlength="60" required value="${esc(p.cidade)}" placeholder="Salvador"></div></div>
-          <label for="pInsta">Instagram (opcional)</label><input id="pInsta" maxlength="40" value="${esc(p.instagram==='-'?'':p.instagram)}" placeholder="@seuperfil">
+          <label for="pInsta">Instagram (opcional)</label><input id="pInsta" maxlength="80" value="${esc(p.instagram==='-'?'':p.instagram)}" placeholder="@seuperfil">
 
           <p class="small muted" style="margin:10px 0 0">📱 Seu WhatsApp aparece no seu perfil para os irmãos te chamarem, e você aparece nos aniversariantes (só dia e mês, nunca a idade). Isso vale para todos os membros.</p>
           <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button>
@@ -4910,7 +4910,9 @@ function avisoDuplicado(email, google, logado){
 }
 async function trocarParaContaCerta(){
   if (!DEMO){
-    const p = S.perfil || {};
+    // usa os dados que a pessoa acabou de digitar (o banco recusou salvar, então não estão no perfil)
+    const p = {...(S.perfil || {}), ...(window._dupTentativa || {})}; window._dupTentativa = null;
+    await pushDesligarAqui();
     try { await sb.rpc('descartar_conta_repetida', {p_nome: p.nome||'', p_tel: p.telefone||'', p_nasc: p.data_nascimento||null}); } catch(e){}
     try { await sb.auth.signOut(); } catch(e){}
   } else { demoUser = null; }
@@ -4940,7 +4942,7 @@ async function salvarNascObrig(faltaNasc=true, faltaVinc=false, faltaFoto=false,
   const ok = await acao(async()=>{
     if (faltaFoto && window._obFoto){ row.foto_url = window._obFoto.url || await fd.enviar(new File([window._obFoto.blob], 'avatar.jpg', {type:'image/jpeg'}), 'avatar'); }
     if (DEMO){ Object.assign(demoUser, row); return; }
-    const {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error) throw error; }, 'Obrigado! 🎉');
+    window._dupTentativa = {...row}; const {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error) throw error; }, 'Obrigado! 🎉');
   b.disabled = false;
   if (ok){ document.querySelectorAll('.nasc-obrig').forEach(x=>x.remove()); document.body.style.overflow=''; await carregarSessao(); setTimeout(avisoAniversario, 600); }
 }
@@ -6178,8 +6180,11 @@ async function acao(fn, ok){
   try { await comTempo(fn()); if (ok) toast(ok); return true; }
   catch(e){ console.error(e); toast(traduzErro(e)); return false; }
 }
+// aceita link colado ou @; guarda só o usuário
+const instaLimpo = v => String(v||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^instagram\.com\//i,'').replace(/[?#].*$/,'').replace(/\/+$/,'').replace(/^@/,'').trim();
 function traduzErro(e){
   const m = (e?.message||'').toLowerCase();
+  if (m.includes('perfis_insta_ok')) return 'Instagram inválido: coloque só o @ (letras, números, ponto e _).';
   if (m.includes('cadastro_duplicado')){ const [,em,pr] = String(e.message).split('|'); setTimeout(()=>avisoDuplicado(em, pr==='google', true), 50); return 'Você já tem um cadastro no app.'; }
   if (m.includes('so_membros')) return 'Disponível só para membros liberados.';
   if (m.includes('grupo_privado')) return 'Este grupo é privado: só entra quem for adicionado.';
@@ -6305,7 +6310,14 @@ function demoLogin(admin, nome){
   if (DEMO_LINK) Object.assign(demoUser, {foto_url:'galeria/louvor.jpg', data_nascimento:'1990-05-10', vinculo:'membro', telefone:'71999990000', profissao:'Designer', empresa:'Estúdio de exemplo', bairro:'Stella Maris', cidade:'Salvador'});
   carregarSessao(); atualizarTopo(); toast('Entrou no modo demonstração'); go(admin||lider?'admin':'inicio');
 }
-async function sair(){ try { window.google?.accounts?.id?.disableAutoSelect(); } catch(e){} if (!(await fidGuardarAoSair())) { if (!DEMO) await sb.auth.signOut(); } demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
+// ao sair da conta, este aparelho para de receber as notificações dela (a inscrição do navegador fica para a próxima conta)
+async function pushDesligarAqui(){
+  if (DEMO || !S.user) return;
+  try { const reg = await navigator.serviceWorker?.ready; const sub = await reg?.pushManager?.getSubscription();
+    if (sub) await sb.rpc('push_remover', {p_endpoint: sub.endpoint}); } catch(e){}
+  try { localStorage.removeItem('pushOk'); } catch(e){}
+}
+async function sair(){ try { window.google?.accounts?.id?.disableAutoSelect(); } catch(e){} if (!(await fidGuardarAoSair())) { if (!DEMO){ await pushDesligarAqui(); await sb.auth.signOut(); } } demoUser=null; demoAdmin=false; await carregarSessao(); atualizarTopo(); go('inicio'); }
 async function trocarAvatar(input){
   const orig = input.files?.[0]; input.value=''; if (!orig) return;
   if (!/^image\//.test(orig.type)) { toast('Escolha uma foto.'); return; }
@@ -6325,9 +6337,10 @@ async function salvarPerfil(ev){
   for (const [id, nome] of [['#pProf','sua profissão'],['#pEmp','onde trabalha ou estuda'],['#pBairro','seu bairro'],['#pCidade','sua cidade']])
     if (!v_(id)){ toast(`Preencha ${nome}.`); $(id)?.focus(); return; }
   if (!S.perfil?.foto_url && !DEMO){ toast('Coloque sua foto de perfil.'); return; }
+  const ig = instaLimpo(v_('#pInsta')); if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)){ toast('Instagram: coloque só o @ (letras, números, ponto e _).'); $('#pInsta')?.focus(); return; }
   const row = { nome:nomeLimpo($('#pNome').value), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null,
-    profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:(v_('#pInsta')||'').replace(/^@/,'')||null, mostrar_whatsapp:true, mostrar_aniversario:true };
-  await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } let {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error && /mostrar_aniversario/.test(error.message||'')) { delete row.mostrar_aniversario; ({error} = await sb.from('perfis').update(row).eq('id', S.user.id)); } if(error) throw error; }, 'Dados salvos!');
+    profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:instaLimpo(v_('#pInsta'))||null, mostrar_whatsapp:true, mostrar_aniversario:true };
+  await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } window._dupTentativa = {...row}; let {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error && /mostrar_aniversario/.test(error.message||'')) { delete row.mostrar_aniversario; ({error} = await sb.from('perfis').update(row).eq('id', S.user.id)); } if(error) throw error; }, 'Dados salvos!');
   await carregarSessao(); atualizarTopo();
 }
 async function enviarPedido(ev){
@@ -6975,7 +6988,7 @@ async function fidDesbloquear(){
 function fidSoltar(){ fidAberto = true; $('#fidLock')?.remove(); document.body.style.overflow=''; }
 async function fidUsarSenha(){
   try { localStorage.removeItem(FID_KEY); } catch(e){}
-  fidSoltar(); if (!DEMO){ try { await sb.auth.signOut(); } catch(e){} } else demoUser = null;
+  fidSoltar(); if (!DEMO){ await pushDesligarAqui(); try { await sb.auth.signOut(); } catch(e){} } else demoUser = null;
   await carregarSessao(); atualizarTopo(); go('perfil'); toast('Entre com seu e-mail ou Google.');
 }
 document.addEventListener('visibilitychange', () => {
