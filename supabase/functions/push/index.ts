@@ -429,11 +429,14 @@ Deno.serve(async (req) => {
   } else if (tipo === "aniversario") {
     const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()).slice(5); // MM-DD
     const ps = await todas(() => sb.from("perfis").select("id,nome,data_nascimento,mostrar_aniversario").not("data_nascimento", "is", null).order("id"));
-    const aniv = ps.filter((p: { data_nascimento: string; mostrar_aniversario: boolean; nome: string }) => p.data_nascimento.slice(5, 10) === hoje && p.mostrar_aniversario !== false && p.nome);
+    // só anuncia quem já é membro liberado (cadastro novo ainda não aprovado não aparece para a igreja)
+    const todosMembros = await membros();
+    const aprov = new Set(todosMembros);
+    const aniv = ps.filter((p: { id: string; data_nascimento: string; mostrar_aniversario: boolean; nome: string }) => aprov.has(p.id) && p.data_nascimento.slice(5, 10) === hoje && p.mostrar_aniversario !== false && p.nome);
     if (aniv.length) {
       const ids = aniv.map((p: { id: string }) => p.id);
       const nomes = aniv.map((p: { nome: string }) => p.nome.split(/\s+/).slice(0, 2).join(" "));
-      await enviar(await membros(), {
+      await enviar(todosMembros, {
         title: "🎂 Aniversariante" + (aniv.length > 1 ? "s" : "") + " do dia",
         body: `Hoje é aniversário de ${nomes.join(", ").replace(/, ([^,]*)$/, " e $1")}. Mande seus parabéns!`,
         url: "#aniversarios",
