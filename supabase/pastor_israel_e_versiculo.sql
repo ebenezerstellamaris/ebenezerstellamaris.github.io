@@ -35,3 +35,7 @@ select cron.schedule('push-versiculo-garantia', '35 9 * * *', $c$ select public.
 select 'ok' as status,
   (select count(*) from public.aprovadores) as aprovadores,
   exists(select 1 from public.admins where user_id = 'c47b7b47-5822-48cd-b5ee-b702a15e2c38') as israel_admin;
+
+-- a função de notificações (service_role) precisa ler/gravar estas tabelas novas
+grant select, insert, update on public.push_envios to service_role;
+grant select on public.aprovadores to service_role;
