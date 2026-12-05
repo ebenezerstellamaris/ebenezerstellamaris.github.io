@@ -506,6 +506,8 @@ nav.bar a.centro.on::after{display:none}
 .pub-bt label svg{width:19px;height:19px}
 .pub-bt input{display:none}
 .pub-bt label.cam{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* elemento escondido fica escondido mesmo que a classe dele defina display (ex.: busca de membros) */
+[hidden]{display:none!important}
 .mb-busca{position:relative;margin-bottom:12px}
 .mb-busca input{padding-left:40px;border-radius:999px;background:var(--glass)}
 .mb-busca svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--muted)}
