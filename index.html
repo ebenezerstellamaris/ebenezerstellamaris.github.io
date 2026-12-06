@@ -238,6 +238,17 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .bb-nav a{flex:1}
 .bb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:30;display:none;gap:8px;background:var(--navy);padding:8px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .bb-bar.show{display:flex}
+.pdfs{position:fixed;inset:0;z-index:90;background:#000}
+.pdfs-top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;color:#fff;background:linear-gradient(#000a,#0000)}
+.pdfs-n{font-weight:700;font-size:14px;opacity:.85}
+.pdfs-x{border:0;background:rgba(255,255,255,.15);color:#fff;width:40px;height:40px;border-radius:50%;font-size:26px;line-height:1;cursor:pointer}
+.pdfs-tr{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pdfs-tr::-webkit-scrollbar{display:none}
+.pdfs-it{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:calc(56px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))}
+.pdfs-it img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.pdfs-a{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:0;background:rgba(255,255,255,.14);color:#fff;width:40px;height:40px;border-radius:50%;font-size:24px;cursor:pointer}
+.pdfs-a.ant{left:8px}.pdfs-a.prox{right:8px}
+@media (hover:none){.pdfs-a{display:none}}
 .pdfv{position:fixed;inset:0;z-index:80;background:#111;display:flex;flex-direction:column}
 .pdfv-top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t,env(safe-area-inset-top))) 12px 10px;background:#000;color:#fff}
 .pdfv-top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
@@ -5953,9 +5964,10 @@ async function pdfVer(url, nome){
   z.innerHTML = `<div class="pdfv-top"><button class="pdfv-x" aria-label="Fechar">‹</button><b>${esc(nome||'PDF')}</b><span class="pdfv-n"></span><a class="pdfv-ab" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Abrir no leitor do celular">↗</a></div><div class="pdfv-pgs"><p class="pdfv-load">Carregando…</p></div>`;
   document.body.appendChild(z); document.body.style.overflow = 'hidden'; barraEscura?.(true);
   let vivo = true;
-  const fechar = () => { vivo = false; z.remove(); document.body.style.overflow = ''; barraEscura?.(false); window.removeEventListener('popstate', fechar); };
+  const fechar = () => { vivo = false; document.querySelector('.pdfs')?.remove(); z.remove(); document.body.style.overflow = ''; barraEscura?.(false); window.removeEventListener('popstate', aoVoltar); };
+  const aoVoltar = () => { if (!history.state?.pdfv) fechar(); };
   z.querySelector('.pdfv-x').onclick = () => history.state?.pdfv ? history.back() : fechar();
-  history.pushState({...(history.state||{}), pdfv:1}, ''); window.addEventListener('popstate', fechar);
+  history.pushState({...(history.state||{}), pdfv:1}, ''); window.addEventListener('popstate', aoVoltar);
   const box = z.querySelector('.pdfv-pgs'), nEl = z.querySelector('.pdfv-n');
   try {
     const lib = await pdfLib(), doc = await lib.getDocument({url}).promise;
@@ -5967,12 +5979,39 @@ async function pdfVer(url, nome){
       await pg.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
       const c = pdfCorte(cv); let out = cv;
       if (c){ out = document.createElement('canvas'); out.width = c.w; out.height = c.h; out.getContext('2d').drawImage(cv, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h); }
-      out.className = 'pdfv-pg'; out.onclick = () => out.toBlob(bl => fotoAmpliar(out, URL.createObjectURL(bl), '', true), 'image/jpeg', .92);
+      out.className = 'pdfv-pg'; const k = i - 1; out.onclick = () => pdfSlides(box, k);
       box.appendChild(out); pg.cleanup();
     }
   } catch(e){
     if (vivo) box.innerHTML = `<p class="pdfv-load">Não foi possível abrir aqui.<br><a class="btn btn-line" style="margin-top:12px" href="${esc(url)}" target="_blank" rel="noopener">Abrir no leitor do celular</a></p>`;
   }
+}
+// Slides em tela cheia: arrasta para os lados para passar
+function pdfUrl(cv){ return cv._url ? Promise.resolve(cv._url) : new Promise(ok=>cv.toBlob(b=>ok(cv._url = URL.createObjectURL(b)), 'image/jpeg', .9)); }
+function pdfSlides(box, ini){
+  if (document.querySelector('.pdfs')) return;
+  const cvs = [...box.querySelectorAll('.pdfv-pg')]; if (!cvs.length) return;
+  const z = document.createElement('div'); z.className = 'pdfs';
+  z.innerHTML = `<div class="pdfs-top"><span class="pdfs-n"></span><button class="pdfs-x" aria-label="Fechar">×</button></div>
+    <div class="pdfs-tr">${cvs.map(()=>'<div class="pdfs-it"><img alt=""></div>').join('')}</div>
+    <button class="pdfs-a ant" aria-label="Anterior">‹</button><button class="pdfs-a prox" aria-label="Próximo">›</button>`;
+  document.body.appendChild(z);
+  const tr = z.querySelector('.pdfs-tr'), imgs = [...tr.querySelectorAll('img')], nEl = z.querySelector('.pdfs-n');
+  const carregar = k => { for (let j = Math.max(0, k-1); j <= Math.min(cvs.length-1, k+1); j++) if (!imgs[j].src) pdfUrl(cvs[j]).then(u=>imgs[j].src = u); };
+  const atual = () => Math.round(tr.scrollLeft / Math.max(tr.clientWidth, 1));
+  const mostrar = () => { const k = atual(); nEl.textContent = (k+1) + ' de ' + cvs.length; carregar(k);
+    z.querySelector('.ant').hidden = k === 0; z.querySelector('.prox').hidden = k === cvs.length-1; };
+  const ir = k => tr.scrollTo({left: k * tr.clientWidth, behavior:'smooth'});
+  z.querySelector('.ant').onclick = () => ir(atual()-1); z.querySelector('.prox').onclick = () => ir(atual()+1);
+  let tm; tr.addEventListener('scroll', () => { clearTimeout(tm); tm = setTimeout(mostrar, 60); }, {passive:true});
+  const reposic = () => { tr.style.scrollBehavior = 'auto'; tr.scrollLeft = window._pdfsK * tr.clientWidth; };
+  const onRes = () => reposic(); window.addEventListener('resize', onRes);
+  tr.addEventListener('scroll', () => { window._pdfsK = atual(); }, {passive:true});
+  const fechar = () => { z.remove(); window.removeEventListener('resize', onRes); window.removeEventListener('popstate', aoVoltar); box.querySelectorAll('.pdfv-pg')[window._pdfsK||0]?.scrollIntoView({block:'center'}); };
+  const aoVoltar = () => { if (!history.state?.pdfs) fechar(); };
+  z.querySelector('.pdfs-x').onclick = () => history.state?.pdfs ? history.back() : fechar();
+  history.pushState({...(history.state||{}), pdfs:1}, ''); window.addEventListener('popstate', aoVoltar);
+  window._pdfsK = ini; carregar(ini); requestAnimationFrame(()=>{ reposic(); mostrar(); });
 }
 function fotoAmpliar(el, url, nome, quad){
   if (document.querySelector('.foto-zoom')) return;
