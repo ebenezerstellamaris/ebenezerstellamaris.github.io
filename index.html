@@ -1111,10 +1111,15 @@ html[data-tema="escuro"] .wa-prev{background:#144d37;color:#e9edef}
 .ebd-capa-in{display:grid;place-items:center;aspect-ratio:16/9;border:2px dashed var(--line);border-radius:16px;background:var(--tint) center/cover no-repeat;text-align:center;color:var(--muted);cursor:pointer;font-weight:600;margin:4px 0 6px}
 .ebd-capa-in.tem span{display:none}
 .adm-prof{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.ebd-hero{display:flex;align-items:center;gap:14px;border-radius:22px;padding:18px;margin-bottom:12px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#2f8a80 0%,var(--navy-2) 40%,var(--navy) 100%);box-shadow:0 10px 26px rgba(4,88,90,.22)}
-.ebd-hero .ic{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.15);display:grid;place-items:center;flex:none}
+.ebd-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;border-radius:22px;padding:20px 18px;margin-bottom:12px;color:#fff;background:var(--navy);box-shadow:0 10px 26px rgba(4,88,90,.22)}
+.ebd-hero::after{content:"";position:absolute;inset:auto -30px -60px auto;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06);box-shadow:0 0 0 26px rgba(255,255,255,.035)}
+.ebd-hero .ebd-marca{position:absolute;right:-6px;top:50%;transform:translateY(-50%) rotate(-12deg);opacity:.09;pointer-events:none}.ebd-hero .ebd-marca svg{width:120px;height:120px}
+.ebd-hero .ic{position:relative;z-index:1;width:56px;height:60px;border-radius:15px;background:#fff;color:var(--navy);display:grid;place-items:center;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .ebd-hero .ic svg{width:30px;height:30px}
-.ebd-hero p{opacity:.85;font-size:13.5px;margin-top:2px}
+.ebd-hero .tx{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.ebd-hero h2{margin:2px 0 0;color:#fff;font-size:28px;letter-spacing:.5px;line-height:1}
+.ebd-hero p{color:#9fe1cb;font-size:13.5px;font-weight:600;margin:2px 0 0}
+html[data-tema="escuro"] .ebd-hero{background:#0b3b3a}
 .ebd-env summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .ebd-sel{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .ebd-sel button{border:0;background:var(--tint);border-radius:50%;width:26px;height:26px;cursor:pointer}
@@ -2859,7 +2864,7 @@ const ROTAS = {
       if ((r||'').split('/')[2] === 'editar' && a.posso_editar) return ebdFormHTML(min.id, a);
       setTimeout(()=>ebdCarregarDuvidas(a.id), 0); return ebdAulaHTML(a); }
     const norm = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-    return `<div class="ebd-hero"><span class="ic">${F.ebd}</span><div><h2 style="margin:0;color:#fff">EBD</h2><p>Escola Bíblica Dominical · aulas e materiais</p></div></div>
+    return `<div class="ebd-hero"><span class="ebd-marca" aria-hidden="true">${F.ebd}</span><span class="ic">${F.ebd}</span><div class="tx"><span class="av3-tag com">Escola Bíblica Dominical</span><h2>EBD</h2><p>${xs.length ? `${xs.length} ${xs.length===1?'aula':'aulas'} · materiais e dúvidas` : 'Aulas, materiais e dúvidas'}</p></div></div>
       ${pode ? `<a class="btn btn-navy btn-block" href="#ebd/nova" style="margin-bottom:12px">+ Nova aula</a>` : ''}
       ${xs.length ? `<div class="mb-busca">${LUPA}<input id="ebdQ" type="search" placeholder="Buscar aula" oninput="ebdFiltrar()" autocomplete="off"></div>` : ''}
       <div class="ebd-lista">${xs.map(a=>`<a class="card ebd-card" href="#ebd/${a.id}" data-q="${esc(norm([a.titulo,a.descricao,a.autor_nome].join(' ')))}">
