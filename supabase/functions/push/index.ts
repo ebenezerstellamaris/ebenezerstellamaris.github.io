@@ -122,6 +122,24 @@ Deno.serve(async (req) => {
     if (lista.length) await sb.from("stories").delete().in("id", lista.map((x) => x.id));
     return new Response(JSON.stringify({ apagados: lista.length }), { headers: { "content-type": "application/json" } });
   }
+  if (tipo === "diagnostico" || tipo === "vigia") {
+    // confere se a função consegue ler tudo o que as notificações usam (não envia nada para os membros)
+    const TABELAS = ["acessos", "admins", "aprovadores", "avisos", "comentarios", "cultos", "cultos_excecoes", "curtidas", "disponibilidade",
+      "ebd_aulas", "ebd_comentarios", "escala_prazos", "escalas", "eventos", "grupo_membros", "grupo_mensagens", "grupos", "mensagens",
+      "mensagens_culto", "ministerio_lideres", "ministerio_membros", "ministerios", "musicas", "perfis", "planos_leitura", "posts",
+      "push_envios", "push_inscricoes", "stories", "versiculo_leituras", "versiculos_dia"];
+    const falhas: string[] = [];
+    await Promise.all(TABELAS.map(async (t) => { const { error } = await sb.from(t).select("*", { head: true, count: "exact" }).limit(1); if (error) falhas.push(`${t}: ${error.message}`); }));
+    for (const f of ["plano_lembrete_alvos", "sequencias_em_risco", "stories_para_limpar"]) { const { error } = await sb.rpc(f); if (error && !/argument|parameter/i.test(error.message)) falhas.push(`${f}(): ${error.message}`); }
+    const ms = await membros(); if (!ms.length) falhas.push("nenhum membro encontrado (membros() vazio)");
+    const { count: subs } = await sb.from("push_inscricoes").select("id", { head: true, count: "exact" });
+    if (!subs) falhas.push("nenhum aparelho inscrito");
+    if (tipo === "vigia" && falhas.length) {
+      const ads = ((await sb.from("admins").select("user_id")).data || []).map((a) => a.user_id as string);
+      await enviar(ads, { title: "⚠️ Notificações do app com problema", body: corta(falhas.join(" · "), 180), url: "#inicio", tag: "vigia" });
+    }
+    return new Response(JSON.stringify({ ok: !falhas.length, membros: ms.length, aparelhos: subs, falhas }), { headers: { "content-type": "application/json" } });
+  }
   if (tipo === "teste") {
     // teste de diagnóstico: manda só para uma pessoa e devolve o resultado
     ULTIMOS_ERROS.length = 0;
