@@ -561,6 +561,11 @@ nav.bar a.centro.on::after{display:none}
 .es-form textarea{width:100%;margin-top:4px}.es-pub{display:flex;align-items:center;gap:8px;font-weight:600;margin-top:10px}.es-pub input{width:18px;height:18px;flex:none}.es-pub small{font-weight:400;color:var(--muted)}
 .es-it{margin-top:10px}.es-h{display:flex;align-items:center;gap:8px}.es-h small{margin-left:auto;color:var(--muted);font-size:12px}
 .es-tx{white-space:pre-line;margin-top:8px;line-height:1.55}.es-acs{display:flex;gap:8px;margin-top:10px}
+.btn-wa{background:#25d366;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0}.btn-wa svg{width:18px;height:18px}
+.wa-prev{background:#e7ffdb;color:#111;border-radius:12px 12px 12px 4px;padding:12px 14px;font-size:14px;line-height:1.45;word-break:break-word;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+html[data-tema="escuro"] .wa-prev{background:#144d37;color:#e9edef}
+.fd-av{position:relative}.fd-av-wa{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.18)}.fd-av-wa svg{width:18px;height:18px}
+.av-card.av-alvo{box-shadow:0 0 0 3px var(--gold),0 8px 22px rgba(0,0,0,.12);transition:box-shadow .3s}
 .ev-ic{position:relative}.ev-n{position:absolute;top:-6px;right:-10px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#e2775a;color:#fff;font:700 11px/19px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card)}
 .gr-fim-on{display:flex;gap:10px;align-items:flex-start;background:var(--tint);border-radius:12px;padding:10px 12px;margin:0;cursor:pointer;font-weight:400}
 .gr-fim-on input{margin-top:3px;flex:none;width:18px;height:18px}.gr-fim-on span{display:flex;flex-direction:column;gap:2px}.gr-fim-on small{color:var(--muted);font-size:12.5px;line-height:1.35}
@@ -2551,10 +2556,12 @@ const ROTAS = {
       <section class="install" id="installBox"><div class="card" style="display:flex;gap:12px;align-items:center"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center">${I.dl}</span><div style="flex:1"><b>Instale o app</b><div class="small muted">Acesso rápido pela tela inicial</div></div><button class="btn btn-navy btn-sm" onclick="instalar()">Instalar</button></div></section>`;
   },
 
-  async avisos(){
+  async avisos(r){
     const avisos = await db.list('avisos',{order:'publicado_em',asc:false,limit:60});
     const av = avisosValidos(avisos);
-    return `<h2>Avisos</h2>${av.length ? av.map(a=>`<div class="card av-card">${a.imagem_url?`<span class="av-circ g" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div style="flex:1;min-width:0">${a.fixado?'<span class="tag">Fixado</span> ':''}<h3 style="margin-top:4px">${esc(a.titulo)}</h3>${avisoQuando(a)?`<p class="av-q">${avisoQuando(a)}</p>`:''}${a.texto?`<p class="muted" style="margin-top:4px;white-space:pre-line">${linkificar(a.texto)}</p>`:''}<p class="small muted" style="margin-top:6px">Publicado ${fmtDT(a.publicado_em)}</p></div></div>`).join('') : '<div class="card empty">Nenhum aviso no momento.</div>'}`;
+    const alvo = +String(r||'').split('/')[1] || 0;
+    if (alvo) setTimeout(()=>{ const el = $('#av'+alvo); if (el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('av-alvo'); } }, 350);
+    return `<h2>Avisos</h2>${av.length ? av.map(a=>`<div class="card av-card" id="av${a.id}">${a.imagem_url?`<span class="av-circ g" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div style="flex:1;min-width:0">${a.fixado?'<span class="tag">Fixado</span> ':''}<h3 style="margin-top:4px">${esc(a.titulo)}</h3>${avisoQuando(a)?`<p class="av-q">${avisoQuando(a)}</p>`:''}${a.texto?`<p class="muted" style="margin-top:4px;white-space:pre-line">${linkificar(a.texto)}</p>`:''}<p class="small muted" style="margin-top:6px">Publicado ${fmtDT(a.publicado_em)}</p>${S.admin?`<button class="btn btn-wa btn-sm" style="margin-top:10px" onclick="avisoCompartilhar(${a.id})">${I.wa} Compartilhar no WhatsApp</button>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum aviso no momento.</div>'}`;
   },
 
   async eventos(){
@@ -2729,7 +2736,7 @@ const ROTAS = {
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
         <button aria-label="Atualizar o feed" onclick="atualizarFeed(this)">${RECARREGAR}</button>${S.user?`<a class="ib" href="#mensagens" aria-label="Mensagens" style="position:relative">${BALAO}<span class="badge dot msg-n" id="fdMsgN" ${naoLidasN?'':'hidden'}>${naoLidasN>99?'99+':naoLidasN}</span></a>`:''}${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
       ${storiesHTML(montarGrupos(galeria, sts))}
-      ${fix.length ? `<div class="fd-av-h"><b>📢 Avisos</b><span class="small muted">${fix.length>1?'‹ deslize para os lados ›':''}</span></div><div class="fd-avw">${fix.length>1?'<button class="fd-avb e" aria-label="Aviso anterior" onclick="avisoIr(-1)" hidden>‹</button><button class="fd-avb d" aria-label="Próximo aviso" onclick="avisoIr(1)">›</button>':''}<div class="fd-avs" id="fdAvs" onscroll="avisoScroll(this)">${fix.map(a=>`<a class="fd-av ${a.fixado?'fix':''}" href="#avisos"><span class="fd-av-top">${a.imagem_url?`<span class="av-circ" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<span class="fd-av-tx"><span class="fd-av-k">${a.fixado?'📌 Destaque':daSemana(a)?'🆕 Desta semana':'Este mês'}</span><b>${esc(a.titulo)}</b></span></span>${avisoQuando(a)?`<span class="fd-av-q">${avisoQuando(a)}</span>`:''}${a.texto?`<small>${esc(a.texto)}</small>`:''}<span class="fd-av-d">${a.publicado_em?'Publicado '+fmtCurta(String(a.publicado_em).slice(0,10)):''}</span></a>`).join('')}</div>${fix.length>1?`<div class="fd-avdots" id="fdAvDots">${fix.map((_,n)=>`<i class="${n?'':'on'}"></i>`).join('')}</div>`:''}</div>` : ''}
+      ${fix.length ? `<div class="fd-av-h"><b>📢 Avisos</b><span class="small muted">${fix.length>1?'‹ deslize para os lados ›':''}</span></div><div class="fd-avw">${fix.length>1?'<button class="fd-avb e" aria-label="Aviso anterior" onclick="avisoIr(-1)" hidden>‹</button><button class="fd-avb d" aria-label="Próximo aviso" onclick="avisoIr(1)">›</button>':''}<div class="fd-avs" id="fdAvs" onscroll="avisoScroll(this)">${fix.map(a=>`<a class="fd-av ${a.fixado?'fix':''}" href="#avisos/${a.id}">${S.admin?`<button class="fd-av-wa" aria-label="Compartilhar no WhatsApp" onclick="event.preventDefault();event.stopPropagation();avisoCompartilhar(${a.id})">${I.wa}</button>`:''}<span class="fd-av-top">${a.imagem_url?`<span class="av-circ" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<span class="fd-av-tx"><span class="fd-av-k">${a.fixado?'📌 Destaque':daSemana(a)?'🆕 Desta semana':'Este mês'}</span><b>${esc(a.titulo)}</b></span></span>${avisoQuando(a)?`<span class="fd-av-q">${avisoQuando(a)}</span>`:''}${a.texto?`<small>${esc(a.texto)}</small>`:''}<span class="fd-av-d">${a.publicado_em?'Publicado '+fmtCurta(String(a.publicado_em).slice(0,10)):''}</span></a>`).join('')}</div>${fix.length>1?`<div class="fd-avdots" id="fdAvDots">${fix.map((_,n)=>`<i class="${n?'':'on'}"></i>`).join('')}</div>`:''}</div>` : ''}
       ${cartaoPush('msg')}
       ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" ${CAM_FOTO} style="display:none" onchange="camRapida(this)"></label></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
@@ -6645,7 +6652,9 @@ async function adicionar(ev, t, campos){
   if (t==='avisos' && !row.comunicado) delete row.comunicado;   // só manda quando marcado
   if (await acao(async()=>{ for (const [k,el] of imgs) row[k] = await enviarFoto(el, t, 700);
     try { return await db.insert(t,row); }
-    catch(e){ if (t==='avisos' && 'comunicado' in row && /comunicado/.test(String(e?.message||e))){ delete row.comunicado; toast('Publicado como aviso comum (o tipo "comunicado" ainda não está ativo).'); return db.insert(t,row); } throw e; } },'Publicado!')) router();
+    catch(e){ if (t==='avisos' && 'comunicado' in row && /comunicado/.test(String(e?.message||e))){ delete row.comunicado; toast('Publicado como aviso comum (o tipo "comunicado" ainda não está ativo).'); return db.insert(t,row); } throw e; } },'Publicado!')){
+    if (t==='avisos') setTimeout(()=>avisoCompartilhar(null, row), 400);
+  } router();
 }
 async function acessosLista(){
   if (DEMO) return Object.fromEntries([...demoDB.pessoas, demoUser].filter(Boolean).map(p=>[p.id, p.acesso||'membro']));
@@ -7301,6 +7310,28 @@ function ajudaInstalarIOS(){
     <ol style="margin:10px 0 0 18px;line-height:1.7"><li>No Safari, toque em <b>Compartilhar</b> (o quadrado com a setinha ↑)</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Abra o app pelo ícone novo e toque em <b>Ativar notificações</b></li></ol>
     <p class="small muted" style="margin-top:10px">Precisa do iOS 16.4 ou mais novo.</p></div>`);
 }
+// ---- Compartilhar aviso no WhatsApp (só administradores) ----
+const APP_URL = 'https://ebenezerstellamaris.github.io/';
+async function avisoCompartilhar(id, novo){
+  if (!S.admin) return;
+  let a = null;
+  if (id) a = (await db.list('avisos',{order:'publicado_em',asc:false,limit:60})).find(x=>x.id===id);
+  else if (novo){
+    if (DEMO) a = [...demoDB.avisos].reverse().find(x=>x.titulo===novo.titulo) || novo;
+    else { const {data} = await sb.from('avisos').select('*').eq('titulo', novo.titulo).order('id',{ascending:false}).limit(1); a = data?.[0] || novo; }
+  }
+  if (!a) return toast('Aviso não encontrado.');
+  const link = APP_URL + (a.id ? '#avisos/' + a.id : '#avisos');
+  const q = [a.data_evento ? `🗓️ ${diaCurto(a.data_evento)}` : '', a.hora_evento ? `🕖 ${hm(String(a.hora_evento).slice(0,5))}` : ''].filter(Boolean).join(' · ');
+  const txt = `📢 *${a.comunicado ? 'Novo comunicado' : 'Novo aviso'} da Igreja Ebenézer*\n\n*${a.titulo}*${q ? '\n' + q : ''}\n\nVeja os detalhes no app da igreja 👇\n${link}\n\n_Ainda não tem o app? Abra o link e toque em "Instalar" para receber os avisos direto no celular._`;
+  window._waTxt = txt;
+  abrirSheet('Compartilhar no WhatsApp', `<div class="sheet-l" style="padding-bottom:16px">
+    <p class="small muted" style="margin:0 0 8px">A mensagem leva a pessoa direto para o aviso no app.</p>
+    <div class="wa-prev">${esc(txt).replace(/\*(.+?)\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\n/g,'<br>')}</div>
+    <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${I.wa} Enviar no WhatsApp</a>
+    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="copiarTexto(window._waTxt).then(()=>toast('Mensagem copiada ✅'))">Copiar mensagem</button></div>`);
+}
+async function copiarTexto(t){ try { await navigator.clipboard.writeText(t); } catch(e){ const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); document.execCommand('copy'); x.remove(); } }
 function cartaoPush(onde){
   if (!S.user) return '';
   const st = pushEstado();
