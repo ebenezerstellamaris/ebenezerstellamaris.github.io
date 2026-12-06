@@ -568,6 +568,7 @@ html[data-tema="escuro"] .wa-prev{background:#144d37;color:#e9edef}
 .av-card.av-alvo{box-shadow:0 0 0 3px var(--gold),0 8px 22px rgba(0,0,0,.12);transition:box-shadow .3s}
 .ev-ic{position:relative}.ev-n{position:absolute;top:-6px;right:-10px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#e2775a;color:#fff;font:700 11px/19px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card)}
 .ac-situ{border-radius:12px;padding:10px 12px;background:var(--tint);font-size:14px}.ac-situ.ok{background:var(--tint-ok)}.ac-situ.warn{background:var(--tint-warn)}
+.ebd-ac .ebd-ed{font-size:13px;font-weight:700;color:var(--navy);text-decoration:none;padding:6px 10px;border-radius:10px;background:var(--tint)}
 .gr-fim-on{display:flex;gap:10px;align-items:flex-start;background:var(--tint);border-radius:12px;padding:10px 12px;margin:0;cursor:pointer;font-weight:400}
 .gr-fim-on input{margin-top:3px;flex:none;width:18px;height:18px}.gr-fim-on span{display:flex;flex-direction:column;gap:2px}.gr-fim-on small{color:var(--muted);font-size:12.5px;line-height:1.35}
 .cm-ed{width:100%;margin-top:6px;font:inherit;font-size:14px;border-radius:10px;padding:8px 10px;resize:vertical}
@@ -2854,7 +2855,9 @@ const ROTAS = {
     const xs = await eb.aulas(min.id);
     if (xs === null) return `<h2>EBD</h2><div class="card ag-vazio">A área da EBD ainda não foi ativada no banco de dados.</div>`;
     window._ebd = Object.fromEntries(xs.map(a=>[a.id,a]));
-    if (sub){ const a = window._ebd[+sub]; if (!a){ go('ebd'); return ''; } setTimeout(()=>ebdCarregarDuvidas(a.id), 0); return ebdAulaHTML(a); }
+    if (sub){ const a = window._ebd[+sub]; if (!a){ go('ebd'); return ''; }
+      if ((r||'').split('/')[2] === 'editar' && a.posso_editar) return ebdFormHTML(min.id, a);
+      setTimeout(()=>ebdCarregarDuvidas(a.id), 0); return ebdAulaHTML(a); }
     const norm = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
     return `<div class="ebd-hero"><span class="ic">${F.ebd}</span><div><h2 style="margin:0;color:#fff">EBD</h2><p>Escola Bíblica Dominical · aulas e materiais</p></div></div>
       ${pode ? `<a class="btn btn-navy btn-block" href="#ebd/nova" style="margin-bottom:12px">+ Nova aula</a>` : ''}
@@ -5376,7 +5379,7 @@ function ebdAulaHTML(a){
       ${yt ? `<div class="ebd-yt"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Gravação da aula" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : ''}
       ${(a.arquivos||[]).length ? `<div class="ebd-cb"><h3 class="ebd-sec">Materiais da aula</h3>${a.arquivos.map(arq).join('')}</div>` : ''}
       <div class="post-a ebd-ac"><button class="${a.curti?'on':''}" id="ebc${a.id}" aria-label="Curtir a aula" onclick="ebdCurtir(${a.id})">${a.curti?CORACAO_C:CORACAO}<span>${+a.curtidas||''}</span></button><span class="small muted" style="flex:1">${+a.curtidas?`${a.curtidas} ${+a.curtidas===1?'curtida':'curtidas'}`:'Curta esta aula'}</span>
-        ${a.posso_editar ? `<button aria-label="Apagar a aula" onclick="ebdApagarAula(${a.id},this)">🗑️</button>` : ''}</div>
+        ${a.posso_editar ? `<a class="ebd-ed" href="#ebd/${a.id}/editar" aria-label="Editar a aula">✏️ Editar</a><button aria-label="Apagar a aula" onclick="ebdApagarAula(${a.id},this)">🗑️</button>` : ''}</div>
     </article>
     <section><h2 style="font-size:19px">❓ Dúvidas <small class="muted" id="ebdNd" style="font-size:14px;font-weight:600"></small></h2>
       <div class="card"><div id="ebdDuv"><div class="spin"></div></div>
@@ -5413,20 +5416,22 @@ function ebdFiltrar(){
 }
 /* ---- nova aula (professores) ---- */
 let ebdArqs = [], ebdCapaArq = null;
-function ebdFormHTML(mid){
-  ebdArqs = []; ebdCapaArq = null;
-  return `<div class="bb-top"><a href="#ebd">‹</a><h2>Nova aula</h2></div>
-    <div class="card"><form onsubmit="ebdPublicar(event,${mid})">
+function ebdFormHTML(mid, a){
+  ebdArqs = []; ebdCapaArq = null; window._ebdRemover = [];
+  const ed = !!a, capa = a?.capa_url;
+  return `<div class="bb-top"><a href="#ebd${ed?'/'+a.id:''}">‹</a><h2>${ed?'Editar aula':'Nova aula'}</h2></div>
+    <div class="card"><form onsubmit="ebdPublicar(event,${mid}${ed?','+a.id:''})">
       <label>Capa da aula</label>
-      <label class="ebd-capa-in" id="ebdCapaPrev"><span>🖼️<br>Toque para escolher a capa<br><small>(opcional — se não tiver, usamos a primeira imagem ou o vídeo)</small></span><input type="file" accept="image/*" hidden onchange="ebdEscolherCapa(this)"></label>
-      <label for="ebdTit">Título *</label><input id="ebdTit" maxlength="160" required placeholder="Ex.: Lição 3 — Os patriarcas">
-      <label for="ebdDesc">Descrição breve</label><textarea id="ebdDesc" maxlength="1500" rows="3" placeholder="Do que se tratou a aula, texto-base…"></textarea>
-      <label>Materiais (PDF, imagens, áudios, vídeos, Word…)</label>
+      <label class="ebd-capa-in ${capa?'tem':''}" id="ebdCapaPrev" ${capa?`style="background-image:url('${cssUrl(capa)}')"`:''}><span>🖼️<br>Toque para escolher a capa<br><small>(opcional — se não tiver, usamos a primeira imagem ou o vídeo)</small></span><input type="file" accept="image/*" hidden onchange="ebdEscolherCapa(this)"></label>
+      <label for="ebdTit">Título *</label><input id="ebdTit" maxlength="160" required placeholder="Ex.: Lição 3 — Os patriarcas" value="${esc(a?.titulo||'')}">
+      <label for="ebdDesc">Descrição breve</label><textarea id="ebdDesc" maxlength="1500" rows="3" placeholder="Do que se tratou a aula, texto-base…">${esc(a?.descricao||'')}</textarea>
+      ${ed && (a.arquivos||[]).length ? `<label>Materiais já publicados</label>${a.arquivos.map(x=>`<div class="ebd-sel" id="ebdJa${x.id}"><span>${TIPOS_EBD[x.tipo]?.[2]||'📎'}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.nome||'arquivo')}</span><button type="button" class="btn btn-line btn-sm" onclick="ebdMarcarRemover(${x.id})">Remover</button></div>`).join('')}` : ''}
+      <label>${ed?'Adicionar materiais':'Materiais'} (PDF, imagens, áudios, vídeos, Word…)</label>
       <label class="btn btn-line btn-block" style="margin:0;cursor:pointer">📎 Escolher arquivos<input type="file" multiple hidden accept=".pdf,image/*,audio/*,video/*,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" onchange="ebdEscolher(this)"></label>
       <div id="ebdSel"></div>
-      <label for="ebdYt">Link do YouTube com a gravação (opcional)</label><input id="ebdYt" inputmode="url" placeholder="https://youtube.com/…">
+      <label for="ebdYt">Link do YouTube com a gravação (opcional)</label><input id="ebdYt" inputmode="url" placeholder="https://youtube.com/…" value="${esc(a?.youtube_url||'')}">
       <p class="small muted" style="margin-top:6px">Até 50 MB por arquivo.</p>
-      <button class="btn btn-navy btn-block" id="ebdBtn" style="margin-top:12px">Publicar aula</button>
+      <button class="btn btn-navy btn-block" id="ebdBtn" style="margin-top:12px">${ed?'Salvar alterações':'Publicar aula'}</button>
     </form></div>`;
 }
 function ebdEscolherCapa(input){
@@ -5443,7 +5448,13 @@ function ebdListaSel(){
   const box = $('#ebdSel'); if (!box) return;
   box.innerHTML = ebdArqs.map((f,k)=>`<div class="ebd-sel"><span>${TIPOS_EBD[tipoArquivo(f)][2]}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span><small class="muted">${tamanhoTxt(f.size)}</small><button type="button" onclick="ebdArqs.splice(${k},1);ebdListaSel()" aria-label="Remover">✕</button></div>`).join('');
 }
-async function ebdPublicar(ev, mid){
+function ebdMarcarRemover(id){
+  const el = $('#ebdJa'+id); if (!el) return;
+  const i = window._ebdRemover.indexOf(id);
+  if (i >= 0){ window._ebdRemover.splice(i,1); el.style.opacity = ''; el.querySelector('button').textContent = 'Remover'; }
+  else { window._ebdRemover.push(id); el.style.opacity = '.45'; el.querySelector('button').textContent = 'Desfazer'; }
+}
+async function ebdPublicar(ev, mid, editId){
   ev.preventDefault();
   const titulo = $('#ebdTit').value.trim(), descricao = $('#ebdDesc').value.trim() || null, yt = $('#ebdYt').value.trim() || null;
   if (!titulo) return toast('Coloque o título da aula.');
@@ -5451,11 +5462,23 @@ async function ebdPublicar(ev, mid){
   const b = $('#ebdBtn'); b.disabled = true;
   let novaId = null;
   const ok = await acao(async()=>{
-    b.textContent = 'Enviando capa…';
-    const capa_url = ebdCapaArq ? await eb.enviarArquivo(ebdCapaArq) : null;
-    const row = {ministerio_id: mid, titulo, descricao, capa_url, youtube_url: yt};
-    if (DEMO){ novaId = ++seq; demoDB.ebd_aulas.push({id:novaId, ...row, autor_id: fd.uid(), criado_em: new Date().toISOString()}); }
-    else { const {data, error} = await sb.from('ebd_aulas').insert(row).select('id').single(); if (error) throw error; novaId = data.id; }
+    b.textContent = ebdCapaArq ? 'Enviando capa…' : 'Salvando…';
+    const capaNova = ebdCapaArq ? await eb.enviarArquivo(ebdCapaArq) : null;
+    if (editId){
+      // editar: só muda o que a pessoa alterou (a capa antiga fica se não escolher outra)
+      const row = {titulo, descricao, youtube_url: yt}; if (capaNova) row.capa_url = capaNova;
+      if (DEMO) Object.assign(demoDB.ebd_aulas.find(x=>x.id===editId)||{}, row);
+      else { const {error} = await sb.from('ebd_aulas').update(row).eq('id', editId); if (error) throw error; }
+      for (const id of (window._ebdRemover||[])){
+        if (DEMO) demoDB.materiais = demoDB.materiais.filter(x=>x.id!==id);
+        else { const {error} = await sb.from('materiais').delete().eq('id', id); if (error) throw error; }
+      }
+      novaId = editId;
+    } else {
+      const row = {ministerio_id: mid, titulo, descricao, capa_url: capaNova, youtube_url: yt};
+      if (DEMO){ novaId = ++seq; demoDB.ebd_aulas.push({id:novaId, ...row, autor_id: fd.uid(), criado_em: new Date().toISOString()}); }
+      else { const {data, error} = await sb.from('ebd_aulas').insert(row).select('id').single(); if (error) throw error; novaId = data.id; }
+    }
     for (let k=0;k<ebdArqs.length;k++){
       const f = ebdArqs[k]; b.textContent = `Enviando arquivo ${k+1} de ${ebdArqs.length}…`;
       const url = await eb.enviarArquivo(f);
@@ -5463,8 +5486,8 @@ async function ebdPublicar(ev, mid){
       if (DEMO) demoDB.materiais.push({id:++seq, ...m, autor_id: fd.uid(), criado_em: new Date().toISOString()});
       else { const {error} = await sb.from('materiais').insert(m); if (error) throw error; }
     }
-  }, 'Aula publicada! 📖');
-  b.disabled = false; b.textContent = 'Publicar aula';
+  }, editId ? 'Aula atualizada ✅' : 'Aula publicada! 📖');
+  b.disabled = false; b.textContent = editId ? 'Salvar alterações' : 'Publicar aula';
   if (ok){ ebdArqs = []; ebdCapaArq = null; go('ebd/'+novaId); }
 }
 
