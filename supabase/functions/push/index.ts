@@ -210,6 +210,14 @@ Deno.serve(async (req) => {
       const dt = new Date(x.data + "T12:00:00");
       await enviar(null, { title: `⚠️ Não haverá ${corta(c?.nome || "culto", 60)}`, body: `No dia ${DIAS[dt.getDay()]}, ${x.data.slice(8, 10)}/${x.data.slice(5, 7)}. Fique atento à agenda da igreja.`, url: "#agenda", tag: "culto-exc-" + id });
     }
+  } else if (tipo === "grupos_fim") {
+    // véspera: avisa os participantes de grupos que acabam amanhã
+    const amanha = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(Date.now() + 864e5));
+    const { data: gs } = await sb.from("grupos").select("id,nome").eq("encerra_em", amanha);
+    for (const g of gs || []) {
+      const { data: ms } = await sb.from("grupo_membros").select("user_id").eq("grupo_id", g.id);
+      await enviar((ms || []).map((m) => m.user_id as string), { title: `⏳ O grupo "${corta(g.nome, 50)}" termina amanhã`, body: "Amanhã é o último dia. Depois disso o grupo e as mensagens serão apagados — salve o que for importante.", url: "#grupo/" + g.id, tag: "grupo-fim-" + g.id });
+    }
   } else if (tipo === "ebd_aulas") {
     const { data: a } = await sb.from("ebd_aulas").select("id,titulo,descricao,autor_id").eq("id", id).single();
     if (a) await enviar(await membros(), { title: "📖 Nova aula na EBD", body: corta(a.titulo + (a.descricao ? " — " + a.descricao : "")), url: "#ebd/" + a.id, tag: "ebd-" + a.id }, a.autor_id ? [a.autor_id] : []);
