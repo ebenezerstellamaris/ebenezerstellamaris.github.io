@@ -567,6 +567,7 @@ html[data-tema="escuro"] .wa-prev{background:#144d37;color:#e9edef}
 .fd-av{position:relative}.fd-av-wa{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.18)}.fd-av-wa svg{width:18px;height:18px}
 .av-card.av-alvo{box-shadow:0 0 0 3px var(--gold),0 8px 22px rgba(0,0,0,.12);transition:box-shadow .3s}
 .ev-ic{position:relative}.ev-n{position:absolute;top:-6px;right:-10px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#e2775a;color:#fff;font:700 11px/19px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card)}
+.ac-situ{border-radius:12px;padding:10px 12px;background:var(--tint);font-size:14px}.ac-situ.ok{background:var(--tint-ok)}.ac-situ.warn{background:var(--tint-warn)}
 .gr-fim-on{display:flex;gap:10px;align-items:flex-start;background:var(--tint);border-radius:12px;padding:10px 12px;margin:0;cursor:pointer;font-weight:400}
 .gr-fim-on input{margin-top:3px;flex:none;width:18px;height:18px}.gr-fim-on span{display:flex;flex-direction:column;gap:2px}.gr-fim-on small{color:var(--muted);font-size:12.5px;line-height:1.35}
 .cm-ed{width:100%;margin-top:6px;font:inherit;font-size:14px;border-radius:10px;padding:8px 10px;resize:vertical}
@@ -3478,7 +3479,7 @@ const ROTAS = {
     if (aba==='membros'){
       const xs = DEMO ? [...demoDB.pessoas, ...(demoUser && !demoDB.pessoas.find(p=>p.id===demoUser.id) ? [demoUser] : [])] : await db.list('perfis',{order:'nome'});
       const [{mins: minsTodos}, acs] = await Promise.all([mn.tudo(hoje()), acessosLista()]);
-      window._adMins = minsTodos; window._adPessoas = Object.fromEntries(xs.map(m=>[m.id,m]));
+      window._adMins = minsTodos; window._adPessoas = Object.fromEntries(xs.map(m=>[m.id,m])); window._adAcs = acs;
       const st = id => acs[id] || 'pendente';
       const minsDe = id => minsTodos.filter(mi=>mi.membros.some(p=>p.user_id===id)).map(mi=>mi.nome);
       const VINC = {membro:'Membro',congregado:'Congregado',visitante:'Visitante'};
@@ -6696,13 +6697,25 @@ async function ebdProfessor(uid, mid, cb){
   }, on ? 'Agora é professor(a) da EBD 📖' : 'Removido(a) dos professores da EBD.');
   cb.disabled = false; if (!ok) cb.checked = !on;
 }
-function adAcessoMenu(uid){
+// mostra a situação atual da pessoa e só as ações que fazem sentido para ela
+function adAcessoBotoes(uid){
+  const st = window._adAcs?.[uid] || 'pendente', u = esc(uid);
+  const expl = `<p class="small muted" style="margin:10px 0"><b>Membro</b> vê tudo: feed, membros, mensagens, aniversariantes e EBD. <b>Visitante</b> vê só avisos, eventos, cultos, Bíblia e pedidos de oração.</p>`;
+  if (st === 'membro') return `<div class="ac-situ ok">✅ <b>Já é membro</b> — tem acesso completo ao app.</div>${expl}
+    <button class="btn btn-line btn-block" onclick="adAcesso('${u}','visitante')">Mudar para visitante</button>`;
+  if (st === 'visitante') return `<div class="ac-situ">👤 <b>Está como visitante</b> — vê só a parte aberta do app.</div>${expl}
+    <button class="btn btn-navy btn-block" onclick="adAcesso('${u}','membro')">Tornar membro (acesso completo)</button>`;
+  if (!(DEMO || S.aprovador)) return `<div class="ac-situ warn">⏳ <b>Aguardando aprovação</b> — quem aprova novos cadastros são o Pr. Gabriel Bessa e o Pr. Israel Oliveira.</div>`;
+  return `<div class="ac-situ warn">⏳ <b>Aguardando aprovação</b></div>${expl}
+    <button class="btn btn-navy btn-block" onclick="adAcesso('${u}','membro')">Aprovar como membro (acesso completo)</button>
+    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="adAcesso('${u}','visitante')">Recusar — fica como visitante</button>`;
+}
+async function adAcessoMenu(uid){
+  if (!window._adAcs || !(uid in window._adAcs)) window._adAcs = Object.assign(window._adAcs||{}, await acessosLista());
   setTimeout(()=>ebdProfessorEstado(uid), 50);
   const p = window._adPessoas?.[uid];
   abrirSheet('Acesso de '+String(p?.nome||'').split(' ')[0], `<div class="sheet-l" style="padding-bottom:16px">
-    <p class="small muted" style="margin-bottom:10px"><b>Membro</b> vê tudo: feed, membros, mensagens, aniversariantes e EBD. <b>Visitante</b> vê só avisos, eventos, cultos, Bíblia e pedidos de oração.</p>
-    <button class="btn btn-navy btn-block" onclick="adAcesso('${esc(uid)}','membro')">Aprovar como membro (acesso completo)</button>
-    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="adAcesso('${esc(uid)}','visitante')">Recusar — fica como visitante</button>
+    ${adAcessoBotoes(uid)}
     <div class="adm-prof" id="admProf"><span class="small muted">Carregando…</span></div></div>`);
 }
 // ícone do instrumento/função na equipe dos ministérios
