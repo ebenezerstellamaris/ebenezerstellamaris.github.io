@@ -489,7 +489,7 @@ Deno.serve(async (req) => {
     }
   } else if (tipo === "mensagens_culto") {
     const { data: m } = await sb.from("mensagens_culto").select("id,titulo,pregador,versiculo_base,autor_id").eq("id", id).single();
-    if (m) await enviar(await membros(), { title: "📝 Resumo da mensagem: " + corta(m.titulo, 60), body: corta([m.pregador, m.versiculo_base].filter(Boolean).join(" · ") || "Toque para ler o resumo da pregação."), url: "#domingo", tag: "mensagem-culto" }, m.autor_id ? [m.autor_id] : []);
+    if (m) await enviar(await membros(), { title: "📝 Resumo do culto: " + corta(m.titulo, 60), body: corta([[m.pregador, m.versiculo_base].filter(Boolean).join(" · "), "Toque para ler e fazer o seu estudo."].filter(Boolean).join(" — ")), url: "#resumo/" + m.id, tag: "mensagem-culto-" + m.id }, m.autor_id ? [m.autor_id] : []);
   } else if (tipo === "liberado") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
     await enviar((await membros()).filter((u) => u !== ref), {

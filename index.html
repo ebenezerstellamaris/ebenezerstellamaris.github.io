@@ -550,6 +550,17 @@ nav.bar a.centro.on::after{display:none}
 .yt-card .yt-play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.25))}
 .yt-card.yt-post{max-width:none;margin:10px 14px 4px}
 .bolha .yt-card{width:240px;max-width:100%}
+.agp-res{display:flex;align-items:center;gap:6px;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--tint);color:var(--navy);font-weight:700;font-size:13.5px;text-decoration:none;border:1px solid var(--line);cursor:pointer;width:100%;text-align:left}
+.agp-res span{font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.agp-res.add{background:transparent;border-style:dashed;justify-content:center;color:var(--adm)}
+.rs-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.rs-quando{color:var(--muted);font-weight:600}.rs-t{font-size:21px;margin:2px 0}
+.rs-p,.rs-vb{margin:0;font-size:14.5px}.rs-vs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.rs-vs b{width:100%;font-size:13px;color:var(--navy)}
+.rs-vs span{background:var(--gold-soft);color:var(--navy);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.rs-r{white-space:pre-line;line-height:1.6;margin-top:6px;font-size:15.5px;width:100%}
+.es-form textarea{width:100%;margin-top:4px}.es-pub{display:flex;align-items:center;gap:8px;font-weight:600;margin-top:10px}.es-pub input{width:18px;height:18px;flex:none}.es-pub small{font-weight:400;color:var(--muted)}
+.es-it{margin-top:10px}.es-h{display:flex;align-items:center;gap:8px}.es-h small{margin-left:auto;color:var(--muted);font-size:12px}
+.es-tx{white-space:pre-line;margin-top:8px;line-height:1.55}.es-acs{display:flex;gap:8px;margin-top:10px}
 .ev-ic{position:relative}.ev-n{position:absolute;top:-6px;right:-10px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#e2775a;color:#fff;font:700 11px/19px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card)}
 .gr-fim-on{display:flex;gap:10px;align-items:flex-start;background:var(--tint);border-radius:12px;padding:10px 12px;margin:0;cursor:pointer;font-weight:400}
 .gr-fim-on input{margin-top:3px;flex:none;width:18px;height:18px}.gr-fim-on span{display:flex;flex-direction:column;gap:2px}.gr-fim-on small{color:var(--muted);font-size:12.5px;line-height:1.35}
@@ -2043,7 +2054,7 @@ function trocarVisao(membro, ev){
 // área de membros: feed, membros, mensagens, aniversariantes e EBD
 function ehMembro(){ return !!S.user && (S.admin || S.lider?.length || S.acesso === 'membro'); }
 // Quem ainda não é membro aprovado só vê estas telas; o resto pede cadastro + aprovação
-const PUBLICAS = ['domingo','versiculo','avisos','contribuir','inicio','menu','mais','perfil','agenda','louvor','biblia','leitura','chegar','sobre','historia','eventos'];
+const PUBLICAS = ['resumo','domingo','versiculo','avisos','contribuir','inicio','menu','mais','perfil','agenda','louvor','biblia','leitura','chegar','sobre','historia','eventos'];
 const liberada = base => PUBLICAS.includes(base) || ehMembro() || (base==='servir' && S.equipes?.length);
 function telaBloqueada(){
   if (!S.user) return `<div class="card bloq"><div class="bloq-ic">🔒</div><b>Área dos membros</b><p>Esta parte do app é exclusiva para os membros da Igreja Ebenézer. Crie sua conta (ou entre) e aguarde a aprovação da administração para ver todo o app.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a><a class="btn btn-line btn-block" style="margin-top:8px" href="#inicio">Voltar ao início</a></div>`;
@@ -2230,26 +2241,69 @@ async function domEuVou(d, cid, btn){
   lsSet('dom:visto', d); if (!eu){ try { navigator.vibrate?.(30); } catch(e){} toast('Que bom! Te esperamos lá 🙌'); }
   const y = scrollY; router().then(()=>{ scrollTo(0,y); atualizarSino(); });
 }
-function domPublicar(){
-  abrirSheet('Resumo da mensagem', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="domSalvar(event)">
-    <label for="dmT">Título da mensagem *</label><input id="dmT" required maxlength="120" placeholder="Ex.: Até aqui nos ajudou o Senhor">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="dmP">Pregador</label><input id="dmP" maxlength="80" placeholder="Pr. Gabriel Bessa"></div><div><label for="dmD">Data</label><input id="dmD" type="date" value="${hoje()}"></div></div>
-    <label for="dmV">Versículo base</label><input id="dmV" maxlength="80" placeholder="Ex.: 1 Samuel 7:12">
-    <label for="dmR">Resumo *</label><textarea id="dmR" rows="7" required maxlength="6000" placeholder="Os pontos principais da pregação…"></textarea>
-    <p class="small muted" style="margin-top:6px">Ao publicar, os membros recebem uma notificação.</p>
-    <button class="btn btn-navy btn-block" style="margin-top:12px">Publicar</button></form>`);
+// Resumo do culto: o administrador publica (e edita) o resumo de um culto específico
+async function domPublicar(dia, cultoId, editarId){
+  const cultos = await db.list('cultos').catch(()=>[]);
+  let m = null;
+  if (editarId){ m = DEMO ? (demoDB.mensagens_culto||[]).find(x=>x.id===editarId) : (await sb.from('mensagens_culto').select('*').eq('id', editarId).maybeSingle()).data; }
+  const d = m?.data || dia || hoje(), cid = m ? m.culto_id : cultoId;
+  const wd = parseDate(d).getDay(), doDia = cultos.filter(c=>c.dia_semana===wd), lista = doDia.length ? doDia : cultos;
+  abrirSheet(m ? 'Editar resumo do culto' : 'Resumo do culto', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="domSalvar(event, ${m?m.id:'null'})">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="dmD">Data</label><input id="dmD" type="date" value="${esc(d)}" max="${hoje()}"></div>
+      <div><label for="dmC">Culto</label><select id="dmC"><option value="">—</option>${lista.map(c=>`<option value="${c.id}" ${+cid===c.id?'selected':''}>${esc(c.nome)} · ${horaBr(c.horario)}</option>`).join('')}</select></div></div>
+    <label for="dmT">Título da mensagem *</label><input id="dmT" required maxlength="120" placeholder="Ex.: Até aqui nos ajudou o Senhor" value="${esc(m?.titulo||'')}">
+    <label for="dmP">Pregador</label><input id="dmP" maxlength="80" placeholder="Pr. Gabriel Bessa" value="${esc(m?.pregador||'')}">
+    <label for="dmV">Versículo base</label><input id="dmV" maxlength="80" placeholder="Ex.: 1 Samuel 7:12" value="${esc(m?.versiculo_base||'')}">
+    <label for="dmVs">Versículos citados</label><textarea id="dmVs" rows="3" maxlength="1500" placeholder="Um por linha. Ex.:&#10;Salmos 23:1&#10;Romanos 8:28">${esc(m?.versiculos||'')}</textarea>
+    <label for="dmR">Resumo *</label><textarea id="dmR" rows="8" required maxlength="6000" placeholder="Os pontos principais da pregação…">${esc(m?.resumo||'')}</textarea>
+    ${m ? '' : '<p class="small muted" style="margin-top:6px">Ao publicar, os membros recebem uma notificação.</p>'}
+    <button class="btn btn-navy btn-block" style="margin-top:12px">${m ? 'Salvar' : 'Publicar'}</button></form>`);
 }
-async function domSalvar(ev){
+async function domSalvar(ev, editarId){
   ev.preventDefault();
-  const row = {titulo:$('#dmT').value.trim(), pregador:$('#dmP').value.trim()||null, data:$('#dmD').value||hoje(), versiculo_base:$('#dmV').value.trim()||null, resumo:$('#dmR').value.trim()};
-  const ok = await acao(async()=>{ if (DEMO){ (demoDB.mensagens_culto = demoDB.mensagens_culto||[]).unshift({...row, id:Date.now()}); return; } const r = await sb.from('mensagens_culto').insert(row); if (r.error) throw r.error; }, 'Resumo publicado 📝');
-  if (ok){ fecharSheet(); router(); }
+  const row = {titulo:$('#dmT').value.trim(), pregador:$('#dmP').value.trim()||null, data:$('#dmD').value||hoje(), culto_id: +$('#dmC').value || null,
+    versiculo_base:$('#dmV').value.trim()||null, versiculos:$('#dmVs').value.trim()||null, resumo:$('#dmR').value.trim()};
+  let novo = editarId;
+  const ok = await acao(async()=>{
+    if (DEMO){ const xs = (demoDB.mensagens_culto = demoDB.mensagens_culto||[]); if (editarId) Object.assign(xs.find(x=>x.id===editarId)||{}, row); else { novo = Date.now(); xs.unshift({...row, id:novo}); } return; }
+    if (editarId){ const r = await sb.from('mensagens_culto').update(row).eq('id', editarId); if (r.error) throw r.error; }
+    else { const r = await sb.from('mensagens_culto').insert(row).select('id').single(); if (r.error) throw r.error; novo = r.data.id; }
+  }, editarId ? 'Resumo atualizado ✅' : 'Resumo publicado 📝');
+  if (ok){ fecharSheet(); if (novo) go('resumo/'+novo); else router(); }
 }
 async function domApagar(id, btn){
   if (!confirmar2(btn)) return;
-  await acao(async()=>{ if (DEMO){ demoDB.mensagens_culto = demoDB.mensagens_culto.filter(x=>x.id!==id); return; } const r = await sb.from('mensagens_culto').delete().eq('id', id); if (r.error) throw r.error; }, 'Apagado.');
-  router();
+  const ok = await acao(async()=>{ if (DEMO){ demoDB.mensagens_culto = demoDB.mensagens_culto.filter(x=>x.id!==id); return; } const r = await sb.from('mensagens_culto').delete().eq('id', id); if (r.error) throw r.error; }, 'Apagado.');
+  if (ok && location.hash.startsWith('#resumo/')) go('agenda'); else router();
 }
+// ---- Estudo bíblico do membro sobre o resumo do culto ----
+async function estudosDe(mid){
+  if (DEMO) return (demoDB.estudos_culto||[]).filter(e=>e.mensagem_id===mid && (e.publico || e.autor_id===fd.uid())).map(e=>({...e, meu:e.autor_id===fd.uid(), autor_nome:fd.pessoa(e.autor_id).nome, autor_foto:fd.pessoa(e.autor_id).foto_url}));
+  const {data, error} = await sb.rpc('estudos_da_mensagem', {p_msg: mid}); if (error) return []; return data||[];
+}
+function estudoForm(mid, e){
+  return `<form class="card es-form" onsubmit="estudoSalvar(event, ${mid}, ${e?e.id:'null'})">
+    <b>${e ? '✏️ Editar meu estudo' : '📖 Meu estudo sobre esta mensagem'}</b>
+    <p class="small muted" style="margin:2px 0 8px">O que Deus falou com você, outros versículos, aplicações para a sua vida…</p>
+    <textarea id="esT" rows="6" maxlength="6000" required placeholder="Escreva aqui o seu estudo…">${esc(e?.texto||'')}</textarea>
+    <label class="es-pub"><input type="checkbox" id="esP" ${e?.publico?'checked':''}> Compartilhar com os irmãos <small>(se não marcar, só você vê)</small></label>
+    <div style="display:flex;gap:8px;margin-top:10px">${e?`<button type="button" class="btn btn-line" onclick="router()">Cancelar</button>`:''}<button class="btn btn-navy" style="flex:1">${e?'Salvar':'Salvar estudo'}</button></div></form>`;
+}
+async function estudoSalvar(ev, mid, id){
+  ev.preventDefault();
+  const texto = $('#esT').value.trim(), publico = $('#esP').checked; if (!texto) return;
+  const ok = await acao(async()=>{
+    if (DEMO){ const xs = (demoDB.estudos_culto = demoDB.estudos_culto||[]); if (id) Object.assign(xs.find(x=>x.id===id)||{}, {texto, publico, editado_em:new Date().toISOString()}); else xs.push({id:Date.now(), mensagem_id:mid, autor_id:fd.uid(), texto, publico, criado_em:new Date().toISOString()}); return; }
+    const r = id ? await sb.from('estudos_culto').update({texto, publico}).eq('id', id) : await sb.from('estudos_culto').insert({mensagem_id:mid, texto, publico}); if (r.error) throw r.error;
+  }, publico ? 'Estudo salvo e compartilhado 🙌' : 'Estudo salvo (só você vê) 📖');
+  if (ok) router();
+}
+async function estudoEditar(mid, id){ const e = (await estudosDe(mid)).find(x=>x.id===id); const box = $('#esBox'); if (e && box) box.innerHTML = estudoForm(mid, e); box?.scrollIntoView({behavior:'smooth', block:'start'}); }
+async function estudoApagar(id, btn){
+  if (!confirmar2(btn)) return;
+  if (await acao(async()=>{ if (DEMO){ demoDB.estudos_culto = demoDB.estudos_culto.filter(x=>x.id!==id); return; } const r = await sb.from('estudos_culto').delete().eq('id', id); if (r.error) throw r.error; }, 'Estudo apagado.')) router();
+}
+
 // ===================== "Eu vou": quem vai a cada culto e evento dos próximos dias =====================
 async function evItens(){
   const ini = hoje(), fim = somaDias(ini, 6), agoraH = new Date().toTimeString().slice(0,5);
@@ -2335,7 +2389,7 @@ function domMensagensHTML(msgs){
     ${S.admin ? `<button class="btn btn-line btn-block" style="margin-bottom:10px" onclick="domPublicar()">+ Publicar resumo da mensagem</button>` : ''}
     ${msgs.length ? msgs.map((m,i)=>`<details class="card dom-msg" ${i===0?'open':''}><summary><b>${esc(m.titulo)}</b><small>${parseDate(m.data).getDate()}/${String(parseDate(m.data).getMonth()+1).padStart(2,'0')}${m.pregador?' · '+esc(m.pregador):''}</small></summary>
       ${m.versiculo_base?`<p class="dom-vb">📖 ${esc(m.versiculo_base)}</p>`:''}<p style="white-space:pre-line;margin-top:8px">${esc(m.resumo)}</p>
-      ${S.admin?`<button class="btn btn-line btn-sm" style="margin-top:10px" onclick="domApagar(${m.id}, this)">Apagar</button>`:''}</details>`).join('') : '<div class="card ag-vazio">O resumo da pregação aparece aqui depois do culto.</div>'}</section>`;
+      <a class="btn btn-line btn-sm" style="margin-top:10px" href="#resumo/${m.id}">📖 Ler completo e fazer meu estudo</a></details>`).join('') : '<div class="card ag-vazio">O resumo da pregação aparece aqui depois do culto.</div>'}</section>`;
 }
 // número do ícone "Eu vou" na tela inicial: quantos vão ao próximo culto/evento
 async function evContadorInicio(){
@@ -2372,6 +2426,36 @@ const ROTAS = {
       ${S.user ? domMensagensHTML(msgs) : ''}`;
   },
   async domingo(){ return ROTAS.euvou(); },
+
+  async resumo(r){
+    if (!S.user){ guardarLink('#'+r); go('perfil'); return ''; }
+    const id = +r.split('/')[1]; if (!id) return go('agenda'), '';
+    const [m, cultos] = await Promise.all([
+      DEMO ? Promise.resolve((demoDB.mensagens_culto||[]).find(x=>x.id===id)) : sb.from('mensagens_culto').select('*').eq('id', id).maybeSingle().then(x=>x.data),
+      db.list('cultos').catch(()=>[])
+    ]);
+    if (!m) return `<h2>Resumo do culto</h2><div class="card ag-vazio">Este resumo não existe mais.<a class="btn btn-line btn-block" style="margin-top:12px" href="#agenda">Voltar para a Agenda</a></div>`;
+    const c = cultos.find(x=>x.id===m.culto_id), dt = parseDate(m.data);
+    const ests = await estudosDe(id), meus = ests.filter(e=>e.meu), deles = ests.filter(e=>!e.meu);
+    const vers = String(m.versiculos||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    const estHTML = e => `<div class="card es-it"><div class="es-h">${avatarDe(e.autor_nome, e.autor_foto, 'xs')}<b>${e.meu?'Meu estudo':esc(e.autor_nome||'Membro')}</b><small>${quandoFoi(e.criado_em)}${e.editado_em?' · editado':''}${e.meu?(e.publico?' · 🌐 compartilhado':' · 🔒 só você'):''}</small></div>
+      <div class="es-tx">${linkificar(e.texto)}</div>
+      ${e.meu||S.admin ? `<div class="es-acs">${e.meu?`<button class="btn btn-line btn-sm" onclick="estudoEditar(${id}, ${e.id})">Editar</button>`:''}<button class="btn btn-line btn-sm" style="color:var(--danger)" onclick="estudoApagar(${e.id}, this)">Apagar</button></div>` : ''}</div>`;
+    return `<div class="bb-top"><a href="#agenda">‹</a><h2>Resumo do culto</h2></div>
+      <article class="card rs-card">
+        <span class="av3-tag com">📝 RESUMO DO CULTO</span>
+        <small class="rs-quando">${esc(DIAS[dt.getDay()])}, ${dt.getDate()} de ${MESN[dt.getMonth()]}${c?` · ${esc(c.nome)} (${horaBr(c.horario)})`:''}</small>
+        <h3 class="rs-t">${esc(m.titulo)}</h3>
+        ${m.pregador?`<p class="rs-p">🎤 ${esc(m.pregador)}</p>`:''}
+        ${m.versiculo_base?`<p class="rs-vb">📖 <b>Versículo base:</b> ${esc(m.versiculo_base)}</p>`:''}
+        ${vers.length?`<div class="rs-vs"><b>Versículos citados</b>${vers.map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}
+        <div class="rs-r">${linkificar(m.resumo)}</div>
+        ${S.admin?`<div class="es-acs" style="margin-top:12px"><button class="btn btn-line btn-sm" onclick="domPublicar(null,null,${m.id})">✏️ Editar</button><button class="btn btn-line btn-sm" style="color:var(--danger)" onclick="domApagar(${m.id}, this)">Apagar</button></div>`:''}
+      </article>
+      <div id="esBox" style="margin-top:14px">${ehMembro() ? (meus.length ? meus.map(estHTML).join('') : estudoForm(id)) : '<div class="card ag-vazio">Quando seu cadastro for liberado, você poderá escrever o seu estudo sobre esta mensagem.</div>'}</div>
+      <h3 style="margin:18px 0 8px">🙌 Estudos dos irmãos</h3>
+      ${deles.length ? deles.map(estHTML).join('') : '<div class="card ag-vazio">Ninguém compartilhou um estudo ainda. Que tal ser o primeiro?</div>'}`;
+  },
   async _domingoAntigo(){
     const d = domData(), dt = parseDate(d), ehHoje = d === hoje();
     const [cultos, exc, msgs] = await Promise.all([
@@ -2393,7 +2477,7 @@ const ROTAS = {
         ${S.admin ? `<button class="btn btn-line btn-block" style="margin-bottom:10px" onclick="domPublicar()">+ Publicar resumo da mensagem</button>` : ''}
         ${msgs.length ? msgs.map((m,i)=>`<details class="card dom-msg" ${i===0?'open':''}><summary><b>${esc(m.titulo)}</b><small>${parseDate(m.data).getDate()}/${String(parseDate(m.data).getMonth()+1).padStart(2,'0')}${m.pregador?' · '+esc(m.pregador):''}</small></summary>
           ${m.versiculo_base?`<p class="dom-vb">📖 ${esc(m.versiculo_base)}</p>`:''}<p style="white-space:pre-line;margin-top:8px">${esc(m.resumo)}</p>
-          ${S.admin?`<button class="btn btn-line btn-sm" style="margin-top:10px" onclick="domApagar(${m.id}, this)">Apagar</button>`:''}</details>`).join('') : '<div class="card ag-vazio">O resumo da pregação aparece aqui depois do culto.</div>'}</section>` : ''}`;
+          <a class="btn btn-line btn-sm" style="margin-top:10px" href="#resumo/${m.id}">📖 Ler completo e fazer meu estudo</a></details>`).join('') : '<div class="card ag-vazio">O resumo da pregação aparece aqui depois do culto.</div>'}</section>` : ''}`;
   },
   async versiculo(){
     let v = null; try { v = await versiculoDoDia(); } catch(e){}
@@ -2488,12 +2572,13 @@ const ROTAS = {
     const [ano, mes] = A.mes.split('-').map(Number);
     const semana = A.modo === 'semana';
     const ult = new Date(ano, mes, 0).getDate(), ini = semana ? A.sem : `${A.mes}-01`, fim = semana ? somaDias(A.sem, 6) : `${A.mes}-${String(ult).padStart(2,'0')}`;
-    const [cultos, evs, escalasMes, excecoes] = await Promise.all([
+    const [cultos, evs, escalasMes, excecoes, resumosLs] = await Promise.all([
       db.list('cultos'),
       DEMO ? Promise.resolve(demoDB.eventos.filter(e=>e.data>=ini && e.data<=fim && (S.admin || (e.visibilidade||'membros')==='membros')))
            : sb.from('eventos').select('*').gte('data',ini).lte('data',fim).order('data').order('horario').then(x=>{ if(x.error) throw x.error; return x.data; }),
       S.admin && A.quem==='admin' ? mn.tudo(ini, true).then(x=>x.escalas.filter(e=>e.data<=fim)).catch(()=>[]) : Promise.resolve([]),
-      DEMO ? Promise.resolve(demoDB.cultos_excecoes.filter(x=>x.data>=ini && x.data<=fim)) : sb.from('cultos_excecoes').select('culto_id,data').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[])
+      DEMO ? Promise.resolve(demoDB.cultos_excecoes.filter(x=>x.data>=ini && x.data<=fim)) : sb.from('cultos_excecoes').select('culto_id,data').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[]),
+      !S.user ? Promise.resolve([]) : DEMO ? Promise.resolve((demoDB.mensagens_culto||[]).filter(x=>x.data>=ini && x.data<=fim)) : sb.from('mensagens_culto').select('id,data,culto_id,titulo').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[])
     ]);
     const cancelado = (id, d) => excecoes.some(x=>x.culto_id===id && x.data===d);
     const adm = A.quem==='admin';
@@ -2501,7 +2586,7 @@ const ROTAS = {
     const add_ = (d, it) => (dias[d] = dias[d] || []).push(it);
     for (let d = ini; d <= fim; d = somaDias(d, 1)){
       const wd = parseDate(d).getDay();
-      if (!adm) cultos.filter(c=>c.dia_semana===wd).forEach(c=>{ const cx = cancelado(c.id, d); if (!cx || S.admin) add_(d,{tipo:'Culto', titulo:c.nome, h:c.horario, cultoId:c.id, dia:d, cancelado:cx}); });
+      if (!adm) cultos.filter(c=>c.dia_semana===wd).forEach((c,k,arr)=>{ const cx = cancelado(c.id, d); const rs = resumosLs.find(x=>x.data===d && (x.culto_id===c.id || (!x.culto_id && k===arr.length-1 && !resumosLs.some(y=>y.data===d && y.culto_id)))); if (!cx || S.admin) add_(d,{tipo:'Culto', titulo:c.nome, h:c.horario, cultoId:c.id, dia:d, cancelado:cx, resumo:rs}); });
     }
     evs.filter(e=>(e.visibilidade||'membros')===(adm?'admin':'membros')).forEach(e=>add_(e.data,{tipo: adm?'Administração':'Evento', titulo:e.titulo, h:e.horario, hf:e.horario_fim, local:e.local, desc:e.descricao, img:e.imagem_url}));
     if (adm){
@@ -2522,6 +2607,7 @@ const ROTAS = {
         ${x.tipo!=='Culto' && x.tipo!=='Evento' ? `<div class="agp-tag">${esc(x.tipo)}${x.esc?` · ${esc(x.esc)}`:''}</div>` : ''}
         ${x.local?`<p>Local: <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.local+' Salvador BA')}">${esc(x.local)}</a></p>`:''}
         ${x.desc?`<p class="agp-ds">${esc(x.desc)}</p>`:''}
+        ${x.tipo==='Culto' && !x.cancelado ? (x.resumo ? `<a class="agp-res" href="#resumo/${x.resumo.id}">📝 Resumo do culto <span>${esc(x.resumo.titulo)}</span></a>` : (S.admin && x.dia <= hj ? `<button class="agp-res add" onclick="event.stopPropagation();domPublicar('${x.dia}', ${x.cultoId})">＋ Publicar resumo do culto</button>` : '')) : ''}
         ${S.admin && x.cultoId ? (x.cancelado ? `<p class="agp-adm">🚫 Não haverá neste dia (os membros não veem). <a onclick="cultoExcecao(${x.cultoId},'${x.dia}',false)">Desfazer</a></p>` : `<button class="agp-x" onclick="cultoExcecao(${x.cultoId},'${x.dia}',true,this)">Não haverá neste dia</button>`) : ''}</div>
       ${x.img?`<img class="agp-img" src="${esc(x.img)}" alt="" loading="lazy" onclick="event.stopPropagation();verFotoAg(this.src)">`:''}</div>`;
     const cartao = (d, xs, n) => { const dt=parseDate(d), wd=dt.getDay(); return `<div class="agp agp-w${wd} ${adm?'adm':''} ${d<hj?'passou':''} ${d===hj?'hoje':''}" style="animation-delay:${Math.min(n,8)*40}ms">
