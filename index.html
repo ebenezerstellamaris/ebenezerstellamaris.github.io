@@ -238,6 +238,17 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .bb-nav a{flex:1}
 .bb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:30;display:none;gap:8px;background:var(--navy);padding:8px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .bb-bar.show{display:flex}
+.vc-ref{font-weight:800;color:var(--navy);font-size:16px;margin:0 0 4px}
+.vc-op{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.vc-op svg{width:22px;height:22px;flex:none;color:var(--navy)}
+.vc-op small{display:block;font-weight:700;color:var(--gold,#c9a227);font-size:12px}
+.vc-op.on{border:2px solid var(--navy)}
+.vc-box{margin-top:14px}.vc-h{display:block;color:var(--navy);margin-bottom:8px}
+.vc-it{display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}
+.vc-it:first-of-type{border-top:0}
+.vc-it a{flex:1;text-decoration:none;color:var(--ink)}.vc-it a b{display:block;color:var(--navy)}
+.vc-it a span{display:block;font-size:14px;color:var(--muted);margin-top:2px;font-family:Georgia,serif}
+.vc-it button{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
 .bb-bar{flex-direction:column;align-items:stretch;width:max-content;max-width:calc(100vw - 24px)}
 .bb-bar .bb-acts{display:flex;gap:8px;justify-content:center}
 .bb-cores{display:flex;gap:10px;justify-content:center;align-items:center;padding:4px 4px 2px}
@@ -2453,7 +2464,7 @@ const ROTAS = {
     ]);
     if (!m) return `<h2>Resumo do culto</h2><div class="card ag-vazio">Este resumo não existe mais.<a class="btn btn-line btn-block" style="margin-top:12px" href="#agenda">Voltar para a Agenda</a></div>`;
     const c = cultos.find(x=>x.id===m.culto_id), dt = parseDate(m.data);
-    const ests = await estudosDe(id), meus = ests.filter(e=>e.meu), deles = ests.filter(e=>!e.meu);
+    const [ests, vincs] = await Promise.all([estudosDe(id), vincDoCulto(m.data, m.culto_id)]), meus = ests.filter(e=>e.meu), deles = ests.filter(e=>!e.meu);
     const vers = String(m.versiculos||'').split('\n').map(x=>x.trim()).filter(Boolean);
     const estHTML = e => `<div class="card es-it"><div class="es-h">${avatarDe(e.autor_nome, e.autor_foto, 'xs')}<b>${e.meu?'Meu estudo':esc(e.autor_nome||'Membro')}</b><small>${quandoFoi(e.criado_em)}${e.editado_em?' · editado':''}${e.meu?(e.publico?' · 🌐 compartilhado':' · 🔒 só você'):''}</small></div>
       <div class="es-tx">${linkificar(e.texto)}</div>
@@ -2469,6 +2480,7 @@ const ROTAS = {
         <div class="rs-r">${linkificar(m.resumo)}</div>
         ${S.admin?`<div class="es-acs" style="margin-top:12px"><button class="btn btn-line btn-sm" onclick="domPublicar(null,null,${m.id})">✏️ Editar</button><button class="btn btn-line btn-sm" style="color:var(--danger)" onclick="domApagar(${m.id}, this)">Apagar</button></div>`:''}
       </article>
+      ${vincs.length ? `<div class="card vc-box"><b class="vc-h">📌 Versículos que marquei neste culto</b>${vincLista(vincs)}</div>` : ''}
       <div id="esBox" style="margin-top:14px">${ehMembro() ? (meus.length ? meus.map(estHTML).join('') : estudoForm(id)) : '<div class="card ag-vazio">Quando seu cadastro for liberado, você poderá escrever o seu estudo sobre esta mensagem.</div>'}</div>
       <h3 style="margin:18px 0 8px">🙌 Estudos dos irmãos</h3>
       ${deles.length ? deles.map(estHTML).join('') : '<div class="card ag-vazio">Ninguém compartilhou um estudo ainda. Que tal ser o primeiro?</div>'}`;
@@ -2591,13 +2603,14 @@ const ROTAS = {
     const [ano, mes] = A.mes.split('-').map(Number);
     const semana = A.modo === 'semana';
     const ult = new Date(ano, mes, 0).getDate(), ini = semana ? A.sem : `${A.mes}-01`, fim = semana ? somaDias(A.sem, 6) : `${A.mes}-${String(ult).padStart(2,'0')}`;
-    const [cultos, evs, escalasMes, excecoes, resumosLs] = await Promise.all([
+    const [cultos, evs, escalasMes, excecoes, resumosLs, vincsLs] = await Promise.all([
       db.list('cultos'),
       DEMO ? Promise.resolve(demoDB.eventos.filter(e=>e.data>=ini && e.data<=fim && (S.admin || (e.visibilidade||'membros')==='membros')))
            : sb.from('eventos').select('*').gte('data',ini).lte('data',fim).order('data').order('horario').then(x=>{ if(x.error) throw x.error; return x.data; }),
       S.admin && A.quem==='admin' ? mn.tudo(ini, true).then(x=>x.escalas.filter(e=>e.data<=fim)).catch(()=>[]) : Promise.resolve([]),
       DEMO ? Promise.resolve(demoDB.cultos_excecoes.filter(x=>x.data>=ini && x.data<=fim)) : sb.from('cultos_excecoes').select('culto_id,data').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[]),
-      !S.user ? Promise.resolve([]) : DEMO ? Promise.resolve((demoDB.mensagens_culto||[]).filter(x=>x.data>=ini && x.data<=fim)) : sb.from('mensagens_culto').select('id,data,culto_id,titulo').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[])
+      !S.user ? Promise.resolve([]) : DEMO ? Promise.resolve((demoDB.mensagens_culto||[]).filter(x=>x.data>=ini && x.data<=fim)) : sb.from('mensagens_culto').select('id,data,culto_id,titulo').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[]),
+      !ehMembro() ? Promise.resolve([]) : DEMO ? Promise.resolve((demoDB.biblia_culto||[]).filter(x=>x.data>=ini && x.data<=fim)) : sb.from('biblia_culto').select('id,data,culto_id').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[])
     ]);
     const cancelado = (id, d) => excecoes.some(x=>x.culto_id===id && x.data===d);
     const adm = A.quem==='admin';
@@ -2605,7 +2618,7 @@ const ROTAS = {
     const add_ = (d, it) => (dias[d] = dias[d] || []).push(it);
     for (let d = ini; d <= fim; d = somaDias(d, 1)){
       const wd = parseDate(d).getDay();
-      if (!adm) cultos.filter(c=>c.dia_semana===wd).forEach((c,k,arr)=>{ const cx = cancelado(c.id, d); const rs = resumosLs.find(x=>x.data===d && (x.culto_id===c.id || (!x.culto_id && k===arr.length-1 && !resumosLs.some(y=>y.data===d && y.culto_id)))); if (!cx || S.admin) add_(d,{tipo:'Culto', titulo:c.nome, h:c.horario, cultoId:c.id, dia:d, cancelado:cx, resumo:rs}); });
+      if (!adm) cultos.filter(c=>c.dia_semana===wd).forEach((c,k,arr)=>{ const cx = cancelado(c.id, d); const rs = resumosLs.find(x=>x.data===d && (x.culto_id===c.id || (!x.culto_id && k===arr.length-1 && !resumosLs.some(y=>y.data===d && y.culto_id)))); if (!cx || S.admin) add_(d,{tipo:'Culto', titulo:c.nome, h:c.horario, cultoId:c.id, dia:d, cancelado:cx, resumo:rs, nVinc: vincsLs.filter(v=>v.data===d && (v.culto_id===c.id || (!v.culto_id && k===arr.length-1))).length}); });
     }
     evs.filter(e=>(e.visibilidade||'membros')===(adm?'admin':'membros')).forEach(e=>add_(e.data,{tipo: adm?'Administração':'Evento', titulo:e.titulo, h:e.horario, hf:e.horario_fim, local:e.local, desc:e.descricao, img:e.imagem_url}));
     if (adm){
@@ -2627,6 +2640,7 @@ const ROTAS = {
         ${x.local?`<p>Local: <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.local+' Salvador BA')}">${esc(x.local)}</a></p>`:''}
         ${x.desc?`<p class="agp-ds">${esc(x.desc)}</p>`:''}
         ${x.tipo==='Culto' && !x.cancelado ? (x.resumo ? `<a class="agp-res" href="#resumo/${x.resumo.id}">📝 Resumo do culto <span>${esc(x.resumo.titulo)}</span></a>` : (S.admin && x.dia <= hj ? `<button class="agp-res add" onclick="event.stopPropagation();domPublicar('${x.dia}', ${x.cultoId})">＋ Publicar resumo do culto</button>` : '')) : ''}
+        ${x.tipo==='Culto' && x.nVinc ? `<button class="agp-res vc" onclick="event.stopPropagation();vincVer('${x.dia}', ${x.cultoId}, ${esc(JSON.stringify(x.titulo))})">📌 Meus versículos <span>${x.nVinc}</span></button>` : ''}
         ${S.admin && x.cultoId ? (x.cancelado ? `<p class="agp-adm">🚫 Não haverá neste dia (os membros não veem). <a onclick="cultoExcecao(${x.cultoId},'${x.dia}',false)">Desfazer</a></p>` : `<button class="agp-x" onclick="cultoExcecao(${x.cultoId},'${x.dia}',true,this)">Não haverá neste dia</button>`) : ''}</div>
       ${x.img?`<img class="agp-img" src="${esc(x.img)}" alt="" loading="lazy" onclick="event.stopPropagation();verFotoAg(this.src)">`:''}</div>`;
     const cartao = (d, xs, n) => { const dt=parseDate(d), wd=dt.getDay(); return `<div class="agp agp-w${wd} ${adm?'adm':''} ${d<hj?'passou':''} ${d===hj?'hoje':''}" style="animation-delay:${Math.min(n,8)*40}ms">
@@ -3175,7 +3189,7 @@ const ROTAS = {
         <div class="bb-text" id="bbText" style="font-size:${lsGet('bb:fonte',18)}px;line-height:1.75">${vs.map(([n,t])=>`<span class="v${typeof grf[n]==='string'?' g-'+grf[n]:''}" data-v="${n}" onclick="bbToggle(this)"><sup>${n}</sup>${grfTexto(t, grf[n])}</span> `).join('')}</div>
         <div class="bb-nav">${ant?`<a class="btn btn-line" href="#biblia/ler/${ant[0]}/${ant[1]}">‹ Anterior</a>`:'<span style="flex:1"></span>'}${prox?`<a class="btn btn-navy" href="#biblia/ler/${prox[0]}/${prox[1]}">Próximo ›</a>`:'<span style="flex:1"></span>'}</div>
         <p class="bb-fonte">Toque no versículo para grifar o versículo inteiro — ou segure o dedo no texto e arraste para grifar só uma parte.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
-        <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts"><button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
+        <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts">${ehMembro()?'<button onclick="bbVincular()">⛪ Culto</button>':''}<button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
     }
     const test = modo === 'nt' ? 'nt' : 'at';
     const lista = test==='nt' ? LIVROS.slice(39) : LIVROS.slice(0,39);
@@ -3824,6 +3838,74 @@ async function bbCompartilhar(){
   const t = window._bbTrecho ? `"${window._bbTrecho.texto.trim()}"\n— ${livro(bbAtual[0])[1]} ${bbAtual[1]} (Bíblia Livre)` : bbTextoSel();
   if (navigator.share){ try { await navigator.share({text:t}); bbLimpar(); return; } catch {} }
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); bbLimpar();
+}
+// ---- Vincular versículos a um culto (ex.: o que o pastor está pregando agora) ----
+function refVersos(cap, vs){
+  const ns = [...new Set(vs)].sort((a,b)=>a-b), partes = [];
+  ns.forEach(n=>{ const u = partes[partes.length-1]; if (u && n===u[1]+1) u[1]=n; else partes.push([n,n]); });
+  return cap+':'+partes.map(([a,b])=>a===b?a:a+'-'+b).join(', ');
+}
+async function bbVincular(){
+  if (!bbAtual || !ehMembro()) return;
+  const [id, cap, vs] = bbAtual, T = window._bbTrecho;
+  const versos = T ? [...new Set(T.segs.map(x=>x.v))] : [...bbSel];
+  if (!versos.length) return;
+  const texto = (T ? T.texto.trim() : [...versos].sort((a,b)=>a-b).map(n=>(vs.find(x=>x[0]===n)||[0,''])[1]).join(' ')).slice(0, 4000);
+  window._vinc = {livro:id, cap, versos, texto, trecho: T ? JSON.parse(JSON.stringify(T)) : null};
+  // cultos de hoje e dos últimos 14 dias (sem os cancelados)
+  const ini = somaDias(hoje(), -14);
+  const [cultos, exc] = await Promise.all([db.list('cultos').catch(()=>[]),
+    DEMO ? Promise.resolve(demoDB.cultos_excecoes||[]) : sb.from('cultos_excecoes').select('culto_id,data').gte('data', ini).then(x=>x.data||[], ()=>[])]);
+  const agora = new Date().toTimeString().slice(0,5), ops = [];
+  for (let d = hoje(); d >= ini; d = somaDias(d, -1)){
+    const wd = parseDate(d).getDay();
+    cultos.filter(c=>c.dia_semana===wd && !exc.some(x=>x.culto_id===c.id && x.data===d))
+      .sort((a,b)=>String(b.horario).localeCompare(String(a.horario)))
+      .forEach(c=>{ if (d===hoje() && String(c.horario).slice(0,5) > agora && cultos.some(o=>o.dia_semana===wd && String(o.horario).slice(0,5) <= agora)) ops.push({d, c, depois:true}); else ops.push({d, c}); });
+  }
+  // o culto "agora": o de hoje que já começou mais recente (ou o próximo de hoje)
+  const hj = ops.filter(o=>o.d===hoje()), sugerido = hj.find(o=>!o.depois) || hj[hj.length-1];
+  const ordem = sugerido ? [sugerido, ...ops.filter(o=>o!==sugerido)] : ops;
+  const rotulo = o => { const dt = parseDate(o.d); return `${o.d===hoje()?'Hoje':o.d===somaDias(hoje(),-1)?'Ontem':DIAS[dt.getDay()]+', '+dt.getDate()+'/'+String(dt.getMonth()+1).padStart(2,'0')} · ${esc(o.c.nome)} (${horaBr(o.c.horario)})`; };
+  abrirSheet('Vincular a um culto', `<div class="sheet-l" style="padding-bottom:16px">
+    <p class="vc-ref">📖 ${esc(livro(id)[1])} ${refVersos(cap, versos)}</p>
+    <p class="small muted" style="margin:0 0 10px">Escolha o culto. O versículo fica grifado e aparece no culto, na Agenda e no resumo da pregação. Só você vê.</p>
+    ${ordem.length ? ordem.slice(0, 12).map((o,k)=>`<button class="vc-op ${o===sugerido?'on':''}" onclick="bbVincularSalvar('${o.d}', ${o.c.id})">${IGREJA_SVG}<span>${rotulo(o)}${o===sugerido?'<small>Culto de agora</small>':''}</span></button>`).join('') : '<div class="card ag-vazio">Nenhum culto cadastrado nos últimos dias.</div>'}
+  </div>`);
+}
+async function bbVincularSalvar(data, cultoId){
+  const V = window._vinc; if (!V) return;
+  const row = {data, culto_id:cultoId, livro:V.livro, cap:V.cap, versos:V.versos, texto:V.texto};
+  const ok = await acao(async()=>{
+    if (DEMO){ (demoDB.biblia_culto = demoDB.biblia_culto||[]).push({id:Date.now(), ...row, criado_em:new Date().toISOString()}); return; }
+    const r = await sb.from('biblia_culto').insert(row); if (r.error) throw r.error;
+  }, 'Vinculado ao culto ✓');
+  if (!ok) return;
+  fecharSheet(); window._vinc = null;
+  // grifa de amarelo se ainda não estava grifado
+  const g = lsGet('bb:grifos',{}), semGrifo = !V.versos.some(v=>g[V.livro+':'+V.cap+':'+v]);
+  if (semGrifo && bbAtual && bbAtual[0]===V.livro && bbAtual[1]===V.cap){
+    if (V.trecho){ window._bbTrecho = V.trecho; await bbGrifarTrecho('am'); }
+    else { bbSel.clear(); V.versos.forEach(n=>bbSel.add(n)); await bbGrifar('am'); }
+  } else bbLimpar();
+}
+async function vincDoCulto(data, cultoId){
+  if (!ehMembro()) return [];
+  const xs = DEMO ? (demoDB.biblia_culto||[]).filter(x=>x.data===data)
+    : await sb.from('biblia_culto').select('*').eq('data', data).order('criado_em').then(x=>x.data||[], ()=>[]);
+  return xs.filter(x=>!cultoId || !x.culto_id || x.culto_id===cultoId);
+}
+function vincLista(xs){
+  return xs.map(x=>{ const L = livro(x.livro); return `<div class="vc-it" id="vc${x.id}"><a href="#biblia/ler/${x.livro}/${x.cap}/${Math.min(...x.versos)}"><b>📖 ${esc(L?L[1]:x.livro)} ${refVersos(x.cap, x.versos)}</b>${x.texto?`<span>${esc(x.texto.length>220?x.texto.slice(0,220)+'…':x.texto)}</span>`:''}</a><button aria-label="Desvincular" onclick="vincApagar(${x.id})">×</button></div>`; }).join('');
+}
+async function vincVer(data, cultoId, titulo){
+  const xs = await vincDoCulto(data, cultoId);
+  abrirSheet('Meus versículos do culto', `<div class="sheet-l" style="padding-bottom:16px"><p class="small muted" style="margin:0 0 10px">${esc(titulo||'')}</p>${xs.length ? vincLista(xs) : '<div class="card ag-vazio">Nenhum versículo vinculado.</div>'}</div>`);
+}
+async function vincApagar(id){
+  if (!confirm('Tirar este versículo do culto? (o grifo continua na sua Bíblia)')) return;
+  const ok = await acao(async()=>{ if (DEMO){ demoDB.biblia_culto = (demoDB.biblia_culto||[]).filter(x=>x.id!==id); return; } const r = await sb.from('biblia_culto').delete().eq('id', id); if (r.error) throw r.error; }, 'Desvinculado.');
+  if (ok){ document.getElementById('vc'+id)?.remove(); if (!document.querySelector('.sheet')) router(); }
 }
 function bbFonte(delta){ const f = Math.min(26, Math.max(14, (lsGet('bb:fonte',18))+delta)); lsSet('bb:fonte',f); const el=$('#bbText'); if(el) el.style.fontSize=f+'px'; }
 
