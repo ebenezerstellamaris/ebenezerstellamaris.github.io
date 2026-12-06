@@ -2164,12 +2164,27 @@ function renderNav(cur){
     ? `<a href="#${k}" class="centro ${k===ativo?'on':''}" aria-label="${l}"><span class="bola">${ic}</span><span>${l}</span></a>`
     : `<a href="#${k}" class="${k===ativo?'on':''}">${ic}<span>${l}</span></a>`).join('');
 }
+// Bíblia: a tela do celular não apaga enquanto a pessoa está lendo (só nessa área do app)
+let _wake = null, _wakeQuer = false;
+async function telaAcesa(on){
+  _wakeQuer = on;
+  try {
+    if (on && !_wake && 'wakeLock' in navigator && document.visibilityState === 'visible'){
+      _wake = await navigator.wakeLock.request('screen');
+      _wake.addEventListener('release', () => { _wake = null; });
+      if (!_wakeQuer){ _wake?.release(); _wake = null; }
+    } else if (!on && _wake){ const w = _wake; _wake = null; await w.release(); }
+  } catch(e){ _wake = null; }
+}
+// ao voltar para o app (o celular apaga o bloqueio quando a tela some), pede de novo se ainda estiver na Bíblia
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && _wakeQuer) telaAcesa(true); });
 async function router(){
   const r = (location.hash.slice(1) || 'inicio');
   if (typeof fecharSheet==='function') fecharSheet();
   renderNav(r);
   const view = $('#view');
   const base = r.split('/')[0];
+  telaAcesa(base === 'biblia');
   const travado = S.user && S.perfil && !window._testeSemNasc && base !== 'perfil' && cadastroFalta().length;
   const fn = travado ? async()=>telaCadastroIncompleto() : ROTAS[base] && !liberada(base) ? async()=>telaBloqueada() : (ROTAS[base] || ROTAS.inicio);
   try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user) setTimeout(()=>{ if (exigirNascimento()) return; if (!window._pushPedido){ window._pushPedido = true; if (exigirPush()) return; } if (!window._anivChecado && ehMembro()){ window._anivChecado = true; avisoAniversario(); } }, 1200); }
