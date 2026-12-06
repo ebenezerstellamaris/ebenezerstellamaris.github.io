@@ -236,6 +236,29 @@ Deno.serve(async (req) => {
       const { data: ms } = await sb.from("grupo_membros").select("user_id").eq("grupo_id", g.id);
       await enviar((ms || []).map((m) => m.user_id as string), { title: `⏳ O grupo "${corta(g.nome, 50)}" termina amanhã`, body: "Amanhã é o último dia. Depois disso o grupo e as mensagens serão apagados — salve o que for importante.", url: "#grupo/" + g.id, tag: "grupo-fim-" + g.id });
     }
+  } else if (tipo === "lembrete_resumo") {
+    // domingo 15h e segunda 10h: lembra os pastores de publicar o resumo dos cultos de domingo que ainda não têm
+    const fmt = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(d);
+    const agoraSP = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    const dom = agoraSP.getDay() === 0 ? fmt(new Date()) : fmt(new Date(Date.now() - 864e5));   // domingo (hoje ou ontem)
+    const hhmm = agoraSP.getDay() === 0 ? agoraSP.toTimeString().slice(0, 5) : "23:59";
+    const [{ data: cs }, { data: exc }, { data: feitos }] = await Promise.all([
+      sb.from("cultos").select("id,nome,horario").eq("dia_semana", 0),
+      sb.from("cultos_excecoes").select("culto_id").eq("data", dom),
+      sb.from("mensagens_culto").select("culto_id").eq("data", dom),
+    ]);
+    const cancel = new Set((exc || []).map((x) => x.culto_id)), feito = new Set((feitos || []).map((x) => x.culto_id));
+    const algumSemCulto = (feitos || []).some((x) => !x.culto_id);
+    const faltam = (cs || []).filter((c) => !cancel.has(c.id) && !feito.has(c.id) && String(c.horario || "00:00").slice(0, 5) < hhmm && !algumSemCulto);
+    if (faltam.length) {
+      const { data: ps } = await sb.from("aprovadores").select("user_id");
+      await enviar((ps || []).map((p) => p.user_id as string), {
+        title: "📝 Resumo do culto de domingo",
+        body: corta(`Que tal publicar o resumo de ${faltam.map((c) => c.nome).join(" e ")}? Os irmãos vão poder ler e fazer o estudo. Toque para publicar.`),
+        url: "#agenda", tag: "lembrete-resumo",
+      });
+    }
+    return new Response(JSON.stringify({ domingo: dom, faltam: faltam.map((c) => c.nome) }), { headers: { "content-type": "application/json" } });
   } else if (tipo === "ebd_aulas") {
     const { data: a } = await sb.from("ebd_aulas").select("id,titulo,descricao,autor_id").eq("id", id).single();
     if (a) await enviar(await membros(), { title: "📖 Nova aula na EBD", body: corta(a.titulo + (a.descricao ? " — " + a.descricao : "")), url: "#ebd/" + a.id, tag: "ebd-" + a.id }, a.autor_id ? [a.autor_id] : []);

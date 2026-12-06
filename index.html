@@ -689,6 +689,7 @@ html[data-tema="escuro"] .wa-prev{background:#144d37;color:#e9edef}
 .foto-zoom.on{background:rgba(0,0,0,.94)}
 .foto-zoom img{max-width:94vw;max-height:78vh;border-radius:50%;object-fit:cover;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-radius .3s,opacity .2s;will-change:transform}
 .foto-zoom.on img{border-radius:14px}
+.foto-zoom.quad img{border-radius:6px;max-width:100vw;max-height:92vh;object-fit:contain}.foto-zoom.quad.on img{border-radius:0}
 .foto-zoom .fz-nome{color:#fff;font-weight:700;font-size:17px;margin-top:16px;opacity:0;transition:opacity .25s .1s;text-align:center;padding:0 20px}
 .foto-zoom.on .fz-nome{opacity:1}
 .foto-zoom .fz-x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer}
@@ -4061,11 +4062,11 @@ function postHTML(p){
   const lista = Array.isArray(p.midias) && p.midias.length > 1 ? p.midias : null;
   const midia = lista ? `<div class="post-m car" data-id="${p.id}"><div class="car-t" onscroll="carScroll(this)">${lista.map((m,k)=>m.tipo==='video'
         ? `<div class="car-i"><video src="${esc(m.url)}" playsinline muted loop controls preload="metadata" data-auto="1"></video></div>`
-        : `<div class="car-i" ondblclick="curtirDuplo(${p.id})"><img src="${esc(m.url)}" alt="" loading="${k?'lazy':'eager'}" ${k===0?'onload="carProporcao(this)"':''}></div>`).join('')}</div>
+        : `<div class="car-i" ondblclick="curtirDuplo(${p.id})" onclick="fotoPostToque(this)"><img src="${esc(m.url)}" alt="" loading="${k?'lazy':'eager'}" ${k===0?'onload="carProporcao(this)"':''}></div>`).join('')}</div>
       <span class="car-n">1/${lista.length}</span><span class="cor" id="cor${p.id}">${CORACAO_C}</span>
       <button class="car-s e" aria-label="Anterior" onclick="carIr(this,-1)" hidden>‹</button><button class="car-s d" aria-label="Próxima" onclick="carIr(this,1)">›</button></div>
       <div class="car-dots">${lista.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`
-    : p.midia_tipo==='imagem' && p.midia_url ? `<div class="post-m" ondblclick="curtirDuplo(${p.id})"><img src="${esc(p.midia_url)}" alt="" loading="lazy"><span class="cor" id="cor${p.id}">${CORACAO_C}</span></div>`
+    : p.midia_tipo==='imagem' && p.midia_url ? `<div class="post-m" ondblclick="curtirDuplo(${p.id})" onclick="fotoPostToque(this)"><img src="${esc(p.midia_url)}" alt="" loading="lazy"><span class="cor" id="cor${p.id}">${CORACAO_C}</span></div>`
     : p.midia_tipo==='video' && p.midia_url ? `<div class="post-m"><video src="${esc(p.midia_url)}" playsinline muted loop controls preload="metadata" data-auto="1"></video></div>`
     : yt ? `<div class="post-m"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Vídeo do YouTube" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
     : p.video_link && urlOk(p.video_link) && !igLink(p.video_link) ? `<div class="post-t"><a href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">▶ ${esc(p.video_link.slice(0,50))}</a></div>` : '';
@@ -5786,11 +5787,19 @@ const SE_ICON = {
   layout:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M11 3v18M11 13h10"/></svg>'
 };
 // a barra de cima do iPhone (hora, bateria) fica preta enquanto a câmera, o editor ou o story estão abertos
-function fotoAmpliar(el, url, nome){
+// toque na foto do feed: abre em tela cheia (dois toques continuam sendo "curtir")
+function fotoPostToque(box){
+  const img = box.querySelector('img'); if (!img) return;
+  const agora = Date.now();
+  if (agora - (box._t || 0) < 300){ clearTimeout(box._tm); box._t = 0; return; }
+  box._t = agora;
+  box._tm = setTimeout(()=>{ box._t = 0; fotoAmpliar(img, img.currentSrc || img.src, '', true); }, 300);
+}
+function fotoAmpliar(el, url, nome, quad){
   if (document.querySelector('.foto-zoom')) return;
-  const av = el.querySelector('.av') || el;
+  const av = el.querySelector?.('.av') || el;
   const r = av.getBoundingClientRect();
-  const z = document.createElement('div'); z.className = 'foto-zoom';
+  const z = document.createElement('div'); z.className = 'foto-zoom' + (quad ? ' quad' : '');
   z.innerHTML = `<button class="fz-x" aria-label="Fechar">×</button><img alt=""><div class="fz-nome"></div>`;
   const img = z.querySelector('img'); img.src = url; z.querySelector('.fz-nome').textContent = nome || '';
   document.body.appendChild(z); barraEscura(true);
