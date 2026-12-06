@@ -23,7 +23,7 @@ grant insert, update, delete on public.historia to authenticated;
 insert into public.historia (ano, titulo, texto, foto_url)
 select 2024, 'Nosso primeiro espaço',
        'Em 2024 a Igreja Batista Ebenézer começou a se reunir no primeiro espaço alugado para sediar a nossa igreja.',
-       'https://mxtraderx1-eng.github.io/ebenezer-app/galeria/historia-2024.jpg'
+       'galeria/historia-2024.jpg'
 where not exists (select 1 from public.historia where ano = 2024 and titulo = 'Nosso primeiro espaço');
 
 select count(*) as marcos from public.historia;

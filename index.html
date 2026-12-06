@@ -1824,7 +1824,10 @@ const db = {
     if (filter) q = q[filter.op](filter.col, filter.val);
     if (order) q = q.order(order, {ascending:asc});
     if (limit) q = q.limit(limit);
-    const {data, error} = await q; if (error) throw error; return data;
+    const {data, error} = await q; if (error) throw error;
+    // Endereço antigo do app (antes da mudança de repositório): aponta para o atual
+    for (const r of data||[]) for (const k in r) if (typeof r[k]==='string' && r[k].startsWith('https://mxtraderx1-eng.github.io/ebenezer-app/')) r[k] = r[k].slice(46);
+    return data;
   },
   async insert(t, row){
     if (DEMO){ const r={id:++seq,...row}; if(t==='pedidos_oracao'){r.user_id=null;r.status='novo';r.criado_em=new Date().toISOString();r.nome=r.com_nome?demoUser.nome:null;r.telefone=r.com_nome?demoUser.telefone:null;} if(t==='avisos') r.publicado_em=new Date().toISOString(); demoDB[t].push(r); return r; }
