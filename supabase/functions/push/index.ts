@@ -375,14 +375,17 @@ Deno.serve(async (req) => {
       const aprov = new Set(await membros());
       const ids = [...new Set(subs.map((x: { user_id: string }) => x.user_id))].filter((u) => aprov.has(u as string)) as string[];
       const nomes = await nomesDe(ids);
+      let entregues = 0;
       for (let i = 0; i < ids.length; i += 20) {
-        await Promise.all(ids.slice(i, i + 20).map((u) => {
+        const r = await Promise.all(ids.slice(i, i + 20).map((u) => {
           const n = String(nomes[u] || "").trim().split(/\s+/)[0];
           return enviar([u], { title: `☀️ Bom dia${n ? ", " + n : ""}!`, body: corta(`Versículo do dia · ${v!.referencia} — “${v!.texto}”`, 180), url: "#versiculo", tag: "versiculo" });
         }));
+        entregues += r.reduce((t, x) => t + x.size, 0);
       }
-      // marca que o versículo de hoje saiu (a checagem das 6h35 usa isso)
-      await sb.from("push_envios").upsert({ tipo: "versiculo", data, enviado_em: new Date().toISOString() });
+      // marca que o versículo de hoje saiu (a checagem das 6h35 usa isso) — só se chegou em alguém
+      if (entregues > 0) await sb.from("push_envios").upsert({ tipo: "versiculo", data, enviado_em: new Date().toISOString() });
+      return new Response(JSON.stringify({ versiculo_entregues: entregues, inscritos_membros: ids.length }), { headers: { "content-type": "application/json" } });
     }
   } else if (tipo === "sequencia") {
     // 20h: todo membro que ainda não abriu o versículo de hoje recebe um lembrete
