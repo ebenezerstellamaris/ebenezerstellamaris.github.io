@@ -245,7 +245,10 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .pdfs-tr{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .pdfs-tr::-webkit-scrollbar{display:none}
 .pdfs-it{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:calc(56px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))}
-.pdfs-it img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.pdfs-it img{max-width:100%;max-height:100%;object-fit:contain;display:block;transform-origin:center center;will-change:transform}
+.pdfs{touch-action:pan-x}.pdfs.zoom,.pdfs.zoom .pdfs-tr{touch-action:none}
+.pdfs.zoom .pdfs-a{opacity:0;pointer-events:none}
+.pdfs-top,.pdfs-a{transition:opacity .2s}
 .pdfs-a{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:0;background:rgba(255,255,255,.14);color:#fff;width:40px;height:40px;border-radius:50%;font-size:24px;cursor:pointer}
 .pdfs-a.ant{left:8px}.pdfs-a.prox{right:8px}
 @media (hover:none){.pdfs-a{display:none}}
@@ -6012,6 +6015,46 @@ function pdfSlides(box, ini){
   z.querySelector('.pdfs-x').onclick = () => history.state?.pdfs ? history.back() : fechar();
   history.pushState({...(history.state||{}), pdfs:1}, ''); window.addEventListener('popstate', aoVoltar);
   window._pdfsK = ini; carregar(ini); requestAnimationFrame(()=>{ reposic(); mostrar(); });
+  // ---- pinça para ampliar, arrastar o slide ampliado, toque duplo para ampliar/voltar ----
+  let Z = {sc:1, tx:0, ty:0}, g = null, ultTap = 0, img = null;
+  const centro = () => { const r = tr.getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2}; };
+  const aplicar = (anim) => { if (!img) return;
+    const w = img.offsetWidth * Z.sc, h = img.offsetHeight * Z.sc, mx = Math.max(0, (w - tr.clientWidth)/2), my = Math.max(0, (h - tr.clientHeight)/2);
+    Z.tx = Math.max(-mx, Math.min(mx, Z.tx)); Z.ty = Math.max(-my, Math.min(my, Z.ty));
+    img.style.transition = anim ? 'transform .22s ease' : 'none';
+    img.style.transform = Z.sc === 1 ? '' : `translate(${Z.tx}px, ${Z.ty}px) scale(${Z.sc})`;
+    const zoom = Z.sc > 1; z.classList.toggle('zoom', zoom); tr.style.overflowX = zoom ? 'hidden' : '';
+  };
+  const resetar = (anim) => { Z = {sc:1, tx:0, ty:0}; aplicar(anim); };
+  const pt = (a, b) => ({x:(a.clientX + b.clientX)/2, y:(a.clientY + b.clientY)/2});
+  const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  const zoomEm = (p, novo) => { const c = centro(), q = {x:(p.x - c.x - Z.tx)/Z.sc, y:(p.y - c.y - Z.ty)/Z.sc}; Z.sc = novo; Z.tx = p.x - c.x - novo*q.x; Z.ty = p.y - c.y - novo*q.y; };
+  tr.addEventListener('touchstart', e => {
+    const atualImg = imgs[atual()]; if (atualImg !== img){ if (img){ img.style.transform = ''; } img = atualImg; Z = {sc:1, tx:0, ty:0}; }
+    if (e.touches.length === 2){ e.preventDefault(); const [a, b] = e.touches; const c = centro();
+      g = {tipo:'pinca', d0: dist(a, b), sc0: Z.sc, q: {x:(pt(a,b).x - c.x - Z.tx)/Z.sc, y:(pt(a,b).y - c.y - Z.ty)/Z.sc}}; }
+    else if (e.touches.length === 1){
+      const t = e.touches[0], agora = Date.now();
+      if (agora - ultTap < 280){ e.preventDefault(); ultTap = 0; if (Z.sc > 1) resetar(true); else { zoomEm({x:t.clientX, y:t.clientY}, 2.5); aplicar(true); } g = null; return; }
+      ultTap = agora;
+      if (Z.sc > 1){ e.preventDefault(); g = {tipo:'mover', x0:t.clientX, y0:t.clientY, tx0:Z.tx, ty0:Z.ty}; } else g = null;
+    }
+  }, {passive:false});
+  tr.addEventListener('touchmove', e => {
+    if (!g) return; e.preventDefault(); ultTap = 0;
+    if (g.tipo === 'pinca' && e.touches.length === 2){ const [a, b] = e.touches, c = centro(), m = pt(a, b);
+      Z.sc = Math.max(0.8, Math.min(5, g.sc0 * dist(a, b) / g.d0)); Z.tx = m.x - c.x - Z.sc*g.q.x; Z.ty = m.y - c.y - Z.sc*g.q.y;
+      img.style.transition = 'none'; img.style.transform = `translate(${Z.tx}px, ${Z.ty}px) scale(${Z.sc})`; }
+    else if (g.tipo === 'mover' && e.touches.length === 1){ const t = e.touches[0]; Z.tx = g.tx0 + t.clientX - g.x0; Z.ty = g.ty0 + t.clientY - g.y0; aplicar(false); }
+  }, {passive:false});
+  tr.addEventListener('touchend', e => {
+    if (!g) return;
+    if (g.tipo === 'pinca' && e.touches.length < 2){ if (Z.sc < 1.08) resetar(true); else aplicar(true); g = e.touches.length === 1 && Z.sc > 1 ? {tipo:'mover', x0:e.touches[0].clientX, y0:e.touches[0].clientY, tx0:Z.tx, ty0:Z.ty} : null; }
+    else if (!e.touches.length) g = null;
+  });
+  z.addEventListener('gesturestart', e => e.preventDefault());
+  tr.addEventListener('scroll', () => { const k = atual(); if (img && imgs[k] !== img && Z.sc !== 1){ img.style.transform = ''; Z = {sc:1, tx:0, ty:0}; z.classList.remove('zoom'); tr.style.overflowX = ''; } }, {passive:true});
+  window.addEventListener('resize', () => resetar(false), {once:true});
 }
 function fotoAmpliar(el, url, nome, quad){
   if (document.querySelector('.foto-zoom')) return;
