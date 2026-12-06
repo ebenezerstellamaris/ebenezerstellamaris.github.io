@@ -2025,7 +2025,7 @@ async function carregarSessao(){
     ]);
     S.perfil = p; S.admin = !!a;
     sb.rpc('is_pastor_oracao').then(({data})=>{ S.pastorReal = !!data; S.pastor = S.pastorReal && !S.verMembro; }, ()=>{});
-    // quem aprova novos cadastros (Pr. Gabriel e Pr. Israel)
+    // quem aprova novos cadastros (Pr. Gabriel, Pr. Israel e a secretária Dora)
     try { const {data} = await sb.rpc('eh_aprovador'); S.aprovador = !!data; } catch(e){ S.aprovador = false; }
     try {
       const [{data:l}, {data:eq}] = await Promise.all([
@@ -6457,7 +6457,7 @@ function traduzErro(e){
   if (m.includes('grupo_privado')) return 'Este grupo é privado: só entra quem for adicionado.';
   if (m.includes('data_fim_invalida')) return 'Escolha uma data a partir de hoje (até 1 ano).';
   if (m.includes('prazo_edicao')) return 'O prazo para editar (15 minutos) já passou.';
-  if (m.includes('so_aprovador')) return 'Quem aprova novos cadastros são os pastores Gabriel Bessa e Israel Oliveira.';
+  if (m.includes('so_aprovador')) return 'Quem aprova membros são os pastores Gabriel Bessa e Israel Oliveira e a secretária Dora Leão.';
   if (m.includes('so_admin_grupo')) return 'Só o administrador do grupo pode fazer isso.';
   if (m.includes('prazo_edicao')) return 'O prazo de 2 minutos para editar já passou.';
   if (m.includes('invalid login')) return 'E-mail ou senha incorretos.';
@@ -6700,7 +6700,7 @@ async function ebdProfessor(uid, mid, cb){
 // mostra a situação atual da pessoa e só as ações que fazem sentido para ela
 function adAcessoBotoes(uid){
   const st = window._adAcs?.[uid] || 'pendente', u = esc(uid), pode = DEMO || S.aprovador;
-  const sohPastor = `<p class="small muted" style="margin-top:8px">Aprovar, tornar membro ou remover alguém é decisão dos pastores Gabriel Bessa e Israel Oliveira.</p>`;
+  const sohPastor = `<p class="small muted" style="margin-top:8px">Aprovar, tornar membro ou remover alguém é com os pastores Gabriel Bessa e Israel Oliveira e com a secretária Dora Leão.</p>`;
   const expl = `<p class="small muted" style="margin:10px 0"><b>Membro</b> vê tudo: feed, membros, mensagens, aniversariantes e EBD. <b>Visitante</b> vê só avisos, eventos, cultos, Bíblia e pedidos de oração.</p>`;
   if (st === 'membro') return `<div class="ac-situ ok">✅ <b>Já é membro</b> — tem acesso completo ao app.</div>` + (pode ? `${expl}
     <button class="btn btn-line btn-block" style="color:var(--danger)" onclick="if(confirmar2(this))adAcesso('${u}','visitante')">Remover como membro (fica como visitante)</button>` : sohPastor);

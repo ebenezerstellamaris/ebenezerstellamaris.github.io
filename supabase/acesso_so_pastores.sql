@@ -1,8 +1,11 @@
 -- =====================================================================
 --  Acesso ao app: quem decide é só o pastor (dez/2026). Pode rodar mais de uma vez.
---  Aprovar, recusar, tornar membro ou remover alguém como membro: só os aprovadores (Pr. Gabriel e Pr. Israel).
+--  Aprovar, recusar, tornar membro ou remover alguém como membro: só os aprovadores (Pr. Gabriel, Pr. Israel e a secretária Dora Leão).
 --  Os outros administradores continuam com os demais poderes (avisos, agenda, ministérios etc.).
 -- =====================================================================
+-- Dora Leão, secretária do pastor, também aprova membros
+insert into public.aprovadores(user_id) values ('687e5f3c-cf26-40ea-9ad5-8029daf053bc') on conflict do nothing;
+
 create or replace function public.admin_definir_acesso(u uuid, s text)
 returns void language plpgsql volatile security definer set search_path = ''
 as $$
