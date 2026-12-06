@@ -5965,7 +5965,7 @@ function pdfCorte(cv){
 async function pdfVer(url, nome){
   if (document.querySelector('.pdfv')) return;
   const z = document.createElement('div'); z.className = 'pdfv';
-  z.innerHTML = `<div class="pdfv-top"><button class="pdfv-x" aria-label="Fechar">‹</button><b>${esc(nome||'PDF')}</b><span class="pdfv-n"></span><a class="pdfv-ab" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Abrir no leitor do celular">↗</a></div><div class="pdfv-pgs"><p class="pdfv-load">Carregando…</p></div>`;
+  z.innerHTML = `<div class="pdfv-top"><button class="pdfv-x" aria-label="Fechar">‹</button><b>${esc(nome||'PDF')}</b><span class="pdfv-n"></span></div><div class="pdfv-pgs"><p class="pdfv-load">Carregando…</p></div>`;
   document.body.appendChild(z); document.body.style.overflow = 'hidden'; barraEscura?.(true);
   let vivo = true;
   const fechar = () => { vivo = false; document.querySelector('.pdfs')?.remove(); z.remove(); document.body.style.overflow = ''; barraEscura?.(false); window.removeEventListener('popstate', aoVoltar); };
