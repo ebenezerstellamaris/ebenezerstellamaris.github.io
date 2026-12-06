@@ -544,6 +544,12 @@ nav.bar a.centro.on::after{display:none}
 .cm-c .bx{display:block}
 .cm-a{display:flex;gap:14px;align-items:center;padding:3px 0 0 12px}
 .cm-a small{color:var(--muted);font-size:12px}
+.yt-card{position:relative;display:block;margin-top:8px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;max-width:280px}
+.yt-card iframe{width:100%;height:100%;border:0;display:block}
+.yt-card img{width:100%;height:100%;object-fit:cover;display:block}
+.yt-card .yt-play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.25))}
+.yt-card.yt-post{max-width:none;margin:10px 14px 4px}
+.bolha .yt-card{width:240px;max-width:100%}
 .ev-ic{position:relative}.ev-n{position:absolute;top:-6px;right:-10px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#e2775a;color:#fff;font:700 11px/19px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--card)}
 .gr-fim-on{display:flex;gap:10px;align-items:flex-start;background:var(--tint);border-radius:12px;padding:10px 12px;margin:0;cursor:pointer;font-weight:400}
 .gr-fim-on input{margin-top:3px;flex:none;width:18px;height:18px}.gr-fim-on span{display:flex;flex-direction:column;gap:2px}.gr-fim-on small{color:var(--muted);font-size:12.5px;line-height:1.35}
@@ -3825,6 +3831,22 @@ function quandoFoi(iso){
 }
 function igLink(u){ return /^https?:\/\/(www\.)?instagram\.com\//i.test(String(u||'')); }
 function ytId(u){ const m = String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : null; }
+// link do YouTube no texto vira miniatura do vídeo (toque abre o YouTube)
+function ytCard(t, cls=''){
+  const id = ytId(t); if (!id) return '';
+  return `<a class="yt-card ${cls}" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener nofollow" onclick="return ytTocar(event, this, '${id}')" aria-label="Assistir o vídeo"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.closest('.yt-card').remove()"><span class="yt-play"><svg viewBox="0 0 68 48" width="54" height="38"><path d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.7C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4A8.5 8.5 0 0 0 1.5 7.7C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#f00"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></span></a>`;
+}
+// toca o vídeo ali mesmo, dentro do app (no lugar da miniatura)
+function ytTocar(ev, a, id){
+  ev.preventDefault(); ev.stopPropagation();
+  if (!/^[\w-]{11}$/.test(id)) return false;
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+  f.title = 'Vídeo do YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+  const box = document.createElement('div'); box.className = a.className + ' yt-on'; box.appendChild(f);
+  a.replaceWith(box);
+  return false;
+}
 function linkificar(t){ return esc(t).replace(/(https?:\/\/[^\s<]+)/g, u=>`<a href="${u}" target="_blank" rel="noopener nofollow">${u.length>40?u.slice(0,40)+'…':u}</a>`); }
 const CORACAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.2v2.1M7.6 2.6l1.1 1.7M16.4 2.6l-1.1 1.7M5 6l1.6.9M19 6l-1.6.9"/><path d="M12 6.6c-.9 0-1.5.7-1.7 1.6l-1.5 6.1-3 2.9 2.1 3.6 4.1-3.4z"/><path d="M12 6.6c.9 0 1.5.7 1.7 1.6l1.5 6.1 3 2.9-2.1 3.6-4.1-3.4z"/><path d="M8 22.2l-1.5-2.4M16 22.2l1.5-2.4"/></svg>';
 const CORACAO_C = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.2v2.1M7.6 2.6l1.1 1.7M16.4 2.6l-1.1 1.7M5 6l1.6.9M19 6l-1.6.9" stroke="#c8a57e"/><path d="M12 6.6c-.9 0-1.5.7-1.7 1.6l-1.5 6.1-3 2.9 2.1 3.6 4.1-3.4z" fill="currentColor"/><path d="M12 6.6c.9 0 1.5.7 1.7 1.6l1.5 6.1 3 2.9-2.1 3.6-4.1-3.4z" fill="currentColor"/><path d="M8 22.2l-1.5-2.4M16 22.2l1.5-2.4"/><path d="M12 7.6v9.2M9.3 15.2l1.4 1.3M14.7 15.2l-1.4 1.3" stroke="#fff" stroke-width="1.1"/></svg>';
@@ -3960,6 +3982,7 @@ function postHTML(p){
     <div class="post-h">${avatarDe(nome, p.autor_foto, 'sm', p.oficial, p.autor_id)}<div class="quem"><b>${esc(nome)}${p.oficial?'<span class="selo">✓ Oficial</span>':''}</b><small>${quandoFoi(p.criado_em)}${p.editado_em?' · editado':''}</small></div>
       ${p.meu || S.admin ? `<button class="mn" aria-label="Opções da publicação" onclick="opcoesPost(${p.id})">⋯</button>` : ''}</div>
     ${p.texto ? `<div class="post-t ${longo?'clamp':''}">${textoRico(p.texto)}</div>${longo?`<button class="vermais" onclick="this.previousElementSibling.classList.remove('clamp');this.remove()">ver mais</button>`:''}` : ''}
+    ${!midia && p.texto ? ytCard(p.texto, 'yt-post') : ''}
     ${midia}
     ${ig}
     <div class="post-a">
@@ -4847,8 +4870,8 @@ async function atualizarGrupo(g, rolar){
   const chave = xs.map(m=>m.id+(m.editado_em||'')+m.texto.length).join(',') + '|' + Math.floor(Date.now()/60000);
   if (L.dataset.k === chave && !rolar) return; L.dataset.k = chave;
   L.innerHTML = xs.length ? xs.map((m,k)=>{ const ant = xs[k-1], seguido = ant && ant.de===m.de && (new Date(m.criado_em)-new Date(ant.criado_em)) < 5*60e3;
-    if (m.de===me) return `<div class="msg-w" data-id="${m.id}"><div class="msg-acts">${podeEditar(m)?`<button class="ma-ed" aria-label="Editar" onclick="editarMsg(${m.id})">✏️</button>`:''}<button class="ma-del" aria-label="Apagar" onclick="apagarMsg(${m.id})">🗑️</button></div><div class="bolha eu" data-id="${m.id}"><span>${linkificar(m.texto)}</span><small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}</small></div></div>`;
-    return `<div class="gr-msg">${seguido ? '<span style="width:32px;flex:none"></span>' : `<a href="#membros/${esc(m.de)}" aria-label="${esc(m.nome||'')}">${avatarDe(m.nome, m.foto_url, 'xs')}</a>`}<div class="bolha">${seguido?'':`<b class="autor">${esc(m.nome||'Membro')}</b>`}<span>${linkificar(m.texto)}</span><small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}</small></div></div>`; }).join('')
+    if (m.de===me) return `<div class="msg-w" data-id="${m.id}"><div class="msg-acts">${podeEditar(m)?`<button class="ma-ed" aria-label="Editar" onclick="editarMsg(${m.id})">✏️</button>`:''}<button class="ma-del" aria-label="Apagar" onclick="apagarMsg(${m.id})">🗑️</button></div><div class="bolha eu" data-id="${m.id}"><span>${linkificar(m.texto)}</span>${ytCard(m.texto)}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}</small></div></div>`;
+    return `<div class="gr-msg">${seguido ? '<span style="width:32px;flex:none"></span>' : `<a href="#membros/${esc(m.de)}" aria-label="${esc(m.nome||'')}">${avatarDe(m.nome, m.foto_url, 'xs')}</a>`}<div class="bolha">${seguido?'':`<b class="autor">${esc(m.nome||'Membro')}</b>`}<span>${linkificar(m.texto)}</span>${ytCard(m.texto)}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}</small></div></div>`; }).join('')
     : '<div class="ag-vazio">Grupo criado! Mande a primeira mensagem. 👋</div>';
   if (rolar || perto) L.scrollTop = L.scrollHeight;
   const G = window._grupo; if (xs.some(m=>m.de!==me) ) gr.lido(g);
@@ -4958,7 +4981,7 @@ async function atualizarChat(outro, rolar){
   if (!rolar && [...L.querySelectorAll('audio')].some(a=>!a.paused)) return;   // não interrompe áudio tocando
   if (L.dataset.k === chave && !rolar) return; L.dataset.k = chave;
   for (const m of xs) if (m.audio_path) m._url = await urlAudio(m.audio_path);
-  L.innerHTML = xs.length ? xs.map(m=>`${m.de===me?`<div class="msg-w" data-id="${m.id}"><div class="msg-acts">${podeEditar(m)?`<button class="ma-ed" aria-label="Editar" onclick="editarMsg(${m.id})">✏️</button>`:''}<button class="ma-del" aria-label="Apagar" onclick="apagarMsg(${m.id})">🗑️</button></div>`:''}<div class="bolha ${m.de===me?'eu':''} ${m.audio_path?'aud':''}" ${m.de===me?`data-id="${m.id}"`:''}>${m.audio_path ? `<div class="aud-p"><span class="aud-ic">🎤</span><audio controls preload="metadata" src="${esc(m._url||'')}"></audio>${m.audio_seg?`<small class="aud-s">${Math.floor(m.audio_seg/60)}:${String(m.audio_seg%60).padStart(2,'0')}</small>`:''}</div>` : `<span>${linkificar(m.texto)}</span>`}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}${m.de===me?tiques(m):''}</small></div>${m.de===me?'</div>':''}`).join('') : '<div class="ag-vazio">Comece a conversa com uma mensagem.</div>';
+  L.innerHTML = xs.length ? xs.map(m=>`${m.de===me?`<div class="msg-w" data-id="${m.id}"><div class="msg-acts">${podeEditar(m)?`<button class="ma-ed" aria-label="Editar" onclick="editarMsg(${m.id})">✏️</button>`:''}<button class="ma-del" aria-label="Apagar" onclick="apagarMsg(${m.id})">🗑️</button></div>`:''}<div class="bolha ${m.de===me?'eu':''} ${m.audio_path?'aud':''}" ${m.de===me?`data-id="${m.id}"`:''}>${m.audio_path ? `<div class="aud-p"><span class="aud-ic">🎤</span><audio controls preload="metadata" src="${esc(m._url||'')}"></audio>${m.audio_seg?`<small class="aud-s">${Math.floor(m.audio_seg/60)}:${String(m.audio_seg%60).padStart(2,'0')}</small>`:''}</div>` : `<span>${linkificar(m.texto)}</span>${ytCard(m.texto)}`}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}${m.de===me?tiques(m):''}</small></div>${m.de===me?'</div>':''}`).join('') : '<div class="ag-vazio">Comece a conversa com uma mensagem.</div>';
   if (rolar || perto) L.scrollTop = L.scrollHeight;
   if (xs.some(m=>m.para===me && !m.lida_em)) ms.lidas(outro);
 }
