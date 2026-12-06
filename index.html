@@ -238,6 +238,15 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .bb-nav a{flex:1}
 .bb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:30;display:none;gap:8px;background:var(--navy);padding:8px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .bb-bar.show{display:flex}
+.pdfv{position:fixed;inset:0;z-index:80;background:#111;display:flex;flex-direction:column}
+.pdfv-top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t,env(safe-area-inset-top))) 12px 10px;background:#000;color:#fff}
+.pdfv-top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.pdfv-n{font-size:12.5px;opacity:.7}
+.pdfv-x,.pdfv-ab{border:0;background:rgba(255,255,255,.12);color:#fff;width:38px;height:38px;border-radius:11px;font-size:22px;display:grid;place-items:center;text-decoration:none;flex:none;cursor:pointer}
+.pdfv-ab{font-size:18px}
+.pdfv-pgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 0 calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px}
+.pdfv-pg{width:100%;max-width:1100px;height:auto;display:block;background:#fff}
+.pdfv-load{color:#ccc;text-align:center;margin:40px 16px}
 .vc-ref{font-weight:800;color:var(--navy);font-size:16px;margin:0 0 4px}
 .vc-op{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .vc-op svg{width:22px;height:22px;flex:none;color:var(--navy)}
@@ -5459,6 +5468,8 @@ function ebdAulaHTML(a){
   const arq = x => !urlOk(x.url) ? '' : x.tipo==='audio' ? `<div class="ebd-arq"><span class="ebd-ai">🎧</span><div class="ebd-an"><b>${esc(x.nome||'Áudio')}</b><audio controls preload="none" src="${esc(x.url)}"></audio></div></div>`
     : x.tipo==='video' ? `<div class="ebd-arq col"><div class="ebd-an"><b>🎬 ${esc(x.nome||'Vídeo')}</b></div><video controls playsinline preload="metadata" src="${esc(x.url)}"></video></div>`
     : x.tipo==='imagem' ? `<a class="ebd-arq col" href="${esc(x.url)}" target="_blank" rel="noopener"><img class="ebd-img" src="${esc(x.url)}" alt="${esc(x.nome||'')}" loading="lazy"></a>`
+    : x.tipo==='pdf' ? `<a class="ebd-arq" href="${esc(x.url)}" target="_blank" rel="noopener" onclick="event.preventDefault();pdfVer(this.href, ${esc(JSON.stringify(x.nome||'PDF'))})">`
+      + `<span class="ebd-ai">${TIPOS_EBD.pdf?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD.pdf?.[0]||'PDF'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><span class="btn btn-line btn-sm">Abrir</span></a>`
     : `<a class="ebd-arq" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="ebd-ai">${TIPOS_EBD[x.tipo]?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD[x.tipo]?.[0]||'Arquivo'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><span class="btn btn-line btn-sm">Abrir</span></a>`;
   return `<div class="bb-top"><a href="#ebd">‹</a><h2>EBD</h2></div>
     <article class="card ebd-aula">
@@ -5909,6 +5920,59 @@ function fotoPostToque(box){
   if (agora - (box._t || 0) < 300){ clearTimeout(box._tm); box._t = 0; return; }
   box._t = agora;
   box._tm = setTimeout(()=>{ box._t = 0; fotoAmpliar(img, img.currentSrc || img.src, '', true); }, 300);
+}
+// ---- Leitor de PDF dentro do app: mostra as páginas e corta as margens brancas sobrando ----
+function pdfLib(){
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return window._pdfLoad || (window._pdfLoad = new Promise((ok, erro)=>{
+    const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+    sc.onload = ()=>{ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; ok(pdfjsLib); };
+    sc.onerror = ()=>{ window._pdfLoad = null; erro(new Error('pdfjs')); }; document.head.appendChild(sc);
+  }));
+}
+// acha onde termina o "papel branco" em volta do conteúdo
+function pdfCorte(cv){
+  const w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data;
+  const branco = i => d[i] > 242 && d[i+1] > 242 && d[i+2] > 242;
+  const linhaBranca = y => { let n = 0; for (let x = 0; x < w; x += 3) if (!branco((y*w + x)*4)) if (++n > 2) return false; return true; };
+  const colBranca = (x, y0, y1) => { let n = 0; for (let y = y0; y < y1; y += 3) if (!branco((y*w + x)*4)) if (++n > 2) return false; return true; };
+  let t = 0, b = h - 1; while (t < h && linhaBranca(t)) t++; while (b > t && linhaBranca(b)) b--;
+  let l = 0, r = w - 1; while (l < w && colBranca(l, t, b)) l++; while (r > l && colBranca(r, t, b)) r--;
+  // corta 1px pra dentro: a borda do slide costuma ter uma linha clarinha de antialias
+  if (t > 0) t++; if (b < h - 1) b--; if (l > 0) l++; if (r < w - 1) r--;
+  // só corta se sobrar uma margem branca de verdade e o conteúdo não for minúsculo
+  if ((b - t) < h * 0.15 || (r - l) < w * 0.3) return null;
+  if (t < h*0.03 && h-1-b < h*0.03 && l < w*0.03 && w-1-r < w*0.03) return null;
+  // documento comum (texto com margem dos lados) fica como está: só corta slide colado num papel maior
+  if (l > w*0.08 || w-1-r > w*0.08) return null;
+  return {x:l, y:t, w:r - l + 1, h:b - t + 1};
+}
+async function pdfVer(url, nome){
+  if (document.querySelector('.pdfv')) return;
+  const z = document.createElement('div'); z.className = 'pdfv';
+  z.innerHTML = `<div class="pdfv-top"><button class="pdfv-x" aria-label="Fechar">‹</button><b>${esc(nome||'PDF')}</b><span class="pdfv-n"></span><a class="pdfv-ab" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Abrir no leitor do celular">↗</a></div><div class="pdfv-pgs"><p class="pdfv-load">Carregando…</p></div>`;
+  document.body.appendChild(z); document.body.style.overflow = 'hidden'; barraEscura?.(true);
+  let vivo = true;
+  const fechar = () => { vivo = false; z.remove(); document.body.style.overflow = ''; barraEscura?.(false); window.removeEventListener('popstate', fechar); };
+  z.querySelector('.pdfv-x').onclick = () => history.state?.pdfv ? history.back() : fechar();
+  history.pushState({...(history.state||{}), pdfv:1}, ''); window.addEventListener('popstate', fechar);
+  const box = z.querySelector('.pdfv-pgs'), nEl = z.querySelector('.pdfv-n');
+  try {
+    const lib = await pdfLib(), doc = await lib.getDocument({url}).promise;
+    if (!vivo) return; box.innerHTML = ''; nEl.textContent = doc.numPages + ' pág.';
+    const larg = Math.min(box.clientWidth || innerWidth, 1100), dpr = Math.min(devicePixelRatio || 1, 2.5);
+    for (let i = 1; i <= doc.numPages && vivo; i++){
+      const pg = await doc.getPage(i), v1 = pg.getViewport({scale:1}), vp = pg.getViewport({scale: larg * dpr / v1.width});
+      const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+      await pg.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
+      const c = pdfCorte(cv); let out = cv;
+      if (c){ out = document.createElement('canvas'); out.width = c.w; out.height = c.h; out.getContext('2d').drawImage(cv, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h); }
+      out.className = 'pdfv-pg'; out.onclick = () => out.toBlob(bl => fotoAmpliar(out, URL.createObjectURL(bl), '', true), 'image/jpeg', .92);
+      box.appendChild(out); pg.cleanup();
+    }
+  } catch(e){
+    if (vivo) box.innerHTML = `<p class="pdfv-load">Não foi possível abrir aqui.<br><a class="btn btn-line" style="margin-top:12px" href="${esc(url)}" target="_blank" rel="noopener">Abrir no leitor do celular</a></p>`;
+  }
 }
 function fotoAmpliar(el, url, nome, quad){
   if (document.querySelector('.foto-zoom')) return;
