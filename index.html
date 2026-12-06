@@ -6699,13 +6699,14 @@ async function ebdProfessor(uid, mid, cb){
 }
 // mostra a situação atual da pessoa e só as ações que fazem sentido para ela
 function adAcessoBotoes(uid){
-  const st = window._adAcs?.[uid] || 'pendente', u = esc(uid);
+  const st = window._adAcs?.[uid] || 'pendente', u = esc(uid), pode = DEMO || S.aprovador;
+  const sohPastor = `<p class="small muted" style="margin-top:8px">Aprovar, tornar membro ou remover alguém é decisão dos pastores Gabriel Bessa e Israel Oliveira.</p>`;
   const expl = `<p class="small muted" style="margin:10px 0"><b>Membro</b> vê tudo: feed, membros, mensagens, aniversariantes e EBD. <b>Visitante</b> vê só avisos, eventos, cultos, Bíblia e pedidos de oração.</p>`;
-  if (st === 'membro') return `<div class="ac-situ ok">✅ <b>Já é membro</b> — tem acesso completo ao app.</div>${expl}
-    <button class="btn btn-line btn-block" onclick="adAcesso('${u}','visitante')">Mudar para visitante</button>`;
-  if (st === 'visitante') return `<div class="ac-situ">👤 <b>Está como visitante</b> — vê só a parte aberta do app.</div>${expl}
-    <button class="btn btn-navy btn-block" onclick="adAcesso('${u}','membro')">Tornar membro (acesso completo)</button>`;
-  if (!(DEMO || S.aprovador)) return `<div class="ac-situ warn">⏳ <b>Aguardando aprovação</b> — quem aprova novos cadastros são o Pr. Gabriel Bessa e o Pr. Israel Oliveira.</div>`;
+  if (st === 'membro') return `<div class="ac-situ ok">✅ <b>Já é membro</b> — tem acesso completo ao app.</div>` + (pode ? `${expl}
+    <button class="btn btn-line btn-block" style="color:var(--danger)" onclick="if(confirmar2(this))adAcesso('${u}','visitante')">Remover como membro (fica como visitante)</button>` : sohPastor);
+  if (st === 'visitante') return `<div class="ac-situ">👤 <b>Está como visitante</b> — vê só a parte aberta do app.</div>` + (pode ? `${expl}
+    <button class="btn btn-navy btn-block" onclick="adAcesso('${u}','membro')">Tornar membro (acesso completo)</button>` : sohPastor);
+  if (!pode) return `<div class="ac-situ warn">⏳ <b>Aguardando aprovação</b></div>${sohPastor}`;
   return `<div class="ac-situ warn">⏳ <b>Aguardando aprovação</b></div>${expl}
     <button class="btn btn-navy btn-block" onclick="adAcesso('${u}','membro')">Aprovar como membro (acesso completo)</button>
     <button class="btn btn-line btn-block" style="margin-top:8px" onclick="adAcesso('${u}','visitante')">Recusar — fica como visitante</button>`;
