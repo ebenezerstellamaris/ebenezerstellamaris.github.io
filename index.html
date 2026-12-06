@@ -5441,7 +5441,8 @@ const eb = {
     if (DEMO){ const me = fd.uid(); return (demoDB.ebd_aulas||[]).filter(a=>a.ministerio_id===mid).sort((a,b)=>b.criado_em.localeCompare(a.criado_em)).map(a=>{ const au = fd.pessoa(a.autor_id);
       return {...a, autor_nome: au.nome, autor_foto: au.foto_url, curtidas: demoDB.ebd_curtidas.filter(c=>c.aula_id===a.id).length, curti: demoDB.ebd_curtidas.some(c=>c.aula_id===a.id&&c.user_id===me),
         comentarios: demoDB.ebd_comentarios.filter(c=>c.aula_id===a.id).length, arquivos: demoDB.materiais.filter(x=>x.aula_id===a.id).map(x=>({id:x.id, url:x.arquivo_url, nome:x.arquivo_nome, tipo:x.tipo, tamanho:x.tamanho})), posso_editar: S.admin || S.lider.includes(mid)}; }); }
-    const {data, error} = await sb.rpc('ebd_aulas_lista', {m: mid}); if (error) return null; return data;
+    const {data, error} = await sb.rpc('ebd_aulas_lista', {m: mid}); if (error) return null;
+    await ebdAssinar(data); return data;
   },
   async curtir(id, on){
     if (DEMO){ demoDB.ebd_curtidas = demoDB.ebd_curtidas.filter(c=>!(c.aula_id===id&&c.user_id===fd.uid())); if (on) demoDB.ebd_curtidas.push({aula_id:id,user_id:fd.uid()}); return {curti:on, total: demoDB.ebd_curtidas.filter(c=>c.aula_id===id).length}; }
@@ -5467,6 +5468,21 @@ const eb = {
     return sb.storage.from('materiais').getPublicUrl(nome).data.publicUrl;
   }
 };
+// Materiais da EBD: o arquivo só abre por um link temporário, gerado para quem está logado no app
+const MAT_PUB = '/storage/v1/object/public/materiais/';
+async function ebdAssinar(aulas){
+  const caminho = u => { const i = String(u||'').indexOf(MAT_PUB); return i < 0 ? null : decodeURIComponent(String(u).slice(i + MAT_PUB.length).split('?')[0]); };
+  const alvos = [];
+  (aulas||[]).forEach(a=>{ const c = caminho(a.capa_url); if (c) alvos.push([a, 'capa_url', c]);
+    (a.arquivos||[]).forEach(x=>{ const p = caminho(x.url); if (p) alvos.push([x, 'url', p]); }); });
+  if (!alvos.length) return;
+  try {
+    const {data, error} = await sb.storage.from('materiais').createSignedUrls([...new Set(alvos.map(x=>x[2]))], 4*3600);
+    if (error || !data) return;
+    const m = {}; data.forEach(d=>{ if (d.signedUrl && !d.error) m[d.path] = d.signedUrl; });
+    alvos.forEach(([o, k, p])=>{ if (m[p]) o[k] = m[p]; });
+  } catch(e){}
+}
 function ebdCapa(a, grande){
   const img = a.capa_url || (a.arquivos||[]).find(x=>x.tipo==='imagem')?.url;
   const yt = ytId(a.youtube_url);
