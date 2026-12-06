@@ -245,11 +245,12 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .pdfs-tr{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .pdfs-tr::-webkit-scrollbar{display:none}
 .pdfs-it{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:calc(56px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))}
-.pdfs-it img{max-width:100%;max-height:100%;object-fit:contain;display:block;transform-origin:center center;will-change:transform}
+.pdfs-it img{width:100%;height:100%;min-height:0;object-fit:contain;display:block;transform-origin:center center;will-change:transform}
 .pdfs{touch-action:pan-x}.pdfs.zoom,.pdfs.zoom .pdfs-tr{touch-action:none}
 .pdfs.zoom .pdfs-a{opacity:0;pointer-events:none}
 .pdfs-top,.pdfs-a{transition:opacity .2s}
 .pdfs-a{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:0;background:rgba(255,255,255,.14);color:#fff;width:40px;height:40px;border-radius:50%;font-size:24px;cursor:pointer}
+@media (orientation:landscape){.pdfs-it{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.pdfs-top{background:none;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}}
 .pdfs-a.ant{left:8px}.pdfs-a.prox{right:8px}
 @media (hover:none){.pdfs-a{display:none}}
 .pdfv{position:fixed;inset:0;z-index:80;background:#111;display:flex;flex-direction:column}
@@ -5974,7 +5975,7 @@ async function pdfVer(url, nome){
   const box = z.querySelector('.pdfv-pgs'), nEl = z.querySelector('.pdfv-n');
   try {
     const lib = await pdfLib(), doc = await lib.getDocument({url}).promise;
-    if (!vivo) return; box.innerHTML = ''; nEl.textContent = doc.numPages + ' pág.';
+    if (!vivo) return; box.innerHTML = ''; nEl.textContent = doc.numPages + ' pág.'; box._doc = doc;
     const larg = Math.min(box.clientWidth || innerWidth, 1100), dpr = Math.min(devicePixelRatio || 1, 2.5);
     for (let i = 1; i <= doc.numPages && vivo; i++){
       const pg = await doc.getPage(i), v1 = pg.getViewport({scale:1}), vp = pg.getViewport({scale: larg * dpr / v1.width});
@@ -5982,6 +5983,7 @@ async function pdfVer(url, nome){
       await pg.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
       const c = pdfCorte(cv); let out = cv;
       if (c){ out = document.createElement('canvas'); out.width = c.w; out.height = c.h; out.getContext('2d').drawImage(cv, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h); }
+      out._pn = i; out._crop = c ? {x:c.x/cv.width, y:c.y/cv.height, w:c.w/cv.width, h:c.h/cv.height} : null;
       out.className = 'pdfv-pg'; const k = i - 1; out.onclick = () => pdfSlides(box, k);
       box.appendChild(out); pg.cleanup();
     }
@@ -5991,6 +5993,17 @@ async function pdfVer(url, nome){
 }
 // Slides em tela cheia: arrasta para os lados para passar
 function pdfUrl(cv){ return cv._url ? Promise.resolve(cv._url) : new Promise(ok=>cv.toBlob(b=>ok(cv._url = URL.createObjectURL(b)), 'image/jpeg', .9)); }
+// versão em alta resolução de um slide, do tamanho da tela (nítido também com o celular deitado)
+async function pdfHi(doc, cv, alvo){
+  const pg = await doc.getPage(cv._pn), v1 = pg.getViewport({scale:1}), cr = cv._crop || {x:0, y:0, w:1, h:1};
+  const vp = pg.getViewport({scale: alvo / (v1.width * cr.w)});
+  const full = document.createElement('canvas'); full.width = Math.floor(vp.width); full.height = Math.floor(vp.height);
+  await pg.render({canvasContext: full.getContext('2d'), viewport: vp}).promise; pg.cleanup();
+  const out = document.createElement('canvas'); out.width = Math.round(full.width*cr.w); out.height = Math.round(full.height*cr.h);
+  out.getContext('2d').drawImage(full, Math.round(full.width*cr.x), Math.round(full.height*cr.y), out.width, out.height, 0, 0, out.width, out.height);
+  full.width = full.height = 0;
+  const url = await new Promise(ok=>out.toBlob(b=>ok(URL.createObjectURL(b)), 'image/jpeg', .9)); out.width = out.height = 0; return url;
+}
 function pdfSlides(box, ini){
   if (document.querySelector('.pdfs')) return;
   const cvs = [...box.querySelectorAll('.pdfv-pg')]; if (!cvs.length) return;
@@ -6000,7 +6013,19 @@ function pdfSlides(box, ini){
     <button class="pdfs-a ant" aria-label="Anterior">‹</button><button class="pdfs-a prox" aria-label="Próximo">›</button>`;
   document.body.appendChild(z);
   const tr = z.querySelector('.pdfs-tr'), imgs = [...tr.querySelectorAll('img')], nEl = z.querySelector('.pdfs-n');
-  const carregar = k => { for (let j = Math.max(0, k-1); j <= Math.min(cvs.length-1, k+1); j++) if (!imgs[j].src) pdfUrl(cvs[j]).then(u=>imgs[j].src = u); };
+  const HI = {}, alvoHi = () => Math.min(2200, Math.round(Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2.5)));
+  const carregar = k => {
+    for (let j = Math.max(0, k-1); j <= Math.min(cvs.length-1, k+1); j++){
+      if (!imgs[j].src) pdfUrl(cvs[j]).then(u=>{ if (!imgs[j].src) imgs[j].src = u; });
+      const a = alvoHi();
+      if (box._doc && cvs[j]._pn && (!HI[j] || HI[j].a !== a)){
+        const ant = HI[j]?.u; HI[j] = {a, u:ant};
+        pdfHi(box._doc, cvs[j], a).then(u=>{ if (!z.isConnected || HI[j]?.a !== a){ URL.revokeObjectURL(u); return; } if (HI[j].u) URL.revokeObjectURL(HI[j].u); HI[j].u = u; imgs[j].src = u; }).catch(()=>{});
+      }
+    }
+    // libera memória dos slides longe da tela
+    Object.keys(HI).forEach(j=>{ j = +j; if (Math.abs(j - k) > 2){ if (HI[j].u){ URL.revokeObjectURL(HI[j].u); imgs[j].src = cvs[j]._url || ''; } delete HI[j]; } });
+  };
   const atual = () => Math.round(tr.scrollLeft / Math.max(tr.clientWidth, 1));
   const mostrar = () => { const k = atual(); nEl.textContent = (k+1) + ' de ' + cvs.length; carregar(k);
     z.querySelector('.ant').hidden = k === 0; z.querySelector('.prox').hidden = k === cvs.length-1; };
@@ -6008,9 +6033,9 @@ function pdfSlides(box, ini){
   z.querySelector('.ant').onclick = () => ir(atual()-1); z.querySelector('.prox').onclick = () => ir(atual()+1);
   let tm; tr.addEventListener('scroll', () => { clearTimeout(tm); tm = setTimeout(mostrar, 60); }, {passive:true});
   const reposic = () => { tr.style.scrollBehavior = 'auto'; tr.scrollLeft = window._pdfsK * tr.clientWidth; };
-  const onRes = () => reposic(); window.addEventListener('resize', onRes);
+  const onRes = () => { const k = window._pdfsK||0; reposic(); setTimeout(()=>{ window._pdfsK = k; reposic(); }, 250); setTimeout(()=>{ window._pdfsK = k; reposic(); carregar(k); }, 600); }; window.addEventListener('resize', onRes);
   tr.addEventListener('scroll', () => { window._pdfsK = atual(); }, {passive:true});
-  const fechar = () => { z.remove(); window.removeEventListener('resize', onRes); window.removeEventListener('popstate', aoVoltar); box.querySelectorAll('.pdfv-pg')[window._pdfsK||0]?.scrollIntoView({block:'center'}); };
+  const fechar = () => { z.remove(); Object.values(HI).forEach(h=>h.u && URL.revokeObjectURL(h.u)); window.removeEventListener('resize', onRes); window.removeEventListener('popstate', aoVoltar); box.querySelectorAll('.pdfv-pg')[window._pdfsK||0]?.scrollIntoView({block:'center'}); };
   const aoVoltar = () => { if (!history.state?.pdfs) fechar(); };
   z.querySelector('.pdfs-x').onclick = () => history.state?.pdfs ? history.back() : fechar();
   history.pushState({...(history.state||{}), pdfs:1}, ''); window.addEventListener('popstate', aoVoltar);
@@ -6019,7 +6044,8 @@ function pdfSlides(box, ini){
   let Z = {sc:1, tx:0, ty:0}, g = null, ultTap = 0, img = null;
   const centro = () => { const r = tr.getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2}; };
   const aplicar = (anim) => { if (!img) return;
-    const w = img.offsetWidth * Z.sc, h = img.offsetHeight * Z.sc, mx = Math.max(0, (w - tr.clientWidth)/2), my = Math.max(0, (h - tr.clientHeight)/2);
+    const rz = (img.naturalWidth || 16) / (img.naturalHeight || 9), bw = img.offsetWidth, bh = img.offsetHeight, vw = Math.min(bw, bh*rz), vh = vw / rz;
+    const w = vw * Z.sc, h = vh * Z.sc, mx = Math.max(0, (w - tr.clientWidth)/2), my = Math.max(0, (h - tr.clientHeight)/2);
     Z.tx = Math.max(-mx, Math.min(mx, Z.tx)); Z.ty = Math.max(-my, Math.min(my, Z.ty));
     img.style.transition = anim ? 'transform .22s ease' : 'none';
     img.style.transform = Z.sc === 1 ? '' : `translate(${Z.tx}px, ${Z.ty}px) scale(${Z.sc})`;
@@ -6054,7 +6080,8 @@ function pdfSlides(box, ini){
   });
   z.addEventListener('gesturestart', e => e.preventDefault());
   tr.addEventListener('scroll', () => { const k = atual(); if (img && imgs[k] !== img && Z.sc !== 1){ img.style.transform = ''; Z = {sc:1, tx:0, ty:0}; z.classList.remove('zoom'); tr.style.overflowX = ''; } }, {passive:true});
-  window.addEventListener('resize', () => resetar(false), {once:true});
+  const onRes2 = () => resetar(false); window.addEventListener('resize', onRes2);
+  new MutationObserver((_, ob) => { if (!z.isConnected){ window.removeEventListener('resize', onRes2); ob.disconnect(); } }).observe(document.body, {childList:true});
 }
 function fotoAmpliar(el, url, nome, quad){
   if (document.querySelector('.foto-zoom')) return;
