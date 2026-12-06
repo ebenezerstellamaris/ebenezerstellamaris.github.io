@@ -253,6 +253,8 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 @media (orientation:landscape){.pdfs-it{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.pdfs-top{background:none;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}}
 .pdfs-a.ant{left:8px}.pdfs-a.prox{right:8px}
 @media (hover:none){.pdfs-a{display:none}}
+.pdfv,.pdfs,.prot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pdfs-it img,.pdfv-pg,.prot{-webkit-user-drag:none}
 .pdfv{position:fixed;inset:0;z-index:80;background:#111;display:flex;flex-direction:column}
 .pdfv-top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t,env(safe-area-inset-top))) 12px 10px;background:#000;color:#fff}
 .pdfv-top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
@@ -5480,11 +5482,11 @@ function ebdTags(a){
 }
 function ebdAulaHTML(a){
   const yt = ytId(a.youtube_url);
-  const arq = x => !urlOk(x.url) ? '' : x.tipo==='audio' ? `<div class="ebd-arq"><span class="ebd-ai">🎧</span><div class="ebd-an"><b>${esc(x.nome||'Áudio')}</b><audio controls preload="none" src="${esc(x.url)}"></audio></div></div>`
-    : x.tipo==='video' ? `<div class="ebd-arq col"><div class="ebd-an"><b>🎬 ${esc(x.nome||'Vídeo')}</b></div><video controls playsinline preload="metadata" src="${esc(x.url)}"></video></div>`
-    : x.tipo==='imagem' ? `<a class="ebd-arq col" href="${esc(x.url)}" target="_blank" rel="noopener"><img class="ebd-img" src="${esc(x.url)}" alt="${esc(x.nome||'')}" loading="lazy"></a>`
-    : x.tipo==='pdf' ? `<a class="ebd-arq" href="${esc(x.url)}" target="_blank" rel="noopener" onclick="event.preventDefault();pdfVer(this.href, ${esc(JSON.stringify(x.nome||'PDF'))})">`
-      + `<span class="ebd-ai">${TIPOS_EBD.pdf?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD.pdf?.[0]||'PDF'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><span class="btn btn-line btn-sm">Abrir</span></a>`
+  const arq = x => !urlOk(x.url) ? '' : x.tipo==='audio' ? `<div class="ebd-arq"><span class="ebd-ai">🎧</span><div class="ebd-an"><b>${esc(x.nome||'Áudio')}</b><audio controls controlslist="nodownload" oncontextmenu="return false" preload="none" src="${esc(x.url)}"></audio></div></div>`
+    : x.tipo==='video' ? `<div class="ebd-arq col"><div class="ebd-an"><b>🎬 ${esc(x.nome||'Vídeo')}</b></div><video controls controlslist="nodownload" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" src="${esc(x.url)}"></video></div>`
+    : x.tipo==='imagem' ? `<div class="ebd-arq col" role="button" onclick="fotoAmpliar(this.querySelector('img'), this.querySelector('img').src, '', true);document.querySelector('.foto-zoom')?.classList.add('prot')"><img class="ebd-img prot" src="${esc(x.url)}" alt="${esc(x.nome||'')}" loading="lazy" draggable="false" oncontextmenu="return false"></div>`
+    : x.tipo==='pdf' ? `<div class="ebd-arq" role="button" style="cursor:pointer" onclick="pdfVer(${esc(JSON.stringify(x.url))}, ${esc(JSON.stringify(x.nome||'PDF'))})">`
+      + `<span class="ebd-ai">${TIPOS_EBD.pdf?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD.pdf?.[0]||'PDF'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><span class="btn btn-line btn-sm">Abrir</span></div>`
     : `<a class="ebd-arq" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="ebd-ai">${TIPOS_EBD[x.tipo]?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD[x.tipo]?.[0]||'Arquivo'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><span class="btn btn-line btn-sm">Abrir</span></a>`;
   return `<div class="bb-top"><a href="#ebd">‹</a><h2>EBD</h2></div>
     <article class="card ebd-aula">
@@ -5966,7 +5968,7 @@ async function pdfVer(url, nome){
   if (document.querySelector('.pdfv')) return;
   const z = document.createElement('div'); z.className = 'pdfv';
   z.innerHTML = `<div class="pdfv-top"><button class="pdfv-x" aria-label="Fechar">‹</button><b>${esc(nome||'PDF')}</b><span class="pdfv-n"></span></div><div class="pdfv-pgs"><p class="pdfv-load">Carregando…</p></div>`;
-  document.body.appendChild(z); document.body.style.overflow = 'hidden'; barraEscura?.(true);
+  document.body.appendChild(z); document.body.style.overflow = 'hidden'; barraEscura?.(true); z.oncontextmenu = () => false;
   let vivo = true;
   const fechar = () => { vivo = false; document.querySelector('.pdfs')?.remove(); z.remove(); document.body.style.overflow = ''; barraEscura?.(false); window.removeEventListener('popstate', aoVoltar); };
   const aoVoltar = () => { if (!history.state?.pdfv) fechar(); };
@@ -5988,7 +5990,7 @@ async function pdfVer(url, nome){
       box.appendChild(out); pg.cleanup();
     }
   } catch(e){
-    if (vivo) box.innerHTML = `<p class="pdfv-load">Não foi possível abrir aqui.<br><a class="btn btn-line" style="margin-top:12px" href="${esc(url)}" target="_blank" rel="noopener">Abrir no leitor do celular</a></p>`;
+    if (vivo) box.innerHTML = `<p class="pdfv-load">Não foi possível abrir o arquivo agora.<br>Confira a internet e tente de novo.</p>`;
   }
 }
 // Slides em tela cheia: arrasta para os lados para passar
@@ -6009,9 +6011,9 @@ function pdfSlides(box, ini){
   const cvs = [...box.querySelectorAll('.pdfv-pg')]; if (!cvs.length) return;
   const z = document.createElement('div'); z.className = 'pdfs';
   z.innerHTML = `<div class="pdfs-top"><span class="pdfs-n"></span><button class="pdfs-x" aria-label="Fechar">×</button></div>
-    <div class="pdfs-tr">${cvs.map(()=>'<div class="pdfs-it"><img alt=""></div>').join('')}</div>
+    <div class="pdfs-tr">${cvs.map(()=>'<div class="pdfs-it"><img alt="" draggable="false"></div>').join('')}</div>
     <button class="pdfs-a ant" aria-label="Anterior">‹</button><button class="pdfs-a prox" aria-label="Próximo">›</button>`;
-  document.body.appendChild(z);
+  document.body.appendChild(z); z.oncontextmenu = () => false;
   const tr = z.querySelector('.pdfs-tr'), imgs = [...tr.querySelectorAll('img')], nEl = z.querySelector('.pdfs-n');
   const HI = {}, alvoHi = () => Math.min(2200, Math.round(Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2.5)));
   const carregar = k => {
