@@ -2518,7 +2518,7 @@ const ROTAS = {
     const dt = parseDate(v.data);
     return `<h2>Versículo do dia</h2>${sq ? `<div class="vdd-fogo ${sq.n>=2?'':'um'}"><span class="f">🔥</span><div><b>${sq.n} ${sq.n===1?'dia':'dias seguidos'}</b><small>${sq.n===1?'Volte amanhã para começar sua sequência!':`Seu recorde: ${Math.max(sq.rec, sq.n)} ${Math.max(sq.rec, sq.n)===1?'dia':'dias'}`}</small></div><span class="vdd-sem">${vddSemana(sq.n)}</span></div>` : ''}
       <div class="vdd-grande vdd3"><div class="vdd3-h"><span class="vdd3-q">${F.biblia}</span><div><span class="av3-tag com">VERSÍCULO DO DIA</span><small>${esc(DIAS_LONGOS[dt.getDay()].toLowerCase().replace(/^./,c=>c.toUpperCase()) + ', ' + dt.getDate() + ' de ' + MESN[dt.getMonth()])}</small></div></div>
-        <p>“${esc(v.texto)}”</p><b>${esc(v.ref)}</b><img src="logo-completa.png" alt=""></div>
+        <p>“${esc(v.texto)}”</p><b>${esc(v.ref)}</b></div>
       <div class="vdd-acoes">
         <button class="btn vdd-amem ${a.eu?'on':''}" onclick="vddAmem('${v.data}', this)">🙏 Amém${a.eu?'!':''}</button>
         <button class="btn btn-navy" onclick="vddCompartilhar(this)">${I.wa ? I.wa.replace('<svg','<svg width="18" height="18"') : ''} Compartilhar</button>
