@@ -278,6 +278,16 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .mn-li-ch{color:#b8c4bf;font-size:22px}
 .mn-li:not(.sou) .mn-li-t b{color:var(--muted)}.mn-li:not(.sou) .mn-li-f{opacity:.85}
 .mn-sou{font-weight:600;color:var(--navy)}
+.mp-bol{display:inline-flex;align-items:center;gap:3px;background:#e2775a;color:#fff;border-radius:999px;padding:2px 7px 2px 5px;font:800 11.5px Inter,system-ui,sans-serif;box-shadow:0 0 0 2px var(--card);line-height:1}
+.mp-bol svg{width:14px;height:14px}
+.tile .ic .mp-bol{position:absolute;top:-8px;right:-14px}
+.mn-li .mp-bol{position:absolute;right:38px;top:50%;transform:translateY(-50%)}
+.mp-caixa{border:1.5px solid #e2775a;padding:0;overflow:hidden}
+.mp-caixa summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer}.mp-caixa summary::-webkit-details-marker{display:none}
+.mp-caixa summary .mp-bol{position:static;font-size:13px;padding:5px 9px 5px 7px}.mp-caixa summary .mp-bol svg{width:17px;height:17px}
+.mp-caixa summary>span:nth-child(2){flex:1}.mp-caixa summary b{display:block;color:var(--navy)}.mp-caixa summary small{color:var(--muted);font-size:12.5px}
+.mp-caixa[open] .mn-li-ch{transform:rotate(90deg)}
+.mp-caixa #mpLista{padding:0 14px 6px}
 .mp-it{border-top:1px solid var(--line);padding:12px 0}.mp-it:first-child{border-top:0}
 .mp-h{display:flex;gap:10px;align-items:center}.mp-h small{display:block;color:var(--muted);font-size:12px}
 .mp-it p{font-size:14px;background:var(--tint);border-radius:12px;padding:10px;margin:8px 0;white-space:pre-line}
@@ -2367,6 +2377,13 @@ function pushIrPara(url){
     const h = u.hash || '#inicio'; if (location.hash !== h) location.hash = h; else router();
   } catch(e){}
 }
+// último acesso (para o lembrete de quem sumiu há mais de 2 dias) — no máximo 1 registro por hora
+function marcarAcesso(){
+  try { if (!S.user || DEMO) return; const k = 'acesso:' + fd.uid(), u = +localStorage.getItem(k) || 0;
+    if (Date.now() - u < 3600000) return; localStorage.setItem(k, Date.now()); sb.rpc('marcar_acesso').then(()=>{}, ()=>{}); } catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(marcarAcesso, 1500); });
+setTimeout(marcarAcesso, 4000);
 async function pushAlvoPendente(){
   try {
     if (!('caches' in window)) return;
@@ -2576,6 +2593,19 @@ function domMensagensHTML(msgs){
       <a class="btn btn-line btn-sm" style="margin-top:10px" href="#resumo/${m.id}">📖 Ler completo e fazer meu estudo</a></details>`).join('') : '<div class="card ag-vazio">O resumo da pregação aparece aqui depois do culto.</div>'}</section>`;
 }
 // número do ícone "Eu vou" na tela inicial: quantos vão ao próximo culto/evento
+// Pedidos para entrar em ministérios: quem cuida (administração, pastores, Dora, líderes) vê a bolinha
+const cuidaPedidosMin = () => !!S.user && (S.admin || S.aprovador || (S.lider||[]).length > 0);
+async function minPendentes(){
+  if (!cuidaPedidosMin()) return [];
+  if (DEMO) return (demoDB.ministerio_pedidos||[]).filter(x=>x.status==='novo');
+  const {data} = await sb.from('ministerio_pedidos').select('id,ministerio_id').eq('status','novo'); return data||[];
+}
+const IC_PESSOAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-4.8 5.5-4.8s4.7 1.6 5.5 4.8"/><circle cx="17" cy="9" r="2.4"/><path d="M15.8 14.4c2.3-.3 4.1 1.1 4.7 4.1"/></svg>';
+const bolinhaPedidos = n => `<span class="mp-bol" title="${n} pedido${n>1?'s':''} para entrar">${IC_PESSOAS}<b>${n}</b></span>`;
+async function minContadorInicio(){
+  try { const xs = await minPendentes(); if (!xs.length) return;
+    let k = 0; const pinta = () => { const a = document.querySelector('.tile[href="#ministerios"] .ic'); if (a){ a.classList.add('ev-ic'); a.querySelector('.mp-bol')?.remove(); a.insertAdjacentHTML('beforeend', bolinhaPedidos(xs.length)); } else if (k++ < 30) setTimeout(pinta, 100); }; pinta(); } catch(e){}
+}
 async function evContadorInicio(){
   try { const [xs, q] = await Promise.all([evItens(), evQuemVai()]); const p = xs[0]; const n = p ? (q[p.k]?.total || 0) : 0;
     let k = 0; const pinta = () => { const el = $('#evN'); if (el){ el.textContent = n; el.hidden = !n; } else if (k++ < 30) setTimeout(pinta, 100); }; pinta(); } catch(e){}
@@ -2700,6 +2730,7 @@ const ROTAS = {
       </div>` : '';
     const t = (href, ic, txt, ext) => `<a class="tile" href="${href}" ${ext?'target="_blank" rel="noopener"':''}><span class="ic">${ic}</span>${txt}</a>`;
     setTimeout(evContadorInicio, 0);   // número de quem vai no ícone "Eu vou"
+    setTimeout(minContadorInicio, 0);  // bolinha de pedidos para entrar em ministérios
     return `
       <div class="home-brand">
         <img class="logo-home" src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris">
@@ -3238,6 +3269,7 @@ const ROTAS = {
 
   async ministerios(r){
     const id = +(r.split('/')[1]||0);
+    if (!id) setTimeout(async()=>{ const box = $('#mpLista'); if (box) box.innerHTML = (await minPedidosHTML(true)).replace(/^<div class="card">|<\/div>$/g,''); }, 0);
     const {mins} = await mn.tudo(hoje());
     if (id){
       const m = mins.find(x=>x.id===id); if (!m) { go('ministerios'); return ''; }
@@ -3250,9 +3282,11 @@ const ROTAS = {
         ${await minParticiparHTML(m)}
 `;
     }
+    const pend = await minPendentes(), pendDe = id => pend.filter(x=>x.ministerio_id===id).length;
     return `<h2>Ministérios</h2><p class="muted" style="margin:-4px 0 14px">Participe e acompanhe seus ministérios</p>
+      ${pend.length ? `<details class="card mp-caixa" ${location.hash==='#ministerios/pedidos'?'open':''}><summary>${bolinhaPedidos(pend.length)}<span><b>${pend.length} pessoa${pend.length>1?'s':''} querendo entrar</b><small>Toque para ver os pedidos e responder</small></span><span class="mn-li-ch">›</span></summary><div id="mpLista"><p class="small muted">Carregando…</p></div></details>` : ''}
       ${mins.length ? mins.map(m=>{ const sou = (S.equipes||[]).some(e=>e.ministerio_id===m.id), foto = urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/');
-        return `<a class="mn-li ${sou?'sou':''}" href="#ministerios/${m.id}">${foto ? `<span class="mn-li-f" style="background-image:url('${cssUrl(m.foto_url)}')"></span>` : `<span class="mn-li-f vazio">${esc((String(m.nome||'?').replace(/^minist[ée]rio\s+(de|da|do|dos|das)\s+/i,'')||'?')[0].toUpperCase())}</span>`}${sou?'<span class="mn-li-ck">✓</span>':''}<span class="mn-li-t"><b>${esc(m.nome)}</b><small>Mais informações →</small></span><span class="mn-li-ch">›</span></a>`; }).join('') : '<div class="card empty">Os ministérios serão publicados em breve.</div>'}`;
+        return `<a class="mn-li ${sou?'sou':''}" href="#ministerios/${m.id}">${foto ? `<span class="mn-li-f" style="background-image:url('${cssUrl(m.foto_url)}')"></span>` : `<span class="mn-li-f vazio">${esc((String(m.nome||'?').replace(/^minist[ée]rio\s+(de|da|do|dos|das)\s+/i,'')||'?')[0].toUpperCase())}</span>`}${sou?'<span class="mn-li-ck">✓</span>':''}${pendDe(m.id) ? bolinhaPedidos(pendDe(m.id)) : ''}<span class="mn-li-t"><b>${esc(m.nome)}</b><small>Mais informações →</small></span><span class="mn-li-ch">›</span></a>`; }).join('') : '<div class="card empty">Os ministérios serão publicados em breve.</div>'}`;
   },
 
   async carteira(){
@@ -3530,7 +3564,7 @@ const ROTAS = {
   async admin(r){
     if (!S.admin && !S.lider.length) return `<div class="card empty">Área restrita à administração.</div>`;
     const aba = r.split('/')[1] || (S.admin ? 'avisos' : 'escalas');
-    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe'],['pedidosmin','Pedidos para entrar']] : [['avisos','Avisos'],['versiculo','Versículo'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['pedidosmin','Pedidos p/ ministérios'],...(DEMO || S.aprovador ? [['dizimos','Dízimos e ofertas']] : []),['historia','História'],['config','Igreja e PIX']];
+    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['versiculo','Versículo'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],...(DEMO || S.aprovador ? [['dizimos','Dízimos e ofertas']] : []),['historia','História'],['config','Igreja e PIX']];
     let corpo = '';
     if (aba==='pedidos' && S.pastor){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
@@ -3750,7 +3784,11 @@ const ROTAS = {
         ${campo('sobre','Texto "Quem somos"','textarea')}
         <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button></form></div>`;
     }
-    return `<h2>Administração</h2><div class="tabs">${abas.map(([k,l])=>`<button class="${k===aba?'on':''}" onclick="go('admin/${k}')">${l}</button>`).join('')}</div>${corpo}`;
+    setTimeout(()=>{ const tb = $('.ad-abas'), on = tb?.querySelector('.on'); if (!tb || !on) return;
+      tb.scrollLeft = window._abasX ?? 0;   // fica onde estava
+      const ini = on.offsetLeft - tb.offsetLeft, fim = ini + on.offsetWidth;   // e garante que a aba tocada aparece
+      if (ini < tb.scrollLeft + 8 || fim > tb.scrollLeft + tb.clientWidth - 8) tb.scrollLeft = ini - (tb.clientWidth - on.offsetWidth)/2; }, 0);
+    return `<h2>Administração</h2><div class="tabs ad-abas">${abas.map(([k,l])=>`<button class="${k===aba?'on':''}" onclick="window._abasX=this.parentNode.scrollLeft;go('admin/${k}')">${l}</button>`).join('')}</div>${corpo}`;
   }
 };
 
@@ -7387,24 +7425,26 @@ async function minPedir(mid){
   }, 'Pedido enviado à liderança 🙌');
   if (ok) router();
 }
-async function minPedidosHTML(){
+async function minPedidosHTML(soNovos){
   let xs = [];
   if (DEMO){ const ps = [...demoDB.pessoas, demoUser].filter(Boolean); xs = (demoDB.ministerio_pedidos||[]).map(x=>({...x, ministerio:(demoDB.ministerios.find(m=>m.id===x.ministerio_id)||{}).nome, nome:(ps.find(p=>p.id===x.user_id)||{}).nome})).reverse(); }
   else { const {data, error} = await sb.rpc('ministerio_pedidos_lista'); if (error) return `<div class="card empty">Não foi possível carregar os pedidos.</div>`; xs = data||[]; }
+  if (soNovos) xs = xs.filter(x=>x.status==='novo');
   if (!xs.length) return `<div class="card empty">Nenhum pedido para entrar em ministério ainda.</div>`;
   const ST = {novo:'', aceito:'<span class="ac-b membro">Aceito</span>', recusado:'<span class="ac-b visitante">Recusado</span>'};
   return `<div class="card">${xs.map(x=>`<div class="mp-it ${x.status}"><div class="mp-h">${avatarDe(x.nome, x.foto_url, '', false, x.user_id)}<div><b>${esc(x.nome||'Membro')}</b> ${ST[x.status]||''}<small>quer entrar em <span class="tag-min">${esc(x.ministerio||'')}</span> · ${fmtDT(x.criado_em)}</small></div></div>
       <p>${esc(x.texto)}</p>
       ${x.status==='novo' ? `<div class="mp-bt"><button class="btn btn-navy btn-sm" onclick="minAceitar(${x.id})">✓ Colocar na equipe</button><a class="btn btn-line btn-sm" href="#mensagens/${esc(x.user_id)}">💬 Conversar</a><button class="btn btn-line btn-sm" onclick="minRecusar(${x.id})">Recusar</button></div>` : ''}</div>`).join('')}</div>`;
 }
+function mpRecarregar(){ if (location.hash.startsWith('#ministerios') && location.hash !== '#ministerios/pedidos') location.hash = '#ministerios/pedidos'; else router(); }
 async function minAceitar(id){
   const ok = await acao(async()=>{ if (DEMO){ const x = demoDB.ministerio_pedidos.find(y=>y.id===id); x.status='aceito'; return; } const {error} = await sb.rpc('ministerio_pedido_aceitar', {pid:id}); if (error) throw error; }, 'Colocado na equipe ✅');
-  if (ok) router();
+  if (ok) mpRecarregar();
 }
 async function minRecusar(id){
   if (!confirm('Recusar este pedido?')) return;
   const ok = await acao(async()=>{ if (DEMO){ demoDB.ministerio_pedidos.find(y=>y.id===id).status='recusado'; return; } const {error} = await sb.from('ministerio_pedidos').update({status:'recusado'}).eq('id', id); if (error) throw error; }, 'Pedido recusado.');
-  if (ok) router();
+  if (ok) mpRecarregar();
 }
 
 // ===================== Administração: batismo do membro =====================

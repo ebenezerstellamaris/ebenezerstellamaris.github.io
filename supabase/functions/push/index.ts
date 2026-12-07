@@ -295,14 +295,16 @@ Deno.serve(async (req) => {
     // alguém pediu para entrar num ministério: avisa administradores e líderes daquele ministério
     const { data: x } = await sb.from("ministerio_pedidos").select("ministerio_id,user_id,texto").eq("id", id).single();
     if (x) {
-      const [{ data: mi }, { data: p }, { data: ls }, { data: ads }] = await Promise.all([
+      const [{ data: mi }, { data: p }, { data: ls }, { data: ads }, { data: aps }] = await Promise.all([
         sb.from("ministerios").select("nome").eq("id", x.ministerio_id).single(),
         sb.from("perfis").select("nome").eq("id", x.user_id).single(),
         sb.from("ministerio_lideres").select("user_id").eq("ministerio_id", x.ministerio_id),
         sb.from("admins").select("user_id"),
+        sb.from("aprovadores").select("user_id"),
       ]);
-      const alvos = [...new Set([...(ls || []), ...(ads || [])].map((a: { user_id: string }) => a.user_id))].filter((u) => u !== x.user_id);
-      await enviar(alvos, { title: `🙋 ${primeiro(p?.nome)} quer entrar em ${corta(mi?.nome || "um ministério", 40)}`, body: corta(x.texto), url: "#admin/pedidosmin", tag: "minped-" + id });
+      // pastores e Dora (aprovadores), administradores e líderes daquele ministério
+      const alvos = [...new Set([...(ls || []), ...(ads || []), ...(aps || [])].map((a: { user_id: string }) => a.user_id))].filter((u) => u !== x.user_id);
+      await enviar(alvos, { title: `🙋 ${primeiro(p?.nome)} quer entrar em ${corta(mi?.nome || "um ministério", 40)}`, body: corta(x.texto), url: "#ministerios/pedidos", tag: "minped-" + id });
     }
   } else if (tipo === "ministerio_aceito") {
     const { data: x } = await sb.from("ministerio_pedidos").select("ministerio_id,user_id").eq("id", Number(ref)).single();
@@ -313,6 +315,20 @@ Deno.serve(async (req) => {
   } else if (tipo === "batismo") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
     await enviar([ref], { title: `💧 Seu certificado de batismo, ${primeiro(p?.nome)}`, body: "Já está no app. Toque para ver e baixar em PDF.", url: "#batismo", tag: "batismo" });
+  } else if (tipo === "inativos") {
+    // membros que não abrem o app há mais de 2 dias: um lembrete no 3º dia (uma vez por ausência)
+    const corte = new Date(Date.now() - 2 * 86400000).toISOString();
+    const ms = new Set(await membros());
+    const ps = await todas(() => sb.from("perfis").select("id,nome,ultimo_acesso,inativo_avisado_em").lt("ultimo_acesso", corte).order("id"));
+    const alvo = ps.filter((p: { id: string; ultimo_acesso: string; inativo_avisado_em: string | null }) =>
+      ms.has(p.id) && (!p.inativo_avisado_em || p.inativo_avisado_em < p.ultimo_acesso));
+    let n = 0;
+    for (const p of alvo) {
+      await enviar([p.id], { title: `🙏 Sentimos sua falta, ${primeiro(p.nome)}!`, body: "Sua caminhada pela Palavra continua com a igreja. Abra o app e veja o versículo de hoje.", url: "#versiculo", tag: "saudade" });
+      await sb.from("perfis").update({ inativo_avisado_em: new Date().toISOString() }).eq("id", p.id);
+      n++;
+    }
+    return new Response(JSON.stringify({ avisados: n }), { headers: { "content-type": "application/json" } });
   } else if (tipo === "cadastro") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
     // só quem aprova novos cadastros (Pr. Gabriel) recebe
