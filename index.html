@@ -2081,6 +2081,11 @@ const mn = {
       const [a,b,c] = await Promise.all([ sb.from('ministerios').select('*').order('ordem').order('nome'), sb.from('ministerio_membros').select(S.user ? '*' : 'id,ministerio_id,nome,funcao,foto_url,ordem').order('ordem').order('nome'), qe ]);
       for (const x of [a,b,c]) if (x.error) throw x.error;
       mins=a.data; membros=b.data; escalas=c.data;
+      // foto do perfil de quem está na equipe (quando o ministério não tem foto própria da pessoa)
+      if (S.user && ehMembro() && membros.some(x=>x.user_id && !x.foto_url)){
+        const f = await sb.rpc('ministerio_fotos').then(r=>r.data||[], ()=>[]); const fm = Object.fromEntries(f.map(x=>[x.user_id, x.foto_url]));
+        membros.forEach(x=>{ if (!x.foto_url && x.user_id && fm[x.user_id]) x.foto_url = fm[x.user_id]; });
+      }
     }
     mins.sort((x,y)=>(x.ordem||0)-(y.ordem||0) || x.nome.localeCompare(y.nome));
     const mById = Object.fromEntries(mins.map(m=>[m.id,m])), pById = Object.fromEntries(membros.map(m=>[m.id,m]));
@@ -2794,7 +2799,7 @@ const ROTAS = {
       db.list('cultos'),
       DEMO ? Promise.resolve(demoDB.eventos.filter(e=>e.data>=ini && e.data<=fim && (S.admin || (e.visibilidade||'membros')==='membros')))
            : sb.from('eventos').select('*').gte('data',ini).lte('data',fim).order('data').order('horario').then(x=>{ if(x.error) throw x.error; return x.data; }),
-      S.admin && A.quem==='admin' ? mn.tudo(ini, true).then(x=>x.escalas.filter(e=>e.data<=fim)).catch(()=>[]) : Promise.resolve([]),
+      S.admin && A.quem==='admin' ? mn.tudo(ini < hoje() ? hoje() : ini, true).then(x=>x.escalas.filter(e=>e.data<=fim)).catch(()=>[]) : Promise.resolve([]),
       DEMO ? Promise.resolve(demoDB.cultos_excecoes.filter(x=>x.data>=ini && x.data<=fim)) : sb.from('cultos_excecoes').select('culto_id,data').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[]),
       !S.user ? Promise.resolve([]) : DEMO ? Promise.resolve((demoDB.mensagens_culto||[]).filter(x=>x.data>=ini && x.data<=fim)) : sb.from('mensagens_culto').select('id,data,culto_id,titulo').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[]),
       !ehMembro() ? Promise.resolve([]) : DEMO ? Promise.resolve((demoDB.biblia_culto||[]).filter(x=>x.data>=ini && x.data<=fim)) : sb.from('biblia_culto').select('id,data,culto_id').gte('data',ini).lte('data',fim).then(x=>x.data||[], ()=>[])
@@ -3243,7 +3248,7 @@ const ROTAS = {
       <div class="card" style="padding:2px 8px">${mesNav(V.mes, 'svMesNav')}</div>
       ${V.aba==='disp' ? await (async()=>{ const r = await esc_.resumo(eu.ministerio_id, V.mes).catch(()=>null); return r && r.total ? `<div class="card vida">${barraVida(r.marcaram, r.total, r.prazo, MESN[mm-1])}</div>` : ''; })() : ''}`;
     if (V.aba==='esc'){
-      const escalas = await esc_.escalasMes(eu.ministerio_id, ini, fim);
+      const escalas = await esc_.escalasMes(eu.ministerio_id, ini < hoje() ? hoje() : ini, fim);   // dia que já passou sai da lista
       const pid = Object.fromEntries(min.membros.map(p=>[p.id,p]));
       const dias = [...new Set(escalas.map(e=>e.data+'|'+turno(e.horario)))];
       return topo + (dias.length ? dias.map(k=>{ const [d,t]=k.split('|'); const xs=escalas.filter(e=>e.data===d && turno(e.horario)===t);
@@ -3564,7 +3569,7 @@ const ROTAS = {
   async admin(r){
     if (!S.admin && !S.lider.length) return `<div class="card empty">Área restrita à administração.</div>`;
     const aba = r.split('/')[1] || (S.admin ? 'avisos' : 'escalas');
-    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['versiculo','Versículo'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],...(DEMO || S.aprovador ? [['dizimos','Dízimos e ofertas']] : []),['historia','História'],['config','Igreja e PIX']];
+    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['versiculo','Versículo'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],...(DEMO || S.aprovador || fd.uid()===ADMIN_APP ? [['dizimos','Dízimos e ofertas']] : []),['historia','História'],['config','Igreja e PIX']];
     let corpo = '';
     if (aba==='pedidos' && S.pastor){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
@@ -3574,7 +3579,7 @@ const ROTAS = {
         ${p.perfis?.telefone?`<a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(String(p.perfis.telefone).replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum pedido recebido.</div>';
     }
     if (aba==='dizimos'){
-      corpo = !(DEMO || S.aprovador) ? `<div class="card empty">Só os pastores e a secretária veem este relatório.</div>` : `<div id="dzBox">${await dzRelatorioHTML('mes')}</div>`;
+      corpo = !(DEMO || S.aprovador || fd.uid()===ADMIN_APP) ? `<div class="card empty">Só os pastores e a secretária veem este relatório.</div>` : `<div id="dzBox">${await dzRelatorioHTML('mes')}</div>`;
     }
     if (aba==='pedidosmin'){ corpo = await minPedidosHTML(); }
     if (aba==='historia'){
