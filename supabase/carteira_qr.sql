@@ -14,7 +14,7 @@ create or replace function public.carteira_codigo()
 returns text language sql volatile security definer set search_path = ''
 as $$
   select m.token::text || '.' || w::text || '.' ||
-         left(encode(extensions.hmac(m.token::text || ':' || w::text, (select chave from public.carteira_segredo where id = 1), 'sha256'), 'hex'), 12)
+         left(encode(extensions.hmac(convert_to(m.token::text || ':' || w::text, 'UTF8'), (select chave from public.carteira_segredo where id = 1), 'sha256'::text), 'hex'), 12)
   from public.membros_numero m, (select floor(extract(epoch from now()) / 30)::bigint as w) j
   where m.user_id = (select auth.uid());
 $$;
@@ -31,7 +31,7 @@ begin
   begin
     t := split_part(q, '.', 1)::uuid; w := split_part(q, '.', 2)::bigint; c := split_part(q, '.', 3);
   exception when others then return; end;
-  ok := c = left(encode(extensions.hmac(t::text || ':' || w::text, (select chave from public.carteira_segredo where id = 1), 'sha256'), 'hex'), 12)
+  ok := c = left(encode(extensions.hmac(convert_to(t::text || ':' || w::text, 'UTF8'), (select chave from public.carteira_segredo where id = 1), 'sha256'::text), 'hex'), 12)
         and w between agora - 4 and agora + 1;
   return query
     select p.nome, p.foto_url, m.numero,
