@@ -7188,12 +7188,12 @@ async function salvarPerfil(ev){
   if (String($('#pTel')?.value||'').replace(/\D/g,'').length < 10){ toast('Coloque seu WhatsApp com DDD.'); $('#pTel')?.focus(); return; }
   if (!$('#pNasc')?.value){ toast('Preencha sua data de nascimento.'); return; }
   if ($('#pVinc') && !$('#pVinc').value){ toast('Escolha se você é membro, congregado ou visitante.'); return; }
-  if ($('#pCivil') && !$('#pCivil').value){ toast('Escolha seu estado civil.'); $('#pCivil').focus(); return; }
+  if ($('#pCivil') && ('estado_civil' in (S.perfil||{}) || DEMO) && !$('#pCivil').value){ toast('Escolha seu estado civil.'); $('#pCivil').focus(); return; }
   for (const [id, nome] of [['#pProf','sua profissão'],['#pEmp','onde trabalha ou estuda'],['#pBairro','seu bairro'],['#pCidade','sua cidade']])
     if (!v_(id)){ toast(`Preencha ${nome}.`); $(id)?.focus(); return; }
   if (!S.perfil?.foto_url && !DEMO){ toast('Coloque sua foto de perfil.'); return; }
   const ig = instaLimpo(v_('#pInsta')); if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)){ toast('Instagram: coloque só o @ (letras, números, ponto e _).'); $('#pInsta')?.focus(); return; }
-  const row = { nome:nomeLimpo($('#pNome').value), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null, ...($('#pCivil') ? {estado_civil:$('#pCivil').value||null} : {}),
+  const row = { nome:nomeLimpo($('#pNome').value), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null, ...($('#pCivil') && ('estado_civil' in (S.perfil||{}) || DEMO) ? {estado_civil:$('#pCivil').value||null} : {}),
     profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:instaLimpo(v_('#pInsta'))||null, mostrar_whatsapp:true, mostrar_aniversario:true };
   await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } window._dupTentativa = {...row}; let {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error && /mostrar_aniversario/.test(error.message||'')) { delete row.mostrar_aniversario; ({error} = await sb.from('perfis').update(row).eq('id', S.user.id)); } if(error) throw error; }, 'Dados salvos!');
   await carregarSessao(); atualizarTopo();
