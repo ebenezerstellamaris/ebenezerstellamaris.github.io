@@ -67,7 +67,7 @@ async function todosCadastrados(): Promise<string[]> {
 // o que falta no cadastro (a descrição e o Instagram são opcionais)
 function faltaNoCadastro(p: Record<string, unknown>): boolean {
   const t = (k: string) => String(p[k] ?? "").trim();
-  return !p.foto_url || !p.data_nascimento || !p.vinculo || t("telefone").replace(/\D/g, "").length < 10 ||
+  return !p.foto_url || !p.data_nascimento || !p.vinculo || !p.estado_civil || t("telefone").replace(/\D/g, "").length < 10 ||
     !t("profissao") || !t("empresa") || !t("bairro") || !t("cidade");
 }
 
@@ -291,6 +291,28 @@ Deno.serve(async (req) => {
       const ids = [...new Set((outros || []).map((o) => o.autor_id))];
       if (ids.length) await enviar(ids, { title: `💬 O professor respondeu em "${corta(a.titulo, 50)}"`, body: corta(k.texto), url: "#ebd/" + a.id, tag: "ebd-duv-" + a.id });
     }
+  } else if (tipo === "ministerio_pedidos") {
+    // alguém pediu para entrar num ministério: avisa administradores e líderes daquele ministério
+    const { data: x } = await sb.from("ministerio_pedidos").select("ministerio_id,user_id,texto").eq("id", id).single();
+    if (x) {
+      const [{ data: mi }, { data: p }, { data: ls }, { data: ads }] = await Promise.all([
+        sb.from("ministerios").select("nome").eq("id", x.ministerio_id).single(),
+        sb.from("perfis").select("nome").eq("id", x.user_id).single(),
+        sb.from("ministerio_lideres").select("user_id").eq("ministerio_id", x.ministerio_id),
+        sb.from("admins").select("user_id"),
+      ]);
+      const alvos = [...new Set([...(ls || []), ...(ads || [])].map((a: { user_id: string }) => a.user_id))].filter((u) => u !== x.user_id);
+      await enviar(alvos, { title: `🙋 ${primeiro(p?.nome)} quer entrar em ${corta(mi?.nome || "um ministério", 40)}`, body: corta(x.texto), url: "#admin/pedidosmin", tag: "minped-" + id });
+    }
+  } else if (tipo === "ministerio_aceito") {
+    const { data: x } = await sb.from("ministerio_pedidos").select("ministerio_id,user_id").eq("id", Number(ref)).single();
+    if (x) {
+      const { data: mi } = await sb.from("ministerios").select("nome").eq("id", x.ministerio_id).single();
+      await enviar([x.user_id], { title: `🎉 Bem-vindo(a) ao ${corta(mi?.nome || "ministério", 50)}!`, body: "Seu pedido foi aceito. Toque para ver a equipe.", url: "#ministerios/" + x.ministerio_id, tag: "minok-" + ref });
+    }
+  } else if (tipo === "batismo") {
+    const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
+    await enviar([ref], { title: `💧 Seu certificado de batismo, ${primeiro(p?.nome)}`, body: "Já está no app. Toque para ver e baixar em PDF.", url: "#batismo", tag: "batismo" });
   } else if (tipo === "cadastro") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
     // só quem aprova novos cadastros (Pr. Gabriel) recebe

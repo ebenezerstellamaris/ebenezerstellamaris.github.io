@@ -239,6 +239,58 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .bb-nav a{flex:1}
 .bb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:30;display:none;gap:8px;background:var(--navy);padding:8px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .bb-bar.show{display:flex}
+.cart{border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(4,88,89,.18);margin-bottom:16px;color:#1d2621}
+.cart-h{background:linear-gradient(120deg,#045859,#0a7d79);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.cart-h img{height:34px;filter:brightness(0) invert(1)}.cart-h span{color:#fff;font-size:10.5px;letter-spacing:1.6px;font-weight:800;opacity:.9}
+.cart-b{display:flex;gap:14px;padding:16px;background:linear-gradient(180deg,#fff,#f3f8f6)}
+.cart-f{width:92px;height:116px;border-radius:12px;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 1.5px #d6e4df;flex:none;overflow:hidden;display:grid;place-items:center;background:#e9f1ee}
+.cart-f .av{width:70px;height:70px;font-size:26px}
+.cart-i{min-width:0}.cart-i .nm{font-size:18px;display:block;line-height:1.2;color:#1d2621}
+.cart-i .st{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#2f7d4f;margin:6px 0 2px}.cart-i .st.off{color:#b4232c}
+.cart-i .num{font-size:22px;font-weight:800;color:#045859;letter-spacing:1px}
+.cart-i .meta{font-size:11.5px;color:#6c7570;margin-top:6px;line-height:1.5}
+.cart-ft{background:#c8a57e;color:#3b2a14;font-size:11.5px;font-weight:700;padding:8px 16px;display:flex;justify-content:space-between;gap:8px}
+.cart .cap{text-align:center;font-size:11px;letter-spacing:2px;color:#045859;font-weight:800;padding-top:12px}
+.cart .verso{display:flex;gap:14px;padding:16px;align-items:center}.cart .verso img{width:112px;height:112px;flex:none;image-rendering:pixelated}
+.cart .verso .t{font-size:12px;color:#3b4a44;line-height:1.55;min-width:0}.cart .verso .t b{color:#045859;font-size:14px;display:block;margin-bottom:2px}
+.cart .verso .ass{border-top:1.5px solid #3b4a44;margin-top:12px;padding-top:3px;font-size:10.5px;color:#6c7570}
+.cart .intr{text-align:center;font-style:italic;font-size:10.5px;color:#6c7570;padding:0 0 12px}
+.ver-foto{width:96px;height:96px;border-radius:50%;overflow:hidden;margin:14px auto 8px;display:grid;place-items:center}.ver-foto img{width:100%;height:100%;object-fit:cover}
+.cert-box{background:var(--card);border-radius:14px;padding:8px;border:1px solid var(--line)}.cert-prev{width:100%;height:auto;display:block;border-radius:8px}
+.mn-li{display:flex;align-items:center;gap:14px;padding:12px;background:var(--card);border-radius:18px;border:1px solid var(--line);margin-bottom:10px;position:relative;text-decoration:none;color:var(--ink)}
+.mn-li-f{width:64px;height:64px;border-radius:14px;background-size:cover;background-position:center;flex:none}
+.mn-li-f.vazio{background:var(--tint);display:grid;place-items:center;color:#b8c4bf;font-size:26px;font-weight:800}
+.mn-li-ck{position:absolute;left:62px;top:6px;width:22px;height:22px;border-radius:50%;background:#2fae5b;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900;border:2px solid var(--card)}
+.mn-li-t{flex:1;min-width:0}.mn-li-t b{display:block;font-size:17px}.mn-li-t small{font-size:13px;color:#d9785c;font-weight:700}
+.mn-li-ch{color:#b8c4bf;font-size:22px}
+.mn-li:not(.sou) .mn-li-t b{color:var(--muted)}.mn-li:not(.sou) .mn-li-f{opacity:.85}
+.mn-sou{font-weight:600;color:var(--navy)}
+.mp-it{border-top:1px solid var(--line);padding:12px 0}.mp-it:first-child{border-top:0}
+.mp-h{display:flex;gap:10px;align-items:center}.mp-h small{display:block;color:var(--muted);font-size:12px}
+.mp-it p{font-size:14px;background:var(--tint);border-radius:12px;padding:10px;margin:8px 0;white-space:pre-line}
+.mp-bt{display:flex;gap:6px;flex-wrap:wrap}
+.tag-min{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e8f0fb;color:#2b5da8}
+.ad-exp{display:flex;gap:8px;margin-bottom:10px}.ad-exp .btn{flex:1}
+.dz-seg{display:flex;background:var(--tint);border-radius:14px;padding:4px;gap:4px;margin:6px 0 12px}
+.dz-seg button{flex:1;border:0;background:none;padding:10px 4px;border-radius:11px;font:700 14px Inter,system-ui,sans-serif;color:var(--muted);cursor:pointer}
+.dz-seg button.on{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(4,88,89,.3)}
+.dz-per button{font-size:12.5px}
+.dz-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.dz-chips button{border:0;padding:7px 12px;border-radius:999px;background:var(--tint);color:var(--navy);font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+.dz-tot{background:linear-gradient(135deg,var(--navy),#0b7a78);color:#fff;border:0}
+.dz-tot .k{display:block;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;opacity:.8;font-weight:700}
+.dz-tot b{display:block;font-size:30px;margin-top:4px}.dz-tot small{display:block;opacity:.85;margin-top:2px}
+.dz-graf{display:flex;align-items:center;gap:16px}
+.dz-donut{width:128px;height:128px;border-radius:50%;position:relative;flex:none}
+.dz-donut::after{content:'';position:absolute;inset:25px;background:var(--card);border-radius:50%}
+.dz-donut span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+.dz-donut b{font-size:18px;color:var(--navy)}.dz-donut small{font-size:11px;color:var(--muted)}
+.dz-leg div{display:flex;gap:8px;align-items:flex-start;margin:8px 0}.dz-leg u{width:12px;height:12px;border-radius:4px;flex:none;margin-top:4px;text-decoration:none}
+.dz-leg b{display:block;font-size:14.5px}.dz-leg small{color:var(--muted);font-size:12.5px}
+.dz-p{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.dz-p:first-of-type{border-top:0}
+.dz-p .av,.dz-p img{width:38px;height:38px;flex:none}
+.dz-pn{flex:1;min-width:0}.dz-pn b{display:block;font-size:14.5px}.dz-pn small{display:block;font-size:12px;color:var(--muted)}
+.dz-bar{height:6px;border-radius:4px;background:var(--tint);overflow:hidden;display:flex;margin-top:5px}.dz-bar u{display:block;height:100%;text-decoration:none}
+.dz-pv{font-weight:800;color:var(--navy);text-align:right;font-size:14.5px}.dz-pv small{display:block;font-weight:600;color:var(--muted);font-size:11.5px}
 .ac-niv{display:flex;gap:6px;flex-wrap:wrap}
 .ac-b.congregado{background:#e8f0fb;color:#2b5da8}
 .ac-niv-l{display:flex;flex-direction:column;gap:8px}
@@ -2134,9 +2186,10 @@ function ehMembro(){ return !!S.user && (S.admin || S.lider?.length || S.acesso 
 // Congregado: além do básico, vê louvor e EBD (feed, membros, aniversariantes e chat são só de membro)
 function ehCongregado(){ return ehMembro() || (!!S.user && S.acesso === 'congregado'); }
 // Visitante / cadastro pendente / sem conta só vê estas telas
-const PUBLICAS = ['resumo','domingo','versiculo','avisos','contribuir','inicio','menu','mais','perfil','agenda','biblia','leitura','chegar','sobre','historia','eventos','oracao'];
+const PUBLICAS = ['resumo','domingo','versiculo','avisos','contribuir','inicio','menu','mais','perfil','agenda','biblia','leitura','chegar','sobre','historia','eventos','oracao','verificar','batismo'];
 const DO_CONGREGADO = ['louvor','ebd'];
 const liberada = base => PUBLICAS.includes(base) || ehMembro() || (DO_CONGREGADO.includes(base) && ehCongregado()) || (base==='servir' && S.equipes?.length);
+const EST_CIVIL = {solteiro:'Solteiro(a)', casado:'Casado(a)', uniao_estavel:'União estável', divorciado:'Divorciado(a)', viuvo:'Viúvo(a)'};
 const NIVEL_NOME = {membro:'Membro', congregado:'Congregado', visitante:'Visitante', pendente:'Aguardando'};
 function telaBloqueada(){
   if (!S.user) return `<div class="card bloq"><div class="bloq-ic">🔒</div><b>Área dos membros</b><p>Esta parte do app é exclusiva para os membros da Igreja Ebenézer. Crie sua conta (ou entre) e aguarde a aprovação da administração para ver todo o app.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a><a class="btn btn-line btn-block" style="margin-top:8px" href="#inicio">Voltar ao início</a></div>`;
@@ -2818,12 +2871,15 @@ const ROTAS = {
       <div class="dz-verso"><span class="k">Sobre o dízimo</span><p>“Trazei todos os dízimos à casa do tesouro, para que haja mantimento na minha casa, e depois fazei prova de mim, diz o Senhor dos Exércitos, se eu não vos abrir as janelas do céu e não derramar sobre vós uma bênção tal, que dela vos advenha a maior abastança.”</p><small>Malaquias 3:10 (ARC)</small></div>
       <div class="card pix-box">
         <h3>PIX</h3>
-        ${c.pix_qr_url ? `<div class="qr"><img class="qr-foto" alt="QR Code PIX" src="${esc(c.pix_qr_url)}"></div>
-        <p class="small muted">Abra o app do seu banco e escaneie, ou use os botões abaixo.</p>` : `<div class="qr"><img id="qr" alt="QR Code PIX" src="${qrImg(payload)}"></div>
+        ${c.pix_qr_url ? `<div class="qr"><img class="qr-foto" alt="QR Code PIX" src="${esc(c.pix_qr_url)}"></div>` : `<div class="qr"><img id="qr" alt="QR Code PIX" src="${qrImg(payload)}"></div>`}
         <p class="small muted">Abra o app do seu banco e escaneie, ou use os botões abaixo.</p>
-        <label for="valor" style="text-align:left">Valor (opcional)</label>
-        <div class="valor-box"><span class="pre">R$</span><input id="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" oninput="valorDigitado(this)" onfocus="valorFoco(this)" onblur="valorSaiu(this)"><span class="suf" id="valorSuf"></span></div>`}
-        <button class="btn btn-navy btn-block" style="margin-top:12px" onclick="copiar(window._pix,'Código PIX copiado! Cole no app do banco.')">${I.copy} PIX Copia e Cola</button>
+        <h3 style="text-align:left;margin-top:12px">O que você vai entregar?</h3>
+        <div class="dz-seg" role="tablist"><button type="button" class="${(window._pixTipo||'dizimo')==='dizimo'?'on':''}" onclick="pixTipo('dizimo')">🙏 Dízimo</button><button type="button" class="${window._pixTipo==='oferta'?'on':''}" onclick="pixTipo('oferta')">💝 Oferta</button></div>
+        <label for="valor" style="text-align:left">Valor</label>
+        <div class="valor-box"><span class="pre">R$</span><input id="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" oninput="valorDigitado(this)" onfocus="valorFoco(this)" onblur="valorSaiu(this)"><span class="suf" id="valorSuf"></span></div>
+        <div class="dz-chips">${[50,100,200,500].map(n=>`<button type="button" onclick="pixValorRapido(${n})">R$ ${n}</button>`).join('')}</div>
+        <button class="btn btn-navy btn-block" id="pixBtn" style="margin-top:12px" onclick="pixCopiar()">${I.copy} <span>Copiar PIX do ${(window._pixTipo||'dizimo')==='dizimo'?'dízimo':'oferta'}</span></button>
+        <p class="small muted" style="margin-top:8px">Com valor, o código já vai preenchido. Cole no app do seu banco e confirme.</p>
         <div style="margin-top:14px;text-align:left">
           <label>Chave PIX${/^\d{14}$/.test(c.pix_chave)?' (CNPJ)':''}</label>
           <div style="display:flex;gap:8px;align-items:center"><div class="key" style="flex:1">${esc(/^\d{14}$/.test(c.pix_chave) ? c.pix_chave.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5') : c.pix_chave)}</div><button class="btn btn-line btn-sm" onclick="copiar(${esc(JSON.stringify(c.pix_chave))},'Chave copiada!')">Copiar</button></div>
@@ -3174,12 +3230,45 @@ const ROTAS = {
         ${m.descricao?`<h3 style="margin-top:8px">O que fazemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.descricao)}</p>`:''}
         ${m.historico?`<h3 style="margin-top:14px">O que já fizemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.historico)}</p>`:''}</div></div>
         ${m.membros.length?`<section><h2>Equipe</h2><div class="card"><div class="mn-equipe">${m.membros.map(p=>`<div class="mn-pessoa"><div class="mn-av">${avatar(p)}</div><div class="mn-tx"><b>${esc(p.nome)}</b>${p.funcao?`<div class="small muted">${esc(p.funcao)}</div>`:''}</div>${instrumento(p.funcao)?`<span class="mn-inst" aria-hidden="true">${instrumento(p.funcao)}</span>`:''}</div>`).join('')}</div></div></section>`:''}
+        ${await minParticiparHTML(m)}
 `;
     }
-    return `<h2>Ministérios</h2><p class="muted" style="margin:-4px 0 12px">Conheça quem serve na Ebenézer e como você pode participar.</p>
-      ${mins.length ? mins.map(m=>`<a class="card mn-card" href="#ministerios/${m.id}"><div class="mn-capa" ${urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/')?`style="background-image:url('${cssUrl(m.foto_url)}')"`:''}>${m.foto_url?'':F.ministerios}</div><div class="mn-body"><h3>${esc(m.nome)}</h3>${m.descricao?`<p class="small muted" style="margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(m.descricao)}</p>`:''}<p class="small" style="margin-top:6px;color:var(--navy);font-weight:600">${m.membros.length} ${m.membros.length===1?'pessoa':'pessoas'} ›</p></div></a>`).join('') : '<div class="card empty">Os ministérios serão publicados em breve.</div>'}`;
+    return `<h2>Ministérios</h2><p class="muted" style="margin:-4px 0 14px">Participe e acompanhe seus ministérios</p>
+      ${mins.length ? mins.map(m=>{ const sou = (S.equipes||[]).some(e=>e.ministerio_id===m.id), foto = urlOk(m.foto_url)||String(m.foto_url||'').startsWith('data:image/');
+        return `<a class="mn-li ${sou?'sou':''}" href="#ministerios/${m.id}">${foto ? `<span class="mn-li-f" style="background-image:url('${cssUrl(m.foto_url)}')"></span>` : `<span class="mn-li-f vazio">${esc((String(m.nome||'?').replace(/^minist[ée]rio\s+(de|da|do|dos|das)\s+/i,'')||'?')[0].toUpperCase())}</span>`}${sou?'<span class="mn-li-ck">✓</span>':''}<span class="mn-li-t"><b>${esc(m.nome)}</b><small>Mais informações →</small></span><span class="mn-li-ch">›</span></a>`; }).join('') : '<div class="card empty">Os ministérios serão publicados em breve.</div>'}`;
   },
 
+  async carteira(){
+    const c = await minhaCarteira();
+    if (!c) return `<div class="bb-top"><a href="#mais">‹</a><h2>Carteira de membro</h2></div><div class="card empty">Sua carteira ainda não foi gerada. Ela aparece assim que você estiver como membro no app.</div>`;
+    return `<div class="bb-top"><a href="#mais">‹</a><h2>Carteira de membro</h2></div>${carteiraHTML(c, S.perfil||{})}
+      ${c.batismo_numero ? `<a class="btn btn-line btn-block" href="#batismo">💧 Ver meu certificado de batismo</a>` : ''}
+      <p class="small muted" style="text-align:center;margin-top:12px">Mostre esta tela quando precisar. Quem ler o QR code com a câmera confirma que você é membro ativo.</p>`;
+  },
+  async verificar(r){
+    const t = r.split('/')[1] || '';
+    let x = null;
+    if (/^[0-9a-f-]{36}$/i.test(t) && !DEMO){ const {data} = await sb.rpc('carteira_verificar', {t}); x = (data||[])[0] || null; }
+    else if (DEMO && t.startsWith('demo-')) x = {nome:S.perfil?.nome||'Membro', foto_url:S.perfil?.foto_url, numero:+t.slice(5), ativo:true};
+    if (!x) return `<h2>Verificação</h2><div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:46px">❌</div><h3 style="margin-top:6px">Carteira não encontrada</h3><p class="small muted" style="margin-top:6px">Este QR code não corresponde a nenhum membro da Igreja Batista Ebenézer.</p></div>`;
+    return `<h2>Verificação</h2><div class="card ver-ok" style="text-align:center;padding:26px 18px"><div style="font-size:46px">${x.ativo?'✅':'⚠️'}</div><h3 style="font-size:19px;margin-top:6px">${x.ativo?'Membro ativo':'Não está ativo como membro'}</h3>
+      <div class="ver-foto">${x.foto_url ? `<img src="${esc(x.foto_url)}" alt="">` : avatarDe(x.nome, '', '')}</div>
+      <b style="font-size:18px">${esc(x.nome||'')}</b><p class="muted" style="margin-top:4px">Nº ${numMembro(x.numero)} · Igreja Batista Ebenézer</p>
+      <p class="small muted" style="margin-top:14px">Conferido agora, ${new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p></div>`;
+  },
+  async batismo(){
+    if (!S.user) return `<h2>Certificado de batismo</h2><div class="card empty">Entre na sua conta para ver seu certificado.</div>`;
+    let b = null;
+    if (DEMO) b = (demoDB.batismos||{})[fd.uid()] || null;
+    else { const {data} = await sb.from('batismos').select('*').eq('user_id', fd.uid()).maybeSingle(); b = data; }
+    if (!b) return `<div class="bb-top"><a href="#mais">‹</a><h2>Certificado de batismo</h2></div><div class="card empty">Ainda não há batismo registrado no seu cadastro. Se você foi batizado(a) na Ebenézer, fale com a secretaria.</div>`;
+    const dados = {nome:S.perfil?.nome||'', data:b.data, numero:b.numero, oficiante:b.oficiante||''};
+    setTimeout(async()=>{ const box = $('#certPrev'); if (!box) return; const cv = await certCanvas(dados); cv.className = 'cert-prev'; box.innerHTML = ''; box.appendChild(cv); }, 0);
+    return `<div class="bb-top"><a href="#mais">‹</a><h2>Certificado de batismo</h2></div>
+      <div id="certPrev" class="cert-box"><p class="small muted">Preparando…</p></div>
+      <button class="btn btn-navy btn-block" style="margin-top:12px" onclick='certBaixar(${esc(JSON.stringify(dados))})'>📄 Baixar em PDF</button>
+      <p class="small muted" style="text-align:center;margin-top:10px">Batismo em ${parseDate(b.data).toLocaleDateString('pt-BR')} · certificado nº ${esc(b.numero)}</p>`;
+  },
   async chegar(){
     const c = S.cfg; const end = c.endereco || 'Igreja Batista Ebenézer, Stella Maris, Salvador - BA';
     const q = encodeURIComponent(end);
@@ -3335,6 +3424,7 @@ const ROTAS = {
   async mais(){
     await lg.pts();
     const eu = S.perfil || {};
+    const temBat = !S.user ? false : DEMO ? !!(demoDB.batismos||{})[fd.uid()] : await sb.from('batismos').select('user_id').eq('user_id', fd.uid()).maybeSingle().then(r=>!!r.data, ()=>false);
     const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '', false, fd.uid())}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span>${S.adminReal?`<span class="adm-troca" role="group" aria-label="Ver o app como"><button class="${!S.verMembro?'on':''}" onclick="trocarVisao(false,event)" title="Ver como administrador"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>Admin</button><button class="${S.verMembro?'on':''}" onclick="trocarVisao(true,event)" title="Ver como membro"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Membro</button></span>`:''}</div></a>`
       : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Entre na sua conta</b><p class="small muted" style="margin:4px 0 10px">Para publicar no feed, falar com os irmãos e ver suas escalas.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
     const aviso = S.user && !ehMembro() ? `<div class="card acesso-st ${S.acesso}">${S.acesso==='visitante' ? '🙏 Você está cadastrado como <b>visitante</b>.' : S.acesso==='congregado' ? '🙏 Você está cadastrado como <b>congregado</b>.' : '⏳ Seu acesso de membro está <b>aguardando liberação</b> da administração.'}</div>` : '';
@@ -3343,6 +3433,8 @@ const ROTAS = {
         <button class="escuro ${temaAtual()==='escuro'?'on':''}" onclick="definirTema('escuro')" aria-label="Tema escuro" aria-pressed="${temaAtual()==='escuro'}" title="Escuro"></button></div>`;
     return `<h2>Conta</h2>${topo}${aviso}<div class="card link-list" style="margin-top:12px">
       ${S.user ? (pushEstado()==='ligado' ? `<a href="#" onclick="event.preventDefault();toast('As notificações ficam sempre ativas para os membros 🔔')"><span class="ic">🔔</span>Notificações no celular<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativadas ✓</span></a>` : pushEstado()==='sem-suporte' ? '' : `<a href="#" onclick="event.preventDefault();ativarNotificacoes()"><span class="ic">🔕</span>Ativar notificações no celular<span class="chev">›</span></a>`) : ''}
+      ${ehMembro() ? `<a href="#carteira"><span class="ic">🪪</span>Minha carteira de membro<span class="chev">›</span></a>` : ''}
+      ${S.user && temBat ? `<a href="#batismo"><span class="ic">💧</span>Meu certificado de batismo<span class="chev">›</span></a>` : ''}
       ${ehCongregado() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>` : ''}
       ${ehMembro() ? `<a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
       <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>` : ''}
@@ -3373,6 +3465,7 @@ const ROTAS = {
           <div class="row2"><div><label for="pTel">WhatsApp *</label><input id="pTel" inputmode="tel" value="${esc(p.telefone)}"></div>
           <div><label for="pNasc">Nascimento *</label><input id="pNasc" type="date" required max="${hoje()}" value="${esc(p.data_nascimento)}"></div></div>
           <label for="pVinc">Você é *</label><select id="pVinc" required><option value="">Escolha…</option>${[['membro','Membro da Ebenézer'],['congregado','Congregado (frequento)'],['visitante','Visitante']].map(([v,l])=>`<option value="${v}" ${p.vinculo===v?'selected':''}>${l}</option>`).join('')}</select>
+          <label for="pCivil">Estado civil *</label><select id="pCivil" required><option value="">Escolha…</option>${Object.entries(EST_CIVIL).map(([v,l])=>`<option value="${v}" ${p.estado_civil===v?'selected':''}>${l}</option>`).join('')}</select>
           <div class="cad-sec">Perfil para os membros <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">(tudo opcional)</span></div>
           <label for="pProf">O que você faz (profissão) *</label><input id="pProf" maxlength="80" required value="${esc(p.profissao)}" placeholder="Ex.: Advogada, Eletricista, Estudante">
           <label for="pEmp">Onde trabalha / estuda *</label><input id="pEmp" maxlength="80" value="${esc(p.empresa)}" placeholder="Ex.: Padaria Pão da Vida, UFBA, Aposentado">
@@ -3417,7 +3510,7 @@ const ROTAS = {
   async admin(r){
     if (!S.admin && !S.lider.length) return `<div class="card empty">Área restrita à administração.</div>`;
     const aba = r.split('/')[1] || (S.admin ? 'avisos' : 'escalas');
-    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['versiculo','Versículo'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['historia','História'],['config','Igreja e PIX']];
+    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe'],['pedidosmin','Pedidos para entrar']] : [['avisos','Avisos'],['versiculo','Versículo'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['pedidosmin','Pedidos p/ ministérios'],...(DEMO || S.aprovador ? [['dizimos','Dízimos e ofertas']] : []),['historia','História'],['config','Igreja e PIX']];
     let corpo = '';
     if (aba==='pedidos' && S.pastor){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
@@ -3426,6 +3519,10 @@ const ROTAS = {
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select style="width:auto" onchange="mudarStatus(${p.id},this.value)">${['novo','orando','respondido'].map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${({novo:'Recebido',orando:'Em oração',respondido:'Respondido'})[s]}</option>`).join('')}</select>
         ${p.perfis?.telefone?`<a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(String(p.perfis.telefone).replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum pedido recebido.</div>';
     }
+    if (aba==='dizimos'){
+      corpo = !(DEMO || S.aprovador) ? `<div class="card empty">Só os pastores e a secretária veem este relatório.</div>` : `<div id="dzBox">${await dzRelatorioHTML('mes')}</div>`;
+    }
+    if (aba==='pedidosmin'){ corpo = await minPedidosHTML(); }
     if (aba==='historia'){
       const xs = (await db.list('historia', {order:'ano'})).sort((a,b)=> a.ano-b.ano || (a.mes||0)-(b.mes||0) || a.id-b.id);
       corpo = `<p class="small muted" style="margin-bottom:8px">Cada momento aparece na linha do tempo em <a href="#historia">Nossa história</a>, em ordem de data.</p>` +
@@ -3592,7 +3689,10 @@ const ROTAS = {
     }
     if (aba==='membros'){
       const xs = DEMO ? [...demoDB.pessoas, ...(demoUser && !demoDB.pessoas.find(p=>p.id===demoUser.id) ? [demoUser] : [])] : await db.list('perfis',{order:'nome'});
-      const [{mins: minsTodos}, acs] = await Promise.all([mn.tudo(hoje()), acessosLista()]);
+      const [{mins: minsTodos}, acs, numsL, batsL] = await Promise.all([mn.tudo(hoje()), acessosLista(),
+        DEMO ? Promise.resolve(Object.entries(demoDB.membros_numero||{}).map(([user_id,numero])=>({user_id,numero}))) : sb.from('membros_numero').select('user_id,numero').then(r=>r.data||[], ()=>[]),
+        DEMO ? Promise.resolve(Object.keys(demoDB.batismos||{}).map(user_id=>({user_id}))) : sb.from('batismos').select('user_id').then(r=>r.data||[], ()=>[])]);
+      const numDe = Object.fromEntries(numsL.map(x=>[x.user_id, x.numero])), batizado = new Set(batsL.map(x=>x.user_id));
       window._adMins = minsTodos; window._adPessoas = Object.fromEntries(xs.map(m=>[m.id,m])); window._adAcs = acs;
       const st = id => acs[id] || 'pendente';
       const minsDe = id => minsTodos.filter(mi=>mi.membros.some(p=>p.user_id===id)).map(mi=>mi.nome);
@@ -3603,7 +3703,8 @@ const ROTAS = {
       corpo = `${pend.length && (DEMO || S.aprovador) ? `<div class="card ac-pend"><b class="ac-t">⏳ Aguardando liberação (${pend.length})</b><p class="small muted" style="margin:2px 0 6px">Escolha como cada pessoa entra: <b>membro</b> (tudo), <b>congregado</b> (louvor e EBD; sem feed, sem ver os membros e sem chat) ou <b>visitante</b> (avisos, agenda, Bíblia, oração e Pix).</p>
           ${pend.map(m=>`<div class="list-row" style="flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:170px"><b>${esc(m.nome||'(sem nome)')}</b><div class="small muted">${info(m)}</div></div>
             <div class="ac-niv">${niveisBotoes(m.id, 'adAcesso')}</div></div>`).join('')}</div>` : ''}
-        <div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s) · toque em <b>Ministérios</b> para colocar a pessoa numa equipe</p>${xs.filter(m=>!m.id || st(m.id)!=='pendente').map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(m.nome||'(sem nome)')}</b> ${m.id?BADGE[st(m.id)]:''}${minsDe(m.id).length?`<div class="small" style="color:var(--navy-2);font-weight:600">${minsDe(m.id).map(esc).join(' · ')}</div>`:''}<div class="small muted">${info(m)}</div></div>${m.id?`<div style="display:flex;gap:6px"><button class="btn btn-line btn-sm" onclick="adAcessoMenu('${esc(m.id)}')">Acesso</button><button class="btn btn-line btn-sm" onclick="adMinisterios('${esc(m.id)}')">Ministérios</button></div>`:''}</div>`).join('')}</div>`;
+        <div class="ad-exp"><button class="btn btn-line" onclick="membrosCSV()">⤓ Exportar CSV</button><button class="btn btn-line" onclick="membrosPDF()">⤓ Exportar PDF</button></div>
+        <div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s) · toque em <b>Ministérios</b> para colocar a pessoa numa equipe</p>${xs.filter(m=>!m.id || st(m.id)!=='pendente').map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(m.nome||'(sem nome)')}</b> ${m.id?BADGE[st(m.id)]:''}${numDe[m.id] || m.estado_civil || batizado.has(m.id) ? `<div class="small" style="color:var(--navy);font-weight:600">${[numDe[m.id] ? 'Nº ' + numMembro(numDe[m.id]) : '', EST_CIVIL[m.estado_civil]||'', batizado.has(m.id) ? '💧 batizado(a)' : ''].filter(Boolean).join(' · ')}</div>` : ''}${minsDe(m.id).length?`<div class="small" style="color:var(--navy-2);font-weight:600">${minsDe(m.id).map(esc).join(' · ')}</div>`:''}<div class="small muted">${info(m)}</div></div>${m.id?`<div style="display:flex;gap:6px"><button class="btn btn-line btn-sm" onclick="adAcessoMenu('${esc(m.id)}')">Acesso</button><button class="btn btn-line btn-sm" onclick="adMinisterios('${esc(m.id)}')">Ministérios</button></div>`:''}</div>`).join('')}</div>`;
     }
 
     if (aba==='config'){
@@ -5342,6 +5443,7 @@ function cadastroFalta(){
   if (!p.foto_url) f.push('foto');
   if (!p.data_nascimento) f.push('nascimento');
   if (!p.vinculo && ('vinculo' in p || DEMO)) f.push('vínculo');
+  if (!p.estado_civil && ('estado_civil' in p || DEMO)) f.push('estado civil');
   if (String(p.telefone||'').replace(/\D/g,'').length < 10) f.push('WhatsApp');
   if (!String(p.profissao||'').trim()) f.push('profissão');
   if (!String(p.empresa||'').trim()) f.push('onde trabalha');
@@ -5362,8 +5464,9 @@ function exigirNascimento(){
   const faltaNasc = !S.perfil.data_nascimento, faltaVinc = !S.perfil.vinculo && ('vinculo' in S.perfil || DEMO), faltaFoto = !S.perfil.foto_url;
   const faltaProf = !String(S.perfil.profissao||'').trim(), faltaEnd = !String(S.perfil.bairro||'').trim() || !String(S.perfil.cidade||'').trim();
   const faltaTel = String(S.perfil.telefone||'').replace(/\D/g,'').length < 10, faltaEmp = !String(S.perfil.empresa||'').trim(), faltaBio = false;
-  if (!faltaNasc && !faltaVinc && !faltaFoto && !faltaProf && !faltaEnd && !faltaTel && !faltaEmp && !faltaBio) return false;
-  window._obFoto = null; const nFalta = [faltaNasc, faltaVinc, faltaFoto, faltaProf, faltaEnd, faltaTel, faltaEmp, faltaBio].filter(Boolean).length;
+  const faltaCivil = !S.perfil.estado_civil && ('estado_civil' in S.perfil || DEMO);
+  if (!faltaNasc && !faltaVinc && !faltaFoto && !faltaProf && !faltaEnd && !faltaTel && !faltaEmp && !faltaBio && !faltaCivil) return false;
+  window._obFoto = null; const nFalta = [faltaNasc, faltaVinc, faltaFoto, faltaProf, faltaEnd, faltaTel, faltaEmp, faltaBio, faltaCivil].filter(Boolean).length;
   const fotoGoogle = S.user?.user_metadata?.avatar_url || S.user?.user_metadata?.picture || '';
   fecharSheet();
   const bg = document.createElement('div'); bg.className='sheet-bg nasc-obrig';
@@ -5372,6 +5475,7 @@ function exigirNascimento(){
     <p style="margin-bottom:6px">Olá${S.perfil.nome?', '+esc(S.perfil.nome.split(' ')[0]):''}! Falta${nFalta>1?'m':''} só ${nFalta===1?'uma informação':nFalta+' informações'} para completar seu cadastro.</p>
     ${faltaFoto ? `<label style="margin-top:8px">Sua foto de perfil *</label><div class="ob-foto"><div class="ob-prev" id="obPrev">${avatarDe(S.perfil.nome, '', '')}</div><div style="flex:1"><label class="btn btn-line btn-sm" style="display:inline-flex;margin:0;cursor:pointer">📷 Escolher foto<input type="file" accept="image/*" hidden onchange="obEscolherFoto(this)"></label>${fotoGoogle?`<button type="button" class="btn btn-line btn-sm" style="margin-top:6px" onclick="obFotoGoogle(${esc(JSON.stringify(fotoGoogle))})">Usar a foto do Google</button>`:''}<p class="small muted" style="margin-top:6px">Para os irmãos te reconhecerem no app.</p></div></div>` : ''}
     ${faltaVinc ? `<label style="margin-top:8px">Você é *</label>${VINC_OPCOES}` : ''}
+    ${faltaCivil ? `<label for="obCivil" style="margin-top:12px">Estado civil *</label><select id="obCivil"><option value="">Escolha…</option>${Object.entries(EST_CIVIL).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>` : ''}
     ${faltaTel ? `<label for="obTel" style="margin-top:12px">Seu WhatsApp (com DDD) *</label><input id="obTel" inputmode="tel" maxlength="20" placeholder="(71) 99999-9999" value="${esc(S.perfil.telefone||'')}">` : ''}
     ${faltaProf ? `<label for="obProf" style="margin-top:12px">O que você faz (profissão) *</label><input id="obProf" maxlength="80" placeholder="Ex.: Advogada, Eletricista, Estudante, Aposentado" value="${esc(S.perfil.profissao||'')}">` : ''}
     ${faltaEnd ? `<div class="row2" style="margin-top:4px"><div><label for="obBairro">Bairro *</label><input id="obBairro" maxlength="60" placeholder="Ex.: Stella Maris" value="${esc(S.perfil.bairro||'')}"></div><div><label for="obCidade">Cidade *</label><input id="obCidade" maxlength="60" value="${esc(S.perfil.cidade||'Salvador')}"></div></div>` : ''}
@@ -5379,7 +5483,7 @@ function exigirNascimento(){
     ${faltaBio ? `<label for="obInsta" style="margin-top:12px">Seu Instagram *</label><input id="obInsta" maxlength="40" placeholder="@seuperfil" autocapitalize="off">
       <label class="chk" style="margin-top:6px"><input type="checkbox" id="obSemInsta" onchange="$('#obInsta').disabled=this.checked"><span>Não tenho Instagram</span></label>` : ''}
     ${faltaNasc ? `<label style="margin-top:12px">Data de nascimento *</label>${rodaData()}<p class="small muted" style="margin-top:6px">Os irmãos veem só o dia e o mês, nunca a idade.</p>` : ''}
-    <button class="btn btn-navy btn-block" id="nascBtn" style="margin-top:12px" onclick="salvarNascObrig(${faltaNasc},${faltaVinc},${faltaFoto},${faltaProf},${faltaEnd},${faltaTel},${faltaEmp},${faltaBio})">Salvar</button></div>`;
+    <button class="btn btn-navy btn-block" id="nascBtn" style="margin-top:12px" onclick="salvarNascObrig(${faltaNasc},${faltaVinc},${faltaFoto},${faltaProf},${faltaEnd},${faltaTel},${faltaEmp},${faltaBio},${faltaCivil})">Salvar</button></div>`;
   document.body.append(bg, sh); document.body.style.overflow='hidden';
   return true;
 }
@@ -5418,8 +5522,9 @@ async function obEscolherFoto(input){
 function obFotoGoogle(url){
   window._obFoto = {url}; const pv = $('#obPrev'); if (pv) pv.innerHTML = `<img src="${esc(url)}" alt="Sua foto" referrerpolicy="no-referrer">`;
 }
-async function salvarNascObrig(faltaNasc=true, faltaVinc=false, faltaFoto=false, faltaProf=false, faltaEnd=false, faltaTel=false, faltaEmp=false, faltaBio=false){
+async function salvarNascObrig(faltaNasc=true, faltaVinc=false, faltaFoto=false, faltaProf=false, faltaEnd=false, faltaTel=false, faltaEmp=false, faltaBio=false, faltaCivil=false){
   const row = {};
+  if (faltaCivil){ const v = $('#obCivil')?.value; if (!v){ toast('Escolha seu estado civil.'); $('#obCivil')?.focus(); return; } row.estado_civil = v; }
   if (faltaTel){ const v = ($('#obTel')?.value||'').trim(); if (v.replace(/\D/g,'').length < 10){ toast('Coloque seu WhatsApp com DDD.'); $('#obTel')?.focus(); return; } row.telefone = v; }
   if (faltaProf){ const v = ($('#obProf')?.value||'').trim(); if (!v){ toast('Diga o que você faz (profissão).'); $('#obProf')?.focus(); return; } row.profissao = v; }
   if (faltaEnd){ const b = ($('#obBairro')?.value||'').trim(), c = ($('#obCidade')?.value||'').trim(); if (!b || !c){ toast('Preencha o bairro e a cidade.'); (b ? $('#obCidade') : $('#obBairro'))?.focus(); return; } row.bairro = b; row.cidade = c; }
@@ -7083,11 +7188,12 @@ async function salvarPerfil(ev){
   if (String($('#pTel')?.value||'').replace(/\D/g,'').length < 10){ toast('Coloque seu WhatsApp com DDD.'); $('#pTel')?.focus(); return; }
   if (!$('#pNasc')?.value){ toast('Preencha sua data de nascimento.'); return; }
   if ($('#pVinc') && !$('#pVinc').value){ toast('Escolha se você é membro, congregado ou visitante.'); return; }
+  if ($('#pCivil') && !$('#pCivil').value){ toast('Escolha seu estado civil.'); $('#pCivil').focus(); return; }
   for (const [id, nome] of [['#pProf','sua profissão'],['#pEmp','onde trabalha ou estuda'],['#pBairro','seu bairro'],['#pCidade','sua cidade']])
     if (!v_(id)){ toast(`Preencha ${nome}.`); $(id)?.focus(); return; }
   if (!S.perfil?.foto_url && !DEMO){ toast('Coloque sua foto de perfil.'); return; }
   const ig = instaLimpo(v_('#pInsta')); if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)){ toast('Instagram: coloque só o @ (letras, números, ponto e _).'); $('#pInsta')?.focus(); return; }
-  const row = { nome:nomeLimpo($('#pNome').value), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null,
+  const row = { nome:nomeLimpo($('#pNome').value), telefone:$('#pTel').value.trim()||null, data_nascimento:$('#pNasc').value||null, vinculo:$('#pVinc').value||null, ...($('#pCivil') ? {estado_civil:$('#pCivil').value||null} : {}),
     profissao:v_('#pProf'), empresa:v_('#pEmp'), bio:v_('#pBio'), bairro:v_('#pBairro'), cidade:v_('#pCidade'), instagram:instaLimpo(v_('#pInsta'))||null, mostrar_whatsapp:true, mostrar_aniversario:true };
   await acao(async()=>{ if (DEMO){ Object.assign(demoUser,row); const x=demoDB.pessoas.find(q=>q.id===demoUser.id); if(x) Object.assign(x,row); else demoDB.pessoas.push(demoUser); return; } window._dupTentativa = {...row}; let {error} = await sb.from('perfis').update(row).eq('id', S.user.id); if (error && /mostrar_aniversario/.test(error.message||'')) { delete row.mostrar_aniversario; ({error} = await sb.from('perfis').update(row).eq('id', S.user.id)); } if(error) throw error; }, 'Dados salvos!');
   await carregarSessao(); atualizarTopo();
@@ -7126,11 +7232,253 @@ function valorFoco(el){
   el.value = n > 0 ? (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.',',')) : '';
   el.dataset.ult = el.value; sufixoValor(el);
 }
+function pixValorAtual(){ const v = parseFloat(($('#valor')?.value||'').replace(/\./g,'').replace(',','.')); return v > 0 ? Math.round(v*100)/100 : 0; }
 function atualizarPix(){
-  const v = parseFloat(($('#valor').value||'').replace(/\./g,'').replace(',','.'));
+  const v = pixValorAtual();
   window._pix = pixPayload({chave:S.cfg.pix_chave, nome:S.cfg.pix_nome, cidade:S.cfg.pix_cidade, valor: v>0 ? v : null});
-  $('#qr').src = qrImg(window._pix);
+  if ($('#qr')) $('#qr').src = qrImg(window._pix);
+  pixRotulo();
 }
+// Dízimo ou oferta: escolhido antes de copiar o Pix
+function pixTipo(t){ window._pixTipo = t; document.querySelectorAll('.dz-seg button').forEach((b,i)=>b.classList.toggle('on', (i===0) === (t==='dizimo'))); pixRotulo(); }
+function pixRotulo(){
+  const b = $('#pixBtn span'); if (!b) return; const v = pixValorAtual(), t = (window._pixTipo||'dizimo')==='dizimo' ? 'dízimo' : 'oferta';
+  b.textContent = `Copiar PIX ${t==='dízimo'?'do':'da'} ${t}` + (v ? ' · ' + v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : '');
+}
+function pixValorRapido(n){ const el = $('#valor'); if (!el) return; el.value = n.toLocaleString('pt-BR',{minimumFractionDigits:2}); el.dataset.ult = el.value; $('#valorSuf').textContent = ''; atualizarPix(); }
+const ADMIN_APP = '4746bba3-cfd5-4e5d-b6bc-a7f76940a205';  // o Max (quem cuida do app) não entra no relatório
+async function pixCopiar(){
+  copiar(window._pix, 'Código PIX copiado! Cole no app do banco.');
+  const v = pixValorAtual(), tipo = window._pixTipo || 'dizimo';
+  if (!v || !S.user || fd.uid() === ADMIN_APP) return;
+  // não conta duas vezes o mesmo valor copiado seguido (10 minutos)
+  const ult = lsGet('pix:ult', null), chave = tipo + ':' + v;
+  if (ult && ult.k === chave && Date.now() - ult.t < 600000) return;
+  lsSet('pix:ult', {k: chave, t: Date.now()});
+  try {
+    if (DEMO){ (demoDB.pix_registros = demoDB.pix_registros||[]).push({id:Date.now(), user_id:fd.uid(), tipo, valor:v, criado_em:new Date().toISOString()}); return; }
+    await sb.from('pix_registros').insert({tipo, valor:v});
+  } catch(e){}
+}
+// ---- Relatório de dízimos e ofertas (pastores e Dora) ----
+// ===================== Carteira de membro =====================
+async function carregarJsPDF(){
+  if (window.jspdf?.jsPDF) return window.jspdf.jsPDF;
+  await (window._jspdfLoad ||= new Promise((ok, erro)=>{ const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'; sc.onload = ok; sc.onerror = ()=>{ window._jspdfLoad = null; erro(new Error('jspdf')); }; document.head.appendChild(sc); }));
+  return window.jspdf.jsPDF;
+}
+const numMembro = n => n ? String(n).padStart(4, '0') : '—';
+function carteiraHTML(c, p){
+  const cfg = S.cfg || {}, url = APP_URL + '#verificar/' + c.token, fone = String(cfg.whatsapp||'').replace(/^55/,'').replace(/^(\d{2})(\d{4,5})(\d{4})$/,'($1) $2-$3');
+  return `<div class="cart" id="cartFrente"><div class="cart-h"><img src="logo-completa.png" alt="Igreja Batista Ebenézer"><span>MEMBRO</span></div>
+      <div class="cart-b">${p.foto_url ? `<img class="cart-f" src="${esc(p.foto_url)}" alt="">` : `<div class="cart-f">${avatarDe(p.nome, '', '')}</div>`}
+      <div class="cart-i"><b class="nm">${esc(p.nome||'')}</b><div class="st ${c.ativo?'':'off'}">● ${c.ativo ? 'MEMBRO ATIVO' : 'INATIVO'}</div><div class="num">Nº ${numMembro(c.numero)}</div>
+      <div class="meta">Membro desde ${c.desde ? c.desde.slice(5,7)+'/'+c.desde.slice(0,4) : '—'}${c.batismo_numero ? `<br>Batismo: cert. nº ${esc(c.batismo_numero)}` : ''}</div></div></div>
+      <div class="cart-ft"><span>Verifique pelo QR code no verso</span><span>Válida: ${new Date().getFullYear()}</span></div></div>
+    <div class="cart"><div class="cap">CARTEIRA DE MEMBRO</div><div class="verso"><img src="${qrImg(url)}" alt="QR code de verificação"><div class="t"><b>${esc(cfg.nome_igreja || 'Igreja Batista Ebenézer')}</b>${esc(cfg.endereco || 'Stella Maris · Salvador – BA')}<br>CNPJ ${esc(CFG.PIX?.cnpj || '59.008.317/0001-17')}${fone ? '<br>' + esc(fone) : ''}<div class="ass">Assinatura do responsável</div></div></div><div class="intr">Este cartão é pessoal e intransferível</div></div>`;
+}
+async function minhaCarteira(){
+  if (DEMO){ const n = (demoDB.membros_numero||{})[fd.uid()] || 3; const b = (demoDB.batismos||{})[fd.uid()]; return {numero:n, token:'demo-'+n, desde:'2024-03-10', ativo:true, batismo_numero:b?.numero||null, batismo_data:b?.data||null}; }
+  const {data, error} = await sb.rpc('minha_carteira'); if (error) return null; return (data||[])[0] || null;
+}
+
+// ===================== Batismo: certificado em PDF =====================
+const MESES_EXT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const dataExtenso = d => { const x = parseDate(d); return `${x.getDate()} de ${MESES_EXT[x.getMonth()]} de ${x.getFullYear()}`; };
+function carregarImg(src){ return new Promise((ok, erro)=>{ const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = ()=>ok(i); i.onerror = erro; i.src = src; }); }
+async function certCanvas(b){
+  const W = 1754, H = 1240, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const centro = (t, y, font, cor) => { x.font = font; x.fillStyle = cor; x.textAlign = 'center'; x.fillText(t, W/2, y); };
+  x.fillStyle = '#fffdf8'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#c8a57e'; x.lineWidth = 6; x.strokeRect(34, 34, W-68, H-68);
+  x.strokeStyle = '#045859'; x.lineWidth = 2; x.strokeRect(52, 52, W-104, H-104);
+  try { const lg = await carregarImg('logo-completa.png'); const h = 130, w = lg.width * h / lg.height; x.drawImage(lg, (W-w)/2, 110, w, h); } catch(e){}
+  x.save(); x.font = '400 84px Georgia, serif'; x.fillStyle = '#045859'; x.textAlign = 'center'; if ('letterSpacing' in x) x.letterSpacing = '14px'; x.fillText('CERTIFICADO', W/2, 345); x.restore();
+  x.save(); x.font = '800 26px Inter, Arial, sans-serif'; x.fillStyle = '#c8a57e'; x.textAlign = 'center'; if ('letterSpacing' in x) x.letterSpacing = '9px'; x.fillText('DE BATISMO', W/2, 392); x.restore();
+  centro('Certificamos que', 470, '400 34px Georgia, serif', '#2a2a2a');
+  let tam = 66; x.font = `italic 400 ${tam}px Georgia, serif`; while (x.measureText(b.nome).width > 1300 && tam > 36){ tam -= 2; x.font = `italic 400 ${tam}px Georgia, serif`; }
+  centro(b.nome, 565, `italic 400 ${tam}px Georgia, serif`, '#045859');
+  x.strokeStyle = '#cdbb9f'; x.lineWidth = 2; x.beginPath(); x.moveTo(W/2-520, 595); x.lineTo(W/2+520, 595); x.stroke();
+  centro('recebeu o batismo por imersão, em nome do Pai, do Filho e do Espírito Santo,', 665, '400 32px Georgia, serif', '#2a2a2a');
+  centro(`no dia ${dataExtenso(b.data)}, na Igreja Batista Ebenézer — Stella Maris, Salvador – BA.`, 715, '400 32px Georgia, serif', '#2a2a2a');
+  if (b.oficiante) centro(`Oficiante: ${b.oficiante}`, 765, '400 26px Georgia, serif', '#5a5a5a');
+  centro('“Portanto, se alguém está em Cristo, é nova criação.” — 2 Coríntios 5:17', b.oficiante ? 830 : 800, 'italic 400 26px Georgia, serif', '#6a6a6a');
+  const ass = (cx, nome, cargo) => { x.strokeStyle = '#444'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx-230, 960); x.lineTo(cx+230, 960); x.stroke();
+    x.textAlign = 'center'; x.fillStyle = '#2a2a2a'; x.font = '500 27px Inter, Arial, sans-serif'; x.fillText(nome, cx, 998); x.fillStyle = '#777'; x.font = '400 21px Inter, Arial, sans-serif'; x.fillText(cargo, cx, 1030); };
+  ass(W/2-380, 'Pr. Gabriel Bessa', 'Pastor'); ass(W/2+380, 'Pr. Israel Oliveira', 'Pastor líder');
+  x.strokeStyle = '#c8a57e'; x.lineWidth = 3; x.beginPath(); x.arc(175, 1075, 72, 0, Math.PI*2); x.stroke();
+  x.fillStyle = '#c8a57e'; x.font = '800 17px Inter, Arial, sans-serif'; x.textAlign = 'center'; ['IGREJA','BATISTA','EBENÉZER'].forEach((t,i)=>x.fillText(t, 175, 1052 + i*24));
+  x.fillStyle = '#777'; x.font = '400 20px Inter, Arial, sans-serif'; x.textAlign = 'right'; x.fillText('Certificado nº ' + b.numero, W-90, H-85);
+  return c;
+}
+async function certPDF(b){
+  const [jsPDF, cv] = await Promise.all([carregarJsPDF(), certCanvas(b)]);
+  const doc = new jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
+  doc.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 297, 210);
+  return doc;
+}
+async function certBaixar(b){
+  try {
+    const doc = await certPDF(b), nome = 'Certificado de batismo - ' + b.nome + '.pdf', blob = doc.output('blob'), f = new File([blob], nome, {type:'application/pdf'});
+    if (navigator.canShare?.({files:[f]})){ try { await navigator.share({files:[f], title:'Certificado de batismo'}); return; } catch(e){ if (e.name === 'AbortError') return; } }
+    doc.save(nome);
+  } catch(e){ toast('Não consegui gerar o PDF agora. Confira a internet e tente de novo.'); }
+}
+
+// ===================== Ministérios: pedido para participar =====================
+async function minParticiparHTML(m){
+  if (!ehMembro() || !S.user) return '';
+  if ((S.equipes||[]).some(e=>e.ministerio_id===m.id)) return `<div class="card mn-sou">✅ Você faz parte deste ministério.</div>`;
+  let meu = null;
+  if (DEMO) meu = (demoDB.ministerio_pedidos||[]).find(x=>x.ministerio_id===m.id && x.user_id===fd.uid() && x.status==='novo');
+  else { const {data} = await sb.from('ministerio_pedidos').select('id,status,criado_em').eq('ministerio_id', m.id).eq('user_id', fd.uid()).order('criado_em',{ascending:false}).limit(1); meu = (data||[])[0]; }
+  if (meu?.status === 'novo') return `<div class="card mn-sou">⏳ Seu pedido para entrar foi enviado. A liderança vai falar com você.</div>`;
+  return `<div class="card" id="mnPart"><h3>🙋 Quero participar</h3><p class="small muted" style="margin:4px 0 8px">Conte por que você quer entrar e o que gostaria de fazer. A liderança vai ver seu pedido.</p>
+    <textarea id="mnPartTx" rows="4" maxlength="1000" placeholder="Ex.: Tenho vontade de servir, posso aos sábados e já toco violão…"></textarea>
+    <button class="btn btn-navy btn-block" style="margin-top:10px" onclick="minPedir(${m.id})">Enviar pedido</button></div>`;
+}
+async function minPedir(mid){
+  const t = ($('#mnPartTx')?.value||'').trim(); if (t.length < 3){ toast('Escreva um pouco sobre o seu interesse.'); $('#mnPartTx')?.focus(); return; }
+  const ok = await acao(async()=>{
+    if (DEMO){ (demoDB.ministerio_pedidos ||= []).push({id:Date.now(), ministerio_id:mid, user_id:fd.uid(), texto:t, status:'novo', criado_em:new Date().toISOString()}); return; }
+    const r = await sb.from('ministerio_pedidos').insert({ministerio_id:mid, texto:t}); if (r.error) throw r.error;
+  }, 'Pedido enviado à liderança 🙌');
+  if (ok) router();
+}
+async function minPedidosHTML(){
+  let xs = [];
+  if (DEMO){ const ps = [...demoDB.pessoas, demoUser].filter(Boolean); xs = (demoDB.ministerio_pedidos||[]).map(x=>({...x, ministerio:(demoDB.ministerios.find(m=>m.id===x.ministerio_id)||{}).nome, nome:(ps.find(p=>p.id===x.user_id)||{}).nome})).reverse(); }
+  else { const {data, error} = await sb.rpc('ministerio_pedidos_lista'); if (error) return `<div class="card empty">Não foi possível carregar os pedidos.</div>`; xs = data||[]; }
+  if (!xs.length) return `<div class="card empty">Nenhum pedido para entrar em ministério ainda.</div>`;
+  const ST = {novo:'', aceito:'<span class="ac-b membro">Aceito</span>', recusado:'<span class="ac-b visitante">Recusado</span>'};
+  return `<div class="card">${xs.map(x=>`<div class="mp-it ${x.status}"><div class="mp-h">${avatarDe(x.nome, x.foto_url, '', false, x.user_id)}<div><b>${esc(x.nome||'Membro')}</b> ${ST[x.status]||''}<small>quer entrar em <span class="tag-min">${esc(x.ministerio||'')}</span> · ${fmtDT(x.criado_em)}</small></div></div>
+      <p>${esc(x.texto)}</p>
+      ${x.status==='novo' ? `<div class="mp-bt"><button class="btn btn-navy btn-sm" onclick="minAceitar(${x.id})">✓ Colocar na equipe</button><a class="btn btn-line btn-sm" href="#mensagens/${esc(x.user_id)}">💬 Conversar</a><button class="btn btn-line btn-sm" onclick="minRecusar(${x.id})">Recusar</button></div>` : ''}</div>`).join('')}</div>`;
+}
+async function minAceitar(id){
+  const ok = await acao(async()=>{ if (DEMO){ const x = demoDB.ministerio_pedidos.find(y=>y.id===id); x.status='aceito'; return; } const {error} = await sb.rpc('ministerio_pedido_aceitar', {pid:id}); if (error) throw error; }, 'Colocado na equipe ✅');
+  if (ok) router();
+}
+async function minRecusar(id){
+  if (!confirm('Recusar este pedido?')) return;
+  const ok = await acao(async()=>{ if (DEMO){ demoDB.ministerio_pedidos.find(y=>y.id===id).status='recusado'; return; } const {error} = await sb.from('ministerio_pedidos').update({status:'recusado'}).eq('id', id); if (error) throw error; }, 'Pedido recusado.');
+  if (ok) router();
+}
+
+// ===================== Administração: batismo do membro =====================
+async function admBatismo(uid){
+  const box = $('#admBat'); if (!box) return;
+  let b = null;
+  if (DEMO) b = (demoDB.batismos||{})[uid] || null;
+  else { const {data} = await sb.from('batismos').select('*').eq('user_id', uid).maybeSingle(); b = data; }
+  const p = window._adPessoas?.[uid] || {}, pri = String(p.nome||'').split(' ')[0];
+  let prox = 'BAT-' + new Date().getFullYear() + '-001';
+  if (!b && !DEMO){ const {data} = await sb.rpc('batismo_proximo_numero', {ano: new Date().getFullYear()}); if (data) prox = data; }
+  box.innerHTML = `<h3 style="margin-top:4px">💧 Batismo</h3>
+    ${b ? `<p class="small" style="margin:6px 0 10px">Batizado(a) em <b>${parseDate(b.data).toLocaleDateString('pt-BR')}</b> · certificado nº <b>${esc(b.numero)}</b>${b.oficiante?' · oficiante: '+esc(b.oficiante):''}</p>
+      <button class="btn btn-navy btn-block" onclick='certBaixar(${esc(JSON.stringify({nome:p.nome||"", data:b.data, numero:b.numero, oficiante:b.oficiante||""}))})'>📄 Baixar certificado (PDF)</button>
+      <button class="btn btn-line btn-block" style="margin-top:8px" onclick="admBatAvisar('${esc(uid)}')">📤 Enviar para ${esc(pri)} pelo app</button>
+      <button class="btn btn-line btn-block" style="margin-top:8px;color:var(--danger)" onclick="admBatRemover('${esc(uid)}')">Apagar registro de batismo</button>`
+    : `<p class="small muted" style="margin:4px 0 8px">Se ${esc(pri)} foi batizado(a) pela Igreja Ebenézer, registre aqui. O número aparece na carteira de membro e o certificado fica disponível no app.</p>
+      <div class="row2"><div><label for="batData">Data do batismo</label><input id="batData" type="date" max="${hoje()}"></div><div><label for="batNum">Nº do certificado</label><input id="batNum" value="${esc(prox)}" maxlength="30"></div></div>
+      <label for="batOf">Oficiante</label><input id="batOf" value="Pr. Gabriel Bessa" maxlength="80">
+      <button class="btn btn-navy btn-block" style="margin-top:10px" onclick="admBatSalvar('${esc(uid)}')">Registrar batismo</button>`}`;
+}
+async function admBatSalvar(uid){
+  const data = $('#batData')?.value, numero = ($('#batNum')?.value||'').trim(), oficiante = ($('#batOf')?.value||'').trim() || null;
+  if (!data){ toast('Coloque a data do batismo.'); return; } if (numero.length < 3){ toast('Coloque o número do certificado.'); return; }
+  const ok = await acao(async()=>{
+    if (DEMO){ (demoDB.batismos ||= {})[uid] = {user_id:uid, data, numero, oficiante}; return; }
+    const {error} = await sb.from('batismos').upsert({user_id:uid, data, numero, oficiante}); if (error) throw error;
+  }, 'Batismo registrado 💧');
+  if (ok) admBatismo(uid);
+}
+async function admBatAvisar(uid){
+  await acao(async()=>{ if (DEMO) return; const {error} = await sb.rpc('batismo_avisar', {u:uid}); if (error) throw error; }, 'Enviado! A pessoa recebe uma notificação e acha o certificado em Conta.');
+}
+async function admBatRemover(uid){
+  if (!confirm('Apagar o registro de batismo desta pessoa?')) return;
+  const ok = await acao(async()=>{ if (DEMO){ delete demoDB.batismos[uid]; return; } const {error} = await sb.from('batismos').delete().eq('user_id', uid); if (error) throw error; }, 'Registro apagado.');
+  if (ok) admBatismo(uid);
+}
+
+// ===================== Administração: exportar lista de membros =====================
+async function membrosExportDados(){
+  const ps = Object.values(window._adPessoas||{}), acs = window._adAcs || {};
+  let nums = {}, bats = {};
+  if (DEMO){ nums = demoDB.membros_numero||{}; bats = demoDB.batismos||{}; }
+  else {
+    const [a, b] = await Promise.all([sb.from('membros_numero').select('user_id,numero,desde'), sb.from('batismos').select('user_id,data,numero')]);
+    (a.data||[]).forEach(x=>nums[x.user_id] = x.numero); (b.data||[]).forEach(x=>bats[x.user_id] = x);
+  }
+  const mins = window._adMins || [], minsDe = id => mins.filter(mi=>mi.membros.some(p=>p.user_id===id)).map(mi=>mi.nome).join(', ');
+  const dt = d => d ? d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4) : '';
+  const VINC = {membro:'Membro',congregado:'Congregado',visitante:'Visitante'};
+  return ps.map(p=>({
+    'Nº': nums[p.id] ? numMembro(nums[p.id]) : '', 'Nome': p.nome||'', 'Nível no app': NIVEL_NOME[acs[p.id]||'pendente']||'', 'Diz ser': VINC[p.vinculo]||'',
+    'Nascimento': dt(p.data_nascimento), 'Estado civil': EST_CIVIL[p.estado_civil]||'', 'WhatsApp': p.telefone||'', 'Profissão': p.profissao||'', 'Onde trabalha': p.empresa||'',
+    'Bairro': p.bairro||'', 'Cidade': p.cidade||'', 'Instagram': p.instagram ? '@'+p.instagram : '', 'Batismo': bats[p.id] ? dt(bats[p.id].data) + ' (' + bats[p.id].numero + ')' : '',
+    'Ministérios': minsDe(p.id), 'Cadastro em': p.criado_em ? dt(p.criado_em.slice(0,10)) : ''
+  })).sort((a,b)=> (a['Nº']||'9999').localeCompare(b['Nº']||'9999') || a.Nome.localeCompare(b.Nome));
+}
+async function membrosCSV(){
+  const xs = await membrosExportDados(); if (!xs.length) return toast('Nenhum cadastro para exportar.');
+  const cols = Object.keys(xs[0]), q = v => '"' + String(v).replace(/"/g,'""') + '"';
+  const csv = '﻿' + [cols.map(q).join(';'), ...xs.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\r\n');
+  baixarArquivo(new Blob([csv], {type:'text/csv;charset=utf-8'}), `membros-ebenezer-${hoje()}.csv`);
+}
+async function membrosPDF(){
+  try {
+    const [xs, jsPDF] = await Promise.all([membrosExportDados(), carregarJsPDF()]); if (!xs.length) return toast('Nenhum cadastro para exportar.');
+    const doc = new jsPDF({orientation:'landscape', unit:'mm', format:'a4'}), W = 297;
+    const cols = [['Nº',12],['Nome',46],['Nível no app',22],['Nascimento',21],['Estado civil',22],['WhatsApp',28],['Profissão',30],['Bairro',28],['Cidade',22],['Batismo',36]];
+    let y = 16;
+    const cab = () => { doc.setFillColor(4,88,89); doc.rect(10, y, W-20, 7, 'F'); doc.setTextColor(255); doc.setFont('helvetica','bold'); doc.setFontSize(8); let x = 12; cols.forEach(([c,w])=>{ doc.text(c, x, y+4.8); x += w; }); y += 7; doc.setTextColor(30); doc.setFont('helvetica','normal'); };
+    doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(4,88,89); doc.text('Igreja Batista Ebenézer — Cadastro de membros', 10, 12);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(110); doc.text(`Gerado em ${new Date().toLocaleDateString('pt-BR')} · ${xs.length} pessoas`, W-10, 12, {align:'right'});
+    y = 17; cab();
+    xs.forEach((r, i)=>{
+      if (y > 196){ doc.addPage(); y = 12; cab(); }
+      if (i % 2){ doc.setFillColor(242,247,245); doc.rect(10, y, W-20, 6.5, 'F'); }
+      doc.setFontSize(8); let x = 12; cols.forEach(([c,w])=>{ const t = doc.splitTextToSize(String(r[c]||'—'), w-2)[0] || ''; doc.text(t, x, y+4.4); x += w; }); y += 6.5;
+    });
+    const nome = `membros-ebenezer-${hoje()}.pdf`, blob = doc.output('blob');
+    baixarArquivo(blob, nome);
+  } catch(e){ toast('Não consegui gerar o PDF agora. Confira a internet e tente de novo.'); }
+}
+function baixarArquivo(blob, nome){
+  const f = new File([blob], nome, {type: blob.type});
+  if (navigator.canShare?.({files:[f]}) && /iPhone|iPad|Android/i.test(navigator.userAgent)){ navigator.share({files:[f], title:nome}).catch(()=>{}); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+const MESES_NOME = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function dzPeriodo(k){
+  const h = parseDate(hoje()), y = h.getFullYear(), m = h.getMonth(), iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if (k === 'semana'){ const ini = new Date(h); ini.setDate(h.getDate() - h.getDay()); return [iso(ini), hoje(), 'nesta semana']; }
+  if (k === 'mespassado'){ return [iso(new Date(y, m-1, 1)), iso(new Date(y, m, 0)), 'em ' + MESES_NOME[(m+11)%12]]; }
+  if (k === 'ano') return [y+'-01-01', hoje(), 'em ' + y];
+  return [iso(new Date(y, m, 1)), hoje(), 'em ' + MESES_NOME[m]];
+}
+async function dzRelatorioHTML(k){
+  const [ini, fim, rot] = dzPeriodo(k);
+  let rows = [];
+  if (DEMO){ rows = Object.values((demoDB.pix_registros||[]).filter(r=>r.user_id!==ADMIN_APP && r.criado_em.slice(0,10)>=ini && r.criado_em.slice(0,10)<=fim).reduce((a,r)=>{ const key=r.user_id+r.tipo; const p=[...demoDB.pessoas, demoUser].find(x=>x&&x.id===r.user_id)||{}; (a[key] ||= {user_id:r.user_id, nome:p.nome, foto_url:p.foto_url, tipo:r.tipo, valor:0, vezes:0}); a[key].valor+=+r.valor; a[key].vezes++; return a; }, {})); }
+  else { const {data, error} = await sb.rpc('dizimos_relatorio', {ini, fim}); if (error) return `<div class="card empty">Não foi possível carregar o relatório.</div>`; rows = data||[]; }
+  const brl = n => (+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const tot = t => rows.filter(r=>!t || r.tipo===t).reduce((a,r)=>a + +r.valor, 0), nv = t => rows.filter(r=>!t || r.tipo===t).reduce((a,r)=>a + +r.vezes, 0);
+  const T = tot(), D = tot('dizimo'), O = tot('oferta'), pD = T ? Math.round(D/T*100) : 0;
+  const pessoas = Object.values(rows.reduce((a,r)=>{ (a[r.user_id] ||= {nome:r.nome, foto_url:r.foto_url, id:r.user_id, d:0, o:0, vezes:0}); a[r.user_id][r.tipo==='dizimo'?'d':'o'] += +r.valor; a[r.user_id].vezes += +r.vezes; return a; }, {})).sort((a,b)=>(b.d+b.o)-(a.d+a.o));
+  const seg = [['semana','Semana'],['mes','Este mês'],['mespassado','Mês passado'],['ano','Ano']];
+  return `<div class="dz-seg dz-per">${seg.map(([v,t])=>`<button type="button" class="${v===k?'on':''}" onclick="dzTrocar('${v}')">${t}</button>`).join('')}</div>
+    <div class="card dz-tot"><span class="k">Total ${esc(rot)}</span><b>${brl(T)}</b><small>${nv()} Pix copiado${nv()===1?'':'s'} por ${pessoas.length} pessoa${pessoas.length===1?'':'s'}</small></div>
+    ${T ? `<div class="card dz-graf"><div class="dz-donut" style="background:conic-gradient(var(--navy) 0 ${pD}%, var(--gold) ${pD}% 100%)"><span><b>${pD}%</b><small>dízimo</small></span></div>
+      <div class="dz-leg"><div><u style="background:var(--navy)"></u><span><b>Dízimos · ${brl(D)}</b><small>${nv('dizimo')} entrega${nv('dizimo')===1?'':'s'}</small></span></div>
+      <div><u style="background:var(--gold)"></u><span><b>Ofertas · ${brl(O)}</b><small>${nv('oferta')} entrega${nv('oferta')===1?'':'s'}</small></span></div></div></div>` : ''}
+    <div class="card"><h3 style="margin-bottom:4px">Quem contribuiu</h3>
+      ${pessoas.length ? pessoas.map(p=>{ const t = p.d + p.o; return `<div class="dz-p">${avatarDe(p.nome, p.foto_url, '', false, p.id)}<div class="dz-pn"><b>${esc(p.nome||'Membro')}</b><small>${p.d?'Dízimo '+brl(p.d):''}${p.d&&p.o?' · ':''}${p.o?'Oferta '+brl(p.o):''}</small><div class="dz-bar"><u style="width:${t?p.d/t*100:0}%;background:var(--navy)"></u><u style="width:${t?p.o/t*100:0}%;background:var(--gold)"></u></div></div><div class="dz-pv">${brl(t)}<small>${p.vezes} vez${p.vezes===1?'':'es'}</small></div></div>`; }).join('') : '<p class="small muted">Ninguém copiou o Pix com valor neste período.</p>'}</div>
+    <p class="small muted" style="margin:4px 4px 14px">Conta quando a pessoa, logada no app, escolhe dízimo ou oferta, digita o valor e copia o Pix. O app não tem como confirmar se o Pix foi pago de fato.</p>`;
+}
+async function dzTrocar(k){ const box = $('#dzBox'); if (!box) return; box.style.opacity = .5; box.innerHTML = await dzRelatorioHTML(k); box.style.opacity = 1; }
 async function adicionar(ev, t, campos){
   ev.preventDefault();
   const row = {};
@@ -7201,7 +7549,9 @@ async function adAcessoMenu(uid){
   const p = window._adPessoas?.[uid];
   abrirSheet('Acesso de '+String(p?.nome||'').split(' ')[0], `<div class="sheet-l" style="padding-bottom:16px">
     ${adAcessoBotoes(uid)}
-    <div class="adm-prof" id="admProf"><span class="small muted">Carregando…</span></div></div>`);
+    <div class="adm-prof" id="admProf"><span class="small muted">Carregando…</span></div>
+    ${S.admin ? '<div class="adm-prof" id="admBat"><span class="small muted">Carregando…</span></div>' : ''}</div>`);
+  if (S.admin) setTimeout(()=>admBatismo(uid), 60);
 }
 // ícone do instrumento/função na equipe dos ministérios
 /* ---- Letra com cifra: acordes alinhados em cima da sílaba certa ---- */
