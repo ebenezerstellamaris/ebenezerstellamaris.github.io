@@ -1553,6 +1553,10 @@ html,body{overflow-x:clip;max-width:100%}
 .se-cam-dica{bottom:calc(200px + var(--safe-b))}
 .se-cam-gal{width:40px;height:40px;border-radius:10px;border:2px solid #fff;font-size:20px}
 .se-cam-virar{width:48px;height:48px;background:rgba(255,255,255,.18);font-size:22px}
+.se-dest{display:flex;gap:22px;align-items:center}
+.se-dest button{border:0;background:none;color:rgba(255,255,255,.55);font:700 14px/1 Inter,system-ui,sans-serif;letter-spacing:1.4px;padding:10px 2px;cursor:pointer;transition:color .15s}
+.se-dest button.on{color:#fff}
+.se-cam.dest-post .se-menu{display:none}
 .sted{align-items:flex-start}
 .sted-palco{margin:calc(var(--safe-t) + 4px) auto 0;border-radius:18px}
 .sted-topo{top:calc(var(--safe-t) + 14px);left:12px;right:auto}
@@ -2799,7 +2803,7 @@ const ROTAS = {
       ${storiesHTML(montarGrupos(galeria, sts))}
       ${fix.length ? `<div class="fd-av-h"><b>📢 Avisos</b><span class="small muted">${fix.length>1?'‹ deslize para os lados ›':''}</span></div><div class="fd-avw">${fix.length>1?'<button class="fd-avb e" aria-label="Aviso anterior" onclick="avisoIr(-1)" hidden>‹</button><button class="fd-avb d" aria-label="Próximo aviso" onclick="avisoIr(1)">›</button>':''}<div class="fd-avs" id="fdAvs" onscroll="avisoScroll(this)">${fix.map(a=>`<a class="fd-av ${a.fixado?'fix':''}" href="#avisos/${a.id}">${S.admin?`<button class="fd-av-wa" aria-label="Compartilhar no WhatsApp" onclick="event.preventDefault();event.stopPropagation();avisoCompartilhar(${a.id})">${I.wa}</button>`:''}<span class="fd-av-top">${a.imagem_url?`<span class="av-circ" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<span class="fd-av-tx"><span class="fd-av-k">${a.fixado?'📌 Destaque':daSemana(a)?'🆕 Desta semana':'Este mês'}</span><b>${esc(a.titulo)}</b></span></span>${avisoQuando(a)?`<span class="fd-av-q">${avisoQuando(a)}</span>`:''}${a.texto?`<small>${esc(a.texto)}</small>`:''}<span class="fd-av-d">${a.publicado_em?'Publicado '+fmtCurta(String(a.publicado_em).slice(0,10)):''}</span></a>`).join('')}</div>${fix.length>1?`<div class="fd-avdots" id="fdAvDots">${fix.map((_,n)=>`<i class="${n?'':'on'}"></i>`).join('')}</div>`:''}</div>` : ''}
       ${cartaoPush('msg')}
-      ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><label class="ft" onclick="event.stopPropagation()" aria-label="Tirar foto e publicar" style="cursor:pointer;margin:0">${CAMERA}<input type="file" ${CAM_FOTO} style="display:none" onchange="camRapida(this)"></label></div>`
+      ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><button type="button" class="ft" onclick="event.stopPropagation();seCamera('normal', 'post')" aria-label="Câmera e galeria" style="cursor:pointer;margin:0;border:0">${CAMERA}</button></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
       ${posts.length ? posts.map((p,i)=>postHTML(p) + (i===2 && S.cfg?.instagram ? `<a class="card ig-siga" href="https://instagram.com/${esc(S.cfg.instagram)}" target="_blank" rel="noopener"><span class="ig-ic">${F.insta}</span><div style="flex:1"><b>Siga @${esc(S.cfg.instagram)}</b><div class="small muted">Acompanhe todas as novidades da igreja no Instagram.</div></div><span class="btn btn-navy btn-sm">Seguir</span></a>` : '')).join('') : `<div class="card ag-vazio" style="margin-top:14px">Ainda não há publicações.${S.user?' Que tal ser o primeiro?':''}</div>`}
       ${posts.length===15 ? `<button class="btn btn-line btn-block" style="margin-top:14px" data-antes="${esc(posts[posts.length-1].criado_em)}" onclick="maisPosts(this)">Carregar mais</button>` : ''}`;
@@ -6211,7 +6215,7 @@ function barraEscura(on){
   else if (!window._seCam && !SE && !ST){ if (m.dataset.antes){ m.content = m.dataset.antes; delete m.dataset.antes; } document.documentElement.classList.remove('tela-preta'); }
 }
 function storyCriar(){ seCamera('normal'); }
-async function seCamera(modo){
+async function seCamera(modo, destino='story'){
   seCamFechar();
   const el = document.createElement('div'); el.className = 'se-cam';
   el.innerHTML = `<video playsinline muted autoplay></video><div class="se-grade"></div>
@@ -6225,11 +6229,12 @@ async function seCamera(modo){
     <div class="se-cam-baixo">
       <label class="se-cam-gal" aria-label="Galeria"><span class="se-gal-ic">🖼️</span><input type="file" hidden onchange="seCamGaleria(this)"></label>
       <button class="se-rec" aria-label="Tirar foto" onclick="seCamDisparar(this)"><i></i></button>
+      <div class="se-dest" role="tablist"><button data-d="post" onclick="seCamDestino('post')">PUBLICAÇÃO</button><button data-d="story" onclick="seCamDestino('story')">STORY</button></div>
       <button class="se-cam-virar" aria-label="Virar câmera" onclick="seCamVirar()">🔄</button>
     </div><p class="se-cam-dica"></p>`;
   document.body.append(el); document.body.style.overflow = 'hidden'; barraEscura(true);
-  window._seCam = {el, frente: lsGet('se:frente', false), stream:null, modo, layout:4, fotos:[]};
-  seCamModo(modo, true); await seCamLigar();
+  window._seCam = {el, frente: lsGet('se:frente', false), stream:null, modo, layout:4, fotos:[], destino};
+  seCamModo(modo, true); seCamDestino(destino); await seCamLigar();
 }
 function seCamModo(m, inicio){
   const c = window._seCam; if (!c) return;
@@ -6244,10 +6249,27 @@ function seCamModo(m, inicio){
   const inp = el.querySelector('.se-cam-gal input'); inp.accept = c.modo === 'boomerang' ? 'video/*' : 'image/*'; inp.multiple = c.modo === 'layout';
   seCamDica(); seCamGrade();
 }
+// Publicação (feed) ou Story — escolhido embaixo, como no Instagram
+function seCamDestino(d){
+  const c = window._seCam; if (!c) return; c.destino = d;
+  c.el.classList.toggle('dest-post', d === 'post');
+  c.el.querySelectorAll('.se-dest button').forEach(b => b.classList.toggle('on', b.dataset.d === d));
+  if (d === 'post' && c.modo !== 'normal') seCamModo('normal', true);
+  const inp = c.el.querySelector('.se-cam-gal input'); if (d === 'post'){ inp.accept = 'image/*'; inp.multiple = true; } else seCamModo(c.modo, true);
+  c.el.querySelector('.se-cam-dica').textContent = d === 'post' ? 'Tire a foto ou escolha da galeria para publicar no feed' : '';
+  if (d !== 'post') seCamDica();
+  try { navigator.vibrate?.(8); } catch(e){}
+}
+// manda fotos/vídeos para a tela de Nova publicação
+async function pubComArquivos(fs){
+  if (location.hash !== '#publicar') await new Promise(ok=>{ window.addEventListener('hashchange', ok, {once:true}); go('publicar'); });
+  else await router();
+  setTimeout(()=>{ pubEscolher({files: fs, value:''}); $('#pubTexto')?.focus(); }, 350);
+}
 function seCamLayout(n){ const c = window._seCam; if (!c) return; c.layout = n; c.fotos = Array(n).fill(null); seCamModo('layout', true); }
 function seCamDica(){
   const c = window._seCam; if (!c) return;
-  const t = c.erro || ({normal:'Toque no botão para tirar a foto, ou escolha da galeria', boomerang:'Toque no botão e segure firme por 1 segundo', layout:`Foto ${Math.min(c.fotos.filter(Boolean).length+1, c.layout)} de ${c.layout}`})[c.modo];
+  const t = c.erro || (c.destino === 'post' ? 'Tire a foto ou escolha da galeria para publicar no feed' : null) || ({normal:'Toque no botão para tirar a foto, ou escolha da galeria', boomerang:'Toque no botão e segure firme por 1 segundo', layout:`Foto ${Math.min(c.fotos.filter(Boolean).length+1, c.layout)} de ${c.layout}`})[c.modo];
   c.el.querySelector('.se-cam-dica').textContent = t;
 }
 function seCamGrade(){
@@ -6277,6 +6299,12 @@ function seQuadro(v, espelho, W = 540, H = 960){
 async function seCamDisparar(btn){
   const c = window._seCam, v = c?.el.querySelector('video'); if (!v?.videoWidth) return toast('A câmera ainda não abriu.');
   try { navigator.vibrate?.(15); } catch(e){}
+  if (c.destino === 'post'){
+    c.el.classList.add('flash');
+    const k = Math.min(1, 1920 / Math.max(v.videoWidth, v.videoHeight)), q = seQuadro(v, c.frente, Math.round(v.videoWidth*k), Math.round(v.videoHeight*k));
+    const blob = await new Promise(ok=>q.toBlob(ok, 'image/jpeg', .9));
+    seCamFechar(); return pubComArquivos([new File([blob], 'foto-' + Date.now() + '.jpg', {type:'image/jpeg'})]);
+  }
   if (c.modo === 'boomerang'){
     btn.classList.add('gravando'); btn.disabled = true; const quadros = [];
     for (let i = 0; i < 10; i++){ quadros.push(seQuadro(v, c.frente)); await new Promise(r=>setTimeout(r, 90)); }
@@ -6294,6 +6322,7 @@ async function seCamDisparar(btn){
 }
 async function seCamGaleria(input){
   const c = window._seCam; if (!c) return;
+  if (c.destino === 'post'){ const fs = [...(input.files||[])].filter(f=>/^image\//.test(f.type)).slice(0, 10); input.value = ''; if (!fs.length) return; seCamFechar(); return pubComArquivos(fs); }
   if (c.modo === 'boomerang') return seBoomVideo(input);
   const fs = [...(input.files||[])].filter(f=>/^image\//.test(f.type)); input.value = ''; if (!fs.length) return;
   if (c.modo === 'layout'){
