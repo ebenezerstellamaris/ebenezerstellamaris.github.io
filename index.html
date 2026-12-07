@@ -1551,8 +1551,11 @@ html,body{overflow-x:clip;max-width:100%}
 .se-cam-baixo{bottom:calc(14px + var(--safe-b))}
 .se-cam-baixo .se-rec{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--safe-b))}
 .se-cam-dica{bottom:calc(200px + var(--safe-b))}
-.se-cam-gal{width:40px;height:40px;border-radius:10px;border:2px solid #fff;font-size:20px}
-.se-cam-virar{width:48px;height:48px;background:rgba(255,255,255,.18);font-size:22px}
+.se-cam-gal{width:42px;height:42px;border-radius:9px;border:2px solid #fff;overflow:hidden;background:#1c1c1e;color:#fff;padding:0;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.se-cam-gal img{width:100%;height:100%;object-fit:cover;display:block}
+.se-gal-ic{display:grid;place-items:center;width:100%;height:100%}.se-gal-ic svg{width:20px;height:20px}
+.se-cam-virar{width:50px;height:50px;background:#3a3a3c;color:#fff;display:grid;place-items:center;padding:0}
+.se-cam-virar svg{width:26px;height:26px}
 .se-dest{display:flex;gap:22px;align-items:center}
 .se-dest button{border:0;background:none;color:rgba(255,255,255,.55);font:700 14px/1 Inter,system-ui,sans-serif;letter-spacing:1.4px;padding:10px 2px;cursor:pointer;transition:color .15s}
 .se-dest button.on{color:#fff}
@@ -6227,10 +6230,10 @@ async function seCamera(modo, destino='story'){
       <div class="se-layouts-cam" hidden>${[2,3,4,6].map(n=>`<button data-n="${n}" onclick="seCamLayout(${n})">${n}</button>`).join('')}</div>
     </div>
     <div class="se-cam-baixo">
-      <label class="se-cam-gal" aria-label="Galeria"><span class="se-gal-ic">🖼️</span><input type="file" hidden onchange="seCamGaleria(this)"></label>
+      <label class="se-cam-gal" aria-label="Galeria">${seGalMiniatura()}<input type="file" hidden onchange="seCamGaleria(this)"></label>
       <button class="se-rec" aria-label="Tirar foto" onclick="seCamDisparar(this)"><i></i></button>
       <div class="se-dest" role="tablist"><button data-d="post" onclick="seCamDestino('post')">PUBLICAÇÃO</button><button data-d="story" onclick="seCamDestino('story')">STORY</button></div>
-      <button class="se-cam-virar" aria-label="Virar câmera" onclick="seCamVirar()">🔄</button>
+      <button class="se-cam-virar" aria-label="Virar câmera" onclick="seCamVirar()">${SE_VIRAR}</button>
     </div><p class="se-cam-dica"></p>`;
   document.body.append(el); document.body.style.overflow = 'hidden'; barraEscura(true);
   window._seCam = {el, frente: lsGet('se:frente', false), stream:null, modo, layout:4, fotos:[], destino};
@@ -6248,6 +6251,22 @@ function seCamModo(m, inicio){
   el.querySelector('.se-cam-tit').textContent = {normal:'', boomerang:'Boomerang', layout:'Layout'}[c.modo];
   const inp = el.querySelector('.se-cam-gal input'); inp.accept = c.modo === 'boomerang' ? 'video/*' : 'image/*'; inp.multiple = c.modo === 'layout';
   seCamDica(); seCamGrade();
+}
+// ícone de virar a câmera (só as setas, como no Instagram)
+const SE_VIRAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2 9.2A7.6 7.6 0 0 0 5.6 7.4L4.4 9"/><path d="M4.2 4.6v4.6h4.6"/><path d="M4.8 14.8a7.6 7.6 0 0 0 13.6 1.8l1.2-1.6"/><path d="M19.8 19.4v-4.6h-4.6"/></svg>';
+// a galeria mostra a última foto usada no app (o navegador não deixa o app ver as fotos do celular sem a pessoa escolher)
+function seGalMiniatura(){
+  const m = lsGet('se:ultFoto', ''); return m ? `<img src="${esc(m)}" alt="">` : `<span class="se-gal-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></span>`;
+}
+function seGuardarMiniatura(fonte){
+  try {
+    const c = document.createElement('canvas'), w = fonte.naturalWidth || fonte.videoWidth || fonte.width, h = fonte.naturalHeight || fonte.videoHeight || fonte.height; if (!w || !h) return;
+    const k = 96 / Math.min(w, h); c.width = c.height = 96; c.getContext('2d').drawImage(fonte, (96 - w*k)/2, (96 - h*k)/2, w*k, h*k);
+    lsSet('se:ultFoto', c.toDataURL('image/jpeg', .7));
+  } catch(e){}
+}
+async function seGuardarMiniaturaArq(f){
+  try { const u = URL.createObjectURL(f), im = new Image(); await new Promise((ok, err)=>{ im.onload = ok; im.onerror = err; im.src = u; }); seGuardarMiniatura(im); URL.revokeObjectURL(u); } catch(e){}
 }
 // Publicação (feed) ou Story — escolhido embaixo, como no Instagram
 function seCamDestino(d){
@@ -6302,7 +6321,7 @@ async function seCamDisparar(btn){
   if (c.destino === 'post'){
     c.el.classList.add('flash');
     const k = Math.min(1, 1920 / Math.max(v.videoWidth, v.videoHeight)), q = seQuadro(v, c.frente, Math.round(v.videoWidth*k), Math.round(v.videoHeight*k));
-    const blob = await new Promise(ok=>q.toBlob(ok, 'image/jpeg', .9));
+    seGuardarMiniatura(q); const blob = await new Promise(ok=>q.toBlob(ok, 'image/jpeg', .9));
     seCamFechar(); return pubComArquivos([new File([blob], 'foto-' + Date.now() + '.jpg', {type:'image/jpeg'})]);
   }
   if (c.modo === 'boomerang'){
@@ -6318,11 +6337,11 @@ async function seCamDisparar(btn){
     if (c.fotos.every(Boolean)){ const fotos = c.fotos, layout = c.layout; setTimeout(()=>{ seCamFechar(); seAbrir({modo:'mosaico', layout, fotos}); }, 350); }
     return;
   }
-  const foto = seQuadro(v, c.frente, 1080, 1920); seCamFechar(); seAbrir({modo:'foto', fotos:[foto]});
+  const foto = seQuadro(v, c.frente, 1080, 1920); seGuardarMiniatura(foto); seCamFechar(); seAbrir({modo:'foto', fotos:[foto]});
 }
 async function seCamGaleria(input){
   const c = window._seCam; if (!c) return;
-  if (c.destino === 'post'){ const fs = [...(input.files||[])].filter(f=>/^image\//.test(f.type)).slice(0, 10); input.value = ''; if (!fs.length) return; seCamFechar(); return pubComArquivos(fs); }
+  if (c.destino === 'post'){ const fs = [...(input.files||[])].filter(f=>/^image\//.test(f.type)).slice(0, 10); input.value = ''; if (!fs.length) return; await seGuardarMiniaturaArq(fs[fs.length-1]); seCamFechar(); return pubComArquivos(fs); }
   if (c.modo === 'boomerang') return seBoomVideo(input);
   const fs = [...(input.files||[])].filter(f=>/^image\//.test(f.type)); input.value = ''; if (!fs.length) return;
   if (c.modo === 'layout'){
@@ -6331,7 +6350,7 @@ async function seCamGaleria(input){
     if (c.fotos.every(Boolean)){ const fotos = c.fotos, layout = c.layout; seCamFechar(); seAbrir({modo:'mosaico', layout, fotos}); }
     return;
   }
-  try { const img = await seCarregar(fs[0]); seCamFechar(); seAbrir({modo:'foto', fotos:[img]}); } catch(e){ toast('Não consegui abrir essa foto.'); }
+  try { const img = await seCarregar(fs[0]); seGuardarMiniatura(img); seCamFechar(); seAbrir({modo:'foto', fotos:[img]}); } catch(e){ toast('Não consegui abrir essa foto.'); }
 }
 async function seBoomVideo(input){
   const f = input.files?.[0]; input.value = ''; if (!f) return;
