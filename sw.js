@@ -1,6 +1,6 @@
 // Guarda só a "casca" do app para abrir rápido e funcionar com internet fraca.
 // Dados (Supabase) sempre vêm da rede.
-const CACHE = 'ebenezer-v208';
+const CACHE = 'ebenezer-v209';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'capa.svg', 'logo-completa.png', 'icon-maskable.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -22,9 +22,16 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || './';
-  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(cs => {
-    for (const c of cs) { if ('focus' in c) return c.focus().then(w => (w || c).navigate ? (w || c).navigate(url) : null).catch(()=>{}); }
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil((async () => {
+    // guarda o destino: se o app abrir "onde estava" (iPhone), ele mesmo lê isto e vai para a publicação
+    try { const c = await caches.open('push-alvo'); await c.put('alvo', new Response(JSON.stringify({url, t: Date.now()}))); } catch (_) {}
+    const cs = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    for (const c of cs) {
+      try { c.postMessage({tipo: 'push-abrir', url}); } catch (_) {}
+      try { await c.focus(); } catch (_) {}
+      return;
+    }
     return self.clients.openWindow(url);
-  }));
+  })());
 });

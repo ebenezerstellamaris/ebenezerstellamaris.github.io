@@ -2265,6 +2265,24 @@ async function telaAcesa(on){
 }
 // ao voltar para o app (o celular apaga o bloqueio quando a tela some), pede de novo se ainda estiver na Bíblia
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && _wakeQuer) telaAcesa(true); });
+// Toque na notificação: vai direto para o que ela anunciou (post, aviso, aula…)
+function pushIrPara(url){
+  try { const u = new URL(url, location.href); if (u.origin !== location.origin) return;
+    const h = u.hash || '#inicio'; if (location.hash !== h) location.hash = h; else router();
+  } catch(e){}
+}
+async function pushAlvoPendente(){
+  try {
+    if (!('caches' in window)) return;
+    const c = await caches.open('push-alvo'), r = await c.match('alvo'); if (!r) return;
+    const d = await r.json(); await c.delete('alvo');
+    if (Date.now() - d.t < 120000) pushIrPara(d.url);
+  } catch(e){}
+}
+navigator.serviceWorker?.addEventListener('message', ev => { if (ev.data?.tipo === 'push-abrir'){ caches?.open('push-alvo').then(c=>c.delete('alvo')).catch(()=>{}); pushIrPara(ev.data.url); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(pushAlvoPendente, 300); });
+window.addEventListener('focus', () => setTimeout(pushAlvoPendente, 300));
+setTimeout(pushAlvoPendente, 1200);
 async function router(){
   const r = (location.hash.slice(1) || 'inicio');
   if (typeof fecharSheet==='function') fecharSheet();
