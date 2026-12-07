@@ -294,6 +294,7 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .mp-bt{display:flex;gap:6px;flex-wrap:wrap}
 .tag-min{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e8f0fb;color:#2b5da8}
 .ad-exp{display:flex;gap:8px;margin-bottom:10px}.ad-exp .btn{flex:1}
+.ad-sec{color:var(--navy);font-size:16px;margin:6px 2px 8px}
 .dz-seg{display:flex;background:var(--tint);border-radius:14px;padding:4px;gap:4px;margin:6px 0 12px}
 .dz-seg button{flex:1;border:0;background:none;padding:10px 4px;border-radius:11px;font:700 14px Inter,system-ui,sans-serif;color:var(--muted);cursor:pointer}
 .dz-seg button.on{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(4,88,89,.3)}
@@ -3569,7 +3570,7 @@ const ROTAS = {
   async admin(r){
     if (!S.admin && !S.lider.length) return `<div class="card empty">Área restrita à administração.</div>`;
     const aba = r.split('/')[1] || (S.admin ? 'avisos' : 'escalas');
-    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['versiculo','Versículo'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],...(DEMO || S.aprovador || fd.uid()===ADMIN_APP ? [['dizimos','Dízimos e ofertas']] : []),['historia','História'],['config','Igreja e PIX']];
+    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['versiculo','Versículo'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['historia','História'],['config','Dízimos e Pix']];
     let corpo = '';
     if (aba==='pedidos' && S.pastor){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
@@ -3578,9 +3579,7 @@ const ROTAS = {
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select style="width:auto" onchange="mudarStatus(${p.id},this.value)">${['novo','orando','respondido'].map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${({novo:'Recebido',orando:'Em oração',respondido:'Respondido'})[s]}</option>`).join('')}</select>
         ${p.perfis?.telefone?`<a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(String(p.perfis.telefone).replace(/\D/g,'').replace(/^(?!55)/,'55'))}">WhatsApp</a>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum pedido recebido.</div>';
     }
-    if (aba==='dizimos'){
-      corpo = !(DEMO || S.aprovador || fd.uid()===ADMIN_APP) ? `<div class="card empty">Só os pastores e a secretária veem este relatório.</div>` : `<div id="dzBox">${await dzRelatorioHTML('mes')}</div>`;
-    }
+    if (aba==='dizimos'){ go('admin/config'); return ''; }
     if (aba==='pedidosmin'){ corpo = await minPedidosHTML(); }
     if (aba==='historia'){
       const xs = (await db.list('historia', {order:'ano'})).sort((a,b)=> a.ano-b.ano || (a.mes||0)-(b.mes||0) || a.id-b.id);
@@ -3789,6 +3788,8 @@ const ROTAS = {
         ${campo('sobre','Texto "Quem somos"','textarea')}
         <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar</button></form></div>`;
     }
+    // Dízimos e Pix numa aba só: relatório (pastores, Dora e o criador) + dados da igreja e do Pix
+    if (aba==='config') corpo = (DEMO || S.aprovador || fd.uid()===ADMIN_APP ? `<h3 class="ad-sec">📊 Relatório de dízimos e ofertas</h3><div id="dzBox">${await dzRelatorioHTML('mes')}</div><h3 class="ad-sec">⚙️ Dados da igreja e do Pix</h3>` : '') + corpo;
     setTimeout(()=>{ const tb = $('.ad-abas'), on = tb?.querySelector('.on'); if (!tb || !on) return;
       tb.scrollLeft = window._abasX ?? 0;   // fica onde estava
       const ini = on.offsetLeft - tb.offsetLeft, fim = ini + on.offsetWidth;   // e garante que a aba tocada aparece
