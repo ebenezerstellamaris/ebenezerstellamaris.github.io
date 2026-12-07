@@ -240,6 +240,17 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .bb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:30;display:none;gap:8px;background:var(--navy);padding:8px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .bb-bar.show{display:flex}
 .cart{border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(4,88,89,.18);margin-bottom:16px;color:#1d2621}
+.cart{position:relative}
+.cart-brilho{position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 48%,rgba(200,165,126,.35) 52%,transparent 65%);background-size:250% 100%;animation:cartBrilho 3.2s linear infinite;mix-blend-mode:soft-light}
+@keyframes cartBrilho{from{background-position:120% 0}to{background-position:-120% 0}}
+.cart-vivo{display:flex;align-items:center;justify-content:center;gap:6px;font:800 11px Inter,system-ui,sans-serif;letter-spacing:1px;color:#045859;padding:0 0 10px;background:#f3f8f6}
+.cart-vivo i{width:8px;height:8px;border-radius:50%;background:#e53935;animation:vivoPulso 1s ease-in-out infinite}
+.cart-vivo b{font-variant-numeric:tabular-nums;font-size:13px}
+@keyframes vivoPulso{50%{opacity:.25;transform:scale(.7)}}
+.cart-qr{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}.cart-qr small{font-size:10.5px;color:#6c7570}.cart-qr b{font-variant-numeric:tabular-nums}
+.cart-tela{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:filter .15s}
+.cart-tela.oculta{filter:blur(18px)}
+.cart-tela img{pointer-events:none}
 .cart-h{background:linear-gradient(120deg,#045859,#0a7d79);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
 .cart-h img{height:34px;filter:brightness(0) invert(1)}.cart-h span{color:#fff;font-size:10.5px;letter-spacing:1.6px;font-weight:800;opacity:.9}
 .cart-b{display:flex;gap:14px;padding:16px;background:linear-gradient(180deg,#fff,#f3f8f6)}
@@ -1171,8 +1182,9 @@ html[data-tema="escuro"] .wa-prev{background:#144d37;color:#e9edef}
 .conta-top{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
 .conta-top .av{width:64px;height:64px;margin:0;font-size:22px}
 .conta-top b{display:block;font-size:17px}
-.conta-cart{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:var(--navy);color:#fff;border-radius:16px;padding:10px 10px 8px;cursor:pointer;box-shadow:0 4px 12px rgba(4,88,89,.25)}
-.conta-cart svg{width:30px;height:30px}.conta-cart span{font:700 11.5px Inter,system-ui,sans-serif;letter-spacing:.2px}
+.conta-cart{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;color:var(--navy);padding:4px;cursor:pointer}
+.conta-cart svg{width:24px;height:24px;box-sizing:content-box;padding:11px;border-radius:50%;border:1px solid var(--line);background:var(--tint)}
+.conta-cart span{font:600 11px Inter,system-ui,sans-serif;color:var(--muted);letter-spacing:.2px}
 .conta-cart:active{transform:scale(.96)}
 .ebd-lista{display:flex;flex-direction:column;gap:14px}
 .ebd-card{display:block;padding:0;overflow:hidden;text-decoration:none;color:var(--ink)}
@@ -3244,15 +3256,18 @@ const ROTAS = {
   async carteira(){
     const c = await minhaCarteira();
     if (!c) return `<div class="bb-top"><a href="#mais">‹</a><h2>Carteira de membro</h2></div><div class="card empty">Sua carteira ainda não foi gerada. Ela aparece assim que você estiver como membro no app.</div>`;
-    return `<div class="bb-top"><a href="#mais">‹</a><h2>Carteira de membro</h2></div>${carteiraHTML(c, S.perfil||{})}
+    c.codigo = await cartCodigo(c); setTimeout(()=>cartAoVivo(c), 0);
+    return `<div class="bb-top"><a href="#mais">‹</a><h2>Carteira de membro</h2></div><div class="cart-tela" oncontextmenu="return false">${carteiraHTML(c, S.perfil||{})}</div>
       ${c.batismo_numero ? `<a class="btn btn-line btn-block" href="#batismo">💧 Ver meu certificado de batismo</a>` : ''}
-      <p class="small muted" style="text-align:center;margin-top:12px">Mostre esta tela quando precisar. Quem ler o QR code com a câmera confirma que você é membro ativo.</p>`;
+      <p class="small muted" style="text-align:center;margin-top:12px">Mostre esta tela quando precisar. O QR code muda a cada 30 segundos: print ou foto da carteira não passa na verificação.</p>`;
   },
   async verificar(r){
-    const t = r.split('/')[1] || '';
+    const t = decodeURIComponent(r.split('/')[1] || '');
     let x = null;
-    if (/^[0-9a-f-]{36}$/i.test(t) && !DEMO){ const {data} = await sb.rpc('carteira_verificar', {t}); x = (data||[])[0] || null; }
-    else if (DEMO && t.startsWith('demo-')) x = {nome:S.perfil?.nome||'Membro', foto_url:S.perfil?.foto_url, numero:+t.slice(5), ativo:true};
+    if (/^[0-9a-f-]{36}$/i.test(t)) return `<h2>Verificação</h2><div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:46px">⚠️</div><h3 style="margin-top:6px">QR code antigo</h3><p class="small muted" style="margin-top:6px">Peça para a pessoa abrir a carteira no app agora e mostrar o QR code de novo.</p></div>`;
+    if (/^[0-9a-f-]{36}\.\d+\.[0-9a-f]{12}$/i.test(t) && !DEMO){ const {data} = await sb.rpc('carteira_verificar_qr', {q:t}); x = (data||[])[0] || null; }
+    else if (DEMO && t.startsWith('demo-')){ const w = +t.split('.')[1]; x = {nome:S.perfil?.nome||'Membro', foto_url:S.perfil?.foto_url, numero:+t.split('.')[0].slice(5), ativo:true, valido: Math.floor(Date.now()/30000) - w <= 4}; }
+    if (x && !x.valido) return `<h2>Verificação</h2><div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:46px">⏱️</div><h3 style="margin-top:6px">QR code expirado</h3><p class="small muted" style="margin-top:6px">Este QR tem mais de 2 minutos: pode ser um print ou uma foto da carteira. Peça para a pessoa abrir a carteira no app agora.</p></div>`;
     if (!x) return `<h2>Verificação</h2><div class="card" style="text-align:center;padding:26px 18px"><div style="font-size:46px">❌</div><h3 style="margin-top:6px">Carteira não encontrada</h3><p class="small muted" style="margin-top:6px">Este QR code não corresponde a nenhum membro da Igreja Batista Ebenézer.</p></div>`;
     return `<h2>Verificação</h2><div class="card ver-ok" style="text-align:center;padding:26px 18px"><div style="font-size:46px">${x.ativo?'✅':'⚠️'}</div><h3 style="font-size:19px;margin-top:6px">${x.ativo?'Membro ativo':'Não está ativo como membro'}</h3>
       <div class="ver-foto">${x.foto_url ? `<img src="${esc(x.foto_url)}" alt="">` : avatarDe(x.nome, '', '')}</div>
@@ -3428,7 +3443,7 @@ const ROTAS = {
     await lg.pts();
     const eu = S.perfil || {};
     const temBat = !S.user ? false : DEMO ? !!(demoDB.batismos||{})[fd.uid()] : await sb.from('batismos').select('user_id').eq('user_id', fd.uid()).maybeSingle().then(r=>!!r.data, ()=>false);
-    const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '', false, fd.uid())}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span>${S.adminReal?`<span class="adm-troca" role="group" aria-label="Ver o app como"><button class="${!S.verMembro?'on':''}" onclick="trocarVisao(false,event)" title="Ver como administrador"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>Admin</button><button class="${S.verMembro?'on':''}" onclick="trocarVisao(true,event)" title="Ver como membro"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Membro</button></span>`:''}</div>${ehMembro() ? `<button type="button" class="conta-cart" onclick="event.preventDefault();event.stopPropagation();go('carteira')" aria-label="Abrir minha carteira de membro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.2 16.2c.6-1.6 1.8-2.4 3.3-2.4s2.7.8 3.3 2.4"/><path d="M14.5 10h4.5M14.5 13.5h3"/></svg><span>Carteira</span></button>` : ''}</a>`
+    const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '', false, fd.uid())}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span>${S.adminReal?`<span class="adm-troca" role="group" aria-label="Ver o app como"><button class="${!S.verMembro?'on':''}" onclick="trocarVisao(false,event)" title="Ver como administrador"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>Admin</button><button class="${S.verMembro?'on':''}" onclick="trocarVisao(true,event)" title="Ver como membro"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Membro</button></span>`:''}</div>${ehMembro() ? `<button type="button" class="conta-cart" onclick="event.preventDefault();event.stopPropagation();go('carteira')" aria-label="Abrir minha carteira de membro">${IC_CART}<span>Carteira</span></button>` : ''}</a>`
       : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Entre na sua conta</b><p class="small muted" style="margin:4px 0 10px">Para publicar no feed, falar com os irmãos e ver suas escalas.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
     const aviso = S.user && !ehMembro() ? `<div class="card acesso-st ${S.acesso}">${S.acesso==='visitante' ? '🙏 Você está cadastrado como <b>visitante</b>.' : S.acesso==='congregado' ? '🙏 Você está cadastrado como <b>congregado</b>.' : '⏳ Seu acesso de membro está <b>aguardando liberação</b> da administração.'}</div>` : '';
     const temaCard = `<div class="card tema-op"><span>Aparência</span>
@@ -3436,8 +3451,8 @@ const ROTAS = {
         <button class="escuro ${temaAtual()==='escuro'?'on':''}" onclick="definirTema('escuro')" aria-label="Tema escuro" aria-pressed="${temaAtual()==='escuro'}" title="Escuro"></button></div>`;
     return `<h2>Conta</h2>${topo}${aviso}<div class="card link-list" style="margin-top:12px">
       ${S.user ? (pushEstado()==='ligado' ? `<a href="#" onclick="event.preventDefault();toast('As notificações ficam sempre ativas para os membros 🔔')"><span class="ic">🔔</span>Notificações no celular<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativadas ✓</span></a>` : pushEstado()==='sem-suporte' ? '' : `<a href="#" onclick="event.preventDefault();ativarNotificacoes()"><span class="ic">🔕</span>Ativar notificações no celular<span class="chev">›</span></a>`) : ''}
-      ${ehMembro() ? `<a href="#carteira"><span class="ic">🪪</span>Minha carteira de membro<span class="chev">›</span></a>` : ''}
-      ${S.user && temBat ? `<a href="#batismo"><span class="ic">💧</span>Meu certificado de batismo<span class="chev">›</span></a>` : ''}
+      ${ehMembro() ? `<a href="#carteira"><span class="ic">${IC_CART}</span>Minha carteira de membro<span class="chev">›</span></a>` : ''}
+      ${S.user && temBat ? `<a href="#batismo"><span class="ic">${IC_GOTA}</span>Meu certificado de batismo<span class="chev">›</span></a>` : ''}
       ${ehCongregado() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>` : ''}
       ${ehMembro() ? `<a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
       <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>` : ''}
@@ -7272,14 +7287,36 @@ async function carregarJsPDF(){
 }
 const numMembro = n => n ? String(n).padStart(4, '0') : '—';
 function carteiraHTML(c, p){
-  const cfg = S.cfg || {}, url = APP_URL + '#verificar/' + c.token, fone = String(cfg.whatsapp||'').replace(/^55/,'').replace(/^(\d{2})(\d{4,5})(\d{4})$/,'($1) $2-$3');
-  return `<div class="cart" id="cartFrente"><div class="cart-h"><img src="logo-completa.png" alt="Igreja Batista Ebenézer"><span>MEMBRO</span></div>
+  const cfg = S.cfg || {}, url = APP_URL + '#verificar/' + (c.codigo || c.token), fone = String(cfg.whatsapp||'').replace(/^55/,'').replace(/^(\d{2})(\d{4,5})(\d{4})$/,'($1) $2-$3');
+  return `<div class="cart" id="cartFrente"><div class="cart-brilho" aria-hidden="true"></div><div class="cart-h"><img src="logo-completa.png" alt="Igreja Batista Ebenézer"><span>MEMBRO</span></div>
       <div class="cart-b">${p.foto_url ? `<img class="cart-f" src="${esc(p.foto_url)}" alt="">` : `<div class="cart-f">${avatarDe(p.nome, '', '')}</div>`}
       <div class="cart-i"><b class="nm">${esc(p.nome||'')}</b><div class="st ${c.ativo?'':'off'}">● ${c.ativo ? 'MEMBRO ATIVO' : 'INATIVO'}</div><div class="num">Nº ${numMembro(c.numero)}</div>
       <div class="meta">Membro desde ${c.desde ? c.desde.slice(5,7)+'/'+c.desde.slice(0,4) : '—'}${c.batismo_numero ? `<br>Batismo: cert. nº ${esc(c.batismo_numero)}` : ''}</div></div></div>
+      <div class="cart-vivo"><i></i>AO VIVO · <b id="cartHora">${new Date().toLocaleTimeString('pt-BR')}</b></div>
       <div class="cart-ft"><span>Verifique pelo QR code no verso</span><span>Válida: ${new Date().getFullYear()}</span></div></div>
-    <div class="cart"><div class="cap">CARTEIRA DE MEMBRO</div><div class="verso"><img src="${qrImg(url)}" alt="QR code de verificação"><div class="t"><b>${esc(cfg.nome_igreja || 'Igreja Batista Ebenézer')}</b>${esc(cfg.endereco || 'Stella Maris · Salvador – BA')}<br>CNPJ ${esc(CFG.PIX?.cnpj || '59.008.317/0001-17')}${fone ? '<br>' + esc(fone) : ''}<div class="ass">Assinatura do responsável</div></div></div><div class="intr">Este cartão é pessoal e intransferível</div></div>`;
+    <div class="cart"><div class="cap">CARTEIRA DE MEMBRO</div><div class="verso"><div class="cart-qr"><img id="cartQr" src="${qrImg(url)}" alt="QR code de verificação"><small>muda em <b id="cartSeg">30</b>s</small></div><div class="t"><b>${esc(cfg.nome_igreja || 'Igreja Batista Ebenézer')}</b>${esc(cfg.endereco || 'Stella Maris · Salvador – BA')}<br>CNPJ ${esc(CFG.PIX?.cnpj || '59.008.317/0001-17')}${fone ? '<br>' + esc(fone) : ''}<div class="ass">Assinatura do responsável</div></div></div><div class="intr">Este cartão é pessoal e intransferível</div></div>`;
 }
+// ícones de traço fino (mesmo estilo dos outros da lista)
+const IC_CART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><circle cx="9" cy="11" r="1.9"/><path d="M6.3 15.5c.5-1.3 1.5-2 2.7-2s2.2.7 2.7 2"/><path d="M14.5 10.2h3.5M14.5 13.2h2.5"/></svg>';
+const IC_GOTA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3 3.6 5.5 6.9 5.5 10a5.5 5.5 0 0 1-11 0c0-3.1 2.5-6.4 5.5-10z"/><path d="M9.6 14.6a2.6 2.6 0 0 0 2.4 2.2"/></svg>';
+// QR que muda a cada 30 s: um print da carteira não passa na verificação
+async function cartCodigo(c){
+  if (DEMO) return c.token + '.' + Math.floor(Date.now()/30000) + '.demo';
+  const {data, error} = await sb.rpc('carteira_codigo'); return error ? null : data;
+}
+function cartAoVivo(c){
+  clearInterval(window._cartTimer);
+  let janela = Math.floor(Date.now()/30000);
+  const tick = async () => {
+    if (!$('#cartFrente')){ clearInterval(window._cartTimer); return; }
+    const agora = Date.now(), w = Math.floor(agora/30000);
+    $('#cartHora').textContent = new Date(agora).toLocaleTimeString('pt-BR');
+    $('#cartSeg').textContent = 30 - Math.floor((agora/1000) % 30);
+    if (w !== janela){ janela = w; const q = await cartCodigo(c); if (q && $('#cartQr')) $('#cartQr').src = qrImg(APP_URL + '#verificar/' + q); }
+  };
+  window._cartTimer = setInterval(tick, 1000); tick();
+}
+document.addEventListener('visibilitychange', () => { const f = $('.cart-tela'); if (f) f.classList.toggle('oculta', document.visibilityState !== 'visible'); });
 async function minhaCarteira(){
   if (DEMO){ const n = (demoDB.membros_numero||{})[fd.uid()] || 3; const b = (demoDB.batismos||{})[fd.uid()]; return {numero:n, token:'demo-'+n, desde:'2024-03-10', ativo:true, batismo_numero:b?.numero||null, batismo_data:b?.data||null}; }
   const {data, error} = await sb.rpc('minha_carteira'); if (error) return null; return (data||[])[0] || null;
