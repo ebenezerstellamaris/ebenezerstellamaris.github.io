@@ -2131,16 +2131,16 @@ function trocarVisao(membro, ev){
 }
 // área de membros: feed, membros, mensagens, aniversariantes e EBD
 function ehMembro(){ return !!S.user && (S.admin || S.lider?.length || S.acesso === 'membro'); }
-// Congregado: além do básico, vê feed, louvor e EBD (não vê membros, aniversariantes nem chat)
+// Congregado: além do básico, vê louvor e EBD (feed, membros, aniversariantes e chat são só de membro)
 function ehCongregado(){ return ehMembro() || (!!S.user && S.acesso === 'congregado'); }
 // Visitante / cadastro pendente / sem conta só vê estas telas
 const PUBLICAS = ['resumo','domingo','versiculo','avisos','contribuir','inicio','menu','mais','perfil','agenda','biblia','leitura','chegar','sobre','historia','eventos','oracao'];
-const DO_CONGREGADO = ['feed','publicar','louvor','ebd'];
+const DO_CONGREGADO = ['louvor','ebd'];
 const liberada = base => PUBLICAS.includes(base) || ehMembro() || (DO_CONGREGADO.includes(base) && ehCongregado()) || (base==='servir' && S.equipes?.length);
 const NIVEL_NOME = {membro:'Membro', congregado:'Congregado', visitante:'Visitante', pendente:'Aguardando'};
 function telaBloqueada(){
   if (!S.user) return `<div class="card bloq"><div class="bloq-ic">🔒</div><b>Área dos membros</b><p>Esta parte do app é exclusiva para os membros da Igreja Ebenézer. Crie sua conta (ou entre) e aguarde a aprovação da administração para ver todo o app.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a><a class="btn btn-line btn-block" style="margin-top:8px" href="#inicio">Voltar ao início</a></div>`;
-  if (S.acesso === 'congregado') return `<div class="card bloq"><div class="bloq-ic">🙏</div><b>Área dos membros</b><p>Esta parte é exclusiva para os membros da Igreja Ebenézer. Como congregado, você vê o feed, o louvor, a EBD, os avisos, a agenda, a Bíblia, os pedidos de oração e muito mais.</p><p class="small muted">Para se tornar membro, fale com o pastor.</p><a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
+  if (S.acesso === 'congregado') return `<div class="card bloq"><div class="bloq-ic">🙏</div><b>Área dos membros</b><p>Esta parte é exclusiva para os membros da Igreja Ebenézer. Como congregado, você vê o louvor, a EBD, os avisos, a agenda, a Bíblia, os pedidos de oração e muito mais.</p><p class="small muted">Para se tornar membro, fale com o pastor.</p><a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
   if (S.acesso === 'visitante') return `<div class="card bloq"><div class="bloq-ic">🙏</div><b>Que bom ter você conosco!</b><p>Esta área não está liberada para visitantes. Você continua vendo os avisos, a agenda, a Bíblia, a galeria de eventos, como chegar, os pedidos de oração, quem somos e a nossa história.</p><p class="small muted">Se você é membro, fale com a secretaria ou com o pastor para liberar seu acesso.</p><a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
   return `<div class="card bloq"><div class="bloq-ic">⏳</div><b>Cadastro recebido!</b><p>Seu acesso à área de membros está <b>aguardando liberação</b> da administração da igreja. Assim que for liberado, você recebe um aviso.</p><p class="small muted">Enquanto isso, você continua vendo os avisos, a agenda, a Bíblia, a galeria de eventos, como chegar, os pedidos de oração, quem somos e a nossa história.</p>${cartaoPush('bloq')}<a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
 }
@@ -3600,7 +3600,7 @@ const ROTAS = {
       const info = m => `${esc(m.telefone||'')}${m.data_nascimento?' · aniversário '+esc(m.data_nascimento.slice(8,10)+'/'+m.data_nascimento.slice(5,7)):''}${m.vinculo?' · diz ser '+esc(VINC[m.vinculo]||'').toLowerCase():''}`;
       const pend = xs.filter(m=>m.id && st(m.id)==='pendente');
       const BADGE = {membro:'<span class="ac-b membro">Membro</span>', congregado:'<span class="ac-b congregado">Congregado</span>', visitante:'<span class="ac-b visitante">Visitante</span>', pendente:'<span class="ac-b pendente">Aguardando</span>'};
-      corpo = `${pend.length && (DEMO || S.aprovador) ? `<div class="card ac-pend"><b class="ac-t">⏳ Aguardando liberação (${pend.length})</b><p class="small muted" style="margin:2px 0 6px">Escolha como cada pessoa entra: <b>membro</b> (tudo), <b>congregado</b> (feed, louvor e EBD, sem ver os membros e sem chat) ou <b>visitante</b> (avisos, agenda, Bíblia, oração e Pix).</p>
+      corpo = `${pend.length && (DEMO || S.aprovador) ? `<div class="card ac-pend"><b class="ac-t">⏳ Aguardando liberação (${pend.length})</b><p class="small muted" style="margin:2px 0 6px">Escolha como cada pessoa entra: <b>membro</b> (tudo), <b>congregado</b> (louvor e EBD; sem feed, sem ver os membros e sem chat) ou <b>visitante</b> (avisos, agenda, Bíblia, oração e Pix).</p>
           ${pend.map(m=>`<div class="list-row" style="flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:170px"><b>${esc(m.nome||'(sem nome)')}</b><div class="small muted">${info(m)}</div></div>
             <div class="ac-niv">${niveisBotoes(m.id, 'adAcesso')}</div></div>`).join('')}</div>` : ''}
         <div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s) · toque em <b>Ministérios</b> para colocar a pessoa numa equipe</p>${xs.filter(m=>!m.id || st(m.id)!=='pendente').map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(m.nome||'(sem nome)')}</b> ${m.id?BADGE[st(m.id)]:''}${minsDe(m.id).length?`<div class="small" style="color:var(--navy-2);font-weight:600">${minsDe(m.id).map(esc).join(' · ')}</div>`:''}<div class="small muted">${info(m)}</div></div>${m.id?`<div style="display:flex;gap:6px"><button class="btn btn-line btn-sm" onclick="adAcessoMenu('${esc(m.id)}')">Acesso</button><button class="btn btn-line btn-sm" onclick="adMinisterios('${esc(m.id)}')">Ministérios</button></div>`:''}</div>`).join('')}</div>`;
@@ -7179,7 +7179,7 @@ async function ebdProfessor(uid, mid, cb){
 // mostra a situação atual da pessoa e só as ações que fazem sentido para ela
 const NIVEL_TXT = {
   membro: ['✅','Membro','vê tudo: feed, membros, chat, aniversariantes, EBD…'],
-  congregado: ['🤝','Congregado','vê feed, louvor, EBD, avisos, agenda, oração e Pix; não vê os membros nem o chat'],
+  congregado: ['🤝','Congregado','vê louvor, EBD, avisos, agenda, oração e Pix; não vê o feed, os membros nem o chat'],
   visitante: ['👤','Visitante','vê avisos, galeria, agenda, Bíblia, como chegar, oração e Pix']};
 function niveisBotoes(uid, fn, atual){
   const u = esc(uid);

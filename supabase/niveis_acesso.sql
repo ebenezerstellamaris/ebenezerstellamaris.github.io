@@ -1,8 +1,8 @@
 -- =====================================================================
 --  Três níveis de acesso (dez/2026): visitante, congregado e membro. Pode rodar mais de uma vez.
 --  • Visitante (e cadastro pendente): avisos, galeria, como chegar, Pix, oração, agenda, Bíblia…
---  • Congregado: tudo do visitante + feed (ver, curtir, comentar, publicar, stories), louvor e EBD.
---    Não vê a lista de membros, aniversariantes nem o chat.
+--  • Congregado: tudo do visitante + louvor e EBD.
+--    Não vê o feed, a lista de membros, aniversariantes nem o chat.
 --  • Membro: tudo, menos a administração.
 --  Quem define e muda o nível: só os aprovadores (Pr. Gabriel, Pr. Israel e Dora).
 -- =====================================================================
@@ -39,16 +39,14 @@ $$;
 revoke all on function public.admin_definir_acesso(uuid,text) from public, anon;
 grant execute on function public.admin_definir_acesso(uuid,text) to authenticated;
 
--- 4) Feed e EBD passam a aceitar congregado: troca aprovado() por congregado_ou_mais() nessas funções
+-- 4) EBD passa a aceitar congregado: troca aprovado() por congregado_ou_mais() nessas funções
 do $$
 declare f record; def text; novo text;
 begin
   for f in
     select p.oid from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.proname in (
-      'feed','comentarios_do_post','stories_ativos','materiais_lista','feed_base','comentarios_do_post_base','stories_ativos_base','materiais_lista_base',
-      'comentarios_extras','story_enquete','story_votantes','quem_curtiu','comentario_editar',
-      'ebd_aulas_lista','ebd_curtir','ebd_duvidas')
+      'materiais_lista','materiais_lista_base','ebd_aulas_lista','ebd_curtir','ebd_duvidas')
   loop
     def := pg_get_functiondef(f.oid);
     novo := regexp_replace(def, '(public\.)?aprovado\(\)', 'public.congregado_ou_mais()', 'g');
@@ -56,14 +54,13 @@ begin
   end loop;
 end $$;
 
--- 5) ...e nas regras das tabelas e arquivos do feed e da EBD
+-- 5) ...e nas regras das tabelas da EBD
 do $$
 declare p record; q text; c text; sqltxt text;
 begin
   for p in
     select schemaname, tablename, policyname, qual, with_check from pg_policies
-    where ((schemaname = 'public' and tablename in ('posts','comentarios','curtidas','stories','materiais','comentario_curtidas','story_votos','ebd_aulas','ebd_comentarios'))
-        or (schemaname = 'storage' and tablename = 'objects' and policyname = 'feed_inserir'))
+    where schemaname = 'public' and tablename in ('materiais','ebd_aulas','ebd_comentarios')
       and (coalesce(qual,'') ~ 'aprovado\(\)' or coalesce(with_check,'') ~ 'aprovado\(\)')
   loop
     q := regexp_replace(p.qual, '(public\.)?aprovado\(\)', 'public.congregado_ou_mais()', 'g');
@@ -77,8 +74,8 @@ end $$;
 
 -- conferência: o que ainda depende de aprovado() nessas áreas deveria ser zero
 select
-  (select count(*) from pg_policies where ((schemaname='public' and tablename in ('posts','comentarios','curtidas','stories','materiais','comentario_curtidas','story_votos','ebd_aulas','ebd_comentarios')) or policyname='feed_inserir')
+  (select count(*) from pg_policies where (schemaname='public' and tablename in ('materiais','ebd_aulas','ebd_comentarios'))
      and (coalesce(qual,'') ~ 'aprovado\(\)' or coalesce(with_check,'') ~ 'aprovado\(\)')) as regras_restantes,
-  (select count(*) from pg_policies where ((schemaname='public' and tablename in ('posts','comentarios','curtidas','stories','materiais','comentario_curtidas','story_votos','ebd_aulas','ebd_comentarios')) or policyname='feed_inserir')
+  (select count(*) from pg_policies where (schemaname='public' and tablename in ('materiais','ebd_aulas','ebd_comentarios'))
      and (coalesce(qual,'') ~ 'congregado_ou_mais' or coalesce(with_check,'') ~ 'congregado_ou_mais')) as regras_trocadas,
   (select count(*) from pg_proc where pronamespace='public'::regnamespace and prosrc ~ 'congregado_ou_mais') as funcoes_trocadas;

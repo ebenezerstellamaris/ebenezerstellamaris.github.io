@@ -55,7 +55,7 @@ async function membros(): Promise<string[]> {
   ]);
   return [...new Set([...a, ...ad].map((x: { user_id: string }) => x.user_id))];
 }
-// feed, stories, EBD e louvor: membros e congregados
+// EBD e louvor: membros e congregados
 async function membrosECongregados(): Promise<string[]> {
   const [ms, cg] = await Promise.all([membros(), todas(() => sb.from("acessos").select("user_id").eq("status", "congregado").order("user_id"))]);
   return [...new Set([...ms, ...cg.map((x: { user_id: string }) => x.user_id)])];
@@ -305,7 +305,7 @@ Deno.serve(async (req) => {
     const { data: x } = await sb.from("posts").select("id,autor_id,texto,oficial").eq("id", id).single();
     if (x) {
       const { data: p } = await sb.from("perfis").select("nome").eq("id", x.autor_id).single();
-      const aprov = new Set(await membrosECongregados());
+      const aprov = new Set(await membros());
       const mk = marcados(x.texto).filter((u) => u !== x.autor_id && aprov.has(u));
       if (mk.length) await enviar(mk, {
         title: `📣 ${primeiro(p?.nome)} marcou você numa publicação`,
@@ -328,7 +328,7 @@ Deno.serve(async (req) => {
       let pai: { autor_id: string } | null = null;
       if (c.pai_id) pai = (await sb.from("comentarios").select("autor_id").eq("id", c.pai_id).single()).data;
       const n = primeiro(eu?.nome), txt = corta(semMarcas(c.texto), 120), url = "#feed/c" + c.post_id, ja = new Set([c.autor_id]);
-      const aprov = new Set(await membrosECongregados());
+      const aprov = new Set(await membros());
       const mk = marcados(c.texto).filter((u) => !ja.has(u) && aprov.has(u));
       mk.forEach((u) => ja.add(u));
       if (mk.length) await enviar(mk, { title: `📣 ${n} marcou você num comentário`, body: txt, url, tag: "cm-" + c.post_id });
@@ -360,7 +360,7 @@ Deno.serve(async (req) => {
     const { data: x } = await sb.from("stories").select("autor_id,legenda").eq("id", id).single();
     if (x) {
       const { data: p } = await sb.from("perfis").select("nome").eq("id", x.autor_id).single();
-      await enviar(await membrosECongregados(), { title: `✨ Novo story de ${primeiro(p?.nome)}`, body: corta(x.legenda || "Toque para ver antes que ele suma em 24 horas."), url: "#feed", tag: "story-" + x.autor_id }, [x.autor_id]);
+      await enviar(await membros(), { title: `✨ Novo story de ${primeiro(p?.nome)}`, body: corta(x.legenda || "Toque para ver antes que ele suma em 24 horas."), url: "#feed", tag: "story-" + x.autor_id }, [x.autor_id]);
     }
   } else if (tipo === "musicas") {
     const { data: x } = await sb.from("musicas").select("id,titulo").eq("id", id).single();
