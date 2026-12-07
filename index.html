@@ -238,6 +238,15 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .bb-nav a{flex:1}
 .bb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:30;display:none;gap:8px;background:var(--navy);padding:8px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .bb-bar.show{display:flex}
+.post-lk:empty{display:none}.post-lk{padding:0 14px 10px}
+.mapa-card,.link-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px 12px;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer;margin-top:8px}
+.mapa-ic{width:40px;height:40px;border-radius:12px;background:#e7f3ef;color:var(--navy);display:grid;place-items:center;flex:none}
+.mapa-ic svg{width:22px;height:22px}
+.link-ic{width:40px;height:40px;border-radius:12px;background:var(--card);display:grid;place-items:center;flex:none;font-size:19px;border:1px solid var(--line)}
+.mapa-tx{flex:1;min-width:0}.mapa-tx b{display:block;font-size:15px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapa-tx small{display:block;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapa-seta{color:var(--muted);font-size:22px}
+a.vc-op{text-decoration:none}
 .pdfs{position:fixed;inset:0;z-index:90;background:#000}
 .pdfs-top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;color:#fff;background:linear-gradient(#000a,#0000)}
 .pdfs-n{font-weight:700;font-size:14px;opacity:.85}
@@ -2809,12 +2818,14 @@ const ROTAS = {
         <div class="pub-bt">
           <label class="cam">${CAMERA} Tirar foto<input type="file" ${CAM_FOTO} onchange="pubEscolher(this)"></label>
           <label>${FOTO} Galeria<input type="file" accept="image/*" multiple onchange="pubEscolher(this)"></label>
+          <label onclick="pubLocal()">${IC_PIN} Localização</label>
         </div>
         <p class="small muted" style="margin-top:6px">Para usar os modos da sua câmera (retrato, 0,5x, filtros…), tire a foto pela Câmera do celular e depois escolha em <b>Galeria</b>.</p>
         <div style="display:none">
         </div>
-        <label for="pubLink" style="margin-top:12px">Link do YouTube ou do Instagram (opcional)</label><input id="pubLink" inputmode="url" placeholder="https://…">
-        <p class="small muted" style="margin-top:4px">Para compartilhar um vídeo, poste no YouTube ou no Instagram e cole o link aqui: o YouTube aparece como vídeo no post e o Instagram vira o botão "Ver no Instagram".</p>
+        <label for="pubLink" style="margin-top:12px">Link (opcional)</label><input id="pubLink" inputmode="url" autocapitalize="off" placeholder="Cole aqui um link: site, YouTube, Instagram, mapa…" oninput="pubLinkPrev()">
+        <div id="pubLinkPrev"></div>
+        <p class="small muted" style="margin-top:4px">YouTube aparece como vídeo no post, Instagram vira o botão "Ver no Instagram", link de mapa (Google Maps, Waze) vira localização e os outros viram um atalho para o site.</p>
         ${S.admin ? `<label class="chk"><input type="checkbox" id="pubOf" checked><span>Publicar em nome da igreja<small>Aparece como "Igreja Batista Ebenézer ✓ Oficial" e quem não está logado também vê.</small></span></label>` : ''}
         <p class="small muted" style="margin-top:10px">Até 10 fotos (carrossel). Publique só fotos de pessoas que autorizaram.</p>
         <button class="btn btn-navy btn-block" id="pubBtn" style="margin-top:12px">Publicar</button>
@@ -4045,6 +4056,74 @@ function quandoFoi(iso){
   const d = new Date(iso); return `${d.getDate()} de ${MESES[d.getMonth()]}${d.getFullYear()!==new Date().getFullYear()?' de '+d.getFullYear():''}`;
 }
 function igLink(u){ return /^https?:\/\/(www\.)?instagram\.com\//i.test(String(u||'')); }
+// ---- Links e localização no feed ----
+const MAPA_RE = /^https?:\/\/((www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?waze\.com\/(ul|live-map)|maps\.apple\.com)/i;
+const ehMapa = u => MAPA_RE.test(String(u||''));
+function mapaInfo(u){
+  try { const x = new URL(u), q = x.searchParams.get('query') || x.searchParams.get('q') || x.searchParams.get('daddr') || x.searchParams.get('destination') || '';
+    const ll = x.searchParams.get('ll') || (/^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(q) ? q : '');
+    let m; if (!q && (m = x.pathname.match(/\/place\/([^/]+)/))){ const n = decodeURIComponent(m[1].replace(/\+/g,' ')); return {q:n, ll:'', nome:n}; }
+    return {q: ll || q, ll: ll.replace(/\s/g,''), nome: x.searchParams.get('nome') || (q && !ll ? q : '')};
+  } catch(e){ return {q:'', ll:'', nome:''}; }
+}
+function mapaCard(u){
+  if (!ehMapa(u)) return '';
+  const i = mapaInfo(u);
+  return `<button type="button" class="mapa-card" onclick="mapaAbrir(${esc(JSON.stringify(u))})"><span class="mapa-ic">${IC_PIN}</span><span class="mapa-tx"><b>${esc(i.nome || 'Localização')}</b><small>Toque para abrir no mapa e traçar a rota</small></span><span class="mapa-seta">›</span></button>`;
+}
+function linkCard(u){
+  if (!urlOk(u)) return '';
+  if (ehMapa(u)) return mapaCard(u);
+  let dom = ''; try { dom = new URL(u).hostname.replace(/^www\./,''); } catch(e){ return ''; }
+  return `<a class="link-card" href="${esc(u)}" target="_blank" rel="noopener nofollow"><span class="link-ic">🔗</span><span class="mapa-tx"><b>${esc(dom)}</b><small>${esc(u.replace(/^https?:\/\//,'').slice(0,60))}</small></span><span class="mapa-seta">›</span></a>`;
+}
+function mapaAbrir(u){
+  const i = mapaInfo(u);
+  if (!i.q){ window.open(u, '_blank', 'noopener'); return; }
+  const q = encodeURIComponent(i.q);
+  const g = i.ll ? `https://www.google.com/maps/dir/?api=1&destination=${i.ll}` : `https://www.google.com/maps/search/?api=1&query=${q}`;
+  const w = i.ll ? `https://waze.com/ul?ll=${i.ll}&navigate=yes` : `https://waze.com/ul?q=${q}&navigate=yes`;
+  const a = i.ll ? `https://maps.apple.com/?daddr=${i.ll}` : `https://maps.apple.com/?q=${q}`;
+  const op = (url, ic, t) => `<a class="vc-op" href="${esc(url)}" target="_blank" rel="noopener" onclick="fecharSheet()"><span style="font-size:22px">${ic}</span><span>${t}</span></a>`;
+  abrirSheet('Abrir com', `<div class="sheet-l" style="padding-bottom:16px">${i.nome?`<p class="vc-ref">📍 ${esc(i.nome)}</p>`:''}
+    ${op(g, '🗺️', 'Google Maps')}${op(w, '🚗', 'Waze')}${ehIOS ? op(a, '🍎', 'Mapas (Apple)') : ''}</div>`);
+}
+function linkAbrir(ev, u){ if (ehMapa(u)){ ev.preventDefault(); ev.stopPropagation(); mapaAbrir(u); return false; } return true; }
+// link de mapa escrito no texto também vira o cartão de localização
+function linkCardsTexto(t){
+  const us = (String(t||'').match(/https?:\/\/[^\s<]+/gi)||[]).map(u=>u.replace(/[.,;:!?)]+$/,''));
+  const m = us.find(ehMapa); return m ? mapaCard(m) : '';
+}
+// "Adicionar localização" na nova publicação
+function pubLocal(){
+  abrirSheet('Adicionar localização', `<div class="sheet-l" style="padding-bottom:16px">
+    <label for="locNome">Nome ou endereço do lugar</label><input id="locNome" maxlength="160" placeholder="Ex.: Igreja Batista Ebenézer, Stella Maris">
+    <button type="button" class="btn btn-navy btn-block" style="margin-top:10px" onclick="pubLocalSalvar()">Usar este endereço</button>
+    <button type="button" class="btn btn-line btn-block" style="margin-top:8px" onclick="pubLocalAqui(this)">📍 Usar onde estou agora</button>
+    <p class="small muted" style="margin-top:8px">Quem tocar no post escolhe abrir no Google Maps, no Waze ou no Mapas do iPhone.</p></div>`);
+  setTimeout(()=>$('#locNome')?.focus(), 150);
+}
+function pubLocalPor(url, nome){
+  const l = $('#pubLink'); if (l){ l.value = url; pubLinkPrev(); }
+  fecharSheet(); toast('Localização adicionada ✓');
+}
+function pubLocalSalvar(){
+  const n = ($('#locNome')?.value||'').trim(); if (n.length < 3){ toast('Escreva o nome ou o endereço do lugar.'); return; }
+  pubLocalPor(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n)}`, n);
+}
+function pubLocalAqui(b){
+  if (!navigator.geolocation){ toast('Seu celular não liberou a localização.'); return; }
+  b.disabled = true; b.textContent = 'Procurando…';
+  navigator.geolocation.getCurrentPosition(p=>{
+    const ll = p.coords.latitude.toFixed(6) + ',' + p.coords.longitude.toFixed(6), n = ($('#locNome')?.value||'').trim().slice(0,120);
+    pubLocalPor(`https://www.google.com/maps/search/?api=1&query=${ll}${n?'&nome='+encodeURIComponent(n):''}`, n);
+  }, ()=>{ b.disabled = false; b.textContent = '📍 Usar onde estou agora'; toast('Não consegui pegar sua localização. Libere a localização para o app ou escreva o endereço.'); }, {enableHighAccuracy:true, timeout:12000});
+}
+const normLink = v => !v ? '' : /^https?:\/\//i.test(v) ? v : /^[\w-]+(\.[\w-]+)+(\/|$)/.test(v) ? 'https://' + v : v;
+function pubLinkPrev(){
+  const v = normLink(($('#pubLink')?.value||'').trim()), box = $('#pubLinkPrev'); if (!box) return;
+  box.innerHTML = !v || ytId(v) || igLink(v) ? '' : linkCard(v);
+}
 function ytId(u){ const m = String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : null; }
 // link do YouTube no texto vira miniatura do vídeo (toque abre o YouTube)
 function ytCard(t, cls=''){
@@ -4062,7 +4141,8 @@ function ytTocar(ev, a, id){
   a.replaceWith(box);
   return false;
 }
-function linkificar(t){ return esc(t).replace(/(https?:\/\/[^\s<]+)/g, u=>`<a href="${u}" target="_blank" rel="noopener nofollow">${u.length>40?u.slice(0,40)+'…':u}</a>`); }
+function linkificar(t){ return esc(t).replace(/(https?:\/\/[^\s<]+|\bwww\.[^\s<]+\.[a-z]{2,}[^\s<]*)/gi, u=>{ const fim = (u.match(/[.,;:!?)]+$/)||[''])[0], v = fim ? u.slice(0, -fim.length) : u; const h = /^https?:/i.test(v) ? v : 'https://' + v;
+  return `<a href="${h}" target="_blank" rel="noopener nofollow" onclick="return linkAbrir(event, this.href)">${v.length>40?v.slice(0,40)+'…':v}</a>${fim}`; }); }
 const CORACAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.2v2.1M7.6 2.6l1.1 1.7M16.4 2.6l-1.1 1.7M5 6l1.6.9M19 6l-1.6.9"/><path d="M12 6.6c-.9 0-1.5.7-1.7 1.6l-1.5 6.1-3 2.9 2.1 3.6 4.1-3.4z"/><path d="M12 6.6c.9 0 1.5.7 1.7 1.6l1.5 6.1 3 2.9-2.1 3.6-4.1-3.4z"/><path d="M8 22.2l-1.5-2.4M16 22.2l1.5-2.4"/></svg>';
 const CORACAO_C = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.2v2.1M7.6 2.6l1.1 1.7M16.4 2.6l-1.1 1.7M5 6l1.6.9M19 6l-1.6.9" stroke="#c8a57e"/><path d="M12 6.6c-.9 0-1.5.7-1.7 1.6l-1.5 6.1-3 2.9 2.1 3.6 4.1-3.4z" fill="currentColor"/><path d="M12 6.6c.9 0 1.5.7 1.7 1.6l1.5 6.1 3 2.9-2.1 3.6-4.1-3.4z" fill="currentColor"/><path d="M8 22.2l-1.5-2.4M16 22.2l1.5-2.4"/><path d="M12 7.6v9.2M9.3 15.2l1.4 1.3M14.7 15.2l-1.4 1.3" stroke="#fff" stroke-width="1.1"/></svg>';
 const BALAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/></svg>';
@@ -4190,7 +4270,7 @@ function postHTML(p){
     : p.midia_tipo==='imagem' && p.midia_url ? `<div class="post-m" ondblclick="curtirDuplo(${p.id})" onclick="fotoPostToque(this)"><img src="${esc(p.midia_url)}" alt="" loading="lazy"><span class="cor" id="cor${p.id}">${CORACAO_C}</span></div>`
     : p.midia_tipo==='video' && p.midia_url ? `<div class="post-m"><video src="${esc(p.midia_url)}" playsinline muted loop controls preload="metadata" data-auto="1"></video></div>`
     : yt ? `<div class="post-m"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Vídeo do YouTube" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
-    : p.video_link && urlOk(p.video_link) && !igLink(p.video_link) ? `<div class="post-t"><a href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">▶ ${esc(p.video_link.slice(0,50))}</a></div>` : '';
+    : p.video_link && urlOk(p.video_link) && !igLink(p.video_link) ? `<div class="post-lk">${linkCard(p.video_link)}</div>` : '';
   const ig = igLink(p.video_link) && urlOk(p.video_link) ? `<a class="ig-chip" href="${esc(p.video_link)}" target="_blank" rel="noopener nofollow">${F.insta} Ver no Instagram</a>` : '';
   const longo = (p.texto||'').length > 280 || (p.texto||'').split('\n').length > 5;
   return `<article class="post" id="post${p.id}">
@@ -4198,7 +4278,9 @@ function postHTML(p){
       ${p.meu || S.admin ? `<button class="mn" aria-label="Opções da publicação" onclick="opcoesPost(${p.id})">⋯</button>` : ''}</div>
     ${p.texto ? `<div class="post-t ${longo?'clamp':''}">${textoRico(p.texto)}</div>${longo?`<button class="vermais" onclick="this.previousElementSibling.classList.remove('clamp');this.remove()">ver mais</button>`:''}` : ''}
     ${!midia && p.texto ? ytCard(p.texto, 'yt-post') : ''}
+    ${p.texto && !ehMapa(p.video_link) && (midia || !ytId(p.texto)) ? `<div class="post-lk">${linkCardsTexto(p.texto)}</div>` : ''}
     ${midia}
+    ${(lista || (p.midia_tipo && p.midia_url)) && ehMapa(p.video_link) ? `<div class="post-lk">${mapaCard(p.video_link)}</div>` : ''}
     ${ig}
     <div class="post-a">
       <button class="${p.curti?'on':''}" id="cur${p.id}" aria-label="Amém (curtir)" aria-pressed="${p.curti?'true':'false'}" onclick="curtirPost(${p.id})">${p.curti?CORACAO_C:CORACAO}<span>${p.curtidas||''}</span></button>
@@ -4280,16 +4362,16 @@ function editarPost(id){
   const p = window._posts[id]; if (!p) return;
   abrirSheet('Editar publicação', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="salvarEdicao(event,${id})">
     <textarea id="edTexto" maxlength="3000" rows="5" style="min-height:120px">${esc(textoPlano(p.texto))}</textarea>
-    <label for="edLink" style="margin-top:10px">Link do YouTube ou do Instagram (opcional)</label><input id="edLink" inputmode="url" value="${esc(p.video_link||'')}" placeholder="https://…">
+    <label for="edLink" style="margin-top:10px">Link (opcional): site, YouTube, Instagram ou mapa</label><input id="edLink" inputmode="url" value="${esc(p.video_link||'')}" placeholder="https://…">
     ${p.midia_url?'<p class="small muted" style="margin-top:6px">A foto ou o vídeo continuam os mesmos. Para trocar, apague e publique de novo.</p>':''}
     <button class="btn btn-navy btn-block" style="margin-top:12px">Salvar alterações</button></form>`);
   setTimeout(()=>{ const t=$('#edTexto'); if (!t) return; t._menc = mencoesMapa(p.texto); mencoesLigar(t); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }, 50);
 }
 async function salvarEdicao(ev, id){
   ev.preventDefault();
-  const p = window._posts[id]; const texto = mencoesCodificar($('#edTexto').value.trim(), $('#edTexto')._menc), link = $('#edLink').value.trim();
+  const p = window._posts[id]; const texto = mencoesCodificar($('#edTexto').value.trim(), $('#edTexto')._menc), link = normLink($('#edLink').value.trim());
   if (!texto && !p.midia_url && !link){ toast('A publicação não pode ficar vazia.'); return; }
-  if (link && !/^https?:\/\//i.test(link)){ toast('O link precisa começar com https://'); return; }
+  if (link && (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(link) || link.length > 1000)){ toast('Esse link não parece válido. Confira e tente de novo.'); return; }
   const ok = await acao(async()=>{
     if (DEMO){ Object.assign(demoDB.posts.find(x=>x.id===id), {texto, video_link:link||null, editado_em:new Date().toISOString()}); return; }
     const {error} = await sb.from('posts').update({texto, video_link: link||null}).eq('id', id); if (error) throw error;
@@ -4558,9 +4640,9 @@ async function camRapida(input){
 }
 async function publicarPost(ev){
   ev.preventDefault();
-  const texto = mencoesCodificar($('#pubTexto').value.trim(), $('#pubTexto')._menc), link = ($('#pubLink')?.value||'').trim();
+  const texto = mencoesCodificar($('#pubTexto').value.trim(), $('#pubTexto')._menc), link = normLink(($('#pubLink')?.value||'').trim());
   if (!texto && !pubArqs.length && !link){ toast('Escreva algo ou escolha uma foto.'); return; }
-  if (link && !/^https?:\/\//i.test(link)){ toast('O link precisa começar com https://'); return; }
+  if (link && (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(link) || link.length > 1000)){ toast('Esse link não parece válido. Confira e tente de novo.'); return; }
   const btn = $('#pubBtn'); btn.disabled = true; btn.textContent = 'Publicando…';
   const ok = await acao(async()=>{
     const row = { texto, video_link: link || null, oficial: !!$('#pubOf')?.checked };
