@@ -2892,7 +2892,7 @@ const ROTAS = {
         <div class="dz-seg" role="tablist"><button type="button" class="${(window._pixTipo||'dizimo')==='dizimo'?'on':''}" onclick="pixTipo('dizimo')">🙏 Dízimo</button><button type="button" class="${window._pixTipo==='oferta'?'on':''}" onclick="pixTipo('oferta')">💝 Oferta</button></div>
         <label for="valor" style="text-align:left">Valor</label>
         <div class="valor-box"><span class="pre">R$</span><input id="valor" inputmode="decimal" autocomplete="off" placeholder="0,00" oninput="valorDigitado(this)" onfocus="valorFoco(this)" onblur="valorSaiu(this)"><span class="suf" id="valorSuf"></span></div>
-        <div class="dz-chips">${[50,100,200,500].map(n=>`<button type="button" onclick="pixValorRapido(${n})">R$ ${n}</button>`).join('')}</div>
+        <div class="dz-chips">${[30,70,120,250].map(n=>`<button type="button" onclick="pixValorRapido(${n})">R$ ${n}</button>`).join('')}</div>
         <button class="btn btn-navy btn-block" id="pixBtn" style="margin-top:12px" onclick="pixCopiar()">${I.copy} <span>Copiar PIX do ${(window._pixTipo||'dizimo')==='dizimo'?'dízimo':'oferta'}</span></button>
         <p class="small muted" style="margin-top:8px">Com valor, o código já vai preenchido. Cole no app do seu banco e confirme.</p>
         <div style="margin-top:14px;text-align:left">
