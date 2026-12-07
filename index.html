@@ -77,6 +77,7 @@ html[data-tema="escuro"] .bolha:not(.eu){background:#1f1f1f;color:var(--ink)}
 html[data-tema="escuro"] .ac-b.membro{background:#16301f;color:#7fd7a1}
 html[data-tema="escuro"] .ac-b.pendente{background:#33290f;color:#f0c46a}
 html[data-tema="escuro"] .ac-b.visitante{background:#1f1f1f;color:#bdbdbd}
+html[data-tema="escuro"] .ac-b.congregado{background:#14233a;color:#8fb6f0}
 html[data-tema="escuro"] .tile{background:#121212;border-color:#262626;box-shadow:none}
 html[data-tema="escuro"] .tile .ic{background:#1b2b29}
 html[data-tema="escuro"] .tile .ic{color:#7fd3c9}
@@ -238,6 +239,13 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .bb-nav a{flex:1}
 .bb-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:30;display:none;gap:8px;background:var(--navy);padding:8px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .bb-bar.show{display:flex}
+.ac-niv{display:flex;gap:6px;flex-wrap:wrap}
+.ac-b.congregado{background:#e8f0fb;color:#2b5da8}
+.ac-niv-l{display:flex;flex-direction:column;gap:8px}
+.ac-niv-op{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;color:var(--ink);cursor:pointer}
+.ac-niv-op>span:first-child{font-size:22px}
+.ac-niv-op b{display:block;color:var(--navy)}.ac-niv-op small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.ac-niv-op.membro{border-color:var(--navy)}
 .post-lk:empty{display:none}.post-lk{padding:0 14px 10px}
 .mapa-card,.link-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px 12px;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer;margin-top:8px}
 .mapa-ic{width:40px;height:40px;border-radius:12px;background:#e7f3ef;color:var(--navy);display:grid;place-items:center;flex:none}
@@ -2123,13 +2131,18 @@ function trocarVisao(membro, ev){
 }
 // área de membros: feed, membros, mensagens, aniversariantes e EBD
 function ehMembro(){ return !!S.user && (S.admin || S.lider?.length || S.acesso === 'membro'); }
-// Quem ainda não é membro aprovado só vê estas telas; o resto pede cadastro + aprovação
-const PUBLICAS = ['resumo','domingo','versiculo','avisos','contribuir','inicio','menu','mais','perfil','agenda','louvor','biblia','leitura','chegar','sobre','historia','eventos'];
-const liberada = base => PUBLICAS.includes(base) || ehMembro() || (base==='servir' && S.equipes?.length);
+// Congregado: além do básico, vê feed, louvor e EBD (não vê membros, aniversariantes nem chat)
+function ehCongregado(){ return ehMembro() || (!!S.user && S.acesso === 'congregado'); }
+// Visitante / cadastro pendente / sem conta só vê estas telas
+const PUBLICAS = ['resumo','domingo','versiculo','avisos','contribuir','inicio','menu','mais','perfil','agenda','biblia','leitura','chegar','sobre','historia','eventos','oracao'];
+const DO_CONGREGADO = ['feed','publicar','louvor','ebd'];
+const liberada = base => PUBLICAS.includes(base) || ehMembro() || (DO_CONGREGADO.includes(base) && ehCongregado()) || (base==='servir' && S.equipes?.length);
+const NIVEL_NOME = {membro:'Membro', congregado:'Congregado', visitante:'Visitante', pendente:'Aguardando'};
 function telaBloqueada(){
   if (!S.user) return `<div class="card bloq"><div class="bloq-ic">🔒</div><b>Área dos membros</b><p>Esta parte do app é exclusiva para os membros da Igreja Ebenézer. Crie sua conta (ou entre) e aguarde a aprovação da administração para ver todo o app.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a><a class="btn btn-line btn-block" style="margin-top:8px" href="#inicio">Voltar ao início</a></div>`;
-  if (S.acesso === 'visitante') return `<div class="card bloq"><div class="bloq-ic">🙏</div><b>Que bom ter você conosco!</b><p>Esta área é exclusiva para os membros da Igreja Ebenézer. Você continua vendo a agenda, o louvor, a Bíblia, a galeria de eventos, como chegar, quem somos e a nossa história.</p><p class="small muted">Se você é membro, fale com a secretaria ou com o pastor para liberar seu acesso.</p><a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
-  return `<div class="card bloq"><div class="bloq-ic">⏳</div><b>Cadastro recebido!</b><p>Seu acesso à área de membros está <b>aguardando liberação</b> da administração da igreja. Assim que for liberado, você recebe um aviso.</p><p class="small muted">Enquanto isso, você continua vendo a agenda, o louvor, a Bíblia, a galeria de eventos, como chegar, quem somos e a nossa história.</p>${cartaoPush('bloq')}<a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
+  if (S.acesso === 'congregado') return `<div class="card bloq"><div class="bloq-ic">🙏</div><b>Área dos membros</b><p>Esta parte é exclusiva para os membros da Igreja Ebenézer. Como congregado, você vê o feed, o louvor, a EBD, os avisos, a agenda, a Bíblia, os pedidos de oração e muito mais.</p><p class="small muted">Para se tornar membro, fale com o pastor.</p><a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
+  if (S.acesso === 'visitante') return `<div class="card bloq"><div class="bloq-ic">🙏</div><b>Que bom ter você conosco!</b><p>Esta área não está liberada para visitantes. Você continua vendo os avisos, a agenda, a Bíblia, a galeria de eventos, como chegar, os pedidos de oração, quem somos e a nossa história.</p><p class="small muted">Se você é membro, fale com a secretaria ou com o pastor para liberar seu acesso.</p><a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
+  return `<div class="card bloq"><div class="bloq-ic">⏳</div><b>Cadastro recebido!</b><p>Seu acesso à área de membros está <b>aguardando liberação</b> da administração da igreja. Assim que for liberado, você recebe um aviso.</p><p class="small muted">Enquanto isso, você continua vendo os avisos, a agenda, a Bíblia, a galeria de eventos, como chegar, os pedidos de oração, quem somos e a nossa história.</p>${cartaoPush('bloq')}<a class="btn btn-line btn-block" href="#inicio">Voltar ao início</a></div>`;
 }
 async function carregarCfg(){ const r = await db.list('configuracoes'); S.cfg = r[0] || {};
   if (!S.cfg.pix_chave && CFG.PIX?.chave) Object.assign(S.cfg, {pix_chave: CFG.PIX.chave, pix_nome: CFG.PIX.nome, pix_cidade: CFG.PIX.cidade}); }
@@ -2169,7 +2182,7 @@ async function abrirNotificacoesAdm(){
       <div class="nt-t">${c.grupo ? `👥 <b>${esc(c.nome)}</b>: ${+c.nao_lidas>1?`${c.nao_lidas} mensagens novas`:'mensagem nova'} no grupo:` : `<b>${esc(c.nome||'Um irmão')}</b> te enviou ${+c.nao_lidas>1?`${c.nao_lidas} mensagens`:'uma mensagem'}:`}<span class="nt-txt">“${esc(String(c.ultima||'').slice(0,140))}”</span><small>${quandoFoi(c.quando)}</small></div><span class="nt-dot"></span></a>`).join('');
   const htmlCad = xs.map(p=>`<div class="nt" id="nt-${esc(p.id)}">${avatarDe(p.nome, p.foto_url, 'sm')}
       <div class="nt-t"><b>${esc(p.nome||'Alguém')}</b> se cadastrou e quer entrar como membro.<small>${quandoFoi(p.criado_em)}${p.vinculo?' · '+VINC[p.vinculo]:''}${p.telefone?' · '+esc(p.telefone):''}</small></div>
-      <div class="nt-b"><button class="btn btn-navy btn-sm" onclick="decidirAcesso('${esc(p.id)}',true,this)">Aprovar</button><button class="btn btn-line btn-sm" onclick="decidirAcesso('${esc(p.id)}',false,this)">Recusar</button></div></div>`).join('');
+      <div class="nt-b ac-niv">${['membro','congregado','visitante'].map(n=>`<button class="btn ${n==='membro'?'btn-navy':'btn-line'} btn-sm" onclick="decidirAcesso('${esc(p.id)}','${n}',this)">${NIVEL_NOME[n]}</button>`).join('')}</div></div>`).join('');
   abrirSheet('Notificações', `<div class="sheet-l nt-lista" style="padding-bottom:14px">
     ${domAvisoSino() ? `<a class="nt nt-vdd" href="#domingo" onclick="fecharSheet()"><span class="nt-sol" style="background:linear-gradient(145deg,#cfe6e0,#8fc1b5);color:var(--navy)">${IGREJA_SVG.replace('<svg','<svg width="22" height="22"')}</span><div class="nt-t"><b>${new Date().getDay()===0?'Hoje':'Amanhã'} tem culto!</b> Você vai? Toque em "Eu vou" 🙋<small>${new Date().getDay()===0?'hoje':'amanhã'}</small></div><span class="nt-dot"></span></a>` : ''}
     ${htmlVdd}
@@ -2206,6 +2219,7 @@ setInterval(checarMensagensNovas, 15000);
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible') setTimeout(checarMensagensNovas, 800); });
 
 async function decidirAcesso(uid, aprovar, btn){
+  if (typeof aprovar === 'string') return decidirNivel(uid, aprovar, btn);
   const linha = btn?.closest('.nt'); linha?.querySelectorAll('button').forEach(b=>b.disabled=true);
   const p = window._adPessoas?.[uid], nome = String(p?.nome||'').split(' ')[0] || 'Pessoa';
   const ok = await acao(async()=>{
@@ -2214,6 +2228,18 @@ async function decidirAcesso(uid, aprovar, btn){
   }, aprovar ? `${nome} aprovado como membro ✅` : `${nome} ficou como visitante.`);
   if (ok){
     if (linha){ linha.querySelector('.nt-b').innerHTML = `<span class="nt-ok ${aprovar?'sim':'nao'}">${aprovar?'Aprovado':'Visitante'}</span>`; }
+    atualizarSino(); if (location.hash.startsWith('#admin')) setTimeout(()=>{ if (!$('.sheet')) router(); }, 300);
+  } else linha?.querySelectorAll('button').forEach(b=>b.disabled=false);
+}
+async function decidirNivel(uid, nivel, btn){
+  const linha = btn?.closest('.nt'); linha?.querySelectorAll('button').forEach(b=>b.disabled=true);
+  const p = window._adPessoas?.[uid], nome = String(p?.nome||'').split(' ')[0] || 'Pessoa';
+  const ok = await acao(async()=>{
+    if (DEMO){ const x = demoDB.pessoas.find(z=>z.id===uid) || (demoUser?.id===uid ? demoUser : null); if (x) x.acesso = nivel; return; }
+    const {error} = await sb.rpc('admin_definir_acesso', {u: uid, s: nivel}); if (error) throw error;
+  }, `${nome} entrou como ${NIVEL_NOME[nivel].toLowerCase()} ✅`);
+  if (ok){
+    if (linha) linha.querySelector('.nt-b').innerHTML = `<span class="nt-ok ${nivel==='visitante'?'nao':'sim'}">${NIVEL_NOME[nivel]}</span>`;
     atualizarSino(); if (location.hash.startsWith('#admin')) setTimeout(()=>{ if (!$('.sheet')) router(); }, 300);
   } else linha?.querySelectorAll('button').forEach(b=>b.disabled=false);
 }
@@ -2616,8 +2642,8 @@ const ROTAS = {
       <div class="grid9">
         ${t('#avisos', F.avisos, 'Avisos')}
         ${t('#biblia', F.biblia, 'Bíblia')}
-        ${t('#louvor', F.louvor, 'Louvor')}
-        ${ehMembro() ? t('#oracao', F.oracao, 'Pedidos de<br>Oração') : ''}
+        ${ehCongregado() ? t('#louvor', F.louvor, 'Louvor') : ''}
+        ${t('#oracao', F.oracao, 'Pedidos de<br>Oração')}
         ${t('#contribuir', F.pix, 'Dízimos e<br>Ofertas')}
         ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
         ${!ehMembro() ? `<a class="tile" href="#" onclick="event.preventDefault();document.querySelector('.gal')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="ic">${F.eventos}</span>Galeria de<br>Eventos</a>` : ''}
@@ -2629,12 +2655,12 @@ const ROTAS = {
         ${ehMembro() ? t('#membros', F.celulas, 'Membros') : ''}
         ${ehMembro() || S.equipes?.length ? t('#servir', F.escalas, 'Minhas<br>Escalas') : ''}
         <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
-        ${ehMembro() ? t('#ebd', F.ebd, 'EBD') : ''}
+        ${ehCongregado() ? t('#ebd', F.ebd, 'EBD') : ''}
         ${ehMembro() ? t('#mensagens', F.msg, 'Chat') : ''}
         ${ehMembro() ? t('#caminhada', F.passos, 'Caminhada') : ''}
         <a class="tile" href="#euvou"><span class="ic ev-ic">${F.euvou}<b id="evN" class="ev-n" hidden></b></span>Eu vou</a>
       </div>
-      ${!ehMembro() ? `<a class="card bloq-home" href="${S.user?'#mais':'#perfil'}"><span>🔒</span><div><b>${!S.user ? 'É membro da Ebenézer? Crie sua conta' : S.acesso==='visitante' ? 'Área exclusiva para membros' : 'Cadastro aguardando aprovação'}</b><small>${!S.user ? 'Depois da aprovação da administração você vê o feed, os irmãos, avisos, mensagens, EBD e muito mais.' : S.acesso==='visitante' ? 'Se você é membro, fale com a secretaria para liberar seu acesso.' : 'Assim que um administrador aprovar, o app inteiro fica liberado para você.'}</small></div></a>` : ''}
+      ${!ehMembro() ? `<a class="card bloq-home" href="${S.user?'#mais':'#perfil'}"><span>🔒</span><div><b>${!S.user ? 'É membro da Ebenézer? Crie sua conta' : S.acesso==='visitante' || S.acesso==='congregado' ? 'Área exclusiva para membros' : 'Cadastro aguardando aprovação'}</b><small>${!S.user ? 'Depois da aprovação da administração você vê o feed, os irmãos, avisos, mensagens, EBD e muito mais.' : S.acesso==='visitante' ? 'Se você é membro, fale com a secretaria para liberar seu acesso.' : 'Assim que um administrador aprovar, o app inteiro fica liberado para você.'}</small></div></a>` : ''}
       ${galeriaHTML(galeria)}
       <p class="tagline">Ebenézer — pedra de ajuda</p>
       <section class="install" id="installBox"><div class="card" style="display:flex;gap:12px;align-items:center"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center">${I.dl}</span><div style="flex:1"><b>Instale o app</b><div class="small muted">Acesso rápido pela tela inicial</div></div><button class="btn btn-navy btn-sm" onclick="instalar()">Instalar</button></div></section>`;
@@ -3311,20 +3337,20 @@ const ROTAS = {
     const eu = S.perfil || {};
     const topo = S.user ? `<a class="card conta-top" href="#perfil">${avatarDe(eu.nome, eu.foto_url, '', false, fd.uid())}<div style="flex:1;min-width:0"><b>${esc(eu.nome||'Minha conta')}</b><div class="small muted">${esc(S.user.email||'')}</div><span class="small" style="color:var(--navy-2);font-weight:700">Ver e editar meu perfil ›</span>${S.adminReal?`<span class="adm-troca" role="group" aria-label="Ver o app como"><button class="${!S.verMembro?'on':''}" onclick="trocarVisao(false,event)" title="Ver como administrador"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>Admin</button><button class="${S.verMembro?'on':''}" onclick="trocarVisao(true,event)" title="Ver como membro"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Membro</button></span>`:''}</div></a>`
       : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Entre na sua conta</b><p class="small muted" style="margin:4px 0 10px">Para publicar no feed, falar com os irmãos e ver suas escalas.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`;
-    const aviso = S.user && !ehMembro() ? `<div class="card acesso-st ${S.acesso}">${S.acesso==='visitante' ? '🙏 Você está cadastrado como <b>visitante</b>.' : '⏳ Seu acesso de membro está <b>aguardando liberação</b> da administração.'}</div>` : '';
+    const aviso = S.user && !ehMembro() ? `<div class="card acesso-st ${S.acesso}">${S.acesso==='visitante' ? '🙏 Você está cadastrado como <b>visitante</b>.' : S.acesso==='congregado' ? '🙏 Você está cadastrado como <b>congregado</b>.' : '⏳ Seu acesso de membro está <b>aguardando liberação</b> da administração.'}</div>` : '';
     const temaCard = `<div class="card tema-op"><span>Aparência</span>
         <button class="claro ${temaAtual()==='claro'?'on':''}" onclick="definirTema('claro')" aria-label="Tema claro" aria-pressed="${temaAtual()==='claro'}" title="Claro"></button>
         <button class="escuro ${temaAtual()==='escuro'?'on':''}" onclick="definirTema('escuro')" aria-label="Tema escuro" aria-pressed="${temaAtual()==='escuro'}" title="Escuro"></button></div>`;
     return `<h2>Conta</h2>${topo}${aviso}<div class="card link-list" style="margin-top:12px">
       ${S.user ? (pushEstado()==='ligado' ? `<a href="#" onclick="event.preventDefault();toast('As notificações ficam sempre ativas para os membros 🔔')"><span class="ic">🔔</span>Notificações no celular<span class="small" style="margin-left:auto;color:var(--ok);font-weight:700">Ativadas ✓</span></a>` : pushEstado()==='sem-suporte' ? '' : `<a href="#" onclick="event.preventDefault();ativarNotificacoes()"><span class="ic">🔕</span>Ativar notificações no celular<span class="chev">›</span></a>`) : ''}
-      ${ehMembro() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>
-      <a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
+      ${ehCongregado() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>` : ''}
+      ${ehMembro() ? `<a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
       <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>` : ''}
       ${liberada('servir') ? `<a href="#servir"><span class="ic">${F.escalas}</span>Minhas escalas e disponibilidade<span class="chev">›</span></a>` : ''}
-      ${ehMembro() ? `<a href="#oracao"><span class="ic">${F.oracao}</span>Pedidos de oração<span class="chev">›</span></a>
-      <a href="#contribuir"><span class="ic">${F.pix}</span>Dízimos e ofertas<span class="chev">›</span></a>` : ''}
+      <a href="#oracao"><span class="ic">${F.oracao}</span>Pedidos de oração<span class="chev">›</span></a>
+      <a href="#contribuir"><span class="ic">${F.pix}</span>Dízimos e ofertas<span class="chev">›</span></a>
       <a href="#biblia"><span class="ic">${F.biblia}</span>Bíblia<span class="chev">›</span></a>
-      <a href="#louvor"><span class="ic">${F.louvor}</span>Louvor<span class="chev">›</span></a>
+      ${ehCongregado() ? `<a href="#louvor"><span class="ic">${F.louvor}</span>Louvor<span class="chev">›</span></a>` : ''}
       <a href="#eventos"><span class="ic">${F.eventos}</span>Eventos<span class="chev">›</span></a>
       ${ehMembro() ? `<a href="#ministerios"><span class="ic">${F.ministerios}</span>Ministérios<span class="chev">›</span></a>` : ''}
       <a href="#chegar"><span class="ic">${F.chegar}</span>Como chegar<span class="chev">›</span></a>
@@ -3573,10 +3599,10 @@ const ROTAS = {
       const VINC = {membro:'Membro',congregado:'Congregado',visitante:'Visitante'};
       const info = m => `${esc(m.telefone||'')}${m.data_nascimento?' · aniversário '+esc(m.data_nascimento.slice(8,10)+'/'+m.data_nascimento.slice(5,7)):''}${m.vinculo?' · diz ser '+esc(VINC[m.vinculo]||'').toLowerCase():''}`;
       const pend = xs.filter(m=>m.id && st(m.id)==='pendente');
-      const BADGE = {membro:'<span class="ac-b membro">Membro</span>', visitante:'<span class="ac-b visitante">Visitante</span>', pendente:'<span class="ac-b pendente">Aguardando</span>'};
-      corpo = `${pend.length && (DEMO || S.aprovador) ? `<div class="card ac-pend"><b class="ac-t">⏳ Aguardando liberação (${pend.length})</b><p class="small muted" style="margin:2px 0 6px">Aprove quem é da igreja. Quem for recusado fica como <b>visitante</b> (vê só avisos, eventos, cultos e Bíblia).</p>
+      const BADGE = {membro:'<span class="ac-b membro">Membro</span>', congregado:'<span class="ac-b congregado">Congregado</span>', visitante:'<span class="ac-b visitante">Visitante</span>', pendente:'<span class="ac-b pendente">Aguardando</span>'};
+      corpo = `${pend.length && (DEMO || S.aprovador) ? `<div class="card ac-pend"><b class="ac-t">⏳ Aguardando liberação (${pend.length})</b><p class="small muted" style="margin:2px 0 6px">Escolha como cada pessoa entra: <b>membro</b> (tudo), <b>congregado</b> (feed, louvor e EBD, sem ver os membros e sem chat) ou <b>visitante</b> (avisos, agenda, Bíblia, oração e Pix).</p>
           ${pend.map(m=>`<div class="list-row" style="flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:170px"><b>${esc(m.nome||'(sem nome)')}</b><div class="small muted">${info(m)}</div></div>
-            <div style="display:flex;gap:6px"><button class="btn btn-navy btn-sm" onclick="adAcesso('${esc(m.id)}','membro')">Aprovar</button><button class="btn btn-line btn-sm" onclick="adAcesso('${esc(m.id)}','visitante')">Recusar</button></div></div>`).join('')}</div>` : ''}
+            <div class="ac-niv">${niveisBotoes(m.id, 'adAcesso')}</div></div>`).join('')}</div>` : ''}
         <div class="card"><p class="small muted" style="margin-bottom:6px">${xs.length} cadastrado(s) · toque em <b>Ministérios</b> para colocar a pessoa numa equipe</p>${xs.filter(m=>!m.id || st(m.id)!=='pendente').map(m=>`<div class="list-row" style="align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(m.nome||'(sem nome)')}</b> ${m.id?BADGE[st(m.id)]:''}${minsDe(m.id).length?`<div class="small" style="color:var(--navy-2);font-weight:600">${minsDe(m.id).map(esc).join(' · ')}</div>`:''}<div class="small muted">${info(m)}</div></div>${m.id?`<div style="display:flex;gap:6px"><button class="btn btn-line btn-sm" onclick="adAcessoMenu('${esc(m.id)}')">Acesso</button><button class="btn btn-line btn-sm" onclick="adMinisterios('${esc(m.id)}')">Ministérios</button></div>`:''}</div>`).join('')}</div>`;
     }
 
@@ -7130,7 +7156,7 @@ async function adAcesso(uid, status){
   const ok = await acao(async()=>{
     if (DEMO){ const x = demoDB.pessoas.find(z=>z.id===uid) || (demoUser?.id===uid ? demoUser : null); if (x) x.acesso = status; return; }
     const {error} = await sb.rpc('admin_definir_acesso', {u: uid, s: status}); if (error) throw error;
-  }, status==='membro' ? `${String(p?.nome||'Acesso').split(' ')[0]} agora é membro no app!` : status==='visitante' ? 'Marcado como visitante.' : 'Voltou para aguardando.');
+  }, status==='membro' ? `${String(p?.nome||'Acesso').split(' ')[0]} agora é membro no app!` : status==='congregado' ? 'Agora está como congregado.' : status==='visitante' ? 'Agora está como visitante.' : 'Voltou para aguardando.');
   if (ok){ fecharSheet(); atualizarSino(); router(); }
 }
 async function ebdProfessorEstado(uid){
@@ -7151,18 +7177,23 @@ async function ebdProfessor(uid, mid, cb){
   cb.disabled = false; if (!ok) cb.checked = !on;
 }
 // mostra a situação atual da pessoa e só as ações que fazem sentido para ela
+const NIVEL_TXT = {
+  membro: ['✅','Membro','vê tudo: feed, membros, chat, aniversariantes, EBD…'],
+  congregado: ['🤝','Congregado','vê feed, louvor, EBD, avisos, agenda, oração e Pix; não vê os membros nem o chat'],
+  visitante: ['👤','Visitante','vê avisos, galeria, agenda, Bíblia, como chegar, oração e Pix']};
+function niveisBotoes(uid, fn, atual){
+  const u = esc(uid);
+  return ['membro','congregado','visitante'].map(n=>`<button class="btn ${n==='membro'?'btn-navy':'btn-line'} btn-sm ${atual===n?'on':''}" ${atual===n?'disabled':''} onclick="${fn}('${u}','${n}', this)">${NIVEL_TXT[n][0]} ${NIVEL_TXT[n][1]}</button>`).join('');
+}
+// mostra a situação atual da pessoa e, para pastores e Dora, as opções de nível
 function adAcessoBotoes(uid){
-  const st = window._adAcs?.[uid] || 'pendente', u = esc(uid), pode = DEMO || S.aprovador;
-  const sohPastor = `<p class="small muted" style="margin-top:8px">Aprovar, tornar membro ou remover alguém é com os pastores Gabriel Bessa e Israel Oliveira e com a secretária Dora Leão.</p>`;
-  const expl = `<p class="small muted" style="margin:10px 0"><b>Membro</b> vê tudo: feed, membros, mensagens, aniversariantes e EBD. <b>Visitante</b> vê só avisos, eventos, cultos, Bíblia e pedidos de oração.</p>`;
-  if (st === 'membro') return `<div class="ac-situ ok">✅ <b>Já é membro</b> — tem acesso completo ao app.</div>` + (pode ? `${expl}
-    <button class="btn btn-line btn-block" style="color:var(--danger)" onclick="if(confirmar2(this))adAcesso('${u}','visitante')">Remover como membro (fica como visitante)</button>` : sohPastor);
-  if (st === 'visitante') return `<div class="ac-situ">👤 <b>Está como visitante</b> — vê só a parte aberta do app.</div>` + (pode ? `${expl}
-    <button class="btn btn-navy btn-block" onclick="adAcesso('${u}','membro')">Tornar membro (acesso completo)</button>` : sohPastor);
-  if (!pode) return `<div class="ac-situ warn">⏳ <b>Aguardando aprovação</b></div>${sohPastor}`;
-  return `<div class="ac-situ warn">⏳ <b>Aguardando aprovação</b></div>${expl}
-    <button class="btn btn-navy btn-block" onclick="adAcesso('${u}','membro')">Aprovar como membro (acesso completo)</button>
-    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="adAcesso('${u}','visitante')">Recusar — fica como visitante</button>`;
+  const st = window._adAcs?.[uid] || 'pendente', pode = DEMO || S.aprovador;
+  const sohPastor = `<p class="small muted" style="margin-top:8px">Aprovar ou mudar o nível de acesso é com os pastores Gabriel Bessa e Israel Oliveira e com a secretária Dora Leão.</p>`;
+  const situ = st === 'pendente' ? `<div class="ac-situ warn">⏳ <b>Aguardando aprovação</b></div>`
+    : `<div class="ac-situ ${st==='membro'?'ok':''}">${NIVEL_TXT[st]?.[0]||''} <b>Está como ${NIVEL_TXT[st]?.[1].toLowerCase()||st}</b> — ${NIVEL_TXT[st]?.[2]||''}.</div>`;
+  if (!pode) return situ + sohPastor;
+  return situ + `<p class="small" style="margin:12px 0 6px;font-weight:700">${st==='pendente'?'Aprovar como:':'Mudar para:'}</p>
+    <div class="ac-niv-l">${['membro','congregado','visitante'].filter(n=>n!==st).map(n=>`<button class="ac-niv-op ${n}" onclick="adAcesso('${esc(uid)}','${n}')"><span>${NIVEL_TXT[n][0]}</span><span><b>${NIVEL_TXT[n][1]}</b><small>${NIVEL_TXT[n][2]}</small></span></button>`).join('')}</div>`;
 }
 async function adAcessoMenu(uid){
   if (!window._adAcs || !(uid in window._adAcs)) window._adAcs = Object.assign(window._adAcs||{}, await acessosLista());

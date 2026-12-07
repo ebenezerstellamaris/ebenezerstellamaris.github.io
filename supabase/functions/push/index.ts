@@ -55,6 +55,15 @@ async function membros(): Promise<string[]> {
   ]);
   return [...new Set([...a, ...ad].map((x: { user_id: string }) => x.user_id))];
 }
+// feed, stories, EBD e louvor: membros e congregados
+async function membrosECongregados(): Promise<string[]> {
+  const [ms, cg] = await Promise.all([membros(), todas(() => sb.from("acessos").select("user_id").eq("status", "congregado").order("user_id"))]);
+  return [...new Set([...ms, ...cg.map((x: { user_id: string }) => x.user_id)])];
+}
+// versículo, cultos e resumo: todo mundo que tem conta no app (membro, congregado, visitante)
+async function todosCadastrados(): Promise<string[]> {
+  return (await todas(() => sb.from("perfis").select("id").order("id"))).map((x: { id: string }) => x.id);
+}
 // o que falta no cadastro (a descrição e o Instagram são opcionais)
 function faltaNoCadastro(p: Record<string, unknown>): boolean {
   const t = (k: string) => String(p[k] ?? "").trim();
@@ -206,7 +215,7 @@ Deno.serve(async (req) => {
       const hr = (x: string | null) => x ? String(x).slice(0, 5).replace(":00", "h").replace(":", "h") : "";
       const dt = new Date(e.data + "T12:00:00");
       const quando = [`${DIAS[dt.getDay()]}, ${e.data.slice(8, 10)}/${e.data.slice(5, 7)}`, hr(e.horario), e.local || ""].filter(Boolean).join(" · ");
-      const alvo = e.visibilidade === "admin" ? ((await sb.from("admins").select("user_id")).data || []).map((a) => a.user_id as string) : await membros();
+      const alvo = e.visibilidade === "admin" ? ((await sb.from("admins").select("user_id")).data || []).map((a) => a.user_id as string) : null;
       await enviar(alvo, { title: `🗓️ Novo evento: ${corta(e.titulo, 60)}`, body: corta([quando, e.descricao].filter(Boolean).join(" — ")), url: "#agenda", tag: "evento-" + id });
     }
   } else if (tipo === "cultos" || tipo === "cultos_mudou") {
@@ -261,7 +270,7 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ domingo: dom, faltam: faltam.map((c) => c.nome) }), { headers: { "content-type": "application/json" } });
   } else if (tipo === "ebd_aulas") {
     const { data: a } = await sb.from("ebd_aulas").select("id,titulo,descricao,autor_id").eq("id", id).single();
-    if (a) await enviar(await membros(), { title: "📖 Nova aula na EBD", body: corta(a.titulo + (a.descricao ? " — " + a.descricao : "")), url: "#ebd/" + a.id, tag: "ebd-" + a.id }, a.autor_id ? [a.autor_id] : []);
+    if (a) await enviar(await membrosECongregados(), { title: "📖 Nova aula na EBD", body: corta(a.titulo + (a.descricao ? " — " + a.descricao : "")), url: "#ebd/" + a.id, tag: "ebd-" + a.id }, a.autor_id ? [a.autor_id] : []);
   } else if (tipo === "ebd_comentarios") {
     const { data: k } = await sb.from("ebd_comentarios").select("aula_id,autor_id,texto").eq("id", id).single();
     if (!k) return new Response("ok");
@@ -296,7 +305,7 @@ Deno.serve(async (req) => {
     const { data: x } = await sb.from("posts").select("id,autor_id,texto,oficial").eq("id", id).single();
     if (x) {
       const { data: p } = await sb.from("perfis").select("nome").eq("id", x.autor_id).single();
-      const aprov = new Set(await membros());
+      const aprov = new Set(await membrosECongregados());
       const mk = marcados(x.texto).filter((u) => u !== x.autor_id && aprov.has(u));
       if (mk.length) await enviar(mk, {
         title: `📣 ${primeiro(p?.nome)} marcou você numa publicação`,
@@ -319,7 +328,7 @@ Deno.serve(async (req) => {
       let pai: { autor_id: string } | null = null;
       if (c.pai_id) pai = (await sb.from("comentarios").select("autor_id").eq("id", c.pai_id).single()).data;
       const n = primeiro(eu?.nome), txt = corta(semMarcas(c.texto), 120), url = "#feed/c" + c.post_id, ja = new Set([c.autor_id]);
-      const aprov = new Set(await membros());
+      const aprov = new Set(await membrosECongregados());
       const mk = marcados(c.texto).filter((u) => !ja.has(u) && aprov.has(u));
       mk.forEach((u) => ja.add(u));
       if (mk.length) await enviar(mk, { title: `📣 ${n} marcou você num comentário`, body: txt, url, tag: "cm-" + c.post_id });
@@ -351,11 +360,11 @@ Deno.serve(async (req) => {
     const { data: x } = await sb.from("stories").select("autor_id,legenda").eq("id", id).single();
     if (x) {
       const { data: p } = await sb.from("perfis").select("nome").eq("id", x.autor_id).single();
-      await enviar(await membros(), { title: `✨ Novo story de ${primeiro(p?.nome)}`, body: corta(x.legenda || "Toque para ver antes que ele suma em 24 horas."), url: "#feed", tag: "story-" + x.autor_id }, [x.autor_id]);
+      await enviar(await membrosECongregados(), { title: `✨ Novo story de ${primeiro(p?.nome)}`, body: corta(x.legenda || "Toque para ver antes que ele suma em 24 horas."), url: "#feed", tag: "story-" + x.autor_id }, [x.autor_id]);
     }
   } else if (tipo === "musicas") {
     const { data: x } = await sb.from("musicas").select("id,titulo").eq("id", id).single();
-    if (x) await enviar(await membros(), { title: "🎵 Nova canção no app", body: corta(x.titulo) + " — toque para ver a letra.", url: "#louvor/musica/" + x.id, tag: "musica-" + x.id });
+    if (x) await enviar(await membrosECongregados(), { title: "🎵 Nova canção no app", body: corta(x.titulo) + " — toque para ver a letra.", url: "#louvor/musica/" + x.id, tag: "musica-" + x.id });
   } else if (tipo === "plano_destaque") {
     const { data: x } = await sb.from("planos_leitura").select("id,titulo,autor_id").eq("id", id).single();
     if (x) await enviar(await membros(), { title: "📖 Novo plano de leitura da igreja", body: `"${corta(x.titulo, 80)}" — vamos ler juntos? Toque para começar.`, url: "#leitura/" + x.id, tag: "plano-" + x.id }, [x.autor_id]);
@@ -413,7 +422,7 @@ Deno.serve(async (req) => {
     if (v) {
       // "Bom dia, Fulano!" — uma notificação com o nome de cada pessoa
       const subs = await todas(() => sb.from("push_inscricoes").select("user_id").order("id"));
-      const aprov = new Set(await membros());
+      const aprov = new Set(await todosCadastrados());
       const ids = [...new Set(subs.map((x: { user_id: string }) => x.user_id))].filter((u) => aprov.has(u as string)) as string[];
       const nomes = await nomesDe(ids);
       let entregues = 0;
@@ -482,7 +491,7 @@ Deno.serve(async (req) => {
     if (itens.length) {
       const texto = itens.map((x) => (x.h ? h(x.h) + " " : "") + x.t).join(" · ");
       const soCulto = itens.every((x) => x.culto);
-      const ids = await membros();
+      const ids = await todosCadastrados();
       const nomes = await nomesDe(ids);
       await paralelo(ids, (u) => enviar([u], {
         title: soCulto ? `🙌 Amanhã tem culto, ${primeiro(nomes[u])}!` : `📅 Amanhã tem programação, ${primeiro(nomes[u])}!`,
@@ -505,14 +514,14 @@ Deno.serve(async (req) => {
     if (itens.length) {
       const hs = itens.map((x) => x.h ? String(x.h).slice(0, 5).replace(":00", "h").replace(":", "h") : "").filter(Boolean);
       const quando = hs.length > 1 ? hs.slice(0, -1).join(", ") + " e " + hs.at(-1) : hs[0] || "";
-      const ids = await membros();
+      const ids = await todosCadastrados();
       const nomes = await nomesDe(ids);
       await paralelo(ids, (u) =>
         enviar([u], { title: `🙌 Amanhã tem culto, ${primeiro(nomes[u])}!`, body: `${itens.length === 1 ? itens[0].t : "Cultos"} às ${quando}. Você vai? Toque em "Eu vou" 🙋`, url: "#domingo", tag: "domingo" }));
     }
   } else if (tipo === "mensagens_culto") {
     const { data: m } = await sb.from("mensagens_culto").select("id,titulo,pregador,versiculo_base,autor_id").eq("id", id).single();
-    if (m) await enviar(await membros(), { title: "📝 Resumo do culto: " + corta(m.titulo, 60), body: corta([[m.pregador, m.versiculo_base].filter(Boolean).join(" · "), "Toque para ler e fazer o seu estudo."].filter(Boolean).join(" — ")), url: "#resumo/" + m.id, tag: "mensagem-culto-" + m.id }, m.autor_id ? [m.autor_id] : []);
+    if (m) await enviar(await todosCadastrados(), { title: "📝 Resumo do culto: " + corta(m.titulo, 60), body: corta([[m.pregador, m.versiculo_base].filter(Boolean).join(" · "), "Toque para ler e fazer o seu estudo."].filter(Boolean).join(" — ")), url: "#resumo/" + m.id, tag: "mensagem-culto-" + m.id }, m.autor_id ? [m.autor_id] : []);
   } else if (tipo === "liberado") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
     await enviar((await membros()).filter((u) => u !== ref), {
