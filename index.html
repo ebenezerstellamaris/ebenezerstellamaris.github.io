@@ -294,6 +294,9 @@ nav.bar a.on::after{content:"";width:18px;height:3px;border-radius:3px;backgroun
 .mp-bt{display:flex;gap:6px;flex-wrap:wrap}
 .tag-min{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e8f0fb;color:#2b5da8}
 .ad-exp{display:flex;gap:8px;margin-bottom:10px}.ad-exp .btn{flex:1}
+.av-ord{display:flex;flex-direction:column;gap:4px;flex:none}
+.av-ord button{width:30px;height:26px;border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:8px;font-size:11px;cursor:pointer;padding:0}
+.av-ord button:disabled{opacity:.3;cursor:default}
 .ad-sec{color:var(--navy);font-size:16px;margin:6px 2px 8px}
 .dz-seg{display:flex;background:var(--tint);border-radius:14px;padding:4px;gap:4px;margin:6px 0 12px}
 .dz-seg button{flex:1;border:0;background:none;padding:10px 4px;border-radius:11px;font:700 14px Inter,system-ui,sans-serif;color:var(--muted);cursor:pointer}
@@ -2952,7 +2955,7 @@ const ROTAS = {
     const eu = S.user ? (S.perfil?.nome||'') : '';
     const semana = Date.now() - 7*864e5;
     const mesAtras = Date.now() - 31*864e5;
-    const fix = avisos.filter(a=>a.fixado || (a.publicado_em && new Date(a.publicado_em).getTime() >= mesAtras)).sort((a,b)=>(b.fixado?1:0)-(a.fixado?1:0) || String(b.publicado_em).localeCompare(String(a.publicado_em))).slice(0,20);
+    const fix = avisos.filter(a=>a.fixado || (a.publicado_em && new Date(a.publicado_em).getTime() >= mesAtras)).sort(avisoCmp).slice(0,20);
     const daSemana = a => a.publicado_em && new Date(a.publicado_em).getTime() >= semana;
     setTimeout(iniciarVideosFeed, 50);
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
@@ -3588,8 +3591,8 @@ const ROTAS = {
         lista(xs,'historia',h=>`<div style="display:flex;gap:10px;align-items:center">${h.foto_url?`<span class="av-mini" style="background-image:url('${cssUrl(h.foto_url)}');border-radius:10px"></span>`:''}<div><b>${esc(h.titulo)}</b><div class="small muted">${h.mes?String(h.mes).padStart(2,'0')+'/':''}${h.ano}</div></div></div>`);
     }
     if (aba==='avisos'){
-      const xs = await db.list('avisos',{order:'publicado_em',asc:false,limit:60});
-      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data do evento (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + lista(xs,'avisos',a=>`<div style="display:flex;gap:10px;align-items:center">${a.imagem_url?`<span class="av-mini" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`);
+      const xs = avisosOrdenados(await db.list('avisos',{order:'publicado_em',asc:false,limit:60})); window._admAvisos = xs;
+      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data do evento (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + `<p class="small muted" style="margin:2px 4px 8px">Use ▲ ▼ para escolher a ordem em que os avisos aparecem no app. O de cima aparece primeiro.</p>` + lista(xs,'avisos',(a,k)=>`<div style="display:flex;gap:10px;align-items:center"><span class="av-ord"><button aria-label="Subir" ${k===0?'disabled':''} onclick="avisoMover(${a.id},-1)">▲</button><button aria-label="Descer" ${k===xs.length-1?'disabled':''} onclick="avisoMover(${a.id},1)">▼</button></span>${a.imagem_url?`<span class="av-mini" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`);
     }
     if (aba==='agenda') corpo = await admAgenda();
     if (aba==='versiculo') corpo = await admVersiculos();
@@ -3806,8 +3809,23 @@ function eventoRow(e){
   const d = parseDate(e.data);
   return `<div class="list-row"><div class="datebox"><b>${d.getDate()}</b><span>${MESES[d.getMonth()]}</span></div><div style="flex:1"><h3>${esc(e.titulo)}</h3><p class="small muted">${DIAS[d.getDay()]}${e.horario?' · '+hm(e.horario):''}${e.local?' · '+esc(e.local):''}</p>${e.descricao?`<p style="margin-top:4px;white-space:pre-line">${esc(e.descricao)}</p>`:''}</div></div>`;
 }
-// avisos: fixados primeiro; os que têm data somem depois que o dia passa
-const avisosValidos = xs => [...xs].filter(a => !a.data_evento || String(a.data_evento).slice(0,10) >= hoje()).sort((a,b)=> (b.fixado?1:0)-(a.fixado?1:0));
+// ordem dos avisos: a que a administração escolheu (aviso novo, ainda sem posição, entra no topo); depois fixados e mais recentes
+const avisoCmp = (a,b) => ((a.ordem ?? -1e9) - (b.ordem ?? -1e9)) || ((b.fixado?1:0)-(a.fixado?1:0)) || String(b.publicado_em).localeCompare(String(a.publicado_em));
+const avisosOrdenados = xs => [...xs].sort(avisoCmp);
+// os que têm data somem depois que o dia passa
+const avisosValidos = xs => avisosOrdenados(xs).filter(a => !a.data_evento || String(a.data_evento).slice(0,10) >= hoje());
+async function avisoMover(id, dir){
+  const xs = avisosOrdenados(window._admAvisos||[]), i = xs.findIndex(a=>a.id===id), j = i + dir;
+  if (i < 0 || j < 0 || j >= xs.length) return;
+  [xs[i], xs[j]] = [xs[j], xs[i]];
+  const mudou = xs.map((a,k)=>({a, ordem:k+1})).filter(x=>x.a.ordem !== x.ordem);
+  const ok = await acao(async()=>{
+    if (DEMO){ mudou.forEach(x=>{ const d = demoDB.avisos.find(y=>y.id===x.a.id); if (d) d.ordem = x.ordem; }); return; }
+    const rs = await Promise.all(mudou.map(x=>sb.from('avisos').update({ordem:x.ordem}).eq('id', x.a.id)));
+    const e = rs.find(r=>r.error); if (e) throw e.error;
+  }, 'Ordem salva');
+  if (ok){ const y = scrollY; await router(); scrollTo(0, y); }
+}
 const MESES_C = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
 function avSlide(a){
   const d = a.data_evento ? String(a.data_evento).slice(0,10) : null, h = a.hora_evento ? hm(String(a.hora_evento).slice(0,5)) : '';
@@ -3838,7 +3856,7 @@ function form(t, campos){
   return `<div class="card"><form onsubmit="adicionar(event,'${t}',${esc(JSON.stringify(campos.map(c=>[c[0],c[2]])))})"><h3>Adicionar</h3>${campos.map(inp).join('')}<button class="btn btn-navy btn-block" style="margin-top:14px">Publicar</button></form></div>`;
 }
 function lista(xs, t, fn){
-  return `<section><div class="card">${xs.length ? xs.map(x=>`<div class="list-row"><div style="flex:1">${fn(x)}</div><button class="btn btn-danger btn-sm" onclick="remover('${t}',${x.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nada cadastrado.</div>'}</div></section>`;
+  return `<section><div class="card">${xs.length ? xs.map((x,k)=>`<div class="list-row"><div style="flex:1">${fn(x,k)}</div><button class="btn btn-danger btn-sm" onclick="remover('${t}',${x.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nada cadastrado.</div>'}</div></section>`;
 }
 
 /* ===================== Bíblia (Bíblia Livre, CC BY 3.0 BR) ===================== */
