@@ -5862,8 +5862,8 @@ async function ebdEnviarDuvida(ev, id){
   b.disabled = false;
 }
 async function ebdApagarDuvida(cid, id, btn){ if (!confirmar2(btn)) return; if (await acao(()=>eb.apagarDuvida(cid), 'Apagada.')) ebdCarregarDuvidas(id); }
-async function ebdCurtTxt(a){ const n=+a.curtidas||0; if(!n) return 'Curta esta aula'; if(a.curti) return n===1?'Você curtiu':`Curtido por <b>você</b> e mais <b>${n-1}</b> ${n-1===1?'pessoa':'pessoas'}`; return `Curtido por <b>${n}</b> ${n===1?'pessoa':'pessoas'}`; }
-function ebdCurtir(id){
+function ebdCurtTxt(a){ const n=+a.curtidas||0; if(!n) return 'Curta esta aula'; if(a.curti) return n===1?'Você curtiu':`Curtido por <b>você</b> e mais <b>${n-1}</b> ${n-1===1?'pessoa':'pessoas'}`; return `Curtido por <b>${n}</b> ${n===1?'pessoa':'pessoas'}`; }
+async function ebdCurtir(id){
   const a = window._ebd?.[id]; if (!a || a._c) return; a._c = true;
   const on = !a.curti; const pinta = () => { const b = $('#ebc'+id); if (b){ b.classList.toggle('on', !!a.curti); b.innerHTML = (a.curti?CORACAO_C:CORACAO)+`<span>${+a.curtidas||''}</span>`; const t = b.nextElementSibling; if (t) t.innerHTML = ebdCurtTxt(a); } };
   const antes = {curti:a.curti, curtidas:+a.curtidas||0}; a.curti = on; a.curtidas = Math.max(0, antes.curtidas + (on?1:-1)); pinta();
