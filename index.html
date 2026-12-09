@@ -3177,7 +3177,7 @@ const ROTAS = {
           ${info.inscrito ? `<button class="btn ${feitos.has(dia)?'btn-line':'btn-navy'} btn-block" style="margin-top:12px" onclick="plMarcar(${pid},${dia},${!feitos.has(dia)})">${feitos.has(dia)?'✓ Lido — desmarcar':'Marcar como lido ✓'}</button>` : ''}
           ${leram.length ? `<div class="pl-leram">${plAvatares(leram, 6)}<span>${leram.length===1 ? `${esc(primeiroN(leram[0].nome))} já leu` : `${leram.length} pessoas já leram`} este dia</span></div>` : ''}
           <div class="row2" style="margin-top:10px">${dia>1?`<a class="btn btn-line btn-sm" href="#leitura/${pid}/${dia-1}">‹ Dia ${dia-1}</a>`:'<span></span>'}${dia<n?`<a class="btn btn-line btn-sm" href="#leitura/${pid}/${dia+1}">Dia ${dia+1} ›</a>`:'<span></span>'}</div></div>
-        ${(()=>{ const nota = (P.notas||{})[dia], pode = P.autor_id===fd.uid() || S.admin;
+        ${(()=>{ const nota = (P.notas||{})[dia], pode = P.autor_id===fd.uid();
           if (!nota && !pode) return '';
           return `<div class="card pl-nota">${nota ? `<span class="k">📝 Nota ${P.destaque?'do pastor':'do autor do plano'}</span><p>${linkificar(nota)}</p><small>— ${esc(info.autor_nome||'')}</small>` : '<span class="k">📝 Nota sobre a leitura de hoje</span><p class="small muted" style="margin:4px 0 0">Escreva uma reflexão ou orientação; todos do plano vão ver no topo deste dia.</p>'}
             ${pode ? `<button class="btn btn-line btn-sm" style="margin-top:8px" onclick="plNotaEditar(${pid},${dia})">${nota?'✏️ Editar nota':'➕ Escrever nota do dia'}</button>` : ''}</div>`; })()}
@@ -5180,8 +5180,8 @@ function plMenu(pid){
   const {P, info} = window._pl; const meu = P.autor_id===fd.uid();
   abrirSheet('Plano', `<div class="sheet-l" style="padding-bottom:16px;display:grid;gap:8px">
     ${S.admin ? `<button class="btn btn-line btn-block" onclick="plDestaque(${pid},${!P.destaque})">${P.destaque?'Tirar do destaque':'⭐ Colocar em destaque (plano da igreja)'}</button>` : ''}
-    ${meu || S.admin ? `<button class="btn btn-line btn-block" onclick="plEditar(${pid})">✏️ Editar plano</button>` : ''}
-    ${meu || S.admin ? `<label class="btn btn-line btn-block" style="cursor:pointer">🖼️ ${P.capa_url?'Trocar':'Colocar'} imagem de capa<input type="file" accept="image/*" hidden onchange="plCapa(${pid}, this)"></label>` : ''}
+    ${meu ? `<button class="btn btn-line btn-block" onclick="plEditar(${pid})">✏️ Editar plano</button>` : ''}
+    ${meu ? `<label class="btn btn-line btn-block" style="cursor:pointer">🖼️ ${P.capa_url?'Trocar':'Colocar'} imagem de capa<input type="file" accept="image/*" hidden onchange="plCapa(${pid}, this)"></label>` : ''}
     ${info.inscrito && !meu ? `<button class="btn btn-line btn-block" onclick="plSair(${pid},this)">Sair deste plano</button>` : ''}
     ${meu || S.admin ? `<button class="btn btn-line btn-block" style="color:var(--danger)" onclick="plApagar(${pid},this)">Apagar plano</button>` : ''}</div>`);
 }
