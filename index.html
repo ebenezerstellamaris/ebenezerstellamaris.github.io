@@ -4526,6 +4526,11 @@ function igTela(src){
   z.querySelector('.pdfv-x').onclick = () => history.state?.igt ? history.back() : fechar();
   history.pushState({...(history.state||{}), igt:1}, ''); window.addEventListener('popstate', aoVoltar);
 }
+function verMaisMenos(b){
+  const t = b.previousElementSibling, abrir = t.classList.contains('clamp');
+  t.classList.toggle('clamp', !abrir); b.textContent = abrir ? 'ver menos' : 'ver mais';
+  if (!abrir){ const r = t.getBoundingClientRect(); if (r.top < 70) window.scrollBy({top: r.top - 90, behavior: 'smooth'}); }
+}
 function postHTML(p){
   const nome = p.oficial ? 'Igreja Batista Ebenézer' : (p.autor_nome || 'Membro');
   const yt = ytId(p.video_link);
@@ -4546,7 +4551,7 @@ function postHTML(p){
   return `<article class="post" id="post${p.id}">
     <div class="post-h">${avatarDe(nome, p.autor_foto, 'sm', p.oficial, p.autor_id)}<div class="quem"><b>${esc(nome)}${p.oficial?'<span class="selo">✓ Oficial</span>':''}</b><small>${quandoFoi(p.criado_em)}${p.editado_em?' · editado':''}</small></div>
       ${p.meu || S.admin ? `<button class="mn" aria-label="Opções da publicação" onclick="opcoesPost(${p.id})">⋯</button>` : ''}</div>
-    ${p.texto ? `<div class="post-t ${longo?'clamp':''}">${textoRico(p.texto)}</div>${longo?`<button class="vermais" onclick="this.previousElementSibling.classList.remove('clamp');this.remove()">ver mais</button>`:''}` : ''}
+    ${p.texto ? `<div class="post-t ${longo?'clamp':''}">${textoRico(p.texto)}</div>${longo?`<button class="vermais" onclick="verMaisMenos(this)">ver mais</button>`:''}` : ''}
     ${!midia && p.texto ? ytCard(p.texto, 'yt-post') : ''}
     ${p.texto && !ehMapa(p.video_link) && (midia || !ytId(p.texto)) ? `<div class="post-lk">${linkCardsTexto(p.texto)}</div>` : ''}
     ${midia}
