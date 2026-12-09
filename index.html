@@ -4547,11 +4547,13 @@ function textoCurtidas(p){
   if (p.curti) return n === 1 ? '🙏 Você curtiu' : `🙏 Curtido por <b>você</b> e mais <b>${n-1}</b> ${n-1===1?'pessoa':'pessoas'}`;
   return `🙏 Curtido por <b>${n}</b> ${n===1?'pessoa':'pessoas'} · <u>ver quem</u>`;
 }
-async function verCurtidas(id){
+async function verCurtidas(id, tipo){
   abrirSheet('Quem curtiu', '<div class="sheet-l"><div class="spin"></div></div>');
   let xs = [];
   try {
-    if (DEMO) xs = demoDB.curtidas.filter(c=>c.post_id===id).map(c=>{ const a = fd.pessoa(c.user_id); return {id:c.user_id, nome:a.nome, foto_url:a.foto_url}; });
+    if (DEMO && tipo === 'ebd') xs = [{id:fd.uid(), nome:'Você'}];
+    else if (DEMO) xs = demoDB.curtidas.filter(c=>c.post_id===id).map(c=>{ const a = fd.pessoa(c.user_id); return {id:c.user_id, nome:a.nome, foto_url:a.foto_url}; });
+    else if (tipo === 'ebd'){ const {data, error} = await sb.rpc('ebd_quem_curtiu', {a:id}); if (error) throw error; xs = data||[]; }
     else { const {data, error} = await sb.rpc('quem_curtiu', {p:id}); if (error) throw error; xs = data||[]; }
   } catch(e){ const l = $('.sheet .sheet-l'); if (l) l.innerHTML = `<div class="ag-vazio">${esc(traduzErro(e))}</div>`; return; }
   const me = fd.uid(), l = $('.sheet .sheet-l'); if (!l) return;
@@ -5838,7 +5840,7 @@ function ebdAulaHTML(a){
       </div>
       ${yt ? `<div class="ebd-yt"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Gravação da aula" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : ''}
       ${(a.arquivos||[]).length ? `<div class="ebd-cb"><h3 class="ebd-sec">Materiais da aula</h3>${a.arquivos.map(arq).join('')}</div>` : ''}
-      <div class="post-a ebd-ac"><button class="${a.curti?'on':''}" id="ebc${a.id}" aria-label="Curtir a aula" onclick="ebdCurtir(${a.id})">${a.curti?CORACAO_C:CORACAO}<span>${+a.curtidas||''}</span></button><span class="small muted" style="flex:1">${+a.curtidas?`${a.curtidas} ${+a.curtidas===1?'curtida':'curtidas'}`:'Curta esta aula'}</span>
+      <div class="post-a ebd-ac"><button class="${a.curti?'on':''}" id="ebc${a.id}" aria-label="Curtir a aula" onclick="ebdCurtir(${a.id})">${a.curti?CORACAO_C:CORACAO}<span>${+a.curtidas||''}</span></button><button type="button" class="small muted ebd-qc" style="flex:1;text-align:left;border:0;background:none;padding:0;font:inherit;cursor:pointer" onclick="+(window._ebd?.[${a.id}]?.curtidas)>0 && verCurtidas(${a.id}, 'ebd')">${+a.curtidas?`${a.curtidas} ${+a.curtidas===1?'curtida':'curtidas'} · <u>ver quem</u>`:'Curta esta aula'}</button>
         ${a.posso_editar ? `<a class="ebd-ed" href="#ebd/${a.id}/editar" aria-label="Editar a aula">✏️ Editar</a><button aria-label="Apagar a aula" onclick="ebdApagarAula(${a.id},this)">🗑️</button>` : ''}</div>
     </article>
     <section><h2 style="font-size:19px">❓ Dúvidas <small class="muted" id="ebdNd" style="font-size:14px;font-weight:600"></small></h2>
@@ -5862,7 +5864,7 @@ async function ebdEnviarDuvida(ev, id){
 async function ebdApagarDuvida(cid, id, btn){ if (!confirmar2(btn)) return; if (await acao(()=>eb.apagarDuvida(cid), 'Apagada.')) ebdCarregarDuvidas(id); }
 async function ebdCurtir(id){
   const a = window._ebd?.[id]; if (!a || a._c) return; a._c = true;
-  const on = !a.curti; const pinta = () => { const b = $('#ebc'+id); if (b){ b.classList.toggle('on', !!a.curti); b.innerHTML = (a.curti?CORACAO_C:CORACAO)+`<span>${+a.curtidas||''}</span>`; const t = b.nextElementSibling; if (t) t.textContent = +a.curtidas ? `${a.curtidas} ${+a.curtidas===1?'curtida':'curtidas'}` : 'Curta esta aula'; } };
+  const on = !a.curti; const pinta = () => { const b = $('#ebc'+id); if (b){ b.classList.toggle('on', !!a.curti); b.innerHTML = (a.curti?CORACAO_C:CORACAO)+`<span>${+a.curtidas||''}</span>`; const t = b.nextElementSibling; if (t) t.innerHTML = +a.curtidas ? `${a.curtidas} ${+a.curtidas===1?'curtida':'curtidas'} · <u>ver quem</u>` : 'Curta esta aula'; } };
   const antes = {curti:a.curti, curtidas:+a.curtidas||0}; a.curti = on; a.curtidas = Math.max(0, antes.curtidas + (on?1:-1)); pinta();
   try { const r = await eb.curtir(id, on); if (r){ a.curti = !!r.curti; a.curtidas = +r.total||0; pinta(); } } catch(e){ Object.assign(a, antes); pinta(); toast(traduzErro(e)); }
   finally { a._c = false; }
