@@ -5034,9 +5034,10 @@ const pl = {
 // só aceita trechos com livro conhecido e capítulos numéricos dentro do livro (os dados vêm do banco)
 const plTrechos = d => (Array.isArray(d) ? d : []).map(x=>{ const L = x && livro(x.l); if (!L) return null;
   const a = Math.min(L[2], Math.max(1, x.a|0)), b = Math.min(L[2], Math.max(a, x.b|0 || a)); return {l:L[0], a, b}; }).filter(Boolean);
-const plRefsTexto = d => typeof d === 'string' ? esc(d) : plTrechos(d).map(x=>`${esc(livro(x.l)[1])} ${x.a}${x.b!==x.a?'–'+x.b:''}`).join('; ');
+const plDiaNorm = d => { if (typeof d !== 'string') return d; const x = plLinhaParaDia(d.trim()); return Array.isArray(x) ? x : d; };
+const plRefsTexto = d => (d = plDiaNorm(d), typeof d === 'string') ? esc(d) : plTrechos(d).map(x=>`${esc(livro(x.l)[1])} ${x.a}${x.b!==x.a?'–'+x.b:''}`).join('; ');
 function plRefsHTML(d){
-  if (typeof d === 'string') return `<p style="white-space:pre-line">${linkificar(d)}</p>`;
+  d = plDiaNorm(d); if (typeof d === 'string') return `<p style="white-space:pre-line">${linkificar(d)}</p>`;
   return plTrechos(d).map(x=>{ const caps = []; for (let c=x.a;c<=x.b;c++) caps.push(c);
     return `<div class="pl-ref"><b>${esc(livro(x.l)[1])} ${x.a}${x.b!==x.a?'–'+x.b:''}</b><div>${caps.map(c=>`<a class="btn btn-line btn-sm" href="#biblia/ler/${esc(x.l)}/${c}">Cap. ${c}</a>`).join('')}</div></div>`; }).join('');
 }
@@ -5072,7 +5073,7 @@ function plNovo(){
 function plModMuda(){ const livre = $('#plMod').value==='livre'; $('#plGer').hidden = livre; $('#plLiv').hidden = !livre; }
 async function plCriar(ev){
   ev.preventDefault(); const mod = $('#plMod').value; let dias;
-  if (mod==='livre'){ dias = ($('#plTxt').value||'').split('\n').map(x=>x.trim()).filter(Boolean); if (!dias.length) return toast('Escreva pelo menos um dia de leitura.'); }
+  if (mod==='livre'){ dias = ($('#plTxt').value||'').split('\n').map(x=>x.trim()).filter(Boolean).map(plLinhaParaDia); if (!dias.length) return toast('Escreva pelo menos um dia de leitura.'); }
   else dias = plGerar(PL_MODELOS[mod][1](), +$('#plDias').value);
   const row = {titulo:$('#plTit').value.trim(), descricao:($('#plDesc').value||'').trim()||null, dias, publico:ehMembro() && !!$('#plPub')?.checked};
   if (S.admin && $('#plDest')?.checked) row.destaque = true;
@@ -5141,7 +5142,7 @@ function plCapaHTML(x, tam){
 }
 // itens do dia: cada capítulo vira um item com bolinha (como no YouVersion)
 function plItens(d){
-  if (typeof d === 'string') return [{t:d}];
+  d = plDiaNorm(d); if (typeof d === 'string') return [{t:d}];
   const out = []; plTrechos(d).forEach(x=>{ for (let c=x.a;c<=x.b;c++) out.push({l:x.l, c, t:`${livro(x.l)[1]} ${c}`}); }); return out;
 }
 const plChecks = (pid, d) => lsGet(`pl:p:${pid}:${d}`, []);
@@ -5187,11 +5188,13 @@ function plMenu(pid){
 }
 // editar o plano depois de criado (autor ou administrador)
 const plSemAc = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
-function plLivroPorNome(n){ n = plSemAc(n).replace(/^salmo$/,'salmos').replace(/^(\d)\s*/,'$1 '); return LIVROS.find(L=>plSemAc(L[1])===n) || LIVROS.find(L=>plSemAc(L[1]).startsWith(n) && n.length>=3); }
+const PL_ABREV = {pv:'PRO',sl:'PSA',gn:'GEN',ex:'EXO',mt:'MAT',mc:'MRK',lc:'LUK',at:'ACT',rm:'ROM',is:'ISA',ap:'REV'};
+function plLivroPorNome(n){ const ab = PL_ABREV[plSemAc(n).replace(/\.$/,'')]; if (ab) return livro(ab); n = plSemAc(n).replace(/^salmo$/,'salmos').replace(/^(\d)\s*/,'$1 '); return LIVROS.find(L=>plSemAc(L[1])===n) || LIVROS.find(L=>plSemAc(L[1]).startsWith(n) && n.length>=3); }
 // "Gênesis 1-3; Mateus 2" vira trechos com botões de capítulo; se não reconhecer, fica como texto
 function plLinhaParaDia(t){
-  const partes = t.split(/\s*;\s*|\s+e\s+/i).filter(Boolean), out = [];
-  for (const p of partes){ const m = p.match(/^(.+?)\s+(\d+)(?:\s*[-–]\s*(\d+))?$/); const L = m && plLivroPorNome(m[1]); if (!L) return t;
+  const partes = t.split(/\s*;\s*|\s+e\s+|\s*,\s*(?=\D)/i).filter(Boolean), out = [];
+  for (const p0 of partes){ const p = p0.replace(/[.,]+$/,'').trim();
+    const m = p.match(/^(.+?)\.?\s+(?:cap(?:[ií]tulos?|s?\.)?\s*)?(\d+)(?::[\d\s,–-]+)?(?:(?:\s*[-–]\s*|\s+a\s+|\s+ao\s+)(\d+)(?::[\d\s,–-]+)?)?$/i); const L = m && plLivroPorNome(m[1]); if (!L) return t;
     const a = +m[2], b = +(m[3]||m[2]); if (a<1 || b<a || b>L[2]) return t; out.push({l:L[0], a, b}); }
   return out.length ? out : t;
 }
