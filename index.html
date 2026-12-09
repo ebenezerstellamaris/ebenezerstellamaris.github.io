@@ -5180,9 +5180,47 @@ function plMenu(pid){
   const {P, info} = window._pl; const meu = P.autor_id===fd.uid();
   abrirSheet('Plano', `<div class="sheet-l" style="padding-bottom:16px;display:grid;gap:8px">
     ${S.admin ? `<button class="btn btn-line btn-block" onclick="plDestaque(${pid},${!P.destaque})">${P.destaque?'Tirar do destaque':'⭐ Colocar em destaque (plano da igreja)'}</button>` : ''}
+    ${meu || S.admin ? `<button class="btn btn-line btn-block" onclick="plEditar(${pid})">✏️ Editar plano</button>` : ''}
     ${meu || S.admin ? `<label class="btn btn-line btn-block" style="cursor:pointer">🖼️ ${P.capa_url?'Trocar':'Colocar'} imagem de capa<input type="file" accept="image/*" hidden onchange="plCapa(${pid}, this)"></label>` : ''}
     ${info.inscrito && !meu ? `<button class="btn btn-line btn-block" onclick="plSair(${pid},this)">Sair deste plano</button>` : ''}
     ${meu || S.admin ? `<button class="btn btn-line btn-block" style="color:var(--danger)" onclick="plApagar(${pid},this)">Apagar plano</button>` : ''}</div>`);
+}
+// editar o plano depois de criado (autor ou administrador)
+const plSemAc = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function plLivroPorNome(n){ n = plSemAc(n).replace(/^salmo$/,'salmos').replace(/^(\d)\s*/,'$1 '); return LIVROS.find(L=>plSemAc(L[1])===n) || LIVROS.find(L=>plSemAc(L[1]).startsWith(n) && n.length>=3); }
+// "Gênesis 1-3; Mateus 2" vira trechos com botões de capítulo; se não reconhecer, fica como texto
+function plLinhaParaDia(t){
+  const partes = t.split(/\s*;\s*|\s+e\s+/i).filter(Boolean), out = [];
+  for (const p of partes){ const m = p.match(/^(.+?)\s+(\d+)(?:\s*[-–]\s*(\d+))?$/); const L = m && plLivroPorNome(m[1]); if (!L) return t;
+    const a = +m[2], b = +(m[3]||m[2]); if (a<1 || b<a || b>L[2]) return t; out.push({l:L[0], a, b}); }
+  return out.length ? out : t;
+}
+const plDiaLinha = d => typeof d === 'string' ? d.replace(/\n+/g,' ') : plTrechos(d).map(x=>`${livro(x.l)[1]} ${x.a}${x.b!==x.a?'-'+x.b:''}`).join('; ');
+function plEditar(pid){
+  const P = window._pl?.P; if (!P) return;
+  abrirSheet('Editar plano', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="plSalvarEd(event,${pid})">
+    <label for="peTit" style="margin-top:0">Nome do plano</label><input id="peTit" maxlength="80" required value="${esc(P.titulo||'')}">
+    <label for="peDesc">Descrição (opcional)</label><textarea id="peDesc" rows="2" maxlength="500">${esc(P.descricao||'')}</textarea>
+    <label for="peIni">Data de início (opcional)</label><input type="date" id="peIni" value="${esc(P.data_inicio||'')}">
+    <label for="peMod">Leituras</label><select id="peMod" onchange="$('#peGer').hidden=this.value==='manter';$('#peLiv').hidden=this.value!=='manter'"><option value="manter">Editar cada dia abaixo</option>${Object.entries(PL_MODELOS).map(([k,[n]])=>`<option value="${k}">Refazer: ${n}</option>`).join('')}</select>
+    <div id="peGer" hidden><label for="peDias">Em quantos dias?</label><select id="peDias">${[[365,'1 ano (365 dias)'],[180,'6 meses (180 dias)'],[90,'3 meses (90 dias)'],[60,'2 meses (60 dias)'],[30,'1 mês (30 dias)']].map(([v,t])=>`<option value="${v}" ${v===P.dias.length?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div id="peLiv"><textarea id="peTxt" rows="9" style="font-size:14px">${esc(P.dias.map(plDiaLinha).join('\n'))}</textarea>
+      <p class="small muted" style="margin:4px 0 0">Cada linha é um dia (${P.dias.length} dias). Ex.: <i>Gênesis 1-3; Mateus 2</i>. Quem já marcou dias lidos não perde o progresso.</p></div>
+    ${ehMembro() ? `<label class="chk" style="margin-top:12px"><input type="checkbox" id="pePub" ${P.publico?'checked':''}><span>Outros membros podem ver e participar</span></label>` : ''}
+    <button class="btn btn-navy btn-block" style="margin-top:14px">Salvar alterações</button></form>`);
+}
+async function plSalvarEd(ev, pid){
+  ev.preventDefault(); const mod = $('#peMod').value; let dias;
+  if (mod === 'manter'){ dias = ($('#peTxt').value||'').split('\n').map(x=>x.trim()).filter(Boolean).map(plLinhaParaDia); if (!dias.length) return toast('Deixe pelo menos um dia de leitura.'); }
+  else dias = plGerar(PL_MODELOS[mod][1](), +$('#peDias').value);
+  const row = {titulo:$('#peTit').value.trim(), descricao:($('#peDesc').value||'').trim()||null, data_inicio:$('#peIni').value||null, dias};
+  if (ehMembro() && $('#pePub')) row.publico = !!$('#pePub').checked;
+  const btn = ev.submitter || ev.target.querySelector('button.btn-navy'); btn.disabled = true;
+  const ok = await acao(async()=>{
+    if (DEMO){ Object.assign(demoDB.planos_leitura.find(z=>z.id===pid)||{}, row); return; }
+    const {error} = await sb.from('planos_leitura').update(row).eq('id', pid); if (error) throw error;
+  }, 'Plano atualizado ✅'); btn.disabled = false;
+  if (ok){ fecharSheet(); router(); }
 }
 async function plCapa(pid, input){
   let url = null; const ok = await acao(async()=>{ url = await enviarFoto(input, 'planos', 1200); if (!url) throw new Error('Não foi possível enviar a imagem.');
