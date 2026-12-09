@@ -5525,6 +5525,7 @@ async function atualizarChat(outro, rolar){
 const VINC_OPCOES = `<div class="vinc"><label><input type="radio" name="obVinc" value="membro">Membro<small>da Ebenézer</small></label><label><input type="radio" name="obVinc" value="congregado">Congregado<small>frequento</small></label><label><input type="radio" name="obVinc" value="visitante">Visitante<small>conhecendo</small></label></div>`;
 // o que falta no cadastro (a descrição "Sobre você" é a única opcional)
 function cadastroFalta(){
+  if (DEMO_LINK) return [];   // link de demonstração: entra direto, sem cadastro
   const p = S.perfil || {}, f = [];
   if (!p.foto_url) f.push('foto');
   if (!p.data_nascimento) f.push('nascimento');
@@ -5545,7 +5546,7 @@ function telaCadastroIncompleto(){
     <a class="btn btn-line btn-block" style="margin-top:8px" href="#perfil">Abrir meu perfil completo</a></div>`;
 }
 function exigirNascimento(){
-  if (window._testeSemNasc) return false;
+  if (window._testeSemNasc || DEMO_LINK) return false;
   if (!S.user || !S.perfil || $('.sheet') || $('.nasc-obrig') || location.hash.startsWith('#perfil')) return false;
   const faltaNasc = !S.perfil.data_nascimento, faltaVinc = !S.perfil.vinculo && ('vinculo' in S.perfil || DEMO), faltaFoto = !S.perfil.foto_url;
   const faltaProf = !String(S.perfil.profissao||'').trim(), faltaEnd = !String(S.perfil.bairro||'').trim() || !String(S.perfil.cidade||'').trim();
@@ -7247,7 +7248,7 @@ function demoLogin(admin, nome){
   demoDB.ministerio_membros.forEach(m=>{ if (m.user_id==='demo') m.user_id=null; });
   demoDB.ministerio_lideres = lider ? [{ministerio_id:1,user_id:'demo'}] : [];
   const meu = novo ? null : demoDB.ministerio_membros.find(m=>m.id===(lider?1:2)); if (meu) meu.user_id='demo';
-  if (DEMO_LINK) Object.assign(demoUser, {foto_url:'galeria/louvor.jpg', data_nascimento:'1990-05-10', vinculo:'membro', telefone:'71999990000', profissao:'Designer', empresa:'Estúdio de exemplo', bairro:'Stella Maris', cidade:'Salvador'});
+  if (DEMO_LINK) Object.assign(demoUser, {foto_url:'galeria/louvor.jpg', data_nascimento:'1990-05-10', vinculo:'membro', estado_civil:'casado', telefone:'71999990000', profissao:'Designer', empresa:'Estúdio de exemplo', bairro:'Stella Maris', cidade:'Salvador'});
   carregarSessao(); atualizarTopo(); toast('Entrou no modo demonstração'); go(admin||lider?'admin':'inicio');
 }
 // ao sair da conta, este aparelho para de receber as notificações dela (a inscrição do navegador fica para a próxima conta)
