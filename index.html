@@ -5829,7 +5829,7 @@ function ebdAulaHTML(a){
     : x.tipo==='video' ? `<div class="ebd-arq col"><div class="ebd-an"><b>🎬 ${esc(x.nome||'Vídeo')}</b></div><video controls controlslist="nodownload" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" src="${esc(x.url)}"></video></div>`
     : x.tipo==='imagem' ? `<div class="ebd-arq col" role="button" onclick="fotoAmpliar(this.querySelector('img'), this.querySelector('img').src, '', true);document.querySelector('.foto-zoom')?.classList.add('prot')"><img class="ebd-img prot" src="${esc(x.url)}" alt="${esc(x.nome||'')}" loading="lazy" draggable="false" oncontextmenu="return false"></div>`
     : x.tipo==='pdf' ? `<div class="ebd-arq" role="button" style="cursor:pointer" onclick="pdfVer(${esc(JSON.stringify(x.url))}, ${esc(JSON.stringify(x.nome||'PDF'))})">`
-      + `<span class="ebd-ai">${TIPOS_EBD.pdf?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD.pdf?.[0]||'PDF'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><span class="btn btn-line btn-sm">Abrir</span></div>`
+      + `<span class="ebd-ai">${TIPOS_EBD.pdf?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD.pdf?.[0]||'PDF'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><button type="button" class="btn btn-line btn-sm" onclick="event.stopPropagation();pdfBaixar(${esc(JSON.stringify(x.url))}, ${esc(JSON.stringify(x.nome||'material'))}, this)">Baixar</button><span class="btn btn-line btn-sm">Abrir</span></div>`
     : `<a class="ebd-arq" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="ebd-ai">${TIPOS_EBD[x.tipo]?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD[x.tipo]?.[0]||'Arquivo'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><span class="btn btn-line btn-sm">Abrir</span></a>`;
   return `<div class="bb-top"><a href="#ebd">‹</a><h2>EBD</h2></div>
     <article class="card ebd-aula">
@@ -6308,14 +6308,24 @@ function pdfCorte(cv){
   if (l > w*0.08 || w-1-r > w*0.08) return null;
   return {x:l, y:t, w:r - l + 1, h:b - t + 1};
 }
+async function pdfBaixar(url, nome, btn){
+  if (btn){ if (btn.disabled) return; btn.disabled = true; btn._t = btn.textContent; btn.textContent = 'Baixando…'; }
+  try {
+    const r = await fetch(url); if (!r.ok) throw 0;
+    let n = String(nome||'material').replace(/[\\/:*?"<>|]+/g,' ').trim() || 'material'; if (!/\.pdf$/i.test(n)) n += '.pdf';
+    baixarArquivo(new Blob([await r.blob()], {type:'application/pdf'}), n);
+  } catch(e){ toast('Não foi possível baixar agora. Tente de novo.'); }
+  finally { if (btn){ btn.disabled = false; btn.textContent = btn._t; } }
+}
 async function pdfVer(url, nome){
   if (document.querySelector('.pdfv')) return;
   const z = document.createElement('div'); z.className = 'pdfv';
-  z.innerHTML = `<div class="pdfv-top"><button class="pdfv-x" aria-label="Fechar">‹</button><b>${esc(nome||'PDF')}</b><span class="pdfv-n"></span></div><div class="pdfv-pgs"><p class="pdfv-load">Carregando…</p></div>`;
+  z.innerHTML = `<div class="pdfv-top"><button class="pdfv-x" aria-label="Fechar">‹</button><b>${esc(nome||'PDF')}</b><span class="pdfv-n"></span><button class="pdfv-ab pdfv-dl" aria-label="Baixar PDF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></div><div class="pdfv-pgs"><p class="pdfv-load">Carregando…</p></div>`;
   document.body.appendChild(z); document.body.style.overflow = 'hidden'; barraEscura?.(true); z.oncontextmenu = () => false;
   let vivo = true;
   const fechar = () => { vivo = false; document.querySelector('.pdfs')?.remove(); z.remove(); document.body.style.overflow = ''; barraEscura?.(false); window.removeEventListener('popstate', aoVoltar); };
   const aoVoltar = () => { if (!history.state?.pdfv) fechar(); };
+  z.querySelector('.pdfv-dl').onclick = () => pdfBaixar(url, nome);
   z.querySelector('.pdfv-x').onclick = () => history.state?.pdfv ? history.back() : fechar();
   history.pushState({...(history.state||{}), pdfv:1}, ''); window.addEventListener('popstate', aoVoltar);
   const box = z.querySelector('.pdfv-pgs'), nEl = z.querySelector('.pdfv-n');
