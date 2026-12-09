@@ -5033,13 +5033,15 @@ const pl = {
 // um dia = lista de trechos {l:'GEN', a:1, b:3} (gerado) ou um texto livre
 // só aceita trechos com livro conhecido e capítulos numéricos dentro do livro (os dados vêm do banco)
 const plTrechos = d => (Array.isArray(d) ? d : []).map(x=>{ const L = x && livro(x.l); if (!L) return null;
-  const a = Math.min(L[2], Math.max(1, x.a|0)), b = Math.min(L[2], Math.max(a, x.b|0 || a)); return {l:L[0], a, b}; }).filter(Boolean);
+  const a = Math.min(L[2], Math.max(1, x.a|0)), b = Math.min(L[2], Math.max(a, x.b|0 || a)), v = a===b ? Math.max(0, x.v|0) : 0, w = v ? Math.max(v, x.w|0 || v) : 0;
+  return v ? {l:L[0], a, b, v, w} : {l:L[0], a, b}; }).filter(Boolean);
+const plRefNome = x => `${livro(x.l)[1]} ${x.a}${x.v ? ':'+x.v+(x.w!==x.v?'-'+x.w:'') : x.b!==x.a ? '-'+x.b : ''}`;
 const plDiaNorm = d => { if (typeof d !== 'string') return d; const x = plLinhaParaDia(d.trim()); return Array.isArray(x) ? x : d; };
-const plRefsTexto = d => (d = plDiaNorm(d), typeof d === 'string') ? esc(d) : plTrechos(d).map(x=>`${esc(livro(x.l)[1])} ${x.a}${x.b!==x.a?'–'+x.b:''}`).join('; ');
+const plRefsTexto = d => (d = plDiaNorm(d), typeof d === 'string') ? esc(d) : plTrechos(d).map(x=>esc(plRefNome(x))).join('; ');
 function plRefsHTML(d){
   d = plDiaNorm(d); if (typeof d === 'string') return `<p style="white-space:pre-line">${linkificar(d)}</p>`;
   return plTrechos(d).map(x=>{ const caps = []; for (let c=x.a;c<=x.b;c++) caps.push(c);
-    return `<div class="pl-ref"><b>${esc(livro(x.l)[1])} ${x.a}${x.b!==x.a?'–'+x.b:''}</b><div>${caps.map(c=>`<a class="btn btn-line btn-sm" href="#biblia/ler/${esc(x.l)}/${c}">Cap. ${c}</a>`).join('')}</div></div>`; }).join('');
+    return `<div class="pl-ref"><b>${esc(plRefNome(x))}</b><div>${caps.map(c=>`<a class="btn btn-line btn-sm" href="#biblia/ler/${esc(x.l)}/${c}${x.v?'/'+x.v:''}">${x.v ? 'Ler' : 'Cap. '+c}</a>`).join('')}</div></div>`; }).join('');
 }
 // divide os capítulos dos livros escolhidos em N dias (o mais igual possível)
 function plGerar(livros, nd){
@@ -5143,7 +5145,7 @@ function plCapaHTML(x, tam){
 // itens do dia: cada capítulo vira um item com bolinha (como no YouVersion)
 function plItens(d){
   d = plDiaNorm(d); if (typeof d === 'string') return [{t:d}];
-  const out = []; plTrechos(d).forEach(x=>{ for (let c=x.a;c<=x.b;c++) out.push({l:x.l, c, t:`${livro(x.l)[1]} ${c}`}); }); return out;
+  const out = []; plTrechos(d).forEach(x=>{ if (x.v) return out.push({l:x.l, c:x.a, v:x.v, t:plRefNome(x)}); for (let c=x.a;c<=x.b;c++) out.push({l:x.l, c, t:`${livro(x.l)[1]} ${c}`}); }); return out;
 }
 const plChecks = (pid, d) => lsGet(`pl:p:${pid}:${d}`, []);
 function plDiaHTML(pid, d){
@@ -5152,11 +5154,11 @@ function plDiaHTML(pid, d){
   return `<div class="pl-dia-h"><h3>Dia ${d} de ${P.dias.length}</h3>${ini?`<span class="small muted">${plDataBonita(plSomaDias(ini, d-1), true)}</span>`:''}</div>
     <div id="plLeram" class="pl-leram" style="margin:2px 0 6px"></div>
     <div class="pl-lista">${itens.map((it,k)=>{ const ok = feito || ch.includes(k);
-      return `<div class="pl-it ${ok?'ok':''}"><button class="pl-ck" aria-label="${ok?'Desmarcar':'Marcar como lido'}" ${info.inscrito?'':'disabled'} onclick="plCheck(${pid},${d},${k})">${ok?'✓':''}</button>${it.l ? `<a href="#biblia/ler/${esc(it.l)}/${it.c|0}">${esc(it.t)}</a>` : `<span>${linkificar(it.t)}</span>`}</div>`; }).join('')}
+      return `<div class="pl-it ${ok?'ok':''}"><button class="pl-ck" aria-label="${ok?'Desmarcar':'Marcar como lido'}" ${info.inscrito?'':'disabled'} onclick="plCheck(${pid},${d},${k})">${ok?'✓':''}</button>${it.l ? `<a href="#biblia/ler/${esc(it.l)}/${it.c|0}${it.v?'/'+(it.v|0):''}">${esc(it.t)}</a>` : `<span>${linkificar(it.t)}</span>`}</div>`; }).join('')}
       ${nota ? `<a class="pl-it" href="#leitura/${pid}/${d}"><span class="pl-ck nota">📝</span><span>Nota ${P.destaque?'do pastor':'do autor'}</span></a>` : ''}
       ${ehMembro() ? `<a class="pl-it" href="#leitura/${pid}/${d}"><span class="pl-ck conv">💬</span><span>Conversar</span></a>` : ''}</div>
     ${info.inscrito ? (()=>{ const prim = itens.findIndex((it,k)=>!(feito || ch.includes(k)) && it.l); const it = itens[prim];
-      return it ? `<a class="btn btn-navy btn-block pl-comecar" href="#biblia/ler/${esc(it.l)}/${it.c|0}">Começar a leitura ▸</a>` : feito ? '' : `<button class="btn btn-navy btn-block pl-comecar" onclick="plMarcar(${pid},${d},true)">Marcar o dia como lido ✓</button>`; })() : ''}`;
+      return it ? `<a class="btn btn-navy btn-block pl-comecar" href="#biblia/ler/${esc(it.l)}/${it.c|0}${it.v?'/'+(it.v|0):''}">Começar a leitura ▸</a>` : feito ? '' : `<button class="btn btn-navy btn-block pl-comecar" onclick="plMarcar(${pid},${d},true)">Marcar o dia como lido ✓</button>`; })() : ''}`;
 }
 async function plSelDia(pid, d){
   window._plSel = {pid, d};
@@ -5194,11 +5196,13 @@ function plLivroPorNome(n){ const ab = PL_ABREV[plSemAc(n).replace(/\.$/,'')]; i
 function plLinhaParaDia(t){
   const partes = t.split(/\s*;\s*|\s+e\s+|\s*,\s*(?=\D)/i).filter(Boolean), out = [];
   for (const p0 of partes){ const p = p0.replace(/[.,]+$/,'').trim();
+    const mv = p.match(/^(.+?)\.?\s+(\d+)\s*[:.]\s*(\d+)(?:\s*(?:[-–]|a|ao)\s*(\d+))?\s*$/i), Lv = mv && plLivroPorNome(mv[1]);
+    if (Lv){ const a = +mv[2], v = +mv[3], w = +(mv[4]||mv[3]); if (a<1 || a>Lv[2] || v<1 || w<v) return t; out.push({l:Lv[0], a, b:a, v, w}); continue; }
     const m = p.match(/^(.+?)\.?\s+(?:cap(?:[ií]tulos?|s?\.)?\s*)?(\d+)(?::[\d\s,–-]+)?(?:(?:\s*[-–]\s*|\s+a\s+|\s+ao\s+)(\d+)(?::[\d\s,–-]+)?)?$/i); const L = m && plLivroPorNome(m[1]); if (!L) return t;
     const a = +m[2], b = +(m[3]||m[2]); if (a<1 || b<a || b>L[2]) return t; out.push({l:L[0], a, b}); }
   return out.length ? out : t;
 }
-const plDiaLinha = d => typeof d === 'string' ? d.replace(/\n+/g,' ') : plTrechos(d).map(x=>`${livro(x.l)[1]} ${x.a}${x.b!==x.a?'-'+x.b:''}`).join('; ');
+const plDiaLinha = d => typeof d === 'string' ? d.replace(/\n+/g,' ') : plTrechos(d).map(plRefNome).join('; ');
 function plEditar(pid){
   const P = window._pl?.P; if (!P) return;
   abrirSheet('Editar plano', `<form class="sheet-l" style="padding-bottom:16px" onsubmit="plSalvarEd(event,${pid})">
