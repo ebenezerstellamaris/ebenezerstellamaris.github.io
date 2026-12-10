@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Caveat:wght@600&family=Montserrat:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <script>
 /* ================== CONFIGURAÇÃO ==================
    Cole aqui os dados do seu projeto Supabase
@@ -369,7 +369,7 @@ a.vc-op{text-decoration:none}
 .vc-it{display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}
 .vc-it:first-of-type{border-top:0}
 .vc-it a{flex:1;text-decoration:none;color:var(--ink)}.vc-it a b{display:block;color:var(--navy)}
-.vc-it a span{display:block;font-size:14px;color:var(--muted);margin-top:2px;font-family:Georgia,serif}
+.vc-it a span{display:block;font-size:14px;color:var(--muted);margin-top:2px;font-family:Montserrat,Inter,sans-serif}
 .vc-it button{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
 .bb-bar{flex-direction:column;align-items:stretch;width:max-content;max-width:calc(100vw - 24px)}
 .bb-bar .bb-acts{display:flex;gap:8px;justify-content:center}
@@ -395,7 +395,7 @@ html[data-tema="escuro"] .bb-text .v.sel:not([class*="g-"]){background:#3a3420;b
 .bb-bar button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:11px;padding:10px 14px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
 .bb-vdd{background:linear-gradient(140deg,var(--navy-2),var(--navy));color:#fff;border:0}
 .bb-vdd .k{color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.16em}
-.bb-vdd p{font-family:Georgia,serif;font-size:19px;line-height:1.45;margin:8px 0}
+.bb-vdd p{font-family:Montserrat,Inter,sans-serif;font-weight:500;font-size:19px;line-height:1.45;margin:8px 0}
 .bb-vdd small{opacity:.8}
 .lv-item{display:flex;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .lv-item:last-child{border-bottom:0}
@@ -1527,7 +1527,7 @@ html,body{overflow-x:clip;max-width:100%}
 .vdd-ir{position:absolute;right:14px;bottom:12px;color:var(--gold);font-weight:700;font-size:13px}
 .vdd-grande{position:relative;background:linear-gradient(150deg,#0d6e6e,#033f40);color:#fff;border-radius:24px;padding:28px 22px 22px;text-align:center;box-shadow:0 14px 30px rgba(4,88,90,.25);overflow:hidden}
 .vdd-grande .k{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.16em}
-.vdd-grande p{font-family:Georgia,serif;font-size:23px;line-height:1.5;margin:16px 0 14px}
+.vdd-grande p{font-family:Montserrat,Inter,sans-serif;font-weight:500;font-size:23px;line-height:1.5;margin:16px 0 14px}
 .vdd-grande b{color:var(--gold);font-size:17px}
 /* versículo no estilo do aviso "Comunicado" (sem foto): fundo sólido, quadradinho branco com ícone, etiqueta âmbar */
 .vdd-grande.vdd3{background:var(--navy);text-align:left;padding:20px 20px 18px;box-shadow:0 10px 26px rgba(4,88,90,.18)}
@@ -2720,7 +2720,7 @@ const ROTAS = {
     if (sq && MARCOS.includes(sq.n) && lsGet('vdd:marco') !== v.data+':'+sq.n){ lsSet('vdd:marco', v.data+':'+sq.n); setTimeout(()=>vddComemorar(sq.n), 600); }
     const dt = parseDate(v.data);
     return `<h2>Versículo do dia</h2>${sq ? `<div class="vdd-fogo ${sq.n>=2?'':'um'}"><span class="f">🔥</span><div><b>${sq.n} ${sq.n===1?'dia':'dias seguidos'}</b><small>${sq.n===1?'Volte amanhã para começar sua sequência!':`Seu recorde: ${Math.max(sq.rec, sq.n)} ${Math.max(sq.rec, sq.n)===1?'dia':'dias'}`}</small></div><span class="vdd-sem">${vddSemana(sq.n)}</span></div>` : ''}
-      <div class="vdd-grande vdd3"><div class="vdd3-h"><span class="vdd3-q">${F.biblia}</span><div><span class="av3-tag com">VERSÍCULO DO DIA</span><small>${esc(DIAS_LONGOS[dt.getDay()].toLowerCase().replace(/^./,c=>c.toUpperCase()) + ', ' + dt.getDate() + ' de ' + MESN[dt.getMonth()])}</small></div></div>
+      <div class="vdd-grande vdd3" style="${vddFundo(v.data)}"><div class="vdd3-h"><span class="vdd3-q">${F.biblia}</span><div><span class="av3-tag com">VERSÍCULO DO DIA</span><small>${esc(DIAS_LONGOS[dt.getDay()].toLowerCase().replace(/^./,c=>c.toUpperCase()) + ', ' + dt.getDate() + ' de ' + MESN[dt.getMonth()])}</small></div></div>
         <p>“${esc(v.texto)}”</p><b>${esc(v.ref)}</b></div>
       <div class="vdd-acoes">
         <button class="btn vdd-amem ${a.eu?'on':''}" onclick="vddAmem('${v.data}', this)">🙏 Amém${a.eu?'!':''}</button>
@@ -2755,7 +2755,7 @@ const ROTAS = {
       <div class="welcome"><h2>${S.user && S.perfil?.nome ? 'Olá, '+esc(S.perfil.nome.split(' ')[0])+'!' : 'Bem-vindo!'}</h2><p>Que bom ter você aqui.</p>
         ${p ? `<a class="next-pill" href="#agenda">Próximo culto: ${esc(p.quando)} · ${hm(p.horario)}</a>` : ''}</div>
       ${carAv}
-      ${ehMembro() ? (setTimeout(homePlano, 0), '<div id="homePlano"></div>') : ''}
+      ${S.user ? (setTimeout(homePlano, 0), '<div id="homePlano"></div>') : ''}
       ${S.user && S.perfil && !S.perfil.telefone ? `<a class="card" href="#perfil" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:14px;border-color:var(--gold);background:var(--card)"><span class="ic" style="width:38px;height:38px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${I.user}</span><div style="flex:1"><b style="color:var(--navy)">Complete seu cadastro</b><div class="small muted">Informe seu WhatsApp para a igreja falar com você.</div></div><span class="chev">›</span></a>` : ''}
       <div class="grid9">
         ${t('#avisos', F.avisos, 'Avisos')}
@@ -2763,6 +2763,7 @@ const ROTAS = {
         ${ehCongregado() ? t('#louvor', F.louvor, 'Louvor') : ''}
         ${t('#oracao', F.oracao, 'Pedidos de<br>Oração')}
         ${t('#contribuir', F.pix, 'Dízimos e<br>Ofertas')}
+        ${!ehMembro() ? t('#leitura', F.leitura, 'Plano de<br>Leitura') : ''}
         ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
         ${!ehMembro() ? `<a class="tile" href="#" onclick="event.preventDefault();document.querySelector('.gal')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="ic">${F.eventos}</span>Galeria de<br>Eventos</a>` : ''}
         ${ehMembro() ? t('#ministerios', F.ministerios, 'Ministérios') : ''}
@@ -3960,15 +3961,20 @@ function vddComemorar(n){
 }
 const vddTxtAmens = n => n ? `${n} ${n===1?'irmão disse':'irmãos disseram'} amém hoje` : 'Seja o primeiro a dizer amém hoje';
 // imagem do versículo para compartilhar (Status do WhatsApp / Instagram)
+// cada dia da semana uma cor (domingo = verde da igreja)
+const VDD_CORES = [['#0d6e6e','#033f40'],['#1f4e9c','#0f2554'],['#8e2445','#4a0f22'],['#5f3592','#2c1650'],['#2e7048','#123b22'],['#b0561f','#5e2a0b'],['#35506e','#15243a']];
+const vddCor = d => VDD_CORES[(parseDate(d||hoje())||new Date()).getDay()] || VDD_CORES[0];
+const vddFundo = d => { const [a,b] = vddCor(d); return `background:linear-gradient(150deg,${a},${b})`; };
 async function vddImagem(v){
+  try { await document.fonts.load('500 60px Montserrat'); } catch(e){}
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0d6e6e'); gr.addColorStop(1, '#033f40'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const gr = g.createLinearGradient(0, 0, W, H); const [c1,c2] = vddCor(v.data); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.globalAlpha = .08; g.fillStyle = '#fff'; g.beginPath(); g.arc(W*.92, H*.08, 340, 0, 7); g.fill(); g.beginPath(); g.arc(W*.05, H*.95, 280, 0, 7); g.fill(); g.globalAlpha = 1;
   g.fillStyle = '#C8A57E'; g.font = '700 34px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('VERSÍCULO DO DIA', W/2, 200);
   g.fillRect(W/2-60, 232, 120, 4);
   // texto com quebra automática e tamanho ajustado
   const texto = '“' + v.texto + '”'; let fs = 64, linhas;
-  const quebrar = () => { const ps = texto.split(' '), ls = []; let l = ''; g.font = `500 ${fs}px Georgia, serif`;
+  const quebrar = () => { const ps = texto.split(' '), ls = []; let l = ''; g.font = `500 ${fs}px Montserrat, Inter, sans-serif`;
     for (const w of ps){ const t = l ? l+' '+w : w; if (g.measureText(t).width > W-180 && l){ ls.push(l); l = w; } else l = t; } if (l) ls.push(l); return ls; };
   do { linhas = quebrar(); if (linhas.length * fs * 1.4 > 720) fs -= 4; else break; } while (fs > 34);
   g.fillStyle = '#fff'; const alt = linhas.length * fs * 1.4, y0 = 330 + (760 - alt)/2 + fs;
@@ -3994,7 +4000,7 @@ async function vddCompartilhar(btn){
   if (btn){ btn.disabled = false; btn.innerHTML = t0; }
 }
 function vddCartao(v, mini){
-  return `<a class="card bb-vdd vdd3c ${mini?'vdd-mini':''}" href="#versiculo"><span class="vdd3-q">${F.biblia}</span><div class="vdd3-t"><span class="av3-tag com">VERSÍCULO DO DIA</span><p>“${esc(mini && v.texto.length>170 ? v.texto.slice(0,167)+'…' : v.texto)}”</p><small>${esc(v.ref)} · <b>Abrir ›</b></small></div></a>`;
+  return `<a class="card bb-vdd vdd3c ${mini?'vdd-mini':''}" href="#versiculo" style="${vddFundo(v.data)}"><span class="vdd3-q">${F.biblia}</span><div class="vdd3-t"><span class="av3-tag com">VERSÍCULO DO DIA</span><p>“${esc(mini && v.texto.length>170 ? v.texto.slice(0,167)+'…' : v.texto)}”</p><small>${esc(v.ref)} · <b>Abrir ›</b></small></div></a>`;
 }
 let bbSel = new Set(), bbAtual = null;
 function bbToggle(el){
