@@ -662,6 +662,9 @@ nav.bar a.centro.on::after{display:none}
 .mb-perfil{text-align:center;padding-top:10px}
 .mb-perfil .av{width:120px;height:120px;font-size:38px;border-width:4px}
 .mb-perfil h2{margin:10px 0 2px}
+.sv-para{margin:2px 0 8px;padding:10px 14px;border-radius:12px;background:var(--gold-soft);color:var(--navy);font-size:15px}
+.sv-para b{font-size:16px}
+.sv-escolha .btn{margin-top:8px;font-size:16px}
 .sv-mins{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .sv-mins button{flex:1;min-width:110px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;font:inherit;font-weight:800;font-size:14.5px;color:var(--muted);cursor:pointer}
 .sv-mins button.on{border-color:var(--navy);background:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(4,88,90,.2)}
@@ -3242,6 +3245,10 @@ const ROTAS = {
     const eu = S.equipes.find(e=>e.id===V.membro);
     const [{mins}, cultos] = await Promise.all([mn.tudo(hoje()), db.list('cultos')]);
     const min = mins.find(m=>m.id===eu.ministerio_id) || {nome:'Ministério', membros:[]};
+    const minNome = e => { const mm_ = mins.find(m=>m.id===e.ministerio_id); return ehEnsino(mm_) ? '📖 EBD' : /louvor/i.test(mm_?.nome||'') ? '🎸 Louvor' : esc((mm_?.nome||'Ministério').replace(/^Minist[ée]rio d[eao]s? /i,'')); };
+    // em mais de um ministério: pergunta primeiro para qual vai marcar
+    if (S.equipes.length > 1 && !V.escolhido) return `${embutido ? '' : '<h2>Minhas escalas</h2>'}<div class="card sv-escolha"><b>Para qual ministério você quer marcar?</b><p class="small muted" style="margin:4px 0 12px">Você está em ${S.equipes.length} ministérios. A disponibilidade é marcada separada em cada um.</p>
+      ${S.equipes.map(e=>`<button class="btn btn-line btn-block" onclick="svSet({membro:${e.id}, escolhido:true})">${minNome(e)}</button>`).join('')}</div>`;
     const [a,mm] = V.mes.split('-').map(Number), ini = `${V.mes}-01`, fim = `${V.mes}-${String(new Date(a,mm,0).getDate()).padStart(2,'0')}`;
     // meus próximos dias (até 90 dias)
     const ate = new Date(); ate.setDate(ate.getDate()+90);
@@ -3255,9 +3262,9 @@ const ROTAS = {
         <div class="md-leg"><span><i class="confirmado"></i>Confirmado</span><span><i class="pendente"></i>Aguardando você</span><span><i class="recusado"></i>Não poderei</span></div>`
       : '<div class="card ag-vazio" style="padding:16px;margin-bottom:16px">Você ainda não foi escalado nos próximos dias.</div>'}`;
     const topo = `${embutido ? '' : '<h2>Minhas escalas</h2>'}${quadros}
-      ${S.equipes.length>1 ? `<div class="sv-mins">${S.equipes.map(e=>{ const mm_ = mins.find(m=>m.id===e.ministerio_id); const nm = ehEnsino(mm_) ? '📖 EBD' : /louvor/i.test(mm_?.nome||'') ? '🎸 Louvor' : esc((mm_?.nome||'Ministério').replace(/^Minist[ée]rio d[eao]s? /i,''));
-        return `<button class="${e.id===V.membro?'on':''}" onclick="svSet({membro:${e.id}})">${nm}</button>`; }).join('')}</div>` : ''}
+      ${S.equipes.length>1 ? `<div class="sv-mins">${S.equipes.map(e=>`<button class="${e.id===V.membro?'on':''}" onclick="svSet({membro:${e.id}, escolhido:true})">${minNome(e)}</button>`).join('')}</div>` : ''}
       <div class="ag-modo"><button class="${V.aba==='disp'?'on':''}" onclick="svSet({aba:'disp'})">Minha disponibilidade</button><button class="${V.aba==='esc'?'on':''}" onclick="svSet({aba:'esc'})">Escala do ministério</button></div>
+      <div class="sv-para">${V.aba==='disp' ? 'Marcando para' : 'Escala do'}: <b>${minNome(eu)}</b></div>
       <div class="card" style="padding:2px 8px">${mesNav(V.mes, 'svMesNav')}</div>
       ${V.aba==='disp' ? await (async()=>{ const r = await esc_.resumo(eu.ministerio_id, V.mes).catch(()=>null); return r && r.total ? `<div class="card vida">${barraVida(r.marcaram, r.total, r.prazo, MESN[mm-1])}</div>` : ''; })() : ''}`;
     if (V.aba==='esc'){
