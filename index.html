@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Ebenézer Stella Maris</title>
 <meta name="description" content="App da Igreja Batista Ebenézer em Stella Maris — cultos, avisos, oração e contribuição.">
-<meta name="theme-color" content="#f4f7f6">
-<script>try{ if(localStorage.getItem("tema")==="escuro"){ document.documentElement.dataset.tema="escuro"; } }catch(e){}</script>
+<meta name="theme-color" content="#0f1c1b">
+<script>try{ if(localStorage.getItem("tema2")!=="claro"){ document.documentElement.dataset.tema="escuro"; } else { document.querySelector('meta[name="theme-color"]').content="#f8f2ea"; } }catch(e){ document.documentElement.dataset.tema="escuro"; }</script>
 <script>document.documentElement.dataset.paleta="coral"; try{ localStorage.removeItem("paleta"); }catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -43,62 +43,65 @@ window.APP_CONFIG = {
 
 /* ===== Paleta verde + coral (padrão do app) ===== */
 html[data-paleta="coral"]:not([data-tema="escuro"]){
-  --gold:#e2775a; --gold-soft:#fbe4dc; --bg:#f7f8f7; --sage:#fbe4dc; --tint:#f1f6f4; --line:#e4e9e7; --ink:#14201c; --head:#04342c;
+  --gold:#e2775a; --gold-soft:#fbe4dc; --bg:#f8f2ea; --card:#fffdf9; --sage:#fbe4dc; --tint:#f4ece1; --line:#ece2d4; --ink:#22201b; --muted:#77705f; --head:#1f5552; --glass:rgba(255,253,249,.96);
 }
-html[data-paleta="coral"]:not([data-tema="escuro"]) body::before{background:radial-gradient(60% 38% at 0% 0%,rgba(13,110,110,.10),rgba(13,110,110,0) 70%),radial-gradient(55% 35% at 100% 8%,rgba(226,119,90,.14),rgba(226,119,90,0) 70%),linear-gradient(180deg,#f4f7f6 0%,#f8f9f8 50%,#f6f7f7 100%)}
+html[data-paleta="coral"]:not([data-tema="escuro"]) body::before{background:radial-gradient(60% 38% at 0% 0%,rgba(13,110,110,.10),rgba(13,110,110,0) 70%),radial-gradient(55% 35% at 100% 8%,rgba(226,119,90,.14),rgba(226,119,90,0) 70%),linear-gradient(180deg,#f6eee3 0%,#f9f4ec 50%,#f7f0e6 100%)}
 html[data-paleta="coral"]:not([data-tema="escuro"]) body::after{border-color:rgba(226,119,90,.06);box-shadow:0 0 0 46px rgba(226,119,90,.03)}
 html[data-paleta="coral"]:not([data-tema="escuro"]) .next-pill{background:#fbe4dc;color:#993c1d}
 html[data-paleta="coral"]:not([data-tema="escuro"]) .btn-navy{background:#e2775a}
-html[data-paleta="coral"]:not([data-tema="escuro"]) .tile{background:#fff;box-shadow:0 6px 18px rgba(20,32,28,.06)}
+html[data-paleta="coral"]:not([data-tema="escuro"]) .tile{background:#fffdf9;box-shadow:0 6px 18px rgba(110,80,40,.08)}
+html[data-paleta="coral"]:not([data-tema="escuro"]) .card{border-color:rgba(236,226,212,.9);box-shadow:0 4px 14px rgba(110,80,40,.07)}
+html[data-paleta="coral"]:not([data-tema="escuro"]) .bar{background:rgba(255,250,243,.96);border-color:#efe4d4}
 html[data-paleta="coral"]:not([data-tema="escuro"]) .tile:nth-child(3n+2) .ic{color:#d0603f}
 html[data-paleta="coral"]:not([data-tema="escuro"]) .av3-tag.ev{background:#e2775a;color:#fff}
 html[data-paleta="coral"]:not([data-tema="escuro"]) .slide.av3{border-bottom:3px solid #e2775a}
 html[data-paleta="coral"]:not([data-tema="escuro"]) nav.bar a.centro.on .bola{background:linear-gradient(145deg,#ec8d72,#d0603f);box-shadow:0 8px 20px rgba(208,96,63,.35),0 0 0 5px rgba(255,255,255,.95)}
 .paleta-aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--safe-b));white-space:nowrap;z-index:300;background:#14201c;color:#fff;font-size:12.5px;font-weight:600;border-radius:999px;padding:7px 8px 7px 14px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .paleta-aviso a{background:#fff;color:#14201c;border-radius:999px;padding:3px 10px;text-decoration:none}
+
 /* ===== Tema escuro ===== */
 html[data-tema="escuro"]{
-  /* escuro = preto de verdade (estilo Instagram/WhatsApp), com o verde da igreja e o dourado como destaque */
-  --navy:#1f9a8f; --navy-2:#27b0a3; --gold:#d2b08a; --gold-soft:#1c1c1c;
-  --bg:#000; --card:#121212; --ink:#f2f2f2; --muted:#9a9a9a; --line:#262626; --sage:#1a1a1a;
-  --glass:rgba(18,18,18,.94); --tint:#1a1a1a; --tint-ok:#0f2a1a; --tint-warn:#2e2408; --tint-bad:#331417; --tint-gray:#1f1f1f;
-  --head:#ffffff; --ok:#4cbb7a; --danger:#ef6b73; --adm:#d1a36a;
+  /* escuro = verde-petróleo profundo da igreja, texto creme, dourado e coral de destaque (padrão do app) */
+  --navy:#2f8f85; --navy-2:#8fd3c3; --gold:#e2906c; --gold-soft:#1d302e;
+  --bg:#0f1c1b; --card:#182b2a; --ink:#eee6d8; --muted:#a9a08f; --line:#2a3f3c; --sage:#1d302e;
+  --glass:rgba(24,43,42,.96); --tint:#1d302e; --tint-ok:#14301f; --tint-warn:#2e2614; --tint-bad:#33191a; --tint-gray:#213532;
+  --head:#eee6d8; --ok:#5cc08a; --danger:#ef7b7b; --adm:#e0b27a;
   color-scheme:dark;
 }
-html[data-tema="escuro"] body::before{background:radial-gradient(60% 38% at 0% 0%,rgba(31,154,143,.10),rgba(31,154,143,0) 70%),#000}
+html[data-tema="escuro"] body::before{background:radial-gradient(60% 38% at 0% 0%,rgba(47,143,133,.16),rgba(47,143,133,0) 70%),radial-gradient(55% 35% at 100% 10%,rgba(226,144,108,.07),rgba(226,144,108,0) 70%),#0f1c1b}
 html[data-tema="escuro"] body::after{border-color:rgba(255,255,255,.035);box-shadow:0 0 0 46px rgba(255,255,255,.015)}
 html[data-tema="escuro"] h1,html[data-tema="escuro"] h2,html[data-tema="escuro"] h3,html[data-tema="escuro"] header.top{color:var(--head)}
 html[data-tema="escuro"] .logo-h,html[data-tema="escuro"] .fid-logo,html[data-tema="escuro"] .logo-home,html[data-tema="escuro"] .fd-top>img{filter:brightness(0) invert(1)}
-html[data-tema="escuro"] input,html[data-tema="escuro"] select,html[data-tema="escuro"] textarea{background:#0a0a0a;border-color:var(--line);color:var(--ink)}
+html[data-tema="escuro"] input,html[data-tema="escuro"] select,html[data-tema="escuro"] textarea{background:#132423;border-color:var(--line);color:var(--ink)}
 html[data-tema="escuro"] .card,html[data-tema="escuro"] .sheet,html[data-tema="escuro"] .tile{box-shadow:none;border:1px solid var(--line)}
 html[data-tema="escuro"] .muted,html[data-tema="escuro"] small{color:var(--muted)}
 html[data-tema="escuro"] .btn-line{background:transparent;border-color:var(--line);color:var(--ink)}
-html[data-tema="escuro"] .bolha:not(.eu){background:#1f1f1f;color:var(--ink)}
+html[data-tema="escuro"] .bolha:not(.eu){background:#213532;color:var(--ink)}
 html[data-tema="escuro"] .ac-b.membro{background:#16301f;color:#7fd7a1}
 html[data-tema="escuro"] .ac-b.pendente{background:#33290f;color:#f0c46a}
-html[data-tema="escuro"] .ac-b.visitante{background:#1f1f1f;color:#bdbdbd}
+html[data-tema="escuro"] .ac-b.visitante{background:#213532;color:#bdbdbd}
 html[data-tema="escuro"] .ac-b.congregado{background:#14233a;color:#8fb6f0}
-html[data-tema="escuro"] .tile{background:#121212;border-color:#262626;box-shadow:none}
+html[data-tema="escuro"] .tile{background:#182b2a;border-color:#2a3f3c;box-shadow:none}
 html[data-tema="escuro"] .tile .ic{background:#1b2b29}
 html[data-tema="escuro"] .tile .ic{color:#7fd3c9}
 /* no escuro também: ícones da coluna do meio em destaque (como no claro) */
-html[data-tema="escuro"] .tile:nth-child(3n+2) .ic{color:#ec8d72;background:#2a1712}
+html[data-tema="escuro"] .tile:nth-child(3n+2) .ic{color:#e2906c;background:#2a2419}
 html[data-tema="escuro"]:not([data-paleta="coral"]) .tile:nth-child(3n+2) .ic{color:var(--gold);background:#2a2218}
-html[data-tema="escuro"] .push-card{background:linear-gradient(135deg,#0d2422,#121212);border-color:#262626}
-html[data-tema="escuro"] .wheel .wc::after{background:linear-gradient(180deg,#121212 0%,rgba(18,18,18,0) 30%,rgba(18,18,18,0) 70%,#121212 100%)}
-html[data-tema="escuro"] .bar{background:rgba(0,0,0,.94);border-color:#1f1f1f}
-html[data-tema="escuro"] .vdd-fogo{background:linear-gradient(135deg,#2a1606,#1a0f05);border-color:#4a2a0e}
-html[data-tema="escuro"] .vdd-fogo b{color:#ffab70}html[data-tema="escuro"] .vdd-fogo small{color:#d9a27a}
-html[data-tema="escuro"] .vdd-sem i{background:#1a1a1a;border-color:#3a2a1a;color:#a08060}html[data-tema="escuro"] .vdd-sem i.ok{background:#ff7043;color:#fff;border-color:#ff7043}
+html[data-tema="escuro"] .push-card{background:linear-gradient(135deg,#0d2422,#182b2a);border-color:#2a3f3c}
+html[data-tema="escuro"] .wheel .wc::after{background:linear-gradient(180deg,#182b2a 0%,rgba(24,43,42,0) 30%,rgba(24,43,42,0) 70%,#182b2a 100%)}
+html[data-tema="escuro"] .bar{background:rgba(15,28,27,.95);border-color:#213532}
+html[data-tema="escuro"] .vdd-fogo{background:linear-gradient(135deg,#2a2419,#221d14);border-color:#4a3d26}
+html[data-tema="escuro"] .vdd-fogo b{color:#f3c77a}html[data-tema="escuro"] .vdd-fogo small{color:#d8c29a}
+html[data-tema="escuro"] .vdd-sem i{background:#1d302e;border-color:#4a3d26;color:#bfa77a}html[data-tema="escuro"] .vdd-sem i.ok{background:#e2906c;color:#fff;border-color:#e2906c}
 html[data-tema="escuro"] .vdd-amem{background:transparent}
 /* avisos no escuro: texto em branco para destacar (antes ficava cinza) */
 html[data-tema="escuro"] .fd-av b,html[data-tema="escuro"] .fd-aviso .tx b{color:#fff}
 html[data-tema="escuro"] .fd-av small,html[data-tema="escuro"] .fd-aviso .tx small{color:#fff;opacity:.9}
 html[data-tema="escuro"] .fd-av-k{color:#fff;opacity:.85}
 html[data-tema="escuro"] .fd-av-d{color:#fff;opacity:.7}
-html[data-tema="escuro"] .fd-av-q,html[data-tema="escuro"] .av-q{color:#fff;background:#1f1f1f}
-html[data-tema="escuro"] nav.bar a.centro .bola{box-shadow:0 8px 20px rgba(0,0,0,.6),0 0 0 5px #000}
-html[data-tema="escuro"] .slide.av3,html[data-tema="escuro"] .vdd-grande.vdd3,html[data-tema="escuro"] .bb-vdd.vdd3c{background:#0b3b3a}
+html[data-tema="escuro"] .fd-av-q,html[data-tema="escuro"] .av-q{color:#fff;background:#213532}
+html[data-tema="escuro"] nav.bar a.centro .bola{box-shadow:0 8px 20px rgba(0,0,0,.6),0 0 0 5px #0f1c1b}
+html[data-tema="escuro"] .slide.av3,html[data-tema="escuro"] .vdd-grande.vdd3,html[data-tema="escuro"] .bb-vdd.vdd3c{background:#173a37}
 .conta-top{position:relative}
 
 .adm-troca{display:flex;width:max-content;margin-top:8px;background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
@@ -115,8 +118,8 @@ html[data-tema="escuro"] .slide.av3,html[data-tema="escuro"] .vdd-grande.vdd3,ht
 .tema-op{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-top:12px}
 .tema-op span{flex:1;font-weight:600}
 .tema-op button{width:30px;height:30px;border-radius:50%;padding:0;cursor:pointer;border:2px solid var(--line);outline:none}
-.tema-op button.claro{background:linear-gradient(135deg,#f4f8f6 50%,#045859 50%)}
-.tema-op button.escuro{background:linear-gradient(135deg,#0e1614 50%,#1f9a8f 50%)}
+.tema-op button.claro{background:linear-gradient(135deg,#f8f2ea 50%,#e2775a 50%)}
+.tema-op button.escuro{background:linear-gradient(135deg,#0f1c1b 50%,#2f8f85 50%)}
 .tema-op button.on{border-color:var(--navy);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--navy)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -1268,7 +1271,7 @@ html[data-tema="escuro"] .wa-prev{background:#144d37;color:#e9edef}
 .ebd-hero .tx{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 .ebd-hero h2{margin:2px 0 0;color:#fff;font-size:28px;letter-spacing:.5px;line-height:1}
 .ebd-hero p{color:#9fe1cb;font-size:13.5px;font-weight:600;margin:2px 0 0}
-html[data-tema="escuro"] .ebd-hero{background:#0b3b3a}
+html[data-tema="escuro"] .ebd-hero{background:#173a37}
 .ebd-env summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .ebd-sel{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .ebd-sel button{border:0;background:var(--tint);border-radius:50%;width:26px;height:26px;cursor:pointer}
@@ -1752,6 +1755,73 @@ html.tela-preta body::before{display:none}
 .ev-pilha{display:inline-flex}.ev-pilha i{width:20px;height:20px;border-radius:50%;border:2px solid var(--card);margin-left:-6px;background:#8fc1b5 center/cover;display:grid;place-items:center;font-size:8px;font-style:normal;color:#fff;font-weight:700}.ev-pilha i:first-child{margin-left:0}
 .tile-ev{position:relative}.ev-badge{position:absolute;top:6px;right:14%;background:#e53935;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:800;line-height:1.5}
 .ev-badge[hidden]{display:none}
+
+/* ===== Novo início ===== */
+.home-brand{padding:14px 0 6px}
+.home-brand .logo-home{width:min(250px,68%);margin-top:6px}
+#homeSt .stories{margin-top:6px;padding-bottom:6px}
+.carousel{margin-top:12px}
+.slide.av3{min-height:0;padding:11px 14px;gap:12px;border-bottom-width:3px}
+.av3-q{width:54px;height:60px;border-radius:13px}
+.av3-q.dt b{font-size:23px}.av3-q.dt small{font-size:10px}
+.av3-t{gap:2px}.av3-t h3{font-size:15.5px;-webkit-line-clamp:1}
+.av3-t .av3-d{font-size:12.5px;-webkit-line-clamp:1}
+.av3-t p{font-size:12px}
+.hv-l{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin:16px 0}
+.hv-l:empty{display:none}
+.hv,.hf{border-radius:20px;text-decoration:none;padding:14px 15px}
+.hv{background:#e6efec;color:#1f3b38;display:flex;flex-direction:column;gap:6px}
+.hv small{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#2f7d72}
+.hv p{font-family:Montserrat,Inter,sans-serif;font-weight:500;font-size:14px;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.hv b{font-size:12px;color:#9a5b1e}
+.hf{background:#f6ead6;color:#6b4a1c;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.hf svg{width:28px;height:28px;color:#d88a3c}
+.hf b{display:block;font-family:Outfit,sans-serif;font-size:32px;line-height:1}
+.hf small{font-size:12px}
+.hf.zero svg{color:#c7b08a}
+html[data-tema="escuro"] .hv{background:#173a37;color:#eee6d8;box-shadow:inset 0 0 0 1px rgba(143,211,195,.12)}
+html[data-tema="escuro"] .hv small{color:#8fd3c3}html[data-tema="escuro"] .hv b{color:#f3c77a}
+html[data-tema="escuro"] .hf{background:#2a2419;color:#f3dcb0;box-shadow:inset 0 0 0 1px rgba(243,199,122,.1)}
+html[data-tema="escuro"] .hf svg{color:#f3c77a}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px;margin:6px 0 18px}
+.hgrid .tile,.hm-g .tile{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;aspect-ratio:auto;font-size:12px;font-weight:600;color:var(--ink);line-height:1.2;gap:6px;min-width:0;overflow:visible}
+.hgrid .tile .ic,.hm-g .tile .ic{width:58px;height:58px;border-radius:19px;position:relative;background:var(--card);box-shadow:0 4px 14px rgba(110,80,40,.09);color:var(--navy)}
+.hgrid .tile .ic svg,.hm-g .tile .ic svg{width:26px;height:26px}
+.hgrid .tile:nth-child(3n+2) .ic,.hm-g .tile:nth-child(3n+2) .ic{color:#d0603f}
+html[data-tema="escuro"] .hgrid .tile .ic,html[data-tema="escuro"] .hm-g .tile .ic{background:#182b2a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);color:#8fd3c3}
+html[data-tema="escuro"] .hgrid .tile:nth-child(3n+2) .ic,html[data-tema="escuro"] .hm-g .tile:nth-child(3n+2) .ic{color:#e2906c}
+.hgrid .hm-mais .ic{background:#e2906c!important;color:#fff!important;box-shadow:0 6px 14px rgba(226,144,108,.35)!important}
+.hm-n{position:absolute;top:-7px;right:-9px;background:#1f5552;color:#fff;font-size:10.5px;font-weight:800;border-radius:10px;padding:2px 6px;line-height:1.3}
+html[data-tema="escuro"] .hm-n{background:#f3c77a;color:#3a2a08}
+.hm-ov{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px;background:rgba(40,30,15,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .22s ease}
+html[data-tema="escuro"] .hm-ov{background:rgba(0,0,0,.45)}
+.hm-ov.on{opacity:1}
+.hm-p{width:100%;max-width:400px;background:var(--card);border-radius:30px;padding:18px 14px 14px;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 60px rgba(0,0,0,.3);transform:translateY(24px) scale(.94);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}
+html[data-tema="escuro"] .hm-p{border:1px solid rgba(255,255,255,.07)}
+.hm-ov.on .hm-p{transform:none}
+.hm-h{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.hm-h b{font-family:Outfit,sans-serif;font-size:20px;color:var(--head)}
+.hm-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--tint);display:grid;place-items:center;color:var(--ink);cursor:pointer}
+.hm-g{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 0}
+.hm-g .tile{width:25%}
+.hm-pastor{display:flex;align-items:center;gap:12px;border-radius:20px;padding:10px 12px;text-decoration:none;background:#eef6ec;border:1px solid #d3e8cf;color:var(--ink)}
+html[data-tema="escuro"] .hm-pastor{background:#16302a;border-color:#245042}
+.hm-pf{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--navy)}.hm-pf svg{width:22px;height:22px}
+.hm-pt{flex:1;line-height:1.3}.hm-pt b{display:block;font-size:14px}.hm-pt small{font-size:12px;color:var(--muted)}
+.hm-wa{background:#25a366;color:#fff;font-weight:700;font-size:13px;padding:9px 12px;border-radius:12px}
+.hm-dica{text-align:center;font-size:12px;color:var(--muted)}
+.mom{margin:8px 0 18px}
+.mom-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mom-h h2{margin:0;font-size:18px}
+.mom-h button{border:0;background:none;color:var(--navy);font-weight:700;font-size:13px;cursor:pointer}
+html[data-tema="escuro"] .mom-h button{color:#8fd3c3}
+.mom-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:100px;gap:6px}
+.mom-g button{border:0;border-radius:16px;background:#1f5552 center/cover no-repeat;cursor:pointer;padding:0}
+.mom-g button:first-child{grid-row:span 2}
+.mom-g.n1{grid-template-columns:1fr;grid-auto-rows:200px}.mom-g.n1 button{grid-row:auto}
+.mom-g.n2{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}.mom-g.n2 button{grid-row:auto}
+.mom-g.n3 button:first-child{grid-column:span 2}
+.mom-g.n4 button:first-child{grid-row:span 2}
 </style>
 </head>
 <body>
@@ -2751,39 +2821,48 @@ const ROTAS = {
     const t = (href, ic, txt, ext) => `<a class="tile" href="${href}" ${ext?'target="_blank" rel="noopener"':''}><span class="ic">${ic}</span>${txt}</a>`;
     setTimeout(evContadorInicio, 0);   // número de quem vai no ícone "Eu vou"
     setTimeout(minContadorInicio, 0);  // bolinha de pedidos para entrar em ministérios
+    setTimeout(homeVdd, 0);
+    if (ehMembro()) setTimeout(homeStories, 0);
     return `
       <div class="home-brand">
         <img class="logo-home" src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris">
       </div>
-      <div class="welcome"><h2>${S.user && S.perfil?.nome ? 'Olá, '+esc(S.perfil.nome.split(' ')[0])+'!' : 'Bem-vindo!'}</h2><p>Que bom ter você aqui.</p>
-        ${p ? `<a class="next-pill" href="#agenda">Próximo culto: ${esc(p.quando)} · ${hm(p.horario)}</a>` : ''}</div>
+      ${ehMembro() ? `<div id="homeSt">${storiesHTML(montarGrupos(galeria, window._homeSts||[]))}</div>` : ''}
       ${carAv}
-      ${S.user ? (setTimeout(homePlano, 0), '<div id="homePlano"></div>') : ''}
+      <div class="hv-l" id="homeVdd"></div>
       ${S.user && S.perfil && !S.perfil.telefone ? `<a class="card" href="#perfil" style="display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:14px;border-color:var(--gold);background:var(--card)"><span class="ic" style="width:38px;height:38px;border-radius:10px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${I.user}</span><div style="flex:1"><b style="color:var(--navy)">Complete seu cadastro</b><div class="small muted">Informe seu WhatsApp para a igreja falar com você.</div></div><span class="chev">›</span></a>` : ''}
-      <div class="grid9">
-        ${t('#avisos', F.avisos, 'Avisos')}
-        ${t('#biblia', F.biblia, 'Bíblia')}
-        ${ehCongregado() ? t('#louvor', F.louvor, 'Louvor') : ''}
-        ${t('#oracao', F.oracao, 'Pedidos de<br>Oração')}
-        ${t('#contribuir', F.pix, 'Dízimos e<br>Ofertas')}
-        ${!ehMembro() ? t('#leitura', F.leitura, 'Plano de<br>Leitura') : ''}
-        ${ehMembro() ? t('#aniversarios', F.bolo, 'Aniversa-<br>riantes') : ''}
-        ${!ehMembro() ? `<a class="tile" href="#" onclick="event.preventDefault();document.querySelector('.gal')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="ic">${F.eventos}</span>Galeria de<br>Eventos</a>` : ''}
-        ${ehMembro() ? t('#ministerios', F.ministerios, 'Ministérios') : ''}
-        ${c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : t('#mais', F.insta, 'Mais')}
-        ${t('#chegar', F.chegar, 'Como<br>Chegar')}
-        ${t('#sobre', F.sobre, 'Quem<br>Somos')}
-        ${t('#historia', F.historia, 'Nossa<br>História')}
-        ${ehMembro() ? t('#membros', F.celulas, 'Membros') : ''}
-        ${ehMembro() || S.equipes?.length ? t('#servir', F.escalas, 'Minhas<br>Escalas') : ''}
-        <a class="tile" href="#" onclick="event.preventDefault();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar<br>o app</a>
-        ${ehCongregado() ? t('#ebd', F.ebd, 'EBD') : ''}
-        ${ehMembro() ? t('#mensagens', F.msg, 'Chat') : ''}
-        ${ehMembro() ? t('#caminhada', F.passos, 'Caminhada') : ''}
-        <a class="tile" href="#euvou"><span class="ic ev-ic">${F.euvou}<b id="evN" class="ev-n" hidden></b></span>Eu vou</a>
-      </div>
+      ${(() => { const xs = [
+          t('#avisos', F.avisos, 'Avisos'),
+          t('#biblia', F.biblia, 'Bíblia'),
+          ehCongregado() ? t('#louvor', F.louvor, 'Louvor') : '',
+          t('#oracao', F.oracao, 'Oração'),
+          t('#contribuir', F.pix, 'Dízimos e<br>Ofertas'),
+          !ehMembro() ? t('#leitura', F.leitura, 'Plano de<br>Leitura') : '',
+          ehMembro() ? t('#aniversarios', F.bolo, 'Aniversários') : '',
+          ehMembro() ? t('#ministerios', F.ministerios, 'Ministérios') : '',
+          c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : '',
+          t('#chegar', F.chegar, 'Como<br>chegar'),
+          t('#sobre', F.sobre, 'Quem<br>somos'),
+          t('#historia', F.historia, 'Nossa<br>história'),
+          ehMembro() ? t('#membros', F.celulas, 'Membros') : '',
+          ehMembro() || S.equipes?.length ? t('#servir', F.escalas, 'Minhas<br>escalas') : '',
+          `<a class="tile" href="#" onclick="event.preventDefault();homeMaisFechar();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar</a>`,
+          ehCongregado() ? t('#ebd', F.ebd, 'EBD') : '',
+          ehMembro() ? t('#mensagens', F.msg, 'Chat') : '',
+          ehMembro() ? t('#caminhada', F.passos, 'Caminhada') : '',
+          `<a class="tile" href="#euvou"><span class="ic ev-ic">${F.euvou}<b id="evN" class="ev-n" hidden></b></span>Eu vou</a>`
+        ].filter(Boolean);
+        const cabe = xs.length > 8 ? 7 : 8, resto = xs.slice(cabe);
+        const wa = String(c.whatsapp||'').replace(/\D/g,'');
+        return `<div class="hgrid">${xs.slice(0,cabe).join('')}${resto.length ? `<a class="tile hm-mais" href="#" onclick="event.preventDefault();homeMais()"><span class="ic">${HM_MAIS}<b class="hm-n">+${resto.length}</b></span>Mais</a>` : ''}</div>
+          ${resto.length ? `<div class="hm-ov" id="hmOv" hidden onclick="if(event.target===this)homeMaisFechar()"><div class="hm-p" role="dialog" aria-modal="true" aria-label="Mais no app">
+            <div class="hm-h"><b>Mais no app</b><button type="button" class="hm-x" aria-label="Fechar" onclick="homeMaisFechar()">${HM_X}</button></div>
+            <div class="hm-g" onclick="if(event.target.closest('a[href^=\'#\']'))homeMaisFechar(true)">${resto.join('')}</div>
+            ${wa ? `<a class="hm-pastor" href="https://wa.me/${wa}?text=${encodeURIComponent('Paz do Senhor! Vim pelo app da igreja e gostaria de falar com o pastor.')}" target="_blank" rel="noopener"><span class="hm-pf">${F.ministerios}</span><span class="hm-pt"><b>Falar com o pastor</b><small>Conversa ou pedido de oração</small></span><span class="hm-wa">WhatsApp</span></a>` : ''}
+            <small class="hm-dica">Toque fora para fechar</small></div></div>` : ''}`; })()}
+      ${S.user ? (setTimeout(homePlano, 0), '<div id="homePlano"></div>') : ''}
       ${!ehMembro() ? `<a class="card bloq-home" href="${S.user?'#mais':'#perfil'}"><span>🔒</span><div><b>${!S.user ? 'É membro da Ebenézer? Crie sua conta' : S.acesso==='visitante' || S.acesso==='congregado' ? 'Área exclusiva para membros' : 'Cadastro aguardando aprovação'}</b><small>${!S.user ? 'Depois da aprovação da administração você vê o feed, os irmãos, avisos, mensagens, EBD e muito mais.' : S.acesso==='visitante' ? 'Se você é membro, fale com a secretaria para liberar seu acesso.' : 'Assim que um administrador aprovar, o app inteiro fica liberado para você.'}</small></div></a>` : ''}
-      ${galeriaHTML(galeria)}
+      ${momentosHTML(galeria)}
       <p class="tagline">Ebenézer — pedra de ajuda</p>
       <section class="install" id="installBox"><div class="card" style="display:flex;gap:12px;align-items:center"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center">${I.dl}</span><div style="flex:1"><b>Instale o app</b><div class="small muted">Acesso rápido pela tela inicial</div></div><button class="btn btn-navy btn-sm" onclick="instalar()">Instalar</button></div></section>`;
   },
@@ -3969,7 +4048,7 @@ function vddComemorar(n){
 const vddTxtAmens = n => n ? `${n} ${n===1?'irmão disse':'irmãos disseram'} amém hoje` : 'Seja o primeiro a dizer amém hoje';
 // imagem do versículo para compartilhar (Status do WhatsApp / Instagram)
 // cada dia da semana uma cor (domingo = verde da igreja)
-const VDD_CORES = [['#0d6e6e','#033f40'],['#1f4e9c','#0f2554'],['#8e2445','#4a0f22'],['#5f3592','#2c1650'],['#2e7048','#123b22'],['#b0561f','#5e2a0b'],['#35506e','#15243a']];
+const VDD_CORES = [['#0d6e6e','#033f40'],['#245a5a','#0f3333'],['#2e6b5a','#14382d'],['#2f5d6b','#14303a'],['#4a6b4f','#22371f'],['#6b5a3a','#352a17'],['#1f5552','#0d2928']];   // só tons da paleta da igreja
 const vddCor = d => VDD_CORES[(parseDate(d||hoje())||new Date()).getDay()] || VDD_CORES[0];
 const vddFundo = d => { const [a,b] = vddCor(d); return `background:linear-gradient(150deg,${a},${b})`; };
 async function vddImagem(v){
@@ -4475,6 +4554,44 @@ async function mbSelos(){
 }
 const diaLocal = ts => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 // cartão do plano da igreja no início
+/* ===================== Início: stories, versículo + sequência, "Mais" e momentos ===================== */
+const HM_MAIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const HM_X = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const HM_FOGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-5-5-8-6-13-2 3-3 5-3 8-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z"/></svg>';
+async function homeStories(){
+  try { const sts = await storiesAtivos(); window._homeSts = sts; const box = $('#homeSt'); if (!box || !sts.length) return;
+    box.innerHTML = storiesHTML(montarGrupos(window._gal||[], sts)); } catch(e){}
+}
+async function homeVdd(){
+  const box = $('#homeVdd'); if (!box) return;
+  let v = null; try { v = await versiculoDoDia(); } catch(e){}
+  if (!v || !document.body.contains(box)) return;
+  const n = vddSeqAtual(), dt = parseDate(v.data||hoje());
+  const t = String(v.texto||''); const txt = t.length > 150 ? t.slice(0,147).replace(/\s+\S*$/,'')+'…' : t;
+  box.innerHTML = `<a class="hv" href="#versiculo"><small>Versículo de ${esc(DIAS_LONGOS[dt.getDay()].toLowerCase())}</small><p>“${esc(txt)}”</p><b>${esc(v.ref||'')}</b></a>
+    <a class="hf ${n?'':'zero'}" href="#versiculo">${HM_FOGO}<span><b>${n}</b><small>${n===1?'dia seguido':'dias seguidos'}</small></span></a>`;
+}
+function homeMais(){
+  const ov = $('#hmOv'); if (!ov) return;
+  ov.hidden = false; requestAnimationFrame(()=>ov.classList.add('on'));
+  document.body.style.overflow = 'hidden';
+  history.pushState({...(history.state||{}), hm:1}, '');
+  window._hmVoltar = () => { if (!history.state?.hm) homeMaisFechar(true); };
+  window.addEventListener('popstate', window._hmVoltar);
+}
+function homeMaisFechar(semVoltar){
+  const ov = $('#hmOv'); if (!ov || ov.hidden) return;
+  window.removeEventListener('popstate', window._hmVoltar || (()=>{}));
+  ov.classList.remove('on'); document.body.style.overflow = '';
+  setTimeout(()=>{ ov.hidden = true; }, 220);
+  if (!semVoltar && history.state?.hm) history.back();
+}
+function momentosHTML(xs){
+  if (!xs.length) return '';
+  window._gal = xs; const v = xs.slice(0,5);
+  return `<section class="mom" aria-label="Momentos da igreja"><div class="mom-h"><h2>Momentos</h2>${xs.length>5?`<button type="button" onclick="abrirGaleria(0)">Ver todos</button>`:''}</div>
+    <div class="mom-g n${v.length}">${v.map((g,i)=>`<button type="button" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}" style="background-image:url('${cssUrl(g.imagem_url)}')"></button>`).join('')}</div></section>`;
+}
 async function homePlano(){
   let box; for (let i = 0; i < 40 && !(box = $('#homePlano')); i++) await new Promise(r => setTimeout(r, 50));
   if (!box) return;
@@ -8336,8 +8453,8 @@ document.addEventListener('visibilitychange', () => {
 function temaAtual(){ return document.documentElement.dataset.tema === 'escuro' ? 'escuro' : 'claro'; }
 function definirTema(t){
   if (t === 'escuro') document.documentElement.dataset.tema = 'escuro'; else delete document.documentElement.dataset.tema;
-  try { localStorage.setItem('tema', t); } catch(e){}
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'escuro' ? '#0e1614' : '#f4f7f6';
+  try { localStorage.setItem('tema2', t); } catch(e){}
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'escuro' ? '#0f1c1b' : '#f8f2ea';
   router();
 }
 function pushSuportado(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!CFG.VAPID_PUBLICA; }
