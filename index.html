@@ -1709,7 +1709,7 @@ html,body{overflow-x:clip;max-width:100%}
 .se-al.left{background:linear-gradient(#fff,#fff) left 0/100% 2.5px no-repeat,linear-gradient(#fff,#fff) left 50%/60% 2.5px no-repeat,linear-gradient(#fff,#fff) left 100%/100% 2.5px no-repeat}
 .se-al.right{background:linear-gradient(#fff,#fff) right 0/100% 2.5px no-repeat,linear-gradient(#fff,#fff) right 50%/60% 2.5px no-repeat,linear-gradient(#fff,#fff) right 100%/100% 2.5px no-repeat}
 .stv .img canvas.bmr{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
-.se-cam video{opacity:0;transition:opacity .15s;background:#000}.se-cam video.pronto{opacity:1}
+.se-cam video{opacity:0;transition:opacity .2s;background:#000}.se-cam video.pronto{opacity:1}
 .se-cam,.sted{animation:none}
 html.tela-preta,html.tela-preta body{background:#000}
 html.tela-preta body::before{display:none}
@@ -7014,7 +7014,7 @@ async function seCamLigar(){
   c.stream?.getTracks().forEach(t=>t.stop()); c.erro = null;
   try {
     c.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode: c.frente ? 'user' : 'environment', width:{ideal:1920}, height:{ideal:1080}}, audio:false});
-    const v = c.el.querySelector('video'); v.classList.remove('pronto'); v.onplaying = () => v.classList.add('pronto'); v.srcObject = c.stream; v.classList.toggle('espelho', c.frente); await v.play().catch(()=>{});
+    const v = c.el.querySelector('video'); v.classList.remove('pronto'); v.onplaying = () => { const mostra = () => { if (!v.videoWidth) return setTimeout(mostra, 60); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('pronto'))), 280); }; mostra(); };   // espera a câmera estabilizar no tamanho certo (no iPhone ela aparece pequena e depois cresce) v.srcObject = c.stream; v.classList.toggle('espelho', c.frente); await v.play().catch(()=>{});
   } catch(e){ c.erro = 'Não consegui abrir a câmera. Use a galeria 🖼️ ou "Criar".'; }
   seCamDica();
 }
