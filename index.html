@@ -8452,7 +8452,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinhaSW) recarregar(); });
   navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(reg => {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(()=>{}); });
-    setInterval(() => { if (document.visibilityState === 'visible') reg.update().catch(()=>{}); }, 60*60*1000);   // com o app aberto, confere a cada 60 min
+    setInterval(() => { if (document.visibilityState === 'visible') reg.update().catch(()=>{}); }, 5*60*1000);   // com o app aberto, confere a cada 5 min
   }).catch(()=>{});
 }
 
