@@ -1590,6 +1590,10 @@ html,body{overflow-x:clip;max-width:100%}
 .sted,.se-cam{position:fixed;inset:0;z-index:88;background:#000;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;animation:lbIn .2s ease}
 .sted-palco{position:relative;overflow:hidden;border-radius:14px;margin-bottom:60px}
 .sted-fundo{position:absolute;inset:0;width:100%;height:100%}
+.sted-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+.stv .img .st-vf{position:relative;height:100%;max-width:100%;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:#000}
+.stv .img .st-vf video{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0}
+.stv .img .st-vf .st-ov{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0;box-shadow:none;pointer-events:none}
 .sted-celulas,.sted-camadas{position:absolute;inset:0}
 .sted-camadas{pointer-events:none}
 .sted-cel{position:absolute;display:grid;place-items:center;cursor:pointer}
@@ -4322,6 +4326,12 @@ const fd = {
     return sb.storage.from('feed').getPublicUrl(nome).data.publicUrl;
   },
   // envia uma imagem já pronta (story montado no editor), sem reduzir
+  async enviarPng(blob, pasta){
+    if (DEMO) return await new Promise(ok=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.readAsDataURL(blob); });
+    const nome = `${S.user.id}/${pasta}-${Date.now()}-${Math.random().toString(36).slice(2,7)}.png`;
+    const {error} = await sb.storage.from('feed').upload(nome, blob, {contentType:'image/png', upsert:false}); if (error) throw error;
+    return sb.storage.from('feed').getPublicUrl(nome).data.publicUrl;
+  },
   async enviarPronto(blob, pasta){
     if (DEMO) return await new Promise(ok=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.readAsDataURL(blob); });
     const nome = `${S.user.id}/${pasta}-${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
@@ -6817,7 +6827,7 @@ async function seCamGaleria(input){
   const c = window._seCam; if (!c) return;
   if (c.destino === 'post'){ const fs = [...(input.files||[])].filter(f=>/^image\//.test(f.type)).slice(0, 10); input.value = ''; if (!fs.length) return; await seGuardarMiniaturaArq(fs[fs.length-1]); seCamFechar(); return pubComArquivos(fs); }
   if (c.modo === 'boomerang') return seBoomVideo(input);
-  if (c.modo === 'normal' && /^video\//.test(input.files?.[0]?.type||'')){ const f = input.files[0]; input.value = ''; return storyVideo(f); }
+  if (c.modo === 'normal' && /^video\//.test(input.files?.[0]?.type||'')){ const f = input.files[0]; input.value = ''; return storyVideoEditar(f); }
   const fs = [...(input.files||[])].filter(f=>/^image\//.test(f.type)); input.value = ''; if (!fs.length) return;
   if (c.modo === 'layout'){
     for (const f of fs){ const i = c.fotos.findIndex(x=>!x); if (i < 0) break; try { c.fotos[i] = await seCarregar(f); } catch(e){} }
@@ -6827,11 +6837,14 @@ async function seCamGaleria(input){
   }
   try { const img = await seCarregar(fs[0]); seGuardarMiniatura(img); seCamFechar(); seAbrir({modo:'foto', fotos:[img]}); } catch(e){ toast('Não consegui abrir essa foto.'); }
 }
-// story de vídeo escolhido na galeria: vai direto (até 60 s aparecem no story; acima disso corta no viewer)
-async function storyVideo(f){
+// story de vídeo escolhido na galeria: abre o editor (texto, emojis, enquete) com o vídeo tocando por baixo
+async function storyVideoEditar(f){
   if (f.size > 50*1024*1024) return toast('Esse vídeo é muito grande (máx. 50 MB). Corte ou grave mais curto.');
   const dur = await new Promise(ok => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { ok(v.duration); URL.revokeObjectURL(v.src); }; v.onerror = () => ok(0); v.src = URL.createObjectURL(f); setTimeout(()=>ok(0), 4000); });
   if (dur > 61) return toast('No story o vídeo pode ter até 60 segundos. Corte o vídeo e tente de novo.');
+  seCamFechar(); seAbrir({modo:'video', arquivo:f, videoUrl:URL.createObjectURL(f)});
+}
+async function storyVideo(f){
   seCamFechar(); toast('Enviando vídeo… não feche o app.');
   const ok = await acao(async()=>{
     const url = await fd.enviar(f, 'story');
@@ -6856,7 +6869,7 @@ function seAbrir(o){
   seFechar(true);
   SE = {modo:'foto', fotos:[], layout:0, quadros:[], fundo:0, camadas:[], seq:0, ...o};
   const el = document.createElement('div'); el.className = 'sted';
-  el.innerHTML = `<div class="sted-palco"><canvas class="sted-fundo"></canvas><div class="sted-celulas"></div><div class="sted-camadas"></div><i class="sted-guia v" hidden></i><i class="sted-guia h" hidden></i><i class="sted-guia r" hidden></i>${SE.modo==='texto'?'<div class="sted-dica-txt">Toque em <b>Aa</b> para escrever</div>':''}</div>
+  el.innerHTML = `<div class="sted-palco">${SE.modo==='video'?`<video class="sted-vid" src="${esc(SE.videoUrl)}" autoplay muted loop playsinline></video>`:''}<canvas class="sted-fundo"></canvas><div class="sted-celulas"></div><div class="sted-camadas"></div><i class="sted-guia v" hidden></i><i class="sted-guia h" hidden></i><i class="sted-guia r" hidden></i>${SE.modo==='texto'?'<div class="sted-dica-txt">Toque em <b>Aa</b> para escrever</div>':''}</div>
     <div class="sted-topo"><button aria-label="Fechar" onclick="seFechar()">${SE_X}</button></div>
     <div class="sted-lado">
       <button aria-label="Escrever texto" onclick="seTexto()"><b class="se-aa sm">Aa</b></button>
@@ -6876,7 +6889,7 @@ function seAbrir(o){
   if (SE.modo==='texto') setTimeout(()=>seTexto(), 250);
 }
 function seFechar(semHist){
-  if (!SE) return; cancelAnimationFrame(SE.raf); removeEventListener('resize', SE.rz); SE.el.remove(); SE = null; document.body.style.overflow = ''; setTimeout(()=>barraEscura(false), 0);
+  if (!SE) return; cancelAnimationFrame(SE.raf); if (SE.videoUrl) setTimeout(()=>URL.revokeObjectURL(SE?.videoUrl||''), 0); removeEventListener('resize', SE.rz); SE.el.remove(); SE = null; document.body.style.overflow = ''; setTimeout(()=>barraEscura(false), 0);
   if (!semHist && history.state?.sted) history.back();
 }
 addEventListener('popstate', ()=>{ if (SE && !history.state?.sted) seFechar(true); });
@@ -6890,6 +6903,7 @@ function seMedir(){
 function seFundoEm(g, W, H, quadro){
   const cobrir = (img, x, y, w, h) => { if (!img) return; const iw = img.naturalWidth||img.width, ih = img.naturalHeight||img.height, k = Math.max(w/iw, h/ih), dw = iw*k, dh = ih*k;
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(img, x+(w-dw)/2, y+(h-dh)/2, dw, dh); g.restore(); };
+  if (SE.modo==='video'){ g.clearRect(0, 0, W, H); return; }
   g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
   if (SE.modo==='foto' && SE.fotos[0]) cobrir(SE.fotos[0], 0, 0, W, H);
   else if (SE.modo==='boomerang' && SE.quadros.length) cobrir(SE.quadros[quadro ?? 0], 0, 0, W, H);
@@ -7098,6 +7112,18 @@ async function sePublicar(btn){
   btn.disabled = true; btn.classList.add('env-ando');
   try {
     let blob, n = 0;
+    if (SE.modo==='video'){
+      toast('Enviando vídeo… não feche o app.');
+      let url = await fd.enviar(SE.arquivo, 'story');
+      const temCamada = SE.camadas.some(c => c.tipo !== 'enquete');
+      if (temCamada){ const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; seCamadasEm(c.getContext('2d'), W, H);
+        const png = await new Promise(r => c.toBlob(r, 'image/png')); url += '#ov=' + encodeURIComponent(await fd.enviarPng(png, 'story')); }
+      const enq = SE.camadas.find(c => c.tipo === 'enquete'), enqRow = enq ? {pergunta:enq.pergunta, opcoes:enq.opcoes, x:enq.x, y:enq.y, s:enq.s} : null;
+      if (DEMO){ if (enqRow) (demoDB.story_enquetes = demoDB.story_enquetes||[]).push({story_id:seq+1, ...enqRow}); (demoDB.stories = demoDB.stories||[]).push({id:++seq, autor_id:fd.uid(), midia_url:url, midia_tipo:'video', legenda:null, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); }
+      else { const {data:st, error} = await sb.from('stories').insert({midia_url:url, midia_tipo:'video'}).select('id').single(); if (error) throw error;
+        if (enqRow){ const {error:e2} = await sb.from('story_enquetes').insert({story_id:st.id, ...enqRow}); if (e2) toast('O story saiu, mas a enquete não foi salva.'); } }
+      seFechar(); toast('Story publicado! Fica no ar por 24 horas.'); router(); return;
+    }
     if (SE.modo==='boomerang'){
       n = SE.quadros.length; const W = 540, H = 960, c = document.createElement('canvas'); c.width = W; c.height = H*n; const g = c.getContext('2d');
       for (let i = 0; i < n; i++){ g.save(); g.translate(0, H*i); g.beginPath(); g.rect(0, 0, W, H); g.clip(); seFundoEm(g, W, H, i); seCamadasEm(g, W, H); g.restore(); }
@@ -7177,7 +7203,8 @@ function storyMostrar(){
   el.querySelector('.lixo').hidden = !(it.id && (it.meu || S.admin));
   const box = el.querySelector('.img');
   if (it.tipo==='video'){
-    box.innerHTML = `<video src="${esc(it.url)}" playsinline autoplay preload="auto"></video>`;
+    const [vsrc, ovp] = String(it.url).split('#ov='); const ov = ovp ? decodeURIComponent(ovp) : '';
+    box.innerHTML = ov && /^(https:|data:image\/png)/.test(ov) ? `<div class="st-vf"><video src="${esc(vsrc)}" playsinline autoplay preload="auto"></video><img class="st-ov" src="${esc(ov)}" alt=""></div>` : `<video src="${esc(vsrc)}" playsinline autoplay preload="auto"></video>`;
     const v = box.querySelector('video');
     v.onloadedmetadata = () => { if (isFinite(v.duration) && v.duration > 0) ST && (ST.dur = Math.min(60000, v.duration*1000)); };
     v.play().catch(()=>{ v.muted = true; v.play().catch(()=>{}); });
