@@ -1926,6 +1926,8 @@ html[data-tema="escuro"] .hgrid .tile .ic,html[data-tema="escuro"] .hm-g .tile .
 .hgrid .tile[href="#biblia"] .ic,.hgrid .tile[href="#contribuir"] .ic{color:#d0603f!important}
 html[data-tema="escuro"] .hgrid .tile[href="#biblia"] .ic,html[data-tema="escuro"] .hgrid .tile[href="#contribuir"] .ic{color:#e2906c!important}
 .hgrid .hm-mais .ic,html[data-tema="escuro"] .hgrid .hm-mais .ic{color:#fff!important;background:#e2906c!important}
+.st-carr{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:girar .8s linear infinite;pointer-events:none}
+@keyframes girar{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -7132,6 +7134,25 @@ async function seCamGaleria(input){
   try { const img = await seCarregar(fs[0]); seGuardarMiniatura(img); seCamFechar(); seAbrir({modo:'foto', fotos:[img]}); } catch(e){ toast('Não consegui abrir essa foto.'); }
 }
 // story de vídeo escolhido na galeria: abre o editor (texto, emojis, enquete) com o vídeo tocando por baixo
+// partes do endereço do vídeo do story: #cut= (trecho), #th= (capa) e #ov= (texto/emojis por cima)
+function stVidPartes(url){
+  const [v0] = String(url).split('#ov=');
+  const mc = v0.match(/#cut=([\d.]+)-([\d.]+)/), mt = v0.match(/#th=([^#]+)/);
+  return {vsrc: v0.replace(/#cut=[\d.\-]+/, '').replace(/#th=[^#]+/, ''), corte: mc ? [+mc[1], +mc[2]] : null, th: mt ? decodeURIComponent(mt[1]) : ''};
+}
+window._stVids = window._stVids || new Map();
+function stVidPegar(src){
+  const m = window._stVids; let v = m.get(src);
+  if (!v){ v = document.createElement('video'); v.preload = 'auto'; v.playsInline = true; v.src = src; m.set(src, v); }
+  else { m.delete(src); m.set(src, v); v.onloadedmetadata = null; }
+  while (m.size > 5){ const [k, ve] = m.entries().next().value; if (ve.isConnected) break; ve.removeAttribute('src'); ve.load(); m.delete(k); }
+  return v;
+}
+// carrega antes o próximo vídeo (no mesmo grupo e no próximo grupo)
+function stVidPreparar(){
+  if (!ST) return; const gr = ST.gs[ST.g]; const prox = [gr?.itens[ST.i+1], ST.gs[ST.g+1]?.itens[0]].filter(x => x && x.tipo === 'video');
+  prox.forEach(it => { const {vsrc, th} = stVidPartes(it.url); if (window._stVids.has(vsrc)) return; const v = document.createElement('video'); v.preload = 'auto'; v.muted = true; v.playsInline = true; if (th) v.poster = th; v.src = vsrc; window._stVids.set(vsrc, v); try { v.load(); } catch(e){} });
+}
 async function storyVideoEditar(f){
   if (f.size > 1500*1024*1024) return toast('Esse vídeo é grande demais para o app. Use um trecho mais curto.');
   const dur = await new Promise(ok => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { ok(v.duration); URL.revokeObjectURL(v.src); }; v.onerror = () => ok(0); v.src = URL.createObjectURL(f); setTimeout(()=>ok(0), 4000); });
@@ -7184,7 +7205,7 @@ function seAbrir(o){
   if (SE.modo==='texto') setTimeout(()=>seTexto(), 250);
 }
 function seFechar(semHist){
-  if (!SE) return; cancelAnimationFrame(SE.raf); if (SE.videoUrl) setTimeout(()=>URL.revokeObjectURL(SE?.videoUrl||''), 0); removeEventListener('resize', SE.rz); SE.el.remove(); SE = null; document.body.style.overflow = ''; setTimeout(()=>barraEscura(false), 0);
+  if (!SE) return; cancelAnimationFrame(SE.raf); try { const ve = SE.el?.querySelector('.sted-vid'); if (ve){ ve.pause(); ve.removeAttribute('src'); ve.load(); } } catch(e){} if (SE.videoUrl) setTimeout(()=>URL.revokeObjectURL(SE?.videoUrl||''), 0); removeEventListener('resize', SE.rz); SE.el.remove(); SE = null; document.body.style.overflow = ''; setTimeout(()=>barraEscura(false), 0);
   if (!semHist && history.state?.sted) history.back();
 }
 addEventListener('popstate', ()=>{ if (SE && !history.state?.sted) seFechar(true); });
@@ -7402,8 +7423,8 @@ function seCorteIniciar(){
   const pinta = () => { const [a,b] = SE.cut; sel.style.left = (a/D*100)+'%'; sel.style.width = ((b-a)/D*100)+'%';
     txt.textContent = `${seMinSeg(a)} – ${seMinSeg(b)} · ${Math.round(b-a)} s` + (D > 60 ? ' (máx. 60 s)' : ''); };
   pinta();
-  vid.addEventListener('timeupdate', () => { const [a,b] = SE.cut; if (vid.currentTime < a - .2 || vid.currentTime >= b) vid.currentTime = a; play.style.left = (vid.currentTime/D*100)+'%'; });
-  vid.addEventListener('loadedmetadata', () => { try { vid.currentTime = SE.cut[0]; } catch(e){} });
+  vid.addEventListener('timeupdate', () => { if (!SE?.cut) return; const [a,b] = SE.cut; if (vid.currentTime < a - .2 || vid.currentTime >= b) vid.currentTime = a; play.style.left = (vid.currentTime/D*100)+'%'; });
+  vid.addEventListener('loadedmetadata', () => { try { if (SE?.cut) vid.currentTime = SE.cut[0]; } catch(e){} });
   let arr = null;
   tr.addEventListener('pointerdown', e => {
     const h = e.target.closest('.sc-h'), r = tr.getBoundingClientRect(), t = (e.clientX - r.left) / r.width * D;
@@ -7492,6 +7513,8 @@ async function sePublicar(btn){
       const [ca, cb] = SE.cut || [0, SE.dur || 60]; let arq = SE.arquivo, reduzido = false;
       if (arq.size > 45*1024*1024){ arq = await seVideoReduzir(arq, ca, cb, SE._ac); reduzido = true; }
       let url = await fd.enviar(arq, 'story');
+      let capa = ''; try { const ve = SE.el.querySelector('.sted-vid'); if (ve?.videoWidth){ const q = seQuadro(ve, false, 540, 960); const jb = await new Promise(r => q.toBlob(r, 'image/jpeg', .7)); capa = await fd.enviarPronto(jb, 'story-capa'); } } catch(e){}
+      if (capa) url += '#th=' + encodeURIComponent(capa);
       if (!reduzido && SE.dur && (ca > .05 || cb < SE.dur - .05)) url += `#cut=${ca.toFixed(2)}-${cb.toFixed(2)}`;
       const temCamada = SE.camadas.some(c => c.tipo !== 'enquete');
       if (temCamada){ const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; seCamadasEm(c.getContext('2d'), W, H);
@@ -7580,13 +7603,23 @@ function storyMostrar(){
   el.querySelector('.topo small').textContent = it.quando ? quandoFoi(it.quando) : (it.sub||'');
   el.querySelector('.lixo').hidden = !(it.id && (it.meu || S.admin));
   const box = el.querySelector('.img');
+  window._stVids?.forEach(x => { try { x.pause(); } catch(e){} });
   if (it.tipo==='video'){
     const [vsrc0, ovp] = String(it.url).split('#ov='); const ov = ovp ? decodeURIComponent(ovp) : '';
-    const mc = vsrc0.match(/#cut=([\d.]+)-([\d.]+)/), corte = mc ? [+mc[1], +mc[2]] : null, vsrc = vsrc0.replace(/#cut=[\d.\-]+/, '');
-    box.innerHTML = ov && /^(https:|data:image\/png)/.test(ov) ? `<div class="st-vf"><video src="${esc(vsrc)}" playsinline autoplay preload="auto"></video><img class="st-ov" src="${esc(ov)}" alt=""></div>` : `<video src="${esc(vsrc)}" playsinline autoplay preload="auto"></video>`;
-    const v = box.querySelector('video');
+    const {vsrc, corte, th} = stVidPartes(it.url);
+    // reaproveita o vídeo já carregado (pré-carregado ou visto há pouco): abre na hora, sem tela preta
+    const v = stVidPegar(vsrc); v.setAttribute('playsinline', ''); v.autoplay = true; if (th) v.poster = th;
+    const comOv = ov && /^(https:|data:image\/png)/.test(ov);
+    box.innerHTML = comOv ? `<div class="st-vf"><img class="st-ov" src="${esc(ov)}" alt=""></div>` : '';
+    (comOv ? box.querySelector('.st-vf') : box).prepend(v);
+    box.insertAdjacentHTML('beforeend', '<i class="st-carr" aria-hidden="true"></i>');
+    ST.carregando = true; const pronto = () => { ST && (ST.carregando = false); box.querySelector('.st-carr')?.remove(); };
+    v.addEventListener('playing', pronto, {once:true}); if (v.readyState >= 3 && !v.paused) pronto();
+    if (v.readyState >= 1) setTimeout(() => v.onloadedmetadata?.(), 0);
+    try { v.currentTime = corte ? corte[0] : 0; } catch(e){}
+    setTimeout(() => stVidPreparar(), 300);
     v.onloadedmetadata = () => { if (corte){ try { v.currentTime = corte[0]; } catch(e){} if (ST) ST.dur = Math.min(60000, (corte[1]-corte[0])*1000); } else if (isFinite(v.duration) && v.duration > 0) ST && (ST.dur = Math.min(60000, v.duration*1000)); };
-    if (corte) v.addEventListener('timeupdate', () => { if (v.currentTime >= corte[1]) v.pause(); });
+    v.ontimeupdate = corte ? () => { if (v.currentTime >= corte[1]) v.pause(); } : null;
     v.play().catch(()=>{ v.muted = true; v.play().catch(()=>{}); });
   } else if (nB) bmrTocar(box, it.url, nB);
   else box.innerHTML = `<img src="${esc(it.url)}" alt="${esc(it.legenda||'')}">`;
@@ -7599,7 +7632,7 @@ function storyMostrar(){
   cancelAnimationFrame(ST.raf);
   const passo = (agora) => {
     if (!ST) return;
-    if (!ST.pausado) ST.gasto += agora - ST.t0;
+    if (!ST.pausado && !ST.carregando) ST.gasto += agora - ST.t0;
     ST.t0 = agora;
     const p = Math.min(1, ST.gasto / ST.dur);
     const barra = ST.el.querySelectorAll('.barras b')[ST.i]; if (barra) barra.style.width = (p*100)+'%';
@@ -7663,6 +7696,7 @@ async function apagarStory(btn){
   if (await acao(async()=>{ if (DEMO){ demoDB.stories = demoDB.stories.filter(x=>x.id!==it.id); return; } const {error} = await sb.from('stories').delete().eq('id', it.id); if (error) throw error; }, 'Story apagado.')) { fecharStory(); router(); }
 }
 function fecharStory(semHistorico){
+  window._stVids?.forEach(x => { try { x.pause(); } catch(e){} });
   if (!ST) return;
   cancelAnimationFrame(ST.raf); removeEventListener('keydown', ST.tecla); document.removeEventListener('visibilitychange', ST.vis);
   ST.el.remove(); ST = null; document.body.style.overflow=''; setTimeout(()=>barraEscura(false), 0);
