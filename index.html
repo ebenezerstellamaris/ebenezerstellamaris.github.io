@@ -4579,7 +4579,8 @@ async function falarPastor(msg){
   if (!n){ try { const d = await fd.diretorio(); const p = d.find(x=>String(x.id).startsWith('52c45425')) || d.find(x=>/pastor/i.test(x.profissao||'') && (x.whatsapp||x.telefone)); n = String(p?.whatsapp||p?.telefone||'').replace(/\D/g,''); } catch(e){} }
   if (!n) return toast('O WhatsApp do pastor ainda não foi cadastrado. Avise a secretaria.');
   if (n.length <= 11) n = '55' + n;
-  window.open(`https://wa.me/${n}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+  const url = `https://wa.me/${n}?text=${encodeURIComponent(texto)}`;
+  if (S.cfg?.whatsapp) window.open(url, '_blank', 'noopener'); else location.href = url;   // depois de buscar, abrir em nova aba seria bloqueado
 }
 function homeMais(){
   const ov = $('#hmOv'); if (!ov) return;
