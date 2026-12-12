@@ -7005,18 +7005,26 @@ async function seVideoReduzir(f, a, b, ac){
   await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('Não consegui abrir esse vídeo.')); setTimeout(()=>no(new Error('O vídeo demorou para abrir.')), 15000); });
   const W = 720, H = 1280, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
   const st = cv.captureStream(30);
-  try { const ctx = ac || new (window.AudioContext||window.webkitAudioContext)(); await ctx.resume?.(); const src = ctx.createMediaElementSource(v), dest = ctx.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach(t => st.addTrack(t)); } catch(e){ v.muted = true; }
+  // som: decodifica a trilha de áudio do arquivo e toca junto (no iPhone, puxar o som direto do vídeo sai mudo)
+  let ctx = null, dest = null, abuf = null, fonte = null;
+  try { ctx = ac || new (window.AudioContext||window.webkitAudioContext)(); await ctx.resume?.(); dest = ctx.createMediaStreamDestination(); dest.stream.getAudioTracks().forEach(t => st.addTrack(t)); } catch(e){ ctx = null; }
+  if (ctx){ toast('Preparando o som do vídeo…'); try { if (f.size < 450*1024*1024) abuf = await new Promise((ok, no) => { f.arrayBuffer().then(b => { const p = ctx.decodeAudioData(b, ok, no); if (p?.then) p.then(ok, no); }, no); }); } catch(e){ abuf = null; } }
+  if (ctx && !abuf){ try { ctx.createMediaElementSource(v).connect(dest); } catch(e){} }
+  v.muted = !!abuf || !ctx;
   const tipo = ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
   const rec = new MediaRecorder(st, {mimeType: tipo || undefined, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000}), partes = [];
   rec.ondataavailable = e => e.data.size && partes.push(e.data);
   v.currentTime = a; await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 3000); });
   const desenha = () => { const k = Math.max(W / v.videoWidth, H / v.videoHeight), dw = v.videoWidth * k, dh = v.videoHeight * k; g.drawImage(v, (W-dw)/2, (H-dh)/2, dw, dh); };
-  desenha(); rec.start(500); await v.play();
+  desenha(); rec.start(500);
+  if (abuf){ fonte = ctx.createBufferSource(); fonte.buffer = abuf; fonte.connect(dest); }
+  try { await v.play(); } catch(e){ v.muted = true; await v.play(); }
+  if (fonte) fonte.start(0, Math.min(a + Math.max(0, v.currentTime - a), abuf.duration - .05));
   let ultT = 0;
   await new Promise(ok => { const passo = () => { if (v.currentTime >= b || v.ended){ ok(); return; } desenha();
       const p = Math.round((v.currentTime - a) / (b - a) * 100); if (Date.now() - ultT > 1200){ ultT = Date.now(); toast(`Preparando o vídeo… ${Math.max(0, Math.min(99, p))}%`); }
       requestAnimationFrame(passo); }; passo(); });
-  v.pause(); await new Promise(ok => { rec.onstop = ok; rec.stop(); });
+  v.pause(); try { fonte?.stop(); } catch(e){} await new Promise(ok => { rec.onstop = ok; rec.stop(); });
   URL.revokeObjectURL(v.src);
   const mime = (rec.mimeType || tipo || 'video/webm').split(';')[0], blob = new Blob(partes, {type: mime});
   if (blob.size > 49*1024*1024) throw new Error('Mesmo reduzido o vídeo passou de 50 MB. Escolha um trecho mais curto.');
