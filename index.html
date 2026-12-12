@@ -2273,8 +2273,7 @@ async function lvHistoricoHTML(){
     <div class="lvh-num"><div><b>${reps.length}</b><small>${reps.length===1?'culto':'cultos'}</small></div><div><b>${rank.length}</b><small>músicas diferentes</small></div><div><b>${media ? media.toFixed(1).replace('.0','').replace('.',',') : 0}</b><small>por culto (média)</small></div></div>
     ${rank.length ? `<div class="card lvh-card"><div class="lvh-h"><h3>Mais tocadas</h3>${rank.length > 5 ? `<button onclick="window._lvRankTodas=!window._lvRankTodas;router()">${verTodas?'Ver menos':'Ver todas ›'}</button>` : ''}</div>
       ${rank.slice(0, verTodas ? 999 : 5).map((id,k) => { const m = H.porId[id]; return `<a class="lvh-rk" href="#louvor/musica/${id}"><b class="${k<3?'top':''}">${k+1}</b><span class="t"><b>${esc(m.titulo)}</b><small>${m.artista?esc(m.artista)+' · ':''}última vez ${ult[id].slice(8)}/${ult[id].slice(5,7)}</small><i><u style="width:${Math.round(cont[id]/max*100)}%"></u></i></span><span class="n">${cont[id]}<small> ${cont[id]===1?'vez':'vezes'}</small></span></a>`; }).join('')}</div>` : ''}
-    ${esq.length ? `<div class="card lvh-card"><div class="lvh-h"><div><h3>Esquecidas</h3><small class="muted">Não tocamos há mais de 3 meses</small></div></div>
-      <div class="lvh-esq">${esq.slice(0, 15).map(m => `<a href="#louvor/musica/${m.id}">${esc(m.titulo)} · ${ultTudo[m.id] ? lvHa(ultTudo[m.id]).replace('há ','') : 'nunca tocada'}</a>`).join('')}</div></div>` : ''}`;
+`;
 }
 function lvhFiltrar(q){
   q = String(q||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
