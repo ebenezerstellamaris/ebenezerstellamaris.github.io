@@ -1928,6 +1928,22 @@ html[data-tema="escuro"] .hgrid .tile[href="#biblia"] .ic,html[data-tema="escuro
 .hgrid .hm-mais .ic,html[data-tema="escuro"] .hgrid .hm-mais .ic{color:#fff!important;background:#e2906c!important}
 .st-carr{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:girar .8s linear infinite;pointer-events:none}
 @keyframes girar{to{transform:rotate(360deg)}}
+.tema-pv{position:fixed;inset:0;z-index:600;background:var(--bg);display:grid;place-items:center;padding:24px 18px calc(24px + var(--safe-b));opacity:0;transition:opacity .25s}
+.tema-pv.on{opacity:1}
+.tpv-box{width:100%;max-width:420px;text-align:center}
+.tpv-box h2{font-size:24px;margin:0 0 6px}.tpv-box>p{color:var(--muted);margin:0 0 22px;font-size:14px}
+.tpv-ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.tpv-ops button{border:2px solid var(--line);background:var(--card);border-radius:22px;padding:14px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--ink);transition:border-color .2s,transform .2s}
+.tpv-ops button.on{border-color:#e2775a;transform:translateY(-2px);box-shadow:0 8px 20px rgba(226,119,90,.2)}
+.tpv-ops b{font-family:Outfit,sans-serif;font-size:17px}.tpv-ops small{font-size:12px;color:var(--muted);line-height:1.3}
+.tpv-tel{width:84px;height:150px;border-radius:16px;position:relative;overflow:hidden;margin-bottom:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.tpv-tel.escuro{background:#0f1c1b}.tpv-tel.claro{background:#f8f2ea}
+.tpv-tel i{position:absolute;left:10px;right:10px;border-radius:6px}
+.tpv-tel .l{top:12px;height:10px;right:34px;background:#8fd3c3}.tpv-tel.claro .l{background:#1f5552}
+.tpv-tel .b{top:30px;height:26px;background:#1f4f4c}.tpv-tel.claro .b{background:#245a5a}
+.tpv-tel .c1{top:62px;height:30px;right:38px;background:#173a37}.tpv-tel.claro .c1{background:#1f5552}
+.tpv-tel .c2{top:62px;height:30px;left:50px;background:#2a2419}.tpv-tel.claro .c2{background:#fde3d4}
+.tpv-tel .g{top:100px;height:38px;background:repeating-linear-gradient(90deg,#182b2a 0 14px,transparent 14px 18px)}.tpv-tel.claro .g{background:repeating-linear-gradient(90deg,#fffdf9 0 14px,transparent 14px 18px)}
 </style>
 </head>
 <body>
@@ -2709,6 +2725,7 @@ async function router(){
   const base = r.split('/')[0];
   telaAcesa(base === 'biblia');
   const travado = S.user && S.perfil && !window._testeSemNasc && base !== 'perfil' && cadastroFalta().length;
+  if (!travado && S.user && S.perfil) setTimeout(temaPrimeiraVez, 400);
   const fn = travado ? async()=>telaCadastroIncompleto() : ROTAS[base] && !liberada(base) ? async()=>telaBloqueada() : (ROTAS[base] || ROTAS.inicio);
   try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user) setTimeout(()=>{ if (exigirNascimento()) return; if (!window._pushPedido){ window._pushPedido = true; if (exigirPush()) return; } if (!window._anivChecado && ehMembro()){ window._anivChecado = true; avisoAniversario(); } }, 1200); }
   catch(e){ console.error(e); view.innerHTML = `<div class="card empty">Não foi possível carregar agora. Verifique sua internet e tente de novo.</div>`; }
@@ -8953,6 +8970,31 @@ document.addEventListener('visibilitychange', () => {
   /* o app não pede mais Face ID ao voltar: só para entrar depois de sair da conta */
 });
 function temaAtual(){ return document.documentElement.dataset.tema === 'escuro' ? 'escuro' : 'claro'; }
+// membro novo: depois do cadastro, escolhe o tema do app (uma vez só)
+function temaPrimeiraVez(){
+  let ja = null; try { ja = localStorage.getItem('temaEscolhido'); } catch(e){}
+  if (ja || document.querySelector('.tema-pv') || DEMO_LINK) return;
+  const criado = Date.parse(S.user?.created_at || '') || 0;
+  if (!criado || Date.now() - criado > 3*864e5){ try { localStorage.setItem('temaEscolhido', 'antigo'); } catch(e){} return; }   // quem já usava o app não vê a tela
+  const atual = temaAtual();
+  const ov = document.createElement('div'); ov.className = 'tema-pv';
+  const mini = (t) => `<span class="tpv-tel ${t}"><i class="l"></i><i class="b"></i><i class="c1"></i><i class="c2"></i><i class="g"></i></span>`;
+  ov.innerHTML = `<div class="tpv-box" role="dialog" aria-modal="true" aria-label="Escolha o tema do app">
+    <h2>Como você prefere o app?</h2><p>Você pode trocar quando quiser em Conta › Aparência.</p>
+    <div class="tpv-ops">
+      <button type="button" data-t="escuro" class="${atual==='escuro'?'on':''}">${mini('escuro')}<b>Escuro</b><small>Verde da igreja, confortável à noite</small></button>
+      <button type="button" data-t="claro" class="${atual!=='escuro'?'on':''}">${mini('claro')}<b>Claro</b><small>Fundo creme, ótimo no sol</small></button>
+    </div>
+    <button type="button" class="btn btn-navy btn-block tpv-ok">Continuar</button></div>`;
+  document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('on'));
+  ov.querySelectorAll('.tpv-ops button').forEach(b => b.onclick = () => {
+    const t = b.dataset.t; ov.querySelectorAll('.tpv-ops button').forEach(x => x.classList.toggle('on', x === b));
+    if (t === 'escuro') document.documentElement.dataset.tema = 'escuro'; else delete document.documentElement.dataset.tema;
+    try { localStorage.setItem('tema2', t); } catch(e){}
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'escuro' ? '#0f1c1b' : '#f8f2ea';
+  });
+  ov.querySelector('.tpv-ok').onclick = () => { try { localStorage.setItem('temaEscolhido', temaAtual()); } catch(e){} ov.classList.remove('on'); setTimeout(() => ov.remove(), 250); };
+}
 function definirTema(t){
   if (t === 'escuro') document.documentElement.dataset.tema = 'escuro'; else delete document.documentElement.dataset.tema;
   try { localStorage.setItem('tema2', t); } catch(e){}
