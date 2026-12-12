@@ -7657,7 +7657,7 @@ async function stMiniaturas(){
   if (ids.length){
     let xs = [];
     if (DEMO) xs = (demoDB.stories||[]).filter(x => ids.includes(x.id));
-    else { const {data} = await sb.from('stories').select('id,midia_url,midia_tipo').in('id', ids); xs = data || []; }
+    else { const {data} = await sb.rpc('stories_ativos'); xs = (data || []).filter(x => ids.includes(x.id)); }   // a tabela só libera o id; os stories no ar vêm por esta consulta
     ids.forEach(id => { _stMiniCache[id] = xs.find(x => x.id === id) || null; });
   }
   els.forEach(e => { e.dataset.ok = 1; const x = _stMiniCache[+e.dataset.st], i = e.querySelector('i');
