@@ -1915,6 +1915,9 @@ html[data-tema="escuro"] .lvh-cl{color:#f3c77a}
 .sc-a{left:-3px;border-radius:10px 0 0 10px}.sc-b{right:-3px;border-radius:0 10px 10px 0}
 .sc-play{position:absolute;top:0;bottom:0;width:2px;background:#fdd835;pointer-events:none;transform:translateX(-1px)}
 .sc-txt{display:block;text-align:center;color:#fff;font-size:12.5px;font-weight:600;margin-top:6px}
+.toast{z-index:10000}
+.se-rec.video{border-color:transparent;background:conic-gradient(#e2775a var(--p,0deg),rgba(255,255,255,.35) 0);padding:5px}
+.se-rec.video i{width:34px;height:34px;border-radius:50%;background:#e53935;animation:none}
 </style>
 </head>
 <body>
@@ -6915,8 +6918,10 @@ async function seCamera(modo, destino='story'){
     </div><p class="se-cam-dica"></p>`;
   document.body.append(el); document.body.style.overflow = 'hidden'; barraEscura(true);
   window._seCam = {el, frente: lsGet('se:frente', false), stream:null, modo, layout:4, fotos:[], destino};
+  seSegurarDica(el); seCamSegurar(el.querySelector('.se-rec'));
   seCamModo(modo, true); seCamDestino(destino); await seCamLigar();
 }
+function seSegurarDica(el){ /* dica no rodapé: toque = foto, segure = vídeo */ const r = el.querySelector('.se-rec'); if (r) r.setAttribute('aria-label', 'Toque para foto, segure para vídeo'); }
 function seCamModo(m, inicio){
   const c = window._seCam; if (!c) return;
   c.modo = !inicio && c.modo === m ? 'normal' : m;   // tocar de novo volta para foto normal
@@ -6966,7 +6971,7 @@ async function pubComArquivos(fs){
 function seCamLayout(n){ const c = window._seCam; if (!c) return; c.layout = n; c.fotos = Array(n).fill(null); seCamModo('layout', true); }
 function seCamDica(){
   const c = window._seCam; if (!c) return;
-  const t = c.erro || (c.destino === 'post' ? 'Tire a foto ou escolha da galeria para publicar no feed' : null) || ({normal:'Toque no botão para tirar a foto, ou escolha da galeria', boomerang:'Toque no botão e segure firme por 1 segundo', layout:`Foto ${Math.min(c.fotos.filter(Boolean).length+1, c.layout)} de ${c.layout}`})[c.modo];
+  const t = c.erro || (c.destino === 'post' ? 'Tire a foto ou escolha da galeria para publicar no feed' : null) || ({normal:'Toque para foto · segure para gravar vídeo (até 1 min)', boomerang:'Toque no botão e segure firme por 1 segundo', layout:`Foto ${Math.min(c.fotos.filter(Boolean).length+1, c.layout)} de ${c.layout}`})[c.modo];
   c.el.querySelector('.se-cam-dica').textContent = t;
 }
 function seCamGrade(){
@@ -6993,7 +6998,59 @@ function seQuadro(v, espelho, W = 540, H = 960){
   if (espelho){ g.translate(W, 0); g.scale(-1, 1); }
   g.drawImage(v, (W-dw)/2, (H-dh)/2, dw, dh); return c;
 }
+// vídeo acima de 45 MB (ex.: gravado em 4K): regrava só o trecho escolhido em 720p, com som, antes de enviar
+async function seVideoReduzir(f, a, b, ac){
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('Este celular não consegue reduzir o vídeo. Grave em 1080p ou use um vídeo menor (até 50 MB).');
+  const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(f);
+  await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('Não consegui abrir esse vídeo.')); setTimeout(()=>no(new Error('O vídeo demorou para abrir.')), 15000); });
+  const W = 720, H = 1280, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const st = cv.captureStream(30);
+  try { const ctx = ac || new (window.AudioContext||window.webkitAudioContext)(); await ctx.resume?.(); const src = ctx.createMediaElementSource(v), dest = ctx.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach(t => st.addTrack(t)); } catch(e){ v.muted = true; }
+  const tipo = ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(st, {mimeType: tipo || undefined, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000}), partes = [];
+  rec.ondataavailable = e => e.data.size && partes.push(e.data);
+  v.currentTime = a; await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 3000); });
+  const desenha = () => { const k = Math.max(W / v.videoWidth, H / v.videoHeight), dw = v.videoWidth * k, dh = v.videoHeight * k; g.drawImage(v, (W-dw)/2, (H-dh)/2, dw, dh); };
+  desenha(); rec.start(500); await v.play();
+  let ultT = 0;
+  await new Promise(ok => { const passo = () => { if (v.currentTime >= b || v.ended){ ok(); return; } desenha();
+      const p = Math.round((v.currentTime - a) / (b - a) * 100); if (Date.now() - ultT > 1200){ ultT = Date.now(); toast(`Preparando o vídeo… ${Math.max(0, Math.min(99, p))}%`); }
+      requestAnimationFrame(passo); }; passo(); });
+  v.pause(); await new Promise(ok => { rec.onstop = ok; rec.stop(); });
+  URL.revokeObjectURL(v.src);
+  const mime = (rec.mimeType || tipo || 'video/webm').split(';')[0], blob = new Blob(partes, {type: mime});
+  if (blob.size > 49*1024*1024) throw new Error('Mesmo reduzido o vídeo passou de 50 MB. Escolha um trecho mais curto.');
+  return new File([blob], 'story-' + Date.now() + (mime.includes('mp4') ? '.mp4' : '.webm'), {type: mime});
+}
+// segurar o botão da câmera do story: grava vídeo (até 60 s); toque rápido continua tirando foto
+function seCamSegurar(btn){
+  let tm = null;
+  btn.addEventListener('pointerdown', e => { const c = window._seCam; if (!c || c.destino === 'post' || c.modo !== 'normal') return; c.gravou = false; tm = setTimeout(() => seCamGravar(btn), 320); });
+  const solta = () => { clearTimeout(tm); const c = window._seCam; if (c?.rec && c.rec.state === 'recording') c.rec.stop(); };
+  btn.addEventListener('pointerup', solta); btn.addEventListener('pointerleave', solta); btn.addEventListener('pointercancel', solta);
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+async function seCamGravar(btn){
+  const c = window._seCam; if (!c?.stream || !window.MediaRecorder) return toast('Este celular não permite gravar vídeo pelo app. Grave pela câmera e escolha na galeria.');
+  c.gravou = true; let audio = null;
+  try { audio = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}); } catch(e){}
+  if (!window._seCam) { audio?.getTracks().forEach(t=>t.stop()); return; }
+  const st = new MediaStream([...c.stream.getVideoTracks(), ...(audio ? audio.getAudioTracks() : [])]);
+  const tipo = ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(st, {mimeType: tipo || undefined, videoBitsPerSecond: 3000000}), partes = []; c.rec = rec;
+  rec.ondataavailable = e => e.data.size && partes.push(e.data);
+  const t0 = Date.now(); btn.classList.add('gravando', 'video'); try { navigator.vibrate?.(25); } catch(e){}
+  const anel = setInterval(() => { const p = Math.min(1, (Date.now() - t0) / 60000); btn.style.setProperty('--p', (p*360)+'deg'); if (p >= 1 && rec.state === 'recording') rec.stop(); }, 100);
+  rec.onstop = () => {
+    clearInterval(anel); btn.classList.remove('gravando', 'video'); btn.style.removeProperty('--p'); audio?.getTracks().forEach(t=>t.stop()); c.rec = null;
+    if (Date.now() - t0 < 700){ toast('Segure o botão para gravar.'); return; }
+    const mime = (rec.mimeType || tipo || 'video/webm').split(';')[0];
+    storyVideoEditar(new File([new Blob(partes, {type: mime})], 'gravado-' + Date.now() + (mime.includes('mp4') ? '.mp4' : '.webm'), {type: mime}));
+  };
+  rec.start(500);
+}
 async function seCamDisparar(btn){
+  if (window._seCam?.gravou){ window._seCam.gravou = false; return; }
   const c = window._seCam, v = c?.el.querySelector('video'); if (!v?.videoWidth) return toast('A câmera ainda não abriu.');
   try { navigator.vibrate?.(15); } catch(e){}
   if (c.destino === 'post'){
@@ -7033,7 +7090,7 @@ async function seCamGaleria(input){
 }
 // story de vídeo escolhido na galeria: abre o editor (texto, emojis, enquete) com o vídeo tocando por baixo
 async function storyVideoEditar(f){
-  if (f.size > 50*1024*1024) return toast('Esse vídeo é muito grande (máx. 50 MB). Corte ou grave mais curto.');
+  if (f.size > 1500*1024*1024) return toast('Esse vídeo é grande demais para o app. Use um trecho mais curto.');
   const dur = await new Promise(ok => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { ok(v.duration); URL.revokeObjectURL(v.src); }; v.onerror = () => ok(0); v.src = URL.createObjectURL(f); setTimeout(()=>ok(0), 4000); });
   seCamFechar(); seAbrir({modo:'video', arquivo:f, videoUrl:URL.createObjectURL(f), dur, cut:[0, Math.min(dur || 60, 60)]});
 }
@@ -7375,10 +7432,13 @@ async function sePublicar(btn){
   btn.disabled = true; btn.classList.add('env-ando');
   try {
     let blob, n = 0;
+    if (SE.modo==='video' && SE.arquivo?.size > 45*1024*1024 && !SE._ac){ try { SE._ac = new (window.AudioContext||window.webkitAudioContext)(); SE._ac.resume?.(); } catch(e){} }
     if (SE.modo==='video'){
       toast('Enviando vídeo… não feche o app.');
-      let url = await fd.enviar(SE.arquivo, 'story');
-      const [ca, cb] = SE.cut || [0, 0]; if (SE.dur && (ca > .05 || cb < SE.dur - .05)) url += `#cut=${ca.toFixed(2)}-${cb.toFixed(2)}`;
+      const [ca, cb] = SE.cut || [0, SE.dur || 60]; let arq = SE.arquivo, reduzido = false;
+      if (arq.size > 45*1024*1024){ arq = await seVideoReduzir(arq, ca, cb, SE._ac); reduzido = true; }
+      let url = await fd.enviar(arq, 'story');
+      if (!reduzido && SE.dur && (ca > .05 || cb < SE.dur - .05)) url += `#cut=${ca.toFixed(2)}-${cb.toFixed(2)}`;
       const temCamada = SE.camadas.some(c => c.tipo !== 'enquete');
       if (temCamada){ const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; seCamadasEm(c.getContext('2d'), W, H);
         const png = await new Promise(r => c.toBlob(r, 'image/png')); url += '#ov=' + encodeURIComponent(await fd.enviarPng(png, 'story')); }
