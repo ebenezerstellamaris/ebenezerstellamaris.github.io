@@ -6723,7 +6723,7 @@ function seCamModo(m, inicio){
   el.querySelectorAll('.se-layouts-cam button').forEach(b => b.classList.toggle('on', +b.dataset.n === c.layout));
   el.querySelector('.se-rec').classList.toggle('boom', c.modo === 'boomerang');
   el.querySelector('.se-cam-tit').textContent = {normal:'', boomerang:'Boomerang', layout:'Layout'}[c.modo];
-  const inp = el.querySelector('.se-cam-gal input'); inp.accept = c.modo === 'boomerang' ? 'video/*' : 'image/*'; inp.multiple = c.modo === 'layout';
+  const inp = el.querySelector('.se-cam-gal input'); inp.accept = c.modo === 'boomerang' ? 'video/*' : c.modo === 'normal' && c.destino !== 'post' ? 'image/*,video/*' : 'image/*'; inp.multiple = c.modo === 'layout';
   seCamDica(); seCamGrade();
 }
 // ícone de virar a câmera (só as setas, como no Instagram)
@@ -6817,6 +6817,7 @@ async function seCamGaleria(input){
   const c = window._seCam; if (!c) return;
   if (c.destino === 'post'){ const fs = [...(input.files||[])].filter(f=>/^image\//.test(f.type)).slice(0, 10); input.value = ''; if (!fs.length) return; await seGuardarMiniaturaArq(fs[fs.length-1]); seCamFechar(); return pubComArquivos(fs); }
   if (c.modo === 'boomerang') return seBoomVideo(input);
+  if (c.modo === 'normal' && /^video\//.test(input.files?.[0]?.type||'')){ const f = input.files[0]; input.value = ''; return storyVideo(f); }
   const fs = [...(input.files||[])].filter(f=>/^image\//.test(f.type)); input.value = ''; if (!fs.length) return;
   if (c.modo === 'layout'){
     for (const f of fs){ const i = c.fotos.findIndex(x=>!x); if (i < 0) break; try { c.fotos[i] = await seCarregar(f); } catch(e){} }
@@ -6825,6 +6826,19 @@ async function seCamGaleria(input){
     return;
   }
   try { const img = await seCarregar(fs[0]); seGuardarMiniatura(img); seCamFechar(); seAbrir({modo:'foto', fotos:[img]}); } catch(e){ toast('Não consegui abrir essa foto.'); }
+}
+// story de vídeo escolhido na galeria: vai direto (até 60 s aparecem no story; acima disso corta no viewer)
+async function storyVideo(f){
+  if (f.size > 50*1024*1024) return toast('Esse vídeo é muito grande (máx. 50 MB). Corte ou grave mais curto.');
+  const dur = await new Promise(ok => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { ok(v.duration); URL.revokeObjectURL(v.src); }; v.onerror = () => ok(0); v.src = URL.createObjectURL(f); setTimeout(()=>ok(0), 4000); });
+  if (dur > 61) return toast('No story o vídeo pode ter até 60 segundos. Corte o vídeo e tente de novo.');
+  seCamFechar(); toast('Enviando vídeo… não feche o app.');
+  const ok = await acao(async()=>{
+    const url = await fd.enviar(f, 'story');
+    if (DEMO){ (demoDB.stories = demoDB.stories||[]).push({id:++seq, autor_id:fd.uid(), midia_url:url, midia_tipo:'video', legenda:null, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); return; }
+    const {error} = await sb.from('stories').insert({midia_url:url, midia_tipo:'video'}); if (error) throw error;
+  }, 'Story publicado! Fica no ar por 24 horas.');
+  if (ok) router();
 }
 async function seBoomVideo(input){
   const f = input.files?.[0]; input.value = ''; if (!f) return;
