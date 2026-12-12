@@ -1905,6 +1905,16 @@ html[data-tema="escuro"] .lvh-ch .d b{color:#8fd3c3}
 html[data-tema="escuro"] .lvh-cl{color:#f3c77a}
 .lvh-culto ol{margin-top:4px}
 .lvh-per{flex-wrap:nowrap}.lvh-per button{flex:1;padding:8px 6px;white-space:nowrap}
+.sted-corte{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b));z-index:3;background:rgba(0,0,0,.55);border-radius:16px;padding:10px 12px 8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sc-trilha{position:relative;height:52px;border-radius:10px;overflow:hidden;background:#333;touch-action:none}
+.sc-fotos{position:absolute;inset:0;display:flex}.sc-fotos canvas{flex:1;min-width:0;height:100%;object-fit:cover;opacity:.55}
+.sc-sel{position:absolute;top:0;bottom:0;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.55);box-sizing:border-box;cursor:grab}
+.sc-sel::before{content:'';position:absolute;inset:0;background:transparent}
+.sc-h{position:absolute;top:-3px;bottom:-3px;width:22px;background:#fff;display:grid;place-items:center;cursor:ew-resize}
+.sc-h::after{content:'';width:3px;height:18px;border-radius:2px;background:#555}
+.sc-a{left:-3px;border-radius:10px 0 0 10px}.sc-b{right:-3px;border-radius:0 10px 10px 0}
+.sc-play{position:absolute;top:0;bottom:0;width:2px;background:#fdd835;pointer-events:none;transform:translateX(-1px)}
+.sc-txt{display:block;text-align:center;color:#fff;font-size:12.5px;font-weight:600;margin-top:6px}
 </style>
 </head>
 <body>
@@ -2255,8 +2265,8 @@ async function lvHistoricoHTML(){
           const ordC = c => /manh/i.test(c||'') ? 0 : /tarde/i.test(c||'') ? 1 : 2; cs.sort((a,b) => ordC(a.culto) - ordC(b.culto) || a.id - b.id);
           const busca = cs.flatMap(r => r.musicas.map(m => m.titulo)).join(' ').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
           return `<div class="card lvh-culto" data-busca="${esc(busca)}">
-            <div class="lvh-ch"><div class="d"><small>${DS[d.getDay()]}</small><b>${String(d.getDate()).padStart(2,'0')}</b></div><div class="c"><b>${esc(lvRelativo(dt))}</b><small>${nomeDia}, ${d.getDate()} de ${MES[d.getMonth()]}</small></div></div>
-            ${cs.map(r => `<div class="lvh-cl">${esc(r.culto||'Culto')}${r.observacao?` <span>· ${esc(r.observacao)}</span>`:''}</div><ol>${r.musicas.map(m => `<li><a href="#louvor/musica/${m.id}">${esc(m.titulo)}</a>${m.artista?` <span>· ${esc(m.artista)}</span>`:''}</li>`).join('')}</ol>`).join('')}</div>`; }).join('')}`; }).join('') : `<div class="card"><p class="muted small" style="margin:0">Nenhum repertório ${dom?'de domingo ':''}nesse período.</p></div>`}
+            <div class="lvh-ch"><div class="d"><small>${DS[d.getDay()]}</small><b>${String(d.getDate()).padStart(2,'0')}</b></div><div class="c"><b>${nomeDia}, dia ${String(d.getDate()).padStart(2,'0')}</b><small>${esc(lvRelativo(dt))} · ${d.getDate()} de ${MES[d.getMonth()]}</small></div></div>
+            ${cs.map(r => `${cs.length > 1 || r.observacao ? `<div class="lvh-cl">${cs.length > 1 ? esc(r.culto||'Culto') : ''}${r.observacao?` <span>${cs.length > 1 ? '· ' : ''}${esc(r.observacao)}</span>`:''}</div>` : ''}<ol>${r.musicas.map(m => `<li><a href="#louvor/musica/${m.id}">${esc(m.titulo)}</a>${m.artista?` <span>· ${esc(m.artista)}</span>`:''}</li>`).join('')}</ol>`).join('')}</div>`; }).join('')}`; }).join('') : `<div class="card"><p class="muted small" style="margin:0">Nenhum repertório ${dom?'de domingo ':''}nesse período.</p></div>`}
     </div>`;
   return `${filtros}${cultos}
     <h3 class="lvh-sec">Resumo do período</h3>
@@ -7026,8 +7036,7 @@ async function seCamGaleria(input){
 async function storyVideoEditar(f){
   if (f.size > 50*1024*1024) return toast('Esse vídeo é muito grande (máx. 50 MB). Corte ou grave mais curto.');
   const dur = await new Promise(ok => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { ok(v.duration); URL.revokeObjectURL(v.src); }; v.onerror = () => ok(0); v.src = URL.createObjectURL(f); setTimeout(()=>ok(0), 4000); });
-  if (dur > 61) return toast('No story o vídeo pode ter até 60 segundos. Corte o vídeo e tente de novo.');
-  seCamFechar(); seAbrir({modo:'video', arquivo:f, videoUrl:URL.createObjectURL(f)});
+  seCamFechar(); seAbrir({modo:'video', arquivo:f, videoUrl:URL.createObjectURL(f), dur, cut:[0, Math.min(dur || 60, 60)]});
 }
 async function storyVideo(f){
   seCamFechar(); toast('Enviando vídeo… não feche o app.');
@@ -7064,12 +7073,13 @@ function seAbrir(o){
       ${SE.modo==='mosaico'?`<button aria-label="Trocar formato" onclick="seMosaicoEscolher()">${SE_ICON.layout}</button>`:''}
     </div>
     <div class="sted-lixo" hidden><span>Arraste para excluir</span><i>${SE_LIXO}</i></div>
+    ${SE.modo==='video' && SE.dur ? `<div class="sted-corte"><div class="sc-trilha"><div class="sc-fotos"></div><div class="sc-sel"><i class="sc-h sc-a" aria-label="Início"></i><i class="sc-h sc-b" aria-label="Fim"></i></div><b class="sc-play"></b></div><small class="sc-txt"></small></div>` : ''}
     <div class="sted-baixo"><span class="sted-seus"><i style="${S.perfil?.foto_url?`background-image:url('${cssUrl(S.perfil.foto_url)}')`:''}"></i>Seus stories</span>
       <button class="sted-env" aria-label="Publicar no story" onclick="sePublicar(this)">${SE_SETA}</button></div>`;
   document.body.append(el); document.body.style.overflow = 'hidden'; SE.el = el; barraEscura(true);
   history.pushState({sted:1}, '');
   seMedir(); SE.rz = () => { seMedir(); seDesenharFundo(); seRenderCamadas(); }; addEventListener('resize', SE.rz);
-  seDesenharFundo(); seRenderCamadas(); seGestos();
+  seDesenharFundo(); seRenderCamadas(); seGestos(); if (SE.modo==='video' && SE.dur) seCorteIniciar();
   if (SE.modo==='boomerang') seAnimar();
   if (SE.modo==='texto') setTimeout(()=>seTexto(), 250);
 }
@@ -7275,6 +7285,46 @@ function seEmojis(){
   box.addEventListener('pointermove', e => { if (y0 !== null && e.clientY - y0 > 70){ y0 = null; fechar(); } });
   box.addEventListener('pointerup', () => y0 = null);
 }
+/* ---------- corte do vídeo no story (arrastar início e fim, até 60 s) ---------- */
+const seMinSeg = t => { t = Math.max(0, t); return Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0'); };
+function seCorteIniciar(){
+  const box = SE.el.querySelector('.sted-corte'); if (!box) return;
+  const tr = box.querySelector('.sc-trilha'), sel = box.querySelector('.sc-sel'), play = box.querySelector('.sc-play'), txt = box.querySelector('.sc-txt'), vid = SE.el.querySelector('.sted-vid'), D = SE.dur;
+  const pinta = () => { const [a,b] = SE.cut; sel.style.left = (a/D*100)+'%'; sel.style.width = ((b-a)/D*100)+'%';
+    txt.textContent = `${seMinSeg(a)} – ${seMinSeg(b)} · ${Math.round(b-a)} s` + (D > 60 ? ' (máx. 60 s)' : ''); };
+  pinta();
+  vid.addEventListener('timeupdate', () => { const [a,b] = SE.cut; if (vid.currentTime < a - .2 || vid.currentTime >= b) vid.currentTime = a; play.style.left = (vid.currentTime/D*100)+'%'; });
+  vid.addEventListener('loadedmetadata', () => { try { vid.currentTime = SE.cut[0]; } catch(e){} });
+  let arr = null;
+  tr.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.sc-h'), r = tr.getBoundingClientRect(), t = (e.clientX - r.left) / r.width * D;
+    arr = h ? (h.classList.contains('sc-a') ? 'a' : 'b') : (e.target.closest('.sc-sel') ? 'm' : null);
+    if (!arr) return; e.preventDefault(); e.stopPropagation(); tr.setPointerCapture?.(e.pointerId);
+    arr = {k:arr, t0:t, c0:[...SE.cut]}; vid.pause();
+  });
+  tr.addEventListener('pointermove', e => {
+    if (!arr) return; const r = tr.getBoundingClientRect(), t = Math.max(0, Math.min(D, (e.clientX - r.left) / r.width * D)); let [a,b] = arr.c0;
+    if (arr.k === 'a'){ a = Math.min(t, b - 1); if (b - a > 60) a = b - 60; vid.currentTime = a; }
+    else if (arr.k === 'b'){ b = Math.max(t, a + 1); if (b - a > 60) b = a + 60; vid.currentTime = Math.max(a, b - .3); }
+    else { const dl = t - arr.t0, w = b - a; a = Math.max(0, Math.min(D - w, arr.c0[0] + dl)); b = a + w; vid.currentTime = a; }
+    SE.cut = [a, b]; pinta();
+  });
+  const solta = () => { if (!arr) return; arr = null; vid.currentTime = SE.cut[0]; vid.play().catch(()=>{}); };
+  tr.addEventListener('pointerup', solta); tr.addEventListener('pointercancel', solta);
+  // miniaturas da trilha (best effort)
+  (async () => { try {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = SE.videoUrl;
+    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 5000); });
+    const fotos = box.querySelector('.sc-fotos'), n = 8, cw = 60, ch = 100;
+    for (let k = 0; k < n; k++){
+      if (!SE || !document.body.contains(fotos)) return;
+      await new Promise(ok => { v.onseeked = ok; v.currentTime = Math.min(D - .1, (k + .5) * D / n); setTimeout(ok, 1500); });
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d');
+      const r = Math.max(cw / v.videoWidth, ch / v.videoHeight), w = v.videoWidth * r, hh = v.videoHeight * r; g.drawImage(v, (cw - w)/2, (ch - hh)/2, w, hh);
+      fotos.appendChild(c);
+    }
+  } catch(e){} })();
+}
 /* ---------- figurinha de hora (estilo Instagram): 4 estilos, troca tocando ---------- */
 const seHoraAgora = () => { const d = new Date(); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
 function seHoraHTML(c){
@@ -7329,6 +7379,7 @@ async function sePublicar(btn){
     if (SE.modo==='video'){
       toast('Enviando vídeo… não feche o app.');
       let url = await fd.enviar(SE.arquivo, 'story');
+      const [ca, cb] = SE.cut || [0, 0]; if (SE.dur && (ca > .05 || cb < SE.dur - .05)) url += `#cut=${ca.toFixed(2)}-${cb.toFixed(2)}`;
       const temCamada = SE.camadas.some(c => c.tipo !== 'enquete');
       if (temCamada){ const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; seCamadasEm(c.getContext('2d'), W, H);
         const png = await new Promise(r => c.toBlob(r, 'image/png')); url += '#ov=' + encodeURIComponent(await fd.enviarPng(png, 'story')); }
@@ -7417,10 +7468,12 @@ function storyMostrar(){
   el.querySelector('.lixo').hidden = !(it.id && (it.meu || S.admin));
   const box = el.querySelector('.img');
   if (it.tipo==='video'){
-    const [vsrc, ovp] = String(it.url).split('#ov='); const ov = ovp ? decodeURIComponent(ovp) : '';
+    const [vsrc0, ovp] = String(it.url).split('#ov='); const ov = ovp ? decodeURIComponent(ovp) : '';
+    const mc = vsrc0.match(/#cut=([\d.]+)-([\d.]+)/), corte = mc ? [+mc[1], +mc[2]] : null, vsrc = vsrc0.replace(/#cut=[\d.\-]+/, '');
     box.innerHTML = ov && /^(https:|data:image\/png)/.test(ov) ? `<div class="st-vf"><video src="${esc(vsrc)}" playsinline autoplay preload="auto"></video><img class="st-ov" src="${esc(ov)}" alt=""></div>` : `<video src="${esc(vsrc)}" playsinline autoplay preload="auto"></video>`;
     const v = box.querySelector('video');
-    v.onloadedmetadata = () => { if (isFinite(v.duration) && v.duration > 0) ST && (ST.dur = Math.min(60000, v.duration*1000)); };
+    v.onloadedmetadata = () => { if (corte){ try { v.currentTime = corte[0]; } catch(e){} if (ST) ST.dur = Math.min(60000, (corte[1]-corte[0])*1000); } else if (isFinite(v.duration) && v.duration > 0) ST && (ST.dur = Math.min(60000, v.duration*1000)); };
+    if (corte) v.addEventListener('timeupdate', () => { if (v.currentTime >= corte[1]) v.pause(); });
     v.play().catch(()=>{ v.muted = true; v.play().catch(()=>{}); });
   } else if (nB) bmrTocar(box, it.url, nB);
   else box.innerHTML = `<img src="${esc(it.url)}" alt="${esc(it.legenda||'')}">`;
