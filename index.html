@@ -1835,6 +1835,15 @@ html[data-tema="escuro"] .mom-h button{color:#8fd3c3}
 .st-mini i video,.st-mini i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .st-mini small{font-size:11.5px;opacity:.75;font-weight:600}
 .st-mini.exp i{height:54px;background:rgba(127,127,127,.25)}
+.se-hora{display:inline-flex;align-items:center;gap:.08em;font-family:Outfit,Inter,sans-serif;font-weight:700;line-height:1;white-space:nowrap}
+.se-hora.e0 i{display:inline-block;width:.72em;height:1.05em;line-height:1.08em;text-align:center;font-style:normal;color:#fff;border-radius:.12em;background:linear-gradient(#2c2c2c 0 49%,rgba(0,0,0,.5) 49% 51%,#1c1c1c 51%);box-shadow:0 .03em .1em rgba(0,0,0,.4);font-size:.86em;width:.84em;height:1.22em;line-height:1.26em}
+.se-hora.e0 b{color:#fff;font-size:.86em;text-shadow:0 0 .1em rgba(0,0,0,.45)}
+.se-hora.e1{background:#fff;color:#111;padding:.2em .45em;border-radius:.35em}
+.se-hora.e2{color:#fff;text-shadow:0 .03em .18em rgba(0,0,0,.45)}
+.se-hora.e3{background:#e2775a;color:#fff;padding:.2em .45em;border-radius:.35em}
+.sted-fig{display:flex;align-items:center;gap:12px;padding:6px 12px 12px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px}
+.sted-fig-hora{border:0;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;font-size:22px;cursor:pointer}
+.sted-fig small{color:rgba(255,255,255,.65);font-size:12px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -6976,7 +6985,7 @@ function seRenderCamadas(){
   const box = SE.el.querySelector('.sted-camadas');
   box.style.setProperty('--maxw', (SE.w*.86)+'px');
   box.innerHTML = SE.camadas.map(c => `<div class="sted-cam ${c.tipo}" data-id="${c.id}" style="left:${c.x*100}%;top:${c.y*100}%;font-size:${c.s*SE.w}px;transform:translate(-50%,-50%) rotate(${c.tipo==='enquete'?0:c.r}rad)">${
-    c.tipo==='enquete' ? `<div class="se-enq">${seEnqHTML(c)}</div>` : c.tipo==='emoji' ? c.txt : `<span class="${seModoFundo(c)?'com-fundo':''}" style="${seEstiloTxt(c, '1em')}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
+    c.tipo==='enquete' ? `<div class="se-enq">${seEnqHTML(c)}</div>` : c.tipo==='emoji' ? c.txt : c.tipo==='hora' ? seHoraHTML(c) : `<span class="${seModoFundo(c)?'com-fundo':''}" style="${seEstiloTxt(c, '1em')}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
   const dica = SE.el.querySelector('.sted-dica-txt'); if (dica) dica.hidden = SE.camadas.length > 0;
 }
 const seContraste = cor => ['#ffffff','#fdd835','#c8a57e','#fb8c00'].includes(cor) ? '#111' : '#fff';
@@ -7014,6 +7023,7 @@ function seGestos(){
     const c = alvo; alvo = null; lixo.hidden = true; lixo.classList.remove('sobre'); seGuias(null);
     if (c?._lixo){ SE.camadas = SE.camadas.filter(x => x !== c); try { navigator.vibrate?.(20); } catch(_){} }
     else if (c && !moveu && c.tipo === 'texto') return seTexto(c);
+    else if (c && !moveu && c.tipo === 'hora'){ c.estilo = ((c.estilo||0) + 1) % 4; return seRenderCamadas(); }
     else if (c && !moveu && c.tipo === 'enquete') return seEnquete();
     seRenderCamadas();
   };
@@ -7099,10 +7109,11 @@ function seTexto(c){
 function seEmojis(){
   const fundo = document.createElement('div'); fundo.className = 'sted-emo-fundo';
   const box = document.createElement('div'); box.className = 'sted-emo';
-  box.innerHTML = `<i class="sted-puxa"></i><div class="sted-emo-g">${SE_EMOJIS.map(e=>`<button>${e}</button>`).join('')}</div>`;
+  box.innerHTML = `<i class="sted-puxa"></i><div class="sted-fig"><button type="button" class="sted-fig-hora" aria-label="Figurinha de hora">${seHoraHTML({txt:seHoraAgora(), estilo:0})}</button><small>Toque na figurinha no story para trocar o estilo</small></div><div class="sted-emo-g">${SE_EMOJIS.map(e=>`<button>${e}</button>`).join('')}</div>`;
   const fechar = () => { box.classList.add('saindo'); fundo.remove(); setTimeout(()=>box.remove(), 180); };
   fundo.addEventListener('pointerdown', e => { e.preventDefault(); fechar(); });
   SE.el.append(fundo, box);
+  box.querySelector('.sted-fig-hora').onclick = () => { try { document.fonts?.load('700 60px Outfit'); } catch(e){} SE.camadas.push({id:++SE.seq, tipo:'hora', txt:seHoraAgora(), estilo:0, x:.5, y:.32, s:.12, r:0}); seRenderCamadas(); fechar(); };
   box.querySelectorAll('.sted-emo-g button').forEach(b => b.onclick = () => { SE.camadas.push({id:++SE.seq, tipo:'emoji', txt:b.textContent, x:.5+(Math.random()-.5)*.2, y:.4+(Math.random()-.5)*.2, s:.16, r:0}); seRenderCamadas(); fechar(); });
   // arrastar a alça para baixo também fecha
   let y0 = null; const puxa = box.querySelector('.sted-puxa');
@@ -7110,12 +7121,39 @@ function seEmojis(){
   box.addEventListener('pointermove', e => { if (y0 !== null && e.clientY - y0 > 70){ y0 = null; fechar(); } });
   box.addEventListener('pointerup', () => y0 = null);
 }
+/* ---------- figurinha de hora (estilo Instagram): 4 estilos, troca tocando ---------- */
+const seHoraAgora = () => { const d = new Date(); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+function seHoraHTML(c){
+  const e = (c.estilo||0) % 4, t = String(c.txt||'');
+  if (e === 0) return `<span class="se-hora e0">${[...t].map(ch => ch === ':' ? '<b>:</b>' : `<i>${ch}</i>`).join('')}</span>`;
+  return `<span class="se-hora e${e}">${esc(t)}</span>`;
+}
+function seHoraEm(g, c, fs){
+  const e = (c.estilo||0) % 4, t = String(c.txt||''); g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (e === 0){
+    const tw = fs*.72, th = fs*1.05, gap = fs*.08, cw = fs*.32;
+    const ws = [...t].map(ch => ch === ':' ? cw : tw), tot = ws.reduce((a,b)=>a+b,0) + gap*(ws.length-1);
+    let x = -tot/2; g.font = `700 ${fs*.86}px Outfit, Inter, sans-serif`;
+    [...t].forEach((ch, k) => { const w = ws[k];
+      if (ch === ':'){ g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = fs*.1; g.fillText(':', x + w/2, -fs*.04); g.shadowBlur = 0; }
+      else { g.save(); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = fs*.1; g.shadowOffsetY = fs*.03; g.fillStyle = '#1c1c1c'; g.beginPath(); g.roundRect(x, -th/2, w, th, fs*.12); g.fill(); g.restore();
+        g.save(); g.beginPath(); g.roundRect(x, -th/2, w, th, fs*.12); g.clip(); g.fillStyle = '#2c2c2c'; g.fillRect(x, -th/2, w, th/2); g.restore();
+        g.fillStyle = '#fff'; g.fillText(ch, x + w/2, fs*.02);
+        g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, -fs*.012, w, fs*.024); }
+      x += w + gap; });
+    return;
+  }
+  g.font = `700 ${fs}px Outfit, Inter, sans-serif`; const w = g.measureText(t).width, ph = fs*1.36, pw = w + fs*.9;
+  if (e === 1 || e === 3){ g.fillStyle = e === 1 ? '#fff' : '#e2775a'; g.beginPath(); g.roundRect(-pw/2, -ph/2, pw, ph, fs*.35); g.fill(); g.fillStyle = e === 1 ? '#111' : '#fff'; g.fillText(t, 0, fs*.04); return; }
+  g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = fs*.18; g.fillText(t, 0, fs*.04); g.shadowBlur = 0;
+}
 // desenha textos e emojis no canvas final (escala k em relação à tela do editor)
 function seCamadasEm(g, W, H){
   for (const c of SE.camadas){
     if (c.tipo === 'enquete') continue;
     g.save(); g.translate(c.x*W, c.y*H); g.rotate(c.r); const fs = c.s*W; g.textAlign = 'center'; g.textBaseline = 'middle';
     if (c.tipo === 'emoji'){ g.font = `${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(c.txt, 0, 0); g.restore(); continue; }
+    if (c.tipo === 'hora'){ seHoraEm(g, c, fs); g.restore(); continue; }
     g.font = seFonte(c, fs); const modo = seModoFundo(c), al = c.al || 'center';
     const max = W*.86, linhas = [];
     for (const par of seTxt(c).split('\n')){ let l = ''; for (const w of par.split(' ')){ const t = l ? l+' '+w : w; if (g.measureText(t).width > max && l){ linhas.push(l); l = w; } else l = t; } linhas.push(l); }
