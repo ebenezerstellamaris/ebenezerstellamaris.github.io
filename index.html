@@ -1887,6 +1887,23 @@ html[data-tema="escuro"] .lvh-rep .d b{color:#8fd3c3}
 html[data-tema="escuro"] .lvh-mais{color:#8fd3c3}
 .lv-rec{font-size:11px;font-weight:700;color:#b5532f;background:#fde3d4;border-radius:10px;padding:2px 7px;margin-left:4px}
 html[data-tema="escuro"] .lv-rec{background:#3a2519;color:#ffc7a8}
+.lvh-cultos{margin-bottom:6px}
+.lvh-culto{padding:14px;margin-bottom:10px}
+.lvh-ch{display:flex;gap:12px;align-items:center}
+.lvh-ch .d{width:46px;flex:none;text-align:center;background:var(--tint);border-radius:12px;padding:6px 0}
+.lvh-ch .d small{display:block;font-size:10.5px;font-weight:800;color:var(--muted)}.lvh-ch .d b{font-family:Outfit,sans-serif;font-size:21px;color:var(--navy);line-height:1.1}
+html[data-tema="escuro"] .lvh-ch .d b{color:#8fd3c3}
+.lvh-ch .c b{display:block;font-family:Outfit,sans-serif;font-size:17px;color:var(--head)}.lvh-ch .c small{font-size:12.5px;color:var(--muted)}
+.lvh-culto ol{margin:10px 0 0;padding:0 0 0 2px;list-style:none;counter-reset:lv}
+.lvh-culto li{counter-increment:lv;display:flex;align-items:baseline;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.lvh-culto li::before{content:counter(lv);width:20px;flex:none;text-align:center;font-weight:800;font-size:12px;color:var(--muted)}
+.lvh-culto li a{color:var(--ink);text-decoration:none;font-weight:600}.lvh-culto li span{font-size:12.5px;color:var(--muted)}
+.lvh-cultos .lvh-mes{margin:6px 0 8px;border-radius:10px}
+.lvh-sec{margin:18px 0 10px;font-size:17px}
+.lvh-culto{display:block}
+.lvh-cl{margin:12px 0 2px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#c58a1e}.lvh-cl span{text-transform:none;font-weight:600;color:var(--muted)}
+html[data-tema="escuro"] .lvh-cl{color:#f3c77a}
+.lvh-culto ol{margin-top:4px}
 </style>
 </head>
 <body>
@@ -2207,10 +2224,18 @@ const cssUrl = u => esc(String(u||'').replace(/['"()\\\s]/g, c => '%' + c.charCo
 const lvDias = d => d ? Math.round((parseDate(hoje()) - parseDate(d)) / 864e5) : null;
 const lvHa = d => { const n = lvDias(d); return n === 0 ? 'hoje' : n === 1 ? 'ontem' : n < 30 ? `há ${n} dias` : n < 60 ? 'há 1 mês' : n < 365 ? `há ${Math.floor(n/30)} meses` : n < 730 ? 'há 1 ano' : `há ${Math.floor(n/365)} anos`; };
 const lvRecente = d => { const n = lvDias(d); return n !== null && n >= 0 && n <= 14; };
-const LV_PER = [[90,'3 meses'],[180,'6 meses'],[365,'1 ano'],[0,'Tudo']];
+const LV_PER = [[30,'1 mês'],[90,'3 meses'],[180,'6 meses'],[365,'1 ano'],[0,'Tudo']];
+// "Domingo passado", "Domingo retrasado", "Hoje"… para cada culto
+function lvRelativo(d){
+  const n = lvDias(d), hj = parseDate(hoje()), dow = hj.getDay(), dt = parseDate(d);
+  if (n === 0) return 'Hoje'; if (n === 1) return 'Ontem';
+  if (dt.getDay() === 0){ const ult = dow === 0 ? 7 : dow; if (n === ult) return 'Domingo passado'; if (n === ult + 7) return 'Domingo retrasado'; }
+  return lvHa(d).replace(/^h/, 'H');
+}
 async function lvHistoricoHTML(){
-  const H = await lv.historico(), per = window._lvPer ?? 90, desde = per ? somaDias(hoje(), -per) : '0000';
-  const reps = H.reps.filter(r => r.data >= desde && r.musicas.length), toques = H.toques.filter(t => t.r.data >= desde);
+  const H = await lv.historico(), per = window._lvPer ?? 90, desde = per ? somaDias(hoje(), -per) : '0000', dom = window._lvDom ?? true;
+  const okRep = r => r.data >= desde && (!dom || parseDate(r.data).getDay() === 0);
+  const reps = H.reps.filter(r => okRep(r) && r.musicas.length), toques = H.toques.filter(t => okRep(t.r));
   const cont = {}, ult = {}; toques.forEach(t => { cont[t.m] = (cont[t.m]||0) + 1; if (!ult[t.m] || t.r.data > ult[t.m]) ult[t.m] = t.r.data; });
   const ultTudo = {}; H.toques.forEach(t => { if (!ultTudo[t.m] || t.r.data > ultTudo[t.m]) ultTudo[t.m] = t.r.data; });
   const rank = Object.keys(cont).map(Number).filter(id => H.porId[id]).sort((a,b) => cont[b]-cont[a] || (ult[b]>ult[a]?1:-1));
@@ -2220,22 +2245,30 @@ async function lvHistoricoHTML(){
   const meses = {}; reps.forEach(r => { const k = r.data.slice(0,7); (meses[k] = meses[k] || []).push(r); });
   const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   const DS = ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
-  return `<div class="lvh-per">${LV_PER.map(([d,t]) => `<button class="${d===per?'on':''}" onclick="window._lvPer=${d};router()">${t}</button>`).join('')}</div>
+  const filtros = `<div class="lvh-per">${LV_PER.map(([d,t]) => `<button class="${d===per?'on':''}" onclick="window._lvPer=${d};router()">${t}</button>`).join('')}</div>
+    <div class="lvh-per"><button class="${dom?'on':''}" onclick="window._lvDom=true;router()">Só domingos</button><button class="${!dom?'on':''}" onclick="window._lvDom=false;router()">Todos os cultos</button></div>`;
+  const cultos = `<div class="lvh-cultos">
+      <input class="lvh-busca" placeholder="Buscar música nos cultos…" oninput="lvhFiltrar(this.value)">
+      ${reps.length ? Object.entries(meses).map(([k, rs]) => { const dias = {}; rs.forEach(r => (dias[r.data] = dias[r.data] || []).push(r));
+        return `<div class="lvh-mes">${MES[+k.slice(5)-1].toUpperCase()} ${k.slice(0,4)}</div>${Object.entries(dias).map(([dt, cs]) => { const d = parseDate(dt), nomeDia = DIAS_LONGOS[d.getDay()].charAt(0) + DIAS_LONGOS[d.getDay()].slice(1).toLowerCase();
+          const ordC = c => /manh/i.test(c||'') ? 0 : /tarde/i.test(c||'') ? 1 : 2; cs.sort((a,b) => ordC(a.culto) - ordC(b.culto) || a.id - b.id);
+          const busca = cs.flatMap(r => r.musicas.map(m => m.titulo)).join(' ').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+          return `<div class="card lvh-culto" data-busca="${esc(busca)}">
+            <div class="lvh-ch"><div class="d"><small>${DS[d.getDay()]}</small><b>${String(d.getDate()).padStart(2,'0')}</b></div><div class="c"><b>${esc(lvRelativo(dt))}</b><small>${nomeDia}, ${d.getDate()} de ${MES[d.getMonth()]}</small></div></div>
+            ${cs.map(r => `<div class="lvh-cl">${esc(r.culto||'Culto')}${r.observacao?` <span>· ${esc(r.observacao)}</span>`:''}</div><ol>${r.musicas.map(m => `<li><a href="#louvor/musica/${m.id}">${esc(m.titulo)}</a>${m.artista?` <span>· ${esc(m.artista)}</span>`:''}</li>`).join('')}</ol>`).join('')}</div>`; }).join('')}`; }).join('') : `<div class="card"><p class="muted small" style="margin:0">Nenhum repertório ${dom?'de domingo ':''}nesse período.</p></div>`}
+    </div>`;
+  return `${filtros}${cultos}
+    <h3 class="lvh-sec">Resumo do período</h3>
     <div class="lvh-num"><div><b>${reps.length}</b><small>${reps.length===1?'culto':'cultos'}</small></div><div><b>${rank.length}</b><small>músicas diferentes</small></div><div><b>${media ? media.toFixed(1).replace('.0','').replace('.',',') : 0}</b><small>por culto (média)</small></div></div>
     ${rank.length ? `<div class="card lvh-card"><div class="lvh-h"><h3>Mais tocadas</h3>${rank.length > 5 ? `<button onclick="window._lvRankTodas=!window._lvRankTodas;router()">${verTodas?'Ver menos':'Ver todas ›'}</button>` : ''}</div>
       ${rank.slice(0, verTodas ? 999 : 5).map((id,k) => { const m = H.porId[id]; return `<a class="lvh-rk" href="#louvor/musica/${id}"><b class="${k<3?'top':''}">${k+1}</b><span class="t"><b>${esc(m.titulo)}</b><small>${m.artista?esc(m.artista)+' · ':''}última vez ${ult[id].slice(8)}/${ult[id].slice(5,7)}</small><i><u style="width:${Math.round(cont[id]/max*100)}%"></u></i></span><span class="n">${cont[id]}<small> ${cont[id]===1?'vez':'vezes'}</small></span></a>`; }).join('')}</div>` : ''}
     ${esq.length ? `<div class="card lvh-card"><div class="lvh-h"><div><h3>Esquecidas</h3><small class="muted">Não tocamos há mais de 3 meses</small></div></div>
-      <div class="lvh-esq">${esq.slice(0, 15).map(m => `<a href="#louvor/musica/${m.id}">${esc(m.titulo)} · ${ultTudo[m.id] ? lvHa(ultTudo[m.id]).replace('há ','') : 'nunca tocada'}</a>`).join('')}</div></div>` : ''}
-    <div class="card lvh-card"><div class="lvh-h"><h3>Todos os repertórios</h3></div>
-      <input class="lvh-busca" placeholder="Buscar música nos repertórios…" oninput="lvhFiltrar(this.value)">
-      ${Object.keys(meses).length ? Object.entries(meses).map(([k, rs]) => `<div class="lvh-mes">${MES[+k.slice(5)-1].toUpperCase()} ${k.slice(0,4)}</div>${rs.map(r => { const d = parseDate(r.data);
-        return `<div class="lvh-rep" data-busca="${esc(r.musicas.map(m=>m.titulo).join(' ').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase())}"><div class="d"><small>${DS[d.getDay()]}</small><b>${String(d.getDate()).padStart(2,'0')}</b></div><div class="c"><b>${esc(r.culto||'Culto')}</b>${r.observacao?` <span class="small muted">· ${esc(r.observacao)}</span>`:''}<div>${r.musicas.map(m=>`<a href="#louvor/musica/${m.id}">${esc(m.titulo)}</a>`).join(' · ')}</div></div></div>`; }).join('')}`).join('') : '<p class="muted small" style="padding:6px 0 10px">Nenhum repertório nesse período.</p>'}
-    </div>`;
+      <div class="lvh-esq">${esq.slice(0, 15).map(m => `<a href="#louvor/musica/${m.id}">${esc(m.titulo)} · ${ultTudo[m.id] ? lvHa(ultTudo[m.id]).replace('há ','') : 'nunca tocada'}</a>`).join('')}</div></div>` : ''}`;
 }
 function lvhFiltrar(q){
   q = String(q||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
-  document.querySelectorAll('.lvh-rep').forEach(el => el.hidden = !!q && !el.dataset.busca.includes(q));
-  document.querySelectorAll('.lvh-mes').forEach(el => { let n = el.nextElementSibling, vis = false; while (n && n.classList.contains('lvh-rep')){ if (!n.hidden) vis = true; n = n.nextElementSibling; } el.hidden = !vis; });
+  document.querySelectorAll('.lvh-culto').forEach(el => el.hidden = !!q && !el.dataset.busca.includes(q));
+  document.querySelectorAll('.lvh-mes').forEach(el => { let n = el.nextElementSibling, vis = false; while (n && n.classList.contains('lvh-culto')){ if (!n.hidden) vis = true; n = n.nextElementSibling; } el.hidden = !vis; });
 }
 async function lvMusicaHist(id){
   const box = $('#lvMHist'); if (!box) return;
