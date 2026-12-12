@@ -2864,7 +2864,7 @@ const ROTAS = {
             <small class="hm-dica">Toque fora para fechar</small></div></div>` : ''}`; })()}
       ${S.user ? (setTimeout(homePlano, 0), '<div id="homePlano"></div>') : ''}
       ${!ehMembro() ? `<a class="card bloq-home" href="${S.user?'#mais':'#perfil'}"><span>🔒</span><div><b>${!S.user ? 'É membro da Ebenézer? Crie sua conta' : S.acesso==='visitante' || S.acesso==='congregado' ? 'Área exclusiva para membros' : 'Cadastro aguardando aprovação'}</b><small>${!S.user ? 'Depois da aprovação da administração você vê o feed, os irmãos, avisos, mensagens, EBD e muito mais.' : S.acesso==='visitante' ? 'Se você é membro, fale com a secretaria para liberar seu acesso.' : 'Assim que um administrador aprovar, o app inteiro fica liberado para você.'}</small></div></a>` : ''}
-      ${momentosHTML(galeria)}
+      ${galeriaHTML(galeria)}
       <p class="tagline">Ebenézer — pedra de ajuda</p>
       <section class="install" id="installBox"><div class="card" style="display:flex;gap:12px;align-items:center"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center">${I.dl}</span><div style="flex:1"><b>Instale o app</b><div class="small muted">Acesso rápido pela tela inicial</div></div><button class="btn btn-navy btn-sm" onclick="instalar()">Instalar</button></div></section>`;
   },
