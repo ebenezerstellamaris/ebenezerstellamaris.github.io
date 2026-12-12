@@ -7014,7 +7014,7 @@ async function seCamLigar(){
   c.stream?.getTracks().forEach(t=>t.stop()); c.erro = null;
   try {
     c.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode: c.frente ? 'user' : 'environment', width:{ideal:1920}, height:{ideal:1080}}, audio:false});
-    const v = c.el.querySelector('video'); v.classList.remove('pronto'); v.onplaying = () => { const mostra = () => { if (!v.videoWidth) return setTimeout(mostra, 60); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('pronto'))), 280); }; mostra(); };   // espera a câmera estabilizar no tamanho certo (no iPhone ela aparece pequena e depois cresce) v.srcObject = c.stream; v.classList.toggle('espelho', c.frente); await v.play().catch(()=>{});
+    const v = c.el.querySelector('video'); v.classList.remove('pronto'); v.onplaying = () => { const mostra = () => { if (!v.videoWidth) return setTimeout(mostra, 60); setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('pronto'))), 280); }; mostra(); }; /* espera a câmera estabilizar no tamanho certo (no iPhone ela aparece pequena e depois cresce) */ v.srcObject = c.stream; v.classList.toggle('espelho', c.frente); await v.play().catch(()=>{});
   } catch(e){ c.erro = 'Não consegui abrir a câmera. Use a galeria 🖼️ ou "Criar".'; }
   seCamDica();
 }
