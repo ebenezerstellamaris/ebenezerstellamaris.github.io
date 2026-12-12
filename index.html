@@ -4032,9 +4032,11 @@ async function vddAmens(data){
 async function vddAmem(data, btn){
   if (!S.user){ toast('Entre na sua conta para dizer amém 🙏'); return; }
   const a = await vddAmens(data);
+  // amém dado = dia concluído: não dá para desfazer
+  if (a.eu){ if (btn){ btn.classList.add('on'); btn.innerHTML = '🙏 Amém!'; } toast('Você já disse amém hoje. Dia concluído! 🙌'); return; }
   try {
-    if (DEMO){ window._demoAmem[data] = !a.eu; }
-    else { const r = a.eu ? await sb.from('versiculo_amem').delete().eq('data', data).eq('user_id', S.user.id) : await sb.from('versiculo_amem').insert({data}); if (r.error) throw r.error; }
+    if (DEMO){ window._demoAmem[data] = true; }
+    else { const r = await sb.from('versiculo_amem').insert({data}); if (r.error && r.error.code !== '23505') throw r.error; }
   } catch(e){ toast('Não foi possível agora.'); return; }
   const b = await vddAmens(data);
   if (btn){ btn.classList.toggle('on', b.eu); btn.innerHTML = `🙏 Amém${b.eu?'!':''}`; }
