@@ -2854,12 +2854,11 @@ const ROTAS = {
           `<a class="tile" href="#euvou"><span class="ic ev-ic">${F.euvou}<b id="evN" class="ev-n" hidden></b></span>Eu vou</a>`
         ].filter(Boolean);
         const cabe = xs.length > 8 ? 7 : 8, resto = xs.slice(cabe);
-        const wa = String(c.whatsapp||'').replace(/\D/g,'');
         return `<div class="hgrid">${xs.slice(0,cabe).join('')}${resto.length ? `<a class="tile hm-mais" href="#" onclick="event.preventDefault();homeMais()"><span class="ic">${HM_MAIS}<b class="hm-n">+${resto.length}</b></span>Mais</a>` : ''}</div>
           ${resto.length ? `<div class="hm-ov" id="hmOv" hidden onclick="if(event.target===this)homeMaisFechar()"><div class="hm-p" role="dialog" aria-modal="true" aria-label="Mais no app">
             <div class="hm-h"><b>Mais no app</b><button type="button" class="hm-x" aria-label="Fechar" onclick="homeMaisFechar()">${HM_X}</button></div>
             <div class="hm-g" onclick="if(event.target.closest('a[href^=\'#\']'))homeMaisFechar(true)">${resto.join('')}</div>
-            ${wa ? `<a class="hm-pastor" href="https://wa.me/${wa}?text=${encodeURIComponent('Paz do Senhor! Vim pelo app da igreja e gostaria de falar com o pastor.')}" target="_blank" rel="noopener"><span class="hm-pf">${F.ministerios}</span><span class="hm-pt"><b>Falar com o pastor</b><small>Conversa ou pedido de oração</small></span><span class="hm-wa">WhatsApp</span></a>` : ''}
+            <a class="hm-pastor" href="#" onclick="event.preventDefault();falarPastor()"><span class="hm-pf">${F.oracao}</span><span class="hm-pt"><b>Falar com o pastor</b><small>Conversa ou pedido de oração</small></span><span class="hm-wa">WhatsApp</span></a>
             <small class="hm-dica">Toque fora para fechar</small></div></div>` : ''}`; })()}
       ${S.user ? (setTimeout(homePlano, 0), '<div id="homePlano"></div>') : ''}
       ${!ehMembro() ? `<a class="card bloq-home" href="${S.user?'#mais':'#perfil'}"><span>🔒</span><div><b>${!S.user ? 'É membro da Ebenézer? Crie sua conta' : S.acesso==='visitante' || S.acesso==='congregado' ? 'Área exclusiva para membros' : 'Cadastro aguardando aprovação'}</b><small>${!S.user ? 'Depois da aprovação da administração você vê o feed, os irmãos, avisos, mensagens, EBD e muito mais.' : S.acesso==='visitante' ? 'Se você é membro, fale com a secretaria para liberar seu acesso.' : 'Assim que um administrador aprovar, o app inteiro fica liberado para você.'}</small></div></a>` : ''}
@@ -2971,7 +2970,7 @@ const ROTAS = {
 
   async oracao(){
     const c = S.cfg;
-    const wa = c.whatsapp ? `<a class="btn btn-line btn-block" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(c.whatsapp)}?text=${encodeURIComponent('Olá! Gostaria de pedir oração por: ')}">${I.wa.replace('<svg','<svg width="18" height="18"')} Falar com a liderança no WhatsApp</a>` : '';
+    const wa = `<a class="btn btn-line btn-block" style="margin-top:10px" href="#" onclick="event.preventDefault();falarPastor('Paz do Senhor, pastor! Gostaria de pedir oração por: ')">${I.wa.replace('<svg','<svg width="18" height="18"')} Falar com o pastor no WhatsApp</a>`;
     if (!S.user) return `
       <h2>Pedido de oração</h2>
       <div class="card"><p class="verse">"Lancem sobre ele toda a sua ansiedade, porque ele tem cuidado de vocês."</p><p class="small muted" style="margin-top:6px">1 Pedro 5:7 (NVI)</p></div>
@@ -4571,6 +4570,16 @@ async function homeVdd(){
   const t = String(v.texto||''); const txt = t.length > 150 ? t.slice(0,147).replace(/\s+\S*$/,'')+'…' : t;
   box.innerHTML = `<a class="hv" href="#versiculo"><small>Versículo de ${esc(DIAS_LONGOS[dt.getDay()].toLowerCase())}</small><p>“${esc(txt)}”</p><b>${esc(v.ref||'')}</b></a>
     <a class="hf ${n?'':'zero'}" href="#versiculo">${HM_FOGO}<span><b>${n}</b><small>${n===1?'dia seguido':'dias seguidos'}</small></span></a>`;
+}
+// WhatsApp do pastor: o número da igreja (Dados da igreja) ou, se não houver, o do Pr. Gabriel no diretório
+async function falarPastor(msg){
+  homeMaisFechar(true);
+  const texto = msg || 'Paz do Senhor, pastor! Vim pelo app da igreja e gostaria de conversar.';
+  let n = String(S.cfg?.whatsapp||'').replace(/\D/g,'');
+  if (!n){ try { const d = await fd.diretorio(); const p = d.find(x=>String(x.id).startsWith('52c45425')) || d.find(x=>/pastor/i.test(x.profissao||'') && (x.whatsapp||x.telefone)); n = String(p?.whatsapp||p?.telefone||'').replace(/\D/g,''); } catch(e){} }
+  if (!n) return toast('O WhatsApp do pastor ainda não foi cadastrado. Avise a secretaria.');
+  if (n.length <= 11) n = '55' + n;
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
 }
 function homeMais(){
   const ov = $('#hmOv'); if (!ov) return;
