@@ -3050,7 +3050,7 @@ const ROTAS = {
   },
 
   async feed(r){
-    const alvoFd = String(r||'').split('/')[1]; if (alvoFd) setTimeout(()=>feedAlvo(alvoFd), 700);
+    const alvoFd = String(r||'').split('/')[1]; if (alvoFd) setTimeout(()=>feedAlvo(alvoFd), 300);
     await lg.pts();
     const [posts, galeria, avisos, sts, naoLidasN] = await Promise.all([fd.feed(), galeriaLista().catch(()=>[]), db.list('avisos',{order:'publicado_em',asc:false,limit:60}).catch(()=>[]), storiesAtivos().catch(()=>[]), naoLidas()]);
     window._posts = {}; posts.forEach(p=>window._posts[p.id]=p);
@@ -4933,10 +4933,21 @@ async function cmCurtir(cid, btn){
   try { await fd.curtirComentario(cid, on); } catch(e){ btn.classList.toggle('on', !on); sp.textContent = (n + (on ? -1 : 1)) || ''; toast(traduzErro(e)); }
 }
 // abre a publicação vinda de uma notificação: #feed/p123 (rola até ela) ou #feed/c123 (abre os comentários)
-function feedAlvo(a){
-  const id = +String(a).slice(1); if (!id) return;
+// espera o feed carregar (na internet do celular pode levar alguns segundos) antes de procurar a publicação
+async function feedAlvo(a, tent = 0){
+  a = String(a);
+  if (a[0] === 's'){   // #feed/s<id do autor>: abre os stories daquela pessoa
+    const uid = a.slice(1), gi = (window._grupos||[]).findIndex(g => String(g.id) === uid);
+    if (gi < 0){ if (tent < 40 && location.hash.startsWith('#feed')) return setTimeout(() => feedAlvo(a, tent+1), 250); try { history.replaceState(history.state, '', '#feed'); } catch(_){} return; }
+    try { history.replaceState(history.state, '', '#feed'); } catch(_){}
+    return abrirStory(gi);
+  }
+  const id = +a.slice(1); if (!id) return;
+  const el = $('#post'+id);
+  if (!el && tent < 40 && location.hash.startsWith('#feed')) return setTimeout(() => feedAlvo(a, tent+1), 250);
   try { history.replaceState(history.state, '', '#feed'); } catch(_){}
-  const el = $('#post'+id); if (el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('alvo'); setTimeout(() => el.classList.remove('alvo'), 2200); }
+  if (el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('alvo'); setTimeout(() => el.classList.remove('alvo'), 2200); }
+  else if (a[0] !== 'c') toast('Essa publicação não está mais entre as recentes.');
   if (a[0] === 'c') setTimeout(() => abrirComentarios(id), el ? 450 : 0);
 }
 /* ===================== Enquete nos stories ===================== */

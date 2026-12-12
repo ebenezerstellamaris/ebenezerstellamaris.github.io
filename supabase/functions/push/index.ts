@@ -398,7 +398,7 @@ Deno.serve(async (req) => {
     const { data: x } = await sb.from("stories").select("autor_id,legenda").eq("id", id).single();
     if (x) {
       const { data: p } = await sb.from("perfis").select("nome").eq("id", x.autor_id).single();
-      await enviar(await membros(), { title: `✨ Novo story de ${primeiro(p?.nome)}`, body: corta(x.legenda || "Toque para ver antes que ele suma em 24 horas."), url: "#feed", tag: "story-" + x.autor_id }, [x.autor_id]);
+      await enviar(await membros(), { title: `✨ Novo story de ${primeiro(p?.nome)}`, body: corta(x.legenda || "Toque para ver antes que ele suma em 24 horas."), url: "#feed/s" + x.autor_id, tag: "story-" + x.autor_id }, [x.autor_id]);
     }
   } else if (tipo === "musicas") {
     const { data: x } = await sb.from("musicas").select("id,titulo").eq("id", id).single();
