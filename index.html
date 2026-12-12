@@ -1904,6 +1904,7 @@ html[data-tema="escuro"] .lvh-ch .d b{color:#8fd3c3}
 .lvh-cl{margin:12px 0 2px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#c58a1e}.lvh-cl span{text-transform:none;font-weight:600;color:var(--muted)}
 html[data-tema="escuro"] .lvh-cl{color:#f3c77a}
 .lvh-culto ol{margin-top:4px}
+.lvh-per{flex-wrap:nowrap}.lvh-per button{flex:1;padding:8px 6px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2224,7 +2225,7 @@ const cssUrl = u => esc(String(u||'').replace(/['"()\\\s]/g, c => '%' + c.charCo
 const lvDias = d => d ? Math.round((parseDate(hoje()) - parseDate(d)) / 864e5) : null;
 const lvHa = d => { const n = lvDias(d); return n === 0 ? 'hoje' : n === 1 ? 'ontem' : n < 30 ? `há ${n} dias` : n < 60 ? 'há 1 mês' : n < 365 ? `há ${Math.floor(n/30)} meses` : n < 730 ? 'há 1 ano' : `há ${Math.floor(n/365)} anos`; };
 const lvRecente = d => { const n = lvDias(d); return n !== null && n >= 0 && n <= 14; };
-const LV_PER = [[30,'1 mês'],[90,'3 meses'],[180,'6 meses'],[365,'1 ano'],[0,'Tudo']];
+const LV_PER = [[30,'1 mês'],[90,'3 meses'],[180,'6 meses'],[365,'1 ano']];
 // "Domingo passado", "Domingo retrasado", "Hoje"… para cada culto
 function lvRelativo(d){
   const n = lvDias(d), hj = parseDate(hoje()), dow = hj.getDay(), dt = parseDate(d);
@@ -2233,7 +2234,7 @@ function lvRelativo(d){
   return lvHa(d).replace(/^h/, 'H');
 }
 async function lvHistoricoHTML(){
-  const H = await lv.historico(), per = window._lvPer ?? 90, desde = per ? somaDias(hoje(), -per) : '0000', dom = window._lvDom ?? true;
+  const H = await lv.historico(), per = window._lvPer || 90, desde = per ? somaDias(hoje(), -per) : '0000', dom = window._lvDom ?? true;
   const okRep = r => r.data >= desde && (!dom || parseDate(r.data).getDay() === 0);
   const reps = H.reps.filter(r => okRep(r) && r.musicas.length), toques = H.toques.filter(t => okRep(t.r));
   const cont = {}, ult = {}; toques.forEach(t => { cont[t.m] = (cont[t.m]||0) + 1; if (!ult[t.m] || t.r.data > ult[t.m]) ult[t.m] = t.r.data; });
