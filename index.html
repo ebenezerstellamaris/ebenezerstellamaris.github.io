@@ -7289,7 +7289,11 @@ async function responderStory(ev){
 async function reagirStory(emoji){
   storyPausa(true);
   const b = document.querySelector(`.st-resp button[aria-label][onclick*="${emoji}"]`); if (b){ b.classList.add('pop'); setTimeout(()=>b.classList.remove('pop'), 500); }
-  await enviarRespostaStory(emoji); storyPausa(false);
+  // a mesma reação no mesmo story vai só uma vez (antes, cada toque virava uma mensagem)
+  const it = ST?.gs[ST.g]?.itens[ST.i], k = 'streac:' + (it?.id || it?.url) + ':' + emoji;
+  if (sessionStorage.getItem(k)){ toast('Você já reagiu a este story 💛'); storyPausa(false); return; }
+  if (await enviarRespostaStory(emoji)) try { sessionStorage.setItem(k, 1); } catch(e){}
+  storyPausa(false);
 }
 function storyPausa(on){ if (!ST) return; ST.pausado = !!on; ST.el.classList.toggle('pausado', !!on); const v=ST.el.querySelector('video'); if (v) on ? v.pause() : v.play().catch(()=>{}); }
 async function apagarStory(btn){
