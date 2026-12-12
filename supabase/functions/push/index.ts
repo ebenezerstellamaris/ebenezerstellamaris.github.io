@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
     const convite = /ler comigo o plano/.test(m.texto || "");
     const ok = await enviar([m.para], {
       title: convite ? `📖 ${primeiro(p?.nome)} te convidou para uma leitura bíblica` : (p?.nome || "Nova mensagem"),
-      body: convite ? corta((m.texto.match(/o plano "([^"]+)"/)?.[1] || "Plano de leitura") + " — toque para ver o convite.") : corta(m.texto),
+      body: convite ? corta((m.texto.match(/o plano "([^"]+)"/)?.[1] || "Plano de leitura") + " — toque para ver o convite.") : corta(m.texto.replace(/\n?\[\[st:\d+\]\]/g, "")),
       url: "#mensagens/" + m.de,
       tag: "msg-" + m.de,
     });
