@@ -1905,7 +1905,8 @@ html[data-tema="escuro"] .lvh-ch .d b{color:#8fd3c3}
 html[data-tema="escuro"] .lvh-cl{color:#f3c77a}
 .lvh-culto ol{margin-top:4px}
 .lvh-per{flex-wrap:nowrap}.lvh-per button{flex:1;padding:8px 6px;white-space:nowrap}
-.sted-corte{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b));z-index:3;background:rgba(0,0,0,.55);border-radius:16px;padding:10px 12px 8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sted-corte{position:fixed;left:12px;right:12px;bottom:calc(76px + var(--safe-b));z-index:3;padding:0}
+.sc-txt{text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .sc-trilha{position:relative;height:52px;border-radius:10px;overflow:hidden;background:#333;touch-action:none}
 .sc-fotos{position:absolute;inset:0;display:flex}.sc-fotos canvas{flex:1;min-width:0;height:100%;object-fit:cover;opacity:.55}
 .sc-sel{position:absolute;top:0;bottom:0;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.55);box-sizing:border-box;cursor:grab}
@@ -7163,6 +7164,7 @@ function seAbrir(o){
       <button aria-label="Enquete" onclick="seEnquete()">${SE_ENQ}</button>
       ${SE.modo==='texto'?'<button aria-label="Trocar cor do fundo" onclick="seTrocarFundo()"><i class="se-bola"></i></button>':''}
       ${SE.modo==='mosaico'?`<button aria-label="Trocar formato" onclick="seMosaicoEscolher()">${SE_ICON.layout}</button>`:''}
+      ${SE.modo==='video'?`<button class="sted-som" aria-label="Ligar ou desligar o som" onclick="seSom()">${SE_SOM_OFF}</button>`:''}
     </div>
     <div class="sted-lixo" hidden><span>Arraste para excluir</span><i>${SE_LIXO}</i></div>
     ${SE.modo==='video' && SE.dur ? `<div class="sted-corte"><div class="sc-trilha"><div class="sc-fotos"></div><div class="sc-sel"><i class="sc-h sc-a" aria-label="Início"></i><i class="sc-h sc-b" aria-label="Fim"></i></div><b class="sc-play"></b></div><small class="sc-txt"></small></div>` : ''}
@@ -7171,7 +7173,7 @@ function seAbrir(o){
   document.body.append(el); document.body.style.overflow = 'hidden'; SE.el = el; barraEscura(true);
   history.pushState({sted:1}, '');
   seMedir(); SE.rz = () => { seMedir(); seDesenharFundo(); seRenderCamadas(); }; addEventListener('resize', SE.rz);
-  seDesenharFundo(); seRenderCamadas(); seGestos(); if (SE.modo==='video' && SE.dur) seCorteIniciar();
+  seDesenharFundo(); seRenderCamadas(); seGestos(); if (SE.modo==='video' && SE.dur) seCorteIniciar(); if (SE.modo==='video') seSom(true);
   if (SE.modo==='boomerang') seAnimar();
   if (SE.modo==='texto') setTimeout(()=>seTexto(), 250);
 }
@@ -7377,6 +7379,15 @@ function seEmojis(){
   box.addEventListener('pointermove', e => { if (y0 !== null && e.clientY - y0 > 70){ y0 = null; fechar(); } });
   box.addEventListener('pointerup', () => y0 = null);
 }
+// som do vídeo na pré-edição: tenta ligar sozinho; se o celular bloquear, fica o botão para tocar
+const SE_SOM_ON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const SE_SOM_OFF = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function seSom(auto){
+  const v = SE?.el?.querySelector('.sted-vid'), b = SE?.el?.querySelector('.sted-som'); if (!v) return;
+  const pinta = () => { if (b) b.innerHTML = v.muted ? SE_SOM_OFF : SE_SOM_ON; };
+  if (auto){ v.muted = false; v.play().then(pinta, () => { v.muted = true; v.play().catch(()=>{}); pinta(); toast('Toque no alto-falante para ouvir o som 🔊'); }); return; }
+  v.muted = !v.muted; v.play().catch(()=>{}); pinta();
+}
 /* ---------- corte do vídeo no story (arrastar início e fim, até 60 s) ---------- */
 const seMinSeg = t => { t = Math.max(0, t); return Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0'); };
 function seCorteIniciar(){
@@ -7406,7 +7417,8 @@ function seCorteIniciar(){
   // miniaturas da trilha (best effort)
   (async () => { try {
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = SE.videoUrl;
-    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 5000); });
+    v.play().then(()=>v.pause()).catch(()=>{});   // no iPhone o vídeo só carrega os quadros depois de um play
+    await new Promise((ok, no) => { if (v.readyState >= 2) return ok(); v.onloadeddata = ok; v.onerror = no; setTimeout(no, 6000); });
     const fotos = box.querySelector('.sc-fotos'), n = 8, cw = 60, ch = 100;
     for (let k = 0; k < n; k++){
       if (!SE || !document.body.contains(fotos)) return;
