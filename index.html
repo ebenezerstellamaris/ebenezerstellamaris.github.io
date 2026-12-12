@@ -1763,7 +1763,7 @@ html.tela-preta body::before{display:none}
 html[data-tema="escuro"] .ag-modo{background:var(--tint);border-color:var(--line)}
 /* ===== Novo início ===== */
 .home-brand{padding:14px 0 6px}
-.home-brand .logo-home{width:min(250px,68%);margin-top:6px}
+.home-brand .logo-home{width:min(212px,58%);margin-top:6px}
 #homeSt .stories{margin-top:6px;padding-bottom:6px}
 .carousel{margin-top:12px}
 .slide.av3{min-height:0;padding:11px 14px;gap:12px;border-bottom-width:3px}
@@ -2229,6 +2229,13 @@ const lv = {
     const {data,error} = await sb.from('repertorios').insert(row).select('id').single(); if (error) throw error;
     if (ids.length){ const {error:e2} = await sb.from('repertorio_musicas').insert(ids.map((m,i)=>({repertorio_id:data.id,musica_id:m,ordem:i+1}))); if (e2) throw e2; }
   },
+  async editarRepertorio(id, row, ids){
+    window._lvHist = null;
+    if (DEMO){ Object.assign(demoDB.repertorios.find(r=>r.id===id)||{}, row); demoDB.repertorio_musicas = demoDB.repertorio_musicas.filter(i=>i.repertorio_id!==id); ids.forEach((m,i)=>demoDB.repertorio_musicas.push({repertorio_id:id,musica_id:m,ordem:i+1})); return; }
+    const {error} = await sb.from('repertorios').update(row).eq('id', id); if (error) throw error;
+    const {error:e1} = await sb.from('repertorio_musicas').delete().eq('repertorio_id', id); if (e1) throw e1;
+    if (ids.length){ const {error:e2} = await sb.from('repertorio_musicas').insert(ids.map((m,i)=>({repertorio_id:id,musica_id:m,ordem:i+1}))); if (e2) throw e2; }
+  },
   async apagar(t,id){
     window._lvHist = null;
     if (DEMO){ demoDB[t]=demoDB[t].filter(x=>x.id!==id); demoDB.repertorio_musicas=demoDB.repertorio_musicas.filter(i=>(t==='repertorios'?i.repertorio_id:i.musica_id)!==id); return; }
@@ -2322,8 +2329,20 @@ async function lvSalvarRep(ev){
   ev.preventDefault();
   const row = { data:$('#r_data').value, culto:$('#r_culto').value.trim()||null, observacao:$('#r_obs').value.trim()||null };
   if (!lvSel.length){ toast('Marque pelo menos uma música.'); return; }
-  if (await acao(()=>lv.criarRepertorio(row, lvSel),'Repertório publicado!')){ lvSel=[]; router(); }
+  const ed = +($('#r_id')?.value) || null;
+  if (await acao(()=> ed ? lv.editarRepertorio(ed, row, lvSel) : lv.criarRepertorio(row, lvSel), ed ? 'Repertório atualizado!' : 'Repertório publicado!')){ lvSel=[]; router(); }
 }
+// editar: carrega o repertório no formulário de cima, com as músicas marcadas na ordem
+function lvEditarRep(id){
+  const r = (window._lvReps||[]).find(x=>x.id===id); if (!r) return;
+  $('#r_id').value = id; $('#r_data').value = r.data; $('#r_culto').value = r.culto||''; $('#r_obs').value = r.observacao||'';
+  lvSel = r.musicas.map(m=>m.id);
+  document.querySelectorAll('.lv-check input').forEach(i => { i.checked = lvSel.includes(+i.value); });
+  document.querySelectorAll('.lv-check').forEach(l=>{ const i=lvSel.indexOf(+l.querySelector('input').value); l.querySelector('.ord').textContent = i>=0 ? (i+1)+'º' : ''; });
+  $('#r_tit').textContent = 'Editar repertório'; $('#r_btn').textContent = 'Salvar alterações'; $('#r_cancelar').hidden = false;
+  $('#r_form').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function lvCancelarEd(){ lvSel = []; router(); }
 async function lvSalvarMusica(ev){
   ev.preventDefault();
   const id = +$('#m_id').value || null;
@@ -3904,14 +3923,15 @@ const ROTAS = {
       lvSel = [];
       const nomesCultos = [...new Set(cultos.map(c=>c.nome))];
       const ms = [...musicas].sort((a,b)=>a.titulo.localeCompare(b.titulo));
-      corpo = `<div class="card"><form onsubmit="lvSalvarRep(event)"><h3>Novo repertório</h3>
+      window._lvReps = reps;
+      corpo = `<div class="card" id="r_form"><form onsubmit="lvSalvarRep(event)"><h3 id="r_tit">Novo repertório</h3><input type="hidden" id="r_id">
           <div class="row2"><div><label for="r_data">Data</label><input id="r_data" type="date" required value="${hoje()}"></div>
           <div><label for="r_culto">Culto</label><input id="r_culto" list="r_cultos" placeholder="Culto da noite"><datalist id="r_cultos">${nomesCultos.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div></div>
           <label for="r_obs">Observação (opcional)</label><input id="r_obs" placeholder="Ex.: Santa Ceia">
           <label>Músicas — marque na ordem em que serão tocadas</label>
           <div style="max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:0 10px">${ms.length ? ms.map(m=>`<label class="lv-check"><input type="checkbox" value="${m.id}" data-ult="${m.ultima||''}" onchange="lvMarcar(this)"> ${esc(m.titulo)}${m.tom?` <span class="lv-tom">${esc(m.tom)}</span>`:''}${lvRecente(m.ultima)?` <span class="lv-rec">tocada ${lvHa(m.ultima)}</span>`:''}<span class="ord"></span></label>`).join('') : '<p class="muted small" style="padding:10px 0">Cadastre as músicas abaixo primeiro.</p>'}</div>
-          <button class="btn btn-navy btn-block" style="margin-top:14px">Publicar repertório</button></form></div>
-        <section><div class="card">${reps.length ? [...reps].reverse().map(r=>`<div class="list-row"><div style="flex:1"><b>${esc(r.culto||'Culto')}</b> · <span class="small muted">${fmtData(r.data)}</span><div class="small muted">${r.musicas.map(m=>esc(m.titulo)).join(' · ')||'sem músicas'}</div></div><button class="btn btn-danger btn-sm" onclick="lvApagar('repertorios',${r.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nenhum repertório ainda.</div>'}</div></section>
+          <button class="btn btn-navy btn-block" id="r_btn" style="margin-top:14px">Publicar repertório</button><button type="button" class="btn btn-line btn-block" id="r_cancelar" hidden style="margin-top:8px" onclick="lvCancelarEd()">Cancelar edição</button></form></div>
+        <section><div class="card">${reps.length ? [...reps].reverse().map(r=>`<div class="list-row"><div style="flex:1"><b>${esc(r.culto||'Culto')}</b> · <span class="small muted">${fmtData(r.data)}</span><div class="small muted">${r.musicas.map(m=>esc(m.titulo)).join(' · ')||'sem músicas'}</div></div><div style="display:flex;gap:6px"><button class="btn btn-line btn-sm" onclick="lvEditarRep(${r.id})">Editar</button><button class="btn btn-danger btn-sm" onclick="lvApagar('repertorios',${r.id},this)">Apagar</button></div></div>`).join('') : '<div class="empty">Nenhum repertório ainda.</div>'}</div></section>
         <section><div class="card" id="m_form"><form onsubmit="lvSalvarMusica(event)"><h3>Música</h3><input type="hidden" id="m_id">
           <label for="m_titulo">Título</label><input id="m_titulo" required>
           <div class="row2"><div><label for="m_artista">Artista / ministério</label><input id="m_artista"></div><div><label for="m_tom">Tom</label><input id="m_tom" placeholder="Ex.: G"></div></div>
