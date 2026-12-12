@@ -1817,7 +1817,9 @@ html[data-tema="escuro"] .hm-pastor{background:#16302a;border-color:#245042}
 .mom-h button{border:0;background:none;color:var(--navy);font-weight:700;font-size:13px;cursor:pointer}
 html[data-tema="escuro"] .mom-h button{color:#8fd3c3}
 .mom-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:100px;gap:6px}
-.mom-g button{border:0;border-radius:16px;background:#1f5552 center/cover no-repeat;cursor:pointer;padding:0}
+.mom-g button{border:0;border-radius:16px;background:#1f5552;cursor:pointer;padding:0;position:relative;overflow:hidden}
+.mom-g button i{position:absolute;inset:-12px;background:center/cover no-repeat;filter:blur(14px) brightness(.75);transform:scale(1.1)}
+.mom-g button img{position:relative;display:block;width:100%;height:100%;object-fit:contain}
 .mom-g button:first-child{grid-row:span 2}
 .mom-g.n1{grid-template-columns:1fr;grid-auto-rows:200px}.mom-g.n1 button{grid-row:auto}
 .mom-g.n2{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}.mom-g.n2 button{grid-row:auto}
@@ -4601,7 +4603,7 @@ function momentosHTML(xs){
   if (!xs.length) return '';
   window._gal = xs; const v = xs.slice(0,5);
   return `<section class="mom" aria-label="Momentos da igreja"><div class="mom-h"><h2>Momentos</h2>${xs.length>5?`<button type="button" onclick="abrirGaleria(0)">Ver todos</button>`:''}</div>
-    <div class="mom-g n${v.length}">${v.map((g,i)=>`<button type="button" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}" style="background-image:url('${cssUrl(g.imagem_url)}')"></button>`).join('')}</div></section>`;
+    <div class="mom-g n${v.length}">${v.map((g,i)=>`<button type="button" onclick="abrirGaleria(${i})" aria-label="${esc(g.titulo||'Foto '+(i+1))}"><i style="background-image:url('${cssUrl(g.imagem_url)}')"></i><img src="${esc(g.imagem_url)}" alt="" loading="lazy"></button>`).join('')}</div></section>`;
 }
 async function homePlano(){
   let box; for (let i = 0; i < 40 && !(box = $('#homePlano')); i++) await new Promise(r => setTimeout(r, 50));
