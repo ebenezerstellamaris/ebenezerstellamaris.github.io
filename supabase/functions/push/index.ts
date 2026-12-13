@@ -537,7 +537,7 @@ Deno.serve(async (req) => {
       }));
     }
   } else if (tipo === "hoje") {
-    // de manhã, no dia de todo culto e evento: convite caloroso para ir
+    // às 10h, no dia de todo culto e evento: convite caloroso para ir
     const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
     const data = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
     const [{ data: cs }, { data: exc }, { data: evs }, { data: avs }] = await Promise.all([
@@ -560,6 +560,10 @@ Deno.serve(async (req) => {
       por(c.nome, c.horario, true);
     });
     itens.sort((a, b) => String(a.h || "99").localeCompare(String(b.h || "99")));
+    // sai às 10h: o que já começou (ex.: culto das 9h) fica de fora; só chama para o que ainda vem
+    const agoraHM = `${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}`;
+    const vem = itens.filter((x) => !x.h || String(x.h).slice(0, 5) > agoraHM);
+    itens.splice(0, itens.length, ...vem);
     if (itens.length) {
       const lista = itens.map((x) => x.t + (x.h ? " às " + h(x.h) : "")).join(" · ");
       const soCulto = itens.every((x) => x.culto);
