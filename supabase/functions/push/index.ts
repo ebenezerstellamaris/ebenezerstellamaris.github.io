@@ -331,9 +331,9 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ avisados: n }), { headers: { "content-type": "application/json" } });
   } else if (tipo === "cadastro") {
     const { data: p } = await sb.from("perfis").select("nome").eq("id", ref).single();
-    // só quem aprova novos cadastros (Pr. Gabriel) recebe
-    const { data: ads } = await sb.from("aprovadores").select("user_id");
-    await enviar((ads || []).map((a) => a.user_id), {
+    // quem aprova novos cadastros (pastores e Dora) e os administradores (acompanham se está tudo certo)
+    const [{ data: aps }, { data: adms }] = await Promise.all([sb.from("aprovadores").select("user_id"), sb.from("admins").select("user_id")]);
+    await enviar([...new Set([...(aps || []), ...(adms || [])].map((a) => a.user_id as string))], {
       title: "Novo cadastro no app 👋",
       body: `${p?.nome || "Uma pessoa"} se cadastrou. Toque para liberar o acesso de membro ou manter como visitante.`,
       url: "#admin/membros",
