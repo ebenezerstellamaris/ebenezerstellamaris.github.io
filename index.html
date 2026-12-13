@@ -2000,7 +2000,7 @@ html .slide.av3,html[data-tema="escuro"] .slide.av3{background:linear-gradient(1
 .agf-ab .agp{margin-bottom:8px;box-shadow:0 0 0 1.5px #2f9b8f,0 10px 24px rgba(4,60,60,.18)}
 .agf-vou{margin-bottom:6px}
 .hf{padding:12px 12px 11px;gap:6px;min-height:108px}
-.hf .hf-ic{display:block;font-size:26px;line-height:1}.hf .hf-ic svg{width:26px;height:26px}
+.hf{justify-content:center}.hf .hf-n{display:flex;align-items:center;gap:12px}.hf .hf-ic{font-size:19px;line-height:1;display:inline-flex}.hf .hf-ic svg{width:20px;height:20px}
 .hf b{font-size:28px}.hf small{font-size:11px}
 .hf-nv{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:#4f7a2c}.hf-nv:empty{display:none}
 html[data-tema="escuro"] .hf-nv{color:#c8e6a0}
@@ -4909,7 +4909,7 @@ async function homeVdd(){
   const t = String(v.texto||''); const txt = t.length > 150 ? t.slice(0,147).replace(/\s+\S*$/,'')+'…' : t;
   const membro = S.user && ehMembro();
   box.innerHTML = `<a class="hv" href="#versiculo"><small>Versículo de ${esc(DIAS_LONGOS[dt.getDay()].toLowerCase())}</small><p>“${esc(txt)}”</p><b>${esc(v.ref||'')}</b></a>
-    <div class="hv-row"><a class="hf ${n?'':'zero'}" href="${membro?'#caminhada':'#versiculo'}"><span class="hf-ic">${HM_FOGO}</span><span><b>${n}</b><small>${n===1?'dia seguido':'dias seguidos'}</small></span><em class="hf-nv"></em></a>
+    <div class="hv-row"><a class="hf ${n?'':'zero'}" href="${membro?'#caminhada':'#versiculo'}"><span><b class="hf-n">${n}<span class="hf-ic">${HM_FOGO}</span></b><small>${n===1?'dia seguido':'dias seguidos'}</small></span><em class="hf-nv"></em></a>
     ${S.user ? '<a class="hpl" href="#leitura"><small>Plano de leitura</small><b>…</b></a>' : ''}</div>`;
   // nível da caminhada no lugar do fogo (sobe com os pontos e nunca baixa)
   if (membro) lg.meu().then(eu => { const a = box.querySelector('.hf'); if (!a) return; const nv = nivelDe(eu?.total || 0);
