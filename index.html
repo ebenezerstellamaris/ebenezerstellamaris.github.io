@@ -3436,10 +3436,21 @@ const ROTAS = {
 
   menu(){ go('inicio'); return ''; },
 
-  async publicar(){
+  async publicar(r){
     if (!S.user) return `<h2>Nova publicação</h2><div class="card ag-vazio">Entre na sua conta para publicar.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
-    pubArqs = []; pubMusica = null;
-    return `<div class="bb-top"><a href="#feed">‹</a><h2>Nova publicação</h2></div>
+    pubArqs = []; pubMusica = null; window._pubEdit = null;
+    const edId = +String(r||'').split('/')[1] || 0;
+    let ed = null;
+    if (edId){ ed = window._posts?.[edId]; if (!ed){ try { ed = (await fd.feed()).find(x => x.id === edId); } catch(e){} }
+      if (!ed || !ed.meu) return `<div class="bb-top"><a href="#feed">‹</a><h2>Editar publicação</h2></div><div class="card ag-vazio">Só quem publicou pode editar.</div>`;
+      window._pubEdit = ed;
+      const fotos = Array.isArray(ed.midias) && ed.midias.some(m => m && m.tipo !== 'musica') ? ed.midias.filter(m => m && m.tipo !== 'musica') : (ed.midia_url ? [{url: ed.midia_url, tipo: ed.midia_tipo || 'imagem'}] : []);
+      pubArqs = fotos.map(m => ({ex: true, url: m.url, tipo: m.tipo === 'video' ? 'video' : 'imagem'}));
+      const mu = Array.isArray(ed.midias) ? ed.midias.find(m => m && m.tipo === 'musica' && m.id) : null;
+      pubMusica = mu ? {id: mu.id, t: mu.t, a: mu.a, c: mu.c} : null;
+      setTimeout(() => { const t = $('#pubTexto'); if (t){ t.value = textoPlano(ed.texto || ''); t._menc = mencoesMapa(ed.texto); } const l = $('#pubLink'); if (l){ l.value = ed.video_link || ''; try { pubLinkPrev(); } catch(e){} } pubPrevia(); pubMusicaPrev(); }, 80);
+    }
+    return `<div class="bb-top"><a href="#feed">‹</a><h2>${ed ? 'Editar publicação' : 'Nova publicação'}</h2></div>
       <div class="card"><form onsubmit="publicarPost(event)">
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${avatarDe(S.perfil?.nome, S.perfil?.foto_url)}<b>${esc(S.perfil?.nome||'Você')}</b></div>
         <textarea id="pubTexto" maxlength="3000" rows="4" placeholder="O que você quer compartilhar com a igreja? Use @ para marcar um irmão." style="min-height:110px"></textarea>${(setTimeout(()=>mencoesLigar($('#pubTexto')), 60), '')}
@@ -3457,9 +3468,9 @@ const ROTAS = {
         <label for="pubLink" style="margin-top:12px">Link (opcional)</label><input id="pubLink" inputmode="url" autocapitalize="off" placeholder="Cole aqui um link: site, YouTube, Instagram, mapa…" oninput="pubLinkPrev()">
         <div id="pubLinkPrev"></div>
         <p class="small muted" style="margin-top:4px">YouTube aparece como vídeo no post, Instagram vira o botão "Ver no Instagram", link de mapa (Google Maps, Waze) vira localização e os outros viram um atalho para o site.</p>
-        ${S.admin ? `<label class="chk"><input type="checkbox" id="pubOf" checked><span>Publicar em nome da igreja<small>Aparece como "Igreja Batista Ebenézer ✓ Oficial" e quem não está logado também vê.</small></span></label>` : ''}
+        ${S.admin && !ed ? `<label class="chk"><input type="checkbox" id="pubOf" checked><span>Publicar em nome da igreja<small>Aparece como "Igreja Batista Ebenézer ✓ Oficial" e quem não está logado também vê.</small></span></label>` : ''}
         <p class="small muted" style="margin-top:10px">Até 10 fotos (carrossel). Publique só fotos de pessoas que autorizaram.</p>
-        <button class="btn btn-navy btn-block" id="pubBtn" style="margin-top:12px">Publicar</button>
+        <button class="btn btn-navy btn-block" id="pubBtn" style="margin-top:12px">${ed ? 'Salvar alterações' : 'Publicar'}</button>
       </form></div>`;
   },
 
@@ -5313,7 +5324,7 @@ function abrirSheet(titulo, html){
 function opcoesPost(id){
   const p = window._posts[id]; if (!p) return;
   abrirSheet('Publicação', `<div class="sheet-l" style="padding-bottom:16px">
-    ${p.meu ? `<button class="btn btn-line btn-block" style="margin-top:4px" onclick="editarPost(${id})">✏️ Editar publicação</button>` : ''}
+    ${p.meu ? `<button class="btn btn-line btn-block" style="margin-top:4px" onclick="fecharSheet();go('publicar/${id}')">✏️ Editar publicação</button>` : ''}
     <button class="btn btn-danger btn-block" style="margin-top:10px" onclick="apagarPost(${id},this)">Apagar publicação</button>
     <p class="small muted" style="margin-top:8px;text-align:center">${p.meu?'Para apagar, toque duas vezes.':'Você está apagando como administrador. Toque duas vezes.'}</p></div>`);
 }
@@ -5608,7 +5619,25 @@ async function pubEscolher(input){
   }
   pubPrevia();
 }
-async function pubRecortar(k){ const a = pubArqs[k]; if (!a || /^video\//.test(a.f.type)) return; const c = await cortarFoto(a.orig || a.f, ''); if (!c) return; pubArqs[k] = {f:c, orig:a.orig || a.f, url: URL.createObjectURL(c)}; pubPrevia(); }
+// salvar a edição: texto, link, fotos/vídeos (ordem, tirar, pôr, cortar) e música
+async function pubSalvarEdicao(ed, row){
+  const novo = {texto: row.texto, video_link: row.video_link, midia_url: row.midia_url || null, midia_tipo: row.midia_tipo || null, midias: row.midias || null};
+  if (DEMO){ Object.assign(demoDB.posts.find(x => x.id === ed.id), novo, {editado_em: new Date().toISOString()}); Object.assign(ed, novo, {editado_em: new Date().toISOString()}); return; }
+  const {error} = await sb.from('posts').update(novo).eq('id', ed.id);
+  if (error){
+    // banco ainda sem a permissão de trocar fotos/música: salva pelo menos o texto e o link
+    if (/permission|privileges|42501/i.test((error.message||'') + error.code)){
+      const r2 = await sb.from('posts').update({texto: novo.texto, video_link: novo.video_link}).eq('id', ed.id); if (r2.error) throw r2.error;
+      Object.assign(ed, {texto: novo.texto, video_link: novo.video_link}); toast('Texto salvo. Trocar fotos e música ainda está sendo liberado.'); return;
+    }
+    throw error;
+  }
+  Object.assign(ed, novo, {editado_em: new Date().toISOString()});
+}
+async function pubRecortar(k){ const a = pubArqs[k]; if (!a || pubEhVideo(a)) return;
+  let orig = a.orig || a.f;
+  if (!orig && a.ex){ try { toast('Abrindo a foto…'); const b = await (await fetch(a.url, {mode:'cors'})).blob(); orig = new File([b], 'foto.jpg', {type: b.type || 'image/jpeg'}); } catch(e){ toast('Não consegui abrir essa foto para cortar.'); return; } }
+  const c = await cortarFoto(orig, ''); if (!c) return; pubArqs[k] = {f:c, orig, url: URL.createObjectURL(c)}; pubPrevia(); }
 // corte da foto em 3:4: arrastar para mover, pinça (ou a barra) para aproximar
 function cortarFoto(file, titulo){
   return new Promise(resolve => {
@@ -5646,14 +5675,15 @@ function cortarFoto(file, titulo){
     };
   });
 }
+const pubEhVideo = a => a.f ? /^video\//.test(a.f.type) : a.tipo === 'video';
 function pubRemover(k){ pubArqs.splice(k,1); pubPrevia(); }
 function pubMover(k, d){ const j=k+d; if (j<0 || j>=pubArqs.length) return; [pubArqs[k], pubArqs[j]] = [pubArqs[j], pubArqs[k]]; pubPrevia(); }
 function pubPrevia(){
   const box = $('#pubPrev'); if (!box) return;
   if (!pubArqs.length){ box.innerHTML=''; return; }
-  if (pubArqs.length === 1){ const {f,url} = pubArqs[0];
-    box.innerHTML = `<div class="pub-prev">${/^video\//.test(f.type)?`<video src="${url}" controls playsinline></video>`:`<img src="${url}" alt="Prévia"><button type="button" class="pub-crt" onclick="pubRecortar(0)">✂️ Ajustar</button>`}<button type="button" aria-label="Remover" onclick="pubRemover(0)">×</button></div><p class="small muted" style="margin-top:6px">Quer um carrossel? Toque em Galeria e escolha mais fotos ou vídeos.</p>`; return; }
-  box.innerHTML = `<p class="small" style="margin-top:10px;font-weight:600;color:var(--navy)">Carrossel · ${pubArqs.length} de ${MAX_MIDIAS}</p><div class="pub-thumbs">${pubArqs.map(({f,url},k)=>`<div class="pt">${/^video\//.test(f.type)?`<video src="${url}#t=0.1" muted playsinline preload="metadata"></video><span class="pv">▶</span>`:`<img src="${url}" alt="" onclick="pubRecortar(${k})"><span class="pc" aria-hidden="true">✂️</span>`}<span class="n">${k+1}</span><button type="button" class="rm" aria-label="Remover" onclick="pubRemover(${k})">×</button><div class="mv">${k>0?`<button type="button" aria-label="Mover para a esquerda" onclick="pubMover(${k},-1)">‹</button>`:'<i></i>'}${k<pubArqs.length-1?`<button type="button" aria-label="Mover para a direita" onclick="pubMover(${k},1)">›</button>`:'<i></i>'}</div></div>`).join('')}</div>`;
+  if (pubArqs.length === 1){ const {url} = pubArqs[0];
+    box.innerHTML = `<div class="pub-prev">${pubEhVideo(pubArqs[0])?`<video src="${url}" controls playsinline></video>`:`<img src="${url}" alt="Prévia"><button type="button" class="pub-crt" onclick="pubRecortar(0)">✂️ Ajustar</button>`}<button type="button" aria-label="Remover" onclick="pubRemover(0)">×</button></div><p class="small muted" style="margin-top:6px">Quer um carrossel? Toque em Galeria e escolha mais fotos ou vídeos.</p>`; return; }
+  box.innerHTML = `<p class="small" style="margin-top:10px;font-weight:600;color:var(--navy)">Carrossel · ${pubArqs.length} de ${MAX_MIDIAS}</p><div class="pub-thumbs">${pubArqs.map((a,k)=>{ const url = a.url; return `<div class="pt">${pubEhVideo(a)?`<video src="${url}#t=0.1" muted playsinline preload="metadata"></video><span class="pv">▶</span>`:`<img src="${url}" alt="" onclick="pubRecortar(${k})"><span class="pc" aria-hidden="true">✂️</span>`}<span class="n">${k+1}</span><button type="button" class="rm" aria-label="Remover" onclick="pubRemover(${k})">×</button><div class="mv">${k>0?`<button type="button" aria-label="Mover para a esquerda" onclick="pubMover(${k},-1)">‹</button>`:'<i></i>'}${k<pubArqs.length-1?`<button type="button" aria-label="Mover para a direita" onclick="pubMover(${k},1)">›</button>`:'<i></i>'}</div></div>`; }).join('')}</div>`;
 }
 async function camRapida(input){
   const f = input.files?.[0]; if (!f) return;
@@ -5663,15 +5693,16 @@ async function camRapida(input){
 async function publicarPost(ev){
   ev.preventDefault();
   const texto = mencoesCodificar($('#pubTexto').value.trim(), $('#pubTexto')._menc), link = normLink(($('#pubLink')?.value||'').trim());
-  if (!texto && !pubArqs.length && !link && !pubMusica){ toast('Escreva algo ou escolha uma foto.'); return; }
+  if (!texto && !pubArqs.length && !link && !pubMusica){ toast(window._pubEdit ? 'A publicação não pode ficar vazia.' : 'Escreva algo ou escolha uma foto.'); return; }
   if (pubMusica && pubArqs.length >= MAX_MIDIAS){ toast(`Com música, o carrossel pode ter até ${MAX_MIDIAS - 1} fotos.`); return; }
   if (link && (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(link) || link.length > 1000)){ toast('Esse link não parece válido. Confira e tente de novo.'); return; }
   const btn = $('#pubBtn'); btn.disabled = true; btn.textContent = 'Publicando…';
-  let ac = null; if (pubArqs.some(a => /^video\//.test(a.f.type) && a.f.size > 45*1024*1024)){ try { ac = new (window.AudioContext||window.webkitAudioContext)(); ac.resume?.(); } catch(e){} }   // som do vídeo reduzido (precisa nascer no toque)
+  let ac = null; if (pubArqs.some(a => a.f && /^video\//.test(a.f.type) && a.f.size > 45*1024*1024)){ try { ac = new (window.AudioContext||window.webkitAudioContext)(); ac.resume?.(); } catch(e){} }   // som do vídeo reduzido (precisa nascer no toque)
   const ok = await acao(async()=>{
     const row = { texto, video_link: link || null, oficial: !!$('#pubOf')?.checked };
     const ms_ = [];
     for (let k=0; k<pubArqs.length; k++){
+      if (pubArqs[k].ex){ ms_.push({url: pubArqs[k].url, tipo: pubArqs[k].tipo}); continue; }   // já estava publicado: mantém
       let f = pubArqs[k].f; const video = /^video\//.test(f.type);
       if (video && f.size > 45*1024*1024){ btn.textContent = `Preparando vídeo ${k+1}…`; const m = await medirVideo(f); f = await seVideoReduzir(f, 0, Math.min(VIDEO_MAX_S, m?.d || VIDEO_MAX_S), ac); }
       btn.textContent = pubArqs.length>1 ? `Enviando ${k+1} de ${pubArqs.length}…` : (video?'Enviando vídeo…':'Enviando foto…');
@@ -5681,10 +5712,11 @@ async function publicarPost(ev){
     }
     if (ms_.length){ row.midia_url = ms_[0].url; row.midia_tipo = ms_[0].tipo; }
     if (ms_.length > 1 || pubMusica) row.midias = pubMusica ? [...ms_, {tipo:'musica', url:'', id:pubMusica.id, t:pubMusica.t, a:pubMusica.a, c:pubMusica.c}] : ms_;
+    if (window._pubEdit){ await pubSalvarEdicao(window._pubEdit, row); return; }
     await fd.publicar(row);
-  }, 'Publicado! 🙌', 30000 + pubArqs.reduce((t, a) => t + (/^video\//.test(a.f.type) ? 240000 : 45000), 0));   // várias fotos no 4G passam fácil de 12 s
+  }, window._pubEdit ? 'Publicação atualizada!' : 'Publicado! 🙌', 30000 + pubArqs.reduce((t, a) => t + (a.ex ? 0 : pubEhVideo(a) ? 240000 : 45000), 0));   // várias fotos no 4G passam fácil de 12 s
   btn.disabled = false; btn.textContent = 'Publicar';
-  if (ok){ pubArqs = []; pubMusica = null; muParar(); go('feed'); }
+  if (ok){ const ed = window._pubEdit; pubArqs = []; pubMusica = null; window._pubEdit = null; muParar(); go(ed ? 'feed/p' + ed.id : 'feed'); }
 }
 async function membrosFiltrar(){
   const q = ($('#mbQ')?.value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
