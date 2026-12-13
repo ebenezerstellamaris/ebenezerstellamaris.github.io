@@ -1785,12 +1785,13 @@ html[data-tema="escuro"] .ag-modo{background:var(--tint);border-color:var(--line
 .av3-t{gap:3px}.av3-t h3{font-size:16.5px;-webkit-line-clamp:1}
 .av3-t .av3-d{font-size:12.5px;-webkit-line-clamp:1}
 .av3-t p{font-size:12px}
-.hv-l{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;margin:16px 0}
+.hv-l{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.hv-row{display:grid;grid-template-columns:108px minmax(0,1fr);gap:10px}
 .hv-l:empty{display:none}
 .hv,.hf{border-radius:20px;text-decoration:none;padding:14px 15px}
 .hv{background:linear-gradient(150deg,#1f5552,#173f3d);color:#fbf6ee;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 20px rgba(31,85,82,.22)}
 .hv small{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#a7e0cf}
-.hv p{font-family:Montserrat,Inter,sans-serif;font-weight:500;font-size:14px;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.hv p{font-family:Montserrat,Inter,sans-serif;font-weight:500;font-size:15px;line-height:1.45;margin:0;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .hv b{font-size:12px;color:#f3c77a}
 .hf{background:linear-gradient(150deg,#fde3d4,#f9cfb8);color:#7a3418;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:0 8px 20px rgba(226,119,90,.18)}
 .hf svg{width:28px;height:28px;color:#e2775a}
@@ -1979,6 +1980,37 @@ html .slide.av3,html[data-tema="escuro"] .slide.av3{background:linear-gradient(1
 .bn-bts .btn{flex:1 1 140px;min-height:46px;border-radius:999px;font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .bn-vou{background:linear-gradient(135deg,#2f9b8f,#1f7068);color:#fff;border:0}
 .bn-ver{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.ag-modo.ag-modo2{grid-template-columns:1fr 1fr!important}
+.agf-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;align-items:start}
+.agf{cursor:pointer;animation:agIn .35s ease both;-webkit-tap-highlight-color:transparent;border-radius:16px;outline:none}
+.agf-top{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 7px 7px;padding:10px 10px 11px 12px;box-shadow:0 6px 16px rgba(4,60,60,.10);transition:transform .2s}
+.agf-top small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.07em;color:var(--navy-2)}
+.agf-top b{font:800 38px/1 Outfit,system-ui,sans-serif;color:var(--ink)}
+.agf-m{writing-mode:vertical-rl;font-size:11px;font-weight:700;letter-spacing:.22em;color:var(--muted)}
+.agf.hoje .agf-top{background:linear-gradient(135deg,#2f9b8f,#1f7068);border-color:transparent}
+.agf.hoje .agf-top small,.agf.hoje .agf-top b,.agf.hoje .agf-m{color:#fff}
+.agf.passou{opacity:.6}
+.agf.on .agf-top{box-shadow:0 0 0 2px #8fd3c3,0 8px 20px rgba(4,60,60,.18)}
+.agf:active .agf-top{transform:scale(.98)}
+.agf-tb{position:relative;z-index:calc(4 - var(--k));display:flex;justify-content:space-between;gap:6px;margin:-4px calc(4px + var(--k) * 4px) 0;padding:8px 10px 5px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;background:color-mix(in srgb,var(--card) 88%,var(--ink) 4%);font-size:11.5px;font-weight:600;color:var(--ink);border-left:3px solid #8fd3c3}
+.agf-tb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.agf-tb span:last-child{color:var(--muted);font-weight:500;flex:none}
+.agf-tb.ev{border-left-color:#e2906c}.agf-tb.ad{border-left-color:#d9b25c}.agf-tb.cx{text-decoration:line-through;opacity:.6}
+.agf-ab{grid-column:1/-1;animation:agIn .3s ease both}
+.agf-ab .agp{margin-bottom:8px;box-shadow:0 0 0 1.5px #2f9b8f,0 10px 24px rgba(4,60,60,.18)}
+.agf-vou{margin-bottom:6px}
+.hf{padding:12px 12px 11px;gap:6px;min-height:108px}
+.hf .hf-ic{display:block;font-size:26px;line-height:1}.hf .hf-ic svg{width:26px;height:26px}
+.hf b{font-size:28px}.hf small{font-size:11px}
+.hf-nv{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:#4f7a2c}.hf-nv:empty{display:none}
+html[data-tema="escuro"] .hf-nv{color:#c8e6a0}
+.hpl{border-radius:20px;text-decoration:none;padding:13px 15px;background:var(--card);border:1px solid var(--line);color:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:4px;box-shadow:0 8px 20px rgba(4,60,60,.08);min-width:0}
+.hpl small{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--navy-2)}
+.hpl b{font-family:Outfit,sans-serif;font-size:15.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hpl span{font-size:12px;color:var(--muted)}
+.hpl-bar{display:block;height:6px;border-radius:9px;background:var(--tint);overflow:hidden;margin:3px 0}.hpl-bar i{display:block;height:100%;background:#e2906c;border-radius:9px}
+.hpl.vz{background:linear-gradient(150deg,#fde3d4,#f9cfb8);border-color:transparent;color:#6b2e14}.hpl.vz small{color:#9b4a26}.hpl.vz span{color:#c4542f;font-weight:800}
+html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a2419);border-color:#4a3524;color:#f4c9a8}html[data-tema="escuro"] .hpl.vz small{color:#f4c9a8}html[data-tema="escuro"] .hpl.vz span{color:#e2906c}
 </style>
 </head>
 <body>
@@ -3155,7 +3187,8 @@ const ROTAS = {
 
   async agenda(r){
     const A = window._ag || (window._ag = {mes: hoje().slice(0,7), modo:'semana', quem:'membros', dia:null});
-    if (!A.sem) A.sem = segundaDe(hoje());
+    if (!A.sem || A.modo==='lista') A.sem = hoje();   // a semana começa hoje e mostra os 7 dias seguintes
+    if (A.modo==='lista') A.modo = 'semana';            // a aba Mês saiu: Semana e Calendário
     const temEscala = S.user && S.equipes?.length;
     const abasTopo = temEscala ? `<div class="ag-vista"><button class="${A.vista!=='minha'?'on':''}" onclick="agSet({vista:'agenda'})">📅 Agenda da igreja</button><button class="${A.vista==='minha'?'on':''}" onclick="agSet({vista:'minha'})">🙋 Minha escala</button></div>` : '';
     if (temEscala && A.vista==='minha') return `<h2>Agenda</h2>${abasTopo}` + (await ROTAS.servir(true));
@@ -3206,6 +3239,14 @@ const ROTAS = {
     const cartao = (d, xs, n) => { const dt=parseDate(d), wd=dt.getDay(); return `<div class="agp agp-w${wd} ${adm?'adm':''} ${d<hj?'passou':''} ${d===hj?'hoje':''}" style="animation-delay:${Math.min(n,8)*40}ms">
       <div class="agp-d"><span class="wd">${d===hj?'HOJE':DIAS_LONGOS[wd]}</span><b>${dt.getDate()}</b><span class="mm">${MESN[dt.getMonth()]}</span><i>${xs.some(x=>x.tipo==='Culto')?IGREJA_SVG:ICN.cal}</i></div>
       <div class="agp-its">${xs.map(itP).join('')}</div></div>`; };
+    // ficha de fichário (Semana): dia + abas com o que tem; tocando, abre o cartão completo logo abaixo
+    const MES3 = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+    const ficha = (d, xs, n) => { const dt = parseDate(d), wd = dt.getDay();
+      const abas = xs.map((x,k)=>`<div class="agf-tb ${x.tipo==='Culto'?'cu':x.tipo==='Evento'?'ev':'ad'} ${x.cancelado?'cx':''}" style="--k:${k}"><span>${esc(x.titulo)}</span><span>${x.h?horaBr(x.h):''}</span></div>`).join('');
+      return `<div class="agf ${d===hj?'hoje':''} ${d<hj?'passou':''}" data-d="${d}" role="button" tabindex="0" aria-expanded="false" onclick="agFicha(this)" style="animation-delay:${Math.min(n,8)*40}ms">
+        <div class="agf-top"><div><small>${d===hj?'HOJE · ':''}${DIAS_LONGOS[wd].toUpperCase()}</small><b>${dt.getDate()}</b></div><span class="agf-m">${MES3[dt.getMonth()]}</span></div>
+        <div class="agf-tbs">${abas}</div>
+        <template>${cartao(d, xs, 0)}${S.user && d>=hj && !adm ? `<a class="btn btn-navy btn-block btn-sm agf-vou" href="#euvou">🙋 Eu vou</a>` : ''}</template></div>`; };
     const cartaoVelho = (d, xs, n) => { const dt=parseDate(d); return `<div class="ag-dia ${adm?'adm':''} ${d<hj?'passou':''} ${d===hj?'hoje':''}" style="animation-delay:${Math.min(n,8)*40}ms"><div class="ag-data"><b>${dt.getDate()}</b><span>${MESES[dt.getMonth()]}</span><small>${d===hj?'HOJE':DIAS[dt.getDay()].slice(0,3).toUpperCase()}</small></div><div class="ag-itens">${xs.map(it).join('')}</div></div>`; };
     const chaves = Object.keys(dias).sort();
     let corpo;
@@ -3221,7 +3262,7 @@ const ROTAS = {
     } else {
       const corte = A.mes===hj.slice(0,7) && !A.passados ? hj : '';
       const vis = chaves.filter(d=>d>=corte), ocultos = chaves.length - vis.length;
-      corpo = semana ? (chaves.length ? chaves.map((d,n)=>cartao(d, dias[d], n)).join('') : `<div class="card ag-vazio">Nada marcado nesta semana.</div>`) : ((ocultos ? `<button class="btn btn-line btn-block btn-sm" style="margin-bottom:12px" onclick="agSet({passados:true})">Mostrar ${ocultos} ${ocultos>1?'dias que já passaram':'dia que já passou'}</button>` : '')
+      corpo = semana ? (chaves.length ? `<div class="agf-g">${chaves.map((d,n)=>ficha(d, dias[d], n)).join('')}</div>` : `<div class="card ag-vazio">Nada marcado nestes dias.</div>`) : ((ocultos ? `<button class="btn btn-line btn-block btn-sm" style="margin-bottom:12px" onclick="agSet({passados:true})">Mostrar ${ocultos} ${ocultos>1?'dias que já passaram':'dia que já passou'}</button>` : '')
         + (vis.length ? vis.map((d,n)=>cartao(d, dias[d], n)).join('') : `<div class="card ag-vazio">${adm?'Nenhuma reunião ou escala pela frente neste mês.':'Nada mais marcado neste mês.'}</div>`));
     }
     return `<h2>Agenda</h2>${abasTopo}
@@ -3230,13 +3271,13 @@ const ROTAS = {
         <div class="agp-cal">${AG_CAL_SVG}</div>
         <div class="agp-tit"><b>AGENDA</b><em>da Semana</em></div>
         <div class="agp-fita">CONFIRA OS EVENTOS DA <span>EBENÉZER</span></div>
-        <div class="agp-sem"><button aria-label="Semana anterior" onclick="agSemana(-1)">‹</button><div><b>${faixaSemana(ini, fim)}</b>${A.sem!==segundaDe(hj)?`<a onclick="agSet({sem:'${segundaDe(hj)}'})">Voltar para esta semana</a>`:`<small>Esta semana</small>`}</div><button aria-label="Próxima semana" onclick="agSemana(1)">›</button></div>
+        <div class="agp-sem"><button aria-label="Semana anterior" onclick="agSemana(-1)">‹</button><div><b>${faixaSemana(ini, fim)}</b>${A.sem!==hj?`<a onclick="agSet({sem:'${hj}'})">Voltar para hoje</a>`:`<small>Próximos 7 dias</small>`}</div><button aria-label="Próxima semana" onclick="agSemana(1)">›</button></div>
         ${S.admin ? `<a class="btn ${adm?'btn-gold':'btn-navy'} btn-block btn-sm" style="margin-top:10px" href="#admin/eventos">+ ${adm?'Reunião / compromisso da administração':'Programação'}</a>` : ''}
       </div>` : `<div class="card" style="padding:4px 6px 10px">
         <div class="ag-mes"><button class="nav" aria-label="Mês anterior" onclick="agMes(-1)">‹</button><div class="t"><b>${MESN[mes-1]} ${ano}</b>${A.mes!==hj.slice(0,7)?`<a onclick="agSet({mes:'${hj.slice(0,7)}',dia:null})">Voltar ao mês atual</a>`:`<span class="small muted">${adm?'Só a administração vê':'Programação da igreja'}</span>`}</div><button class="nav" aria-label="Próximo mês" onclick="agMes(1)">›</button></div>
         ${S.admin ? `<a class="btn ${adm?'btn-gold':'btn-navy'} btn-block btn-sm" href="#admin/eventos">+ ${adm?'Reunião / compromisso da administração':'Programação'}</a>` : ''}
       </div>`}
-      <div class="ag-modo"><button class="${semana?'on':''}" onclick="agSet({modo:'semana'})">${ICN.clock} Semana</button><button class="${A.modo==='lista'?'on':''}" onclick="agSet({modo:'lista'})">${ICN.list} Mês</button><button class="${A.modo==='cal'?'on':''}" onclick="agSet({modo:'cal'})">${ICN.cal} Calendário</button></div>
+      <div class="ag-modo ag-modo2"><button class="${semana?'on':''}" onclick="agSet({modo:'semana', sem: hoje()})">${ICN.clock} Semana</button><button class="${A.modo==='cal'?'on':''}" onclick="agSet({modo:'cal'})">${ICN.cal} Calendário</button></div>
       ${corpo}`;
   },
 
@@ -3590,7 +3631,7 @@ const ROTAS = {
 
   async servir(embutido){
     if (!S.user) return `<h2>Minhas escalas</h2><div class="card ag-vazio">Entre na sua conta para marcar sua disponibilidade e ver suas escalas.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
-    if (!embutido && S.equipes.length){ window._ag = {...(window._ag||{mes: hoje().slice(0,7), modo:'lista', quem:'membros'}), vista:'minha'}; go('agenda'); return ''; }
+    if (!embutido && S.equipes.length){ window._ag = {...(window._ag||{mes: hoje().slice(0,7), modo:'semana', quem:'membros'}), vista:'minha'}; go('agenda'); return ''; }
     if (!S.equipes.length) return `<h2>Minhas escalas</h2><div class="card ag-vazio"><p>Você ainda não está ligado a nenhum ministério no app.</p><p class="small" style="margin-top:6px">Peça ao líder do seu ministério para te adicionar à equipe, escolhendo a sua conta.</p></div>`;
     const V = window._sv = {mes: hoje().slice(0,7), aba:'disp', ...(window._sv||{})};
     if (!S.equipes.find(e=>e.id===V.membro)) V.membro = S.equipes[0].id;
@@ -4862,8 +4903,26 @@ async function homeVdd(){
   if (!v || !document.body.contains(box)) return;
   const n = vddSeqAtual(), dt = parseDate(v.data||hoje());
   const t = String(v.texto||''); const txt = t.length > 150 ? t.slice(0,147).replace(/\s+\S*$/,'')+'…' : t;
+  const membro = S.user && ehMembro();
   box.innerHTML = `<a class="hv" href="#versiculo"><small>Versículo de ${esc(DIAS_LONGOS[dt.getDay()].toLowerCase())}</small><p>“${esc(txt)}”</p><b>${esc(v.ref||'')}</b></a>
-    <a class="hf ${n?'':'zero'}" href="#versiculo">${HM_FOGO}<span><b>${n}</b><small>${n===1?'dia seguido':'dias seguidos'}</small></span></a>`;
+    <div class="hv-row"><a class="hf ${n?'':'zero'}" href="${membro?'#caminhada':'#versiculo'}"><span class="hf-ic">${HM_FOGO}</span><span><b>${n}</b><small>${n===1?'dia seguido':'dias seguidos'}</small></span><em class="hf-nv"></em></a>
+    ${S.user ? '<a class="hpl" href="#leitura"><small>Plano de leitura</small><b>…</b></a>' : ''}</div>`;
+  // nível da caminhada no lugar do fogo (sobe com os pontos e nunca baixa)
+  if (membro) lg.meu().then(eu => { const a = box.querySelector('.hf'); if (!a) return; const nv = nivelDe(eu?.total || 0);
+    a.querySelector('.hf-ic').textContent = nv.e; a.querySelector('.hf-nv').textContent = 'Nível ' + nv.n; a.classList.add('nv'); }).catch(()=>{});
+  if (S.user) homeMeuPlano(box.querySelector('.hpl'));
+}
+// "Meu plano de leitura" ao lado da sequência: o plano em que a pessoa está, ou um convite para escolher
+async function homeMeuPlano(a){
+  if (!a) return;
+  let ps = []; try { ps = await pl.lista(); } catch(e){}
+  const meus = ps.filter(x => x.inscrito && (+x.feitos||0) < (+x.n_dias||0));
+  const P = meus.find(x => x.destaque) || meus[0];
+  if (!document.body.contains(a)) return;
+  if (!P){ a.classList.add('vz'); a.innerHTML = `<small>Plano de leitura</small><b>Já escolheu seu plano de leitura hoje?</b><span>Clique aqui ›</span>`; return; }
+  const f = +P.feitos || 0, n = +P.n_dias || 1, pct = Math.round(100 * f / n);
+  a.href = `#leitura/${P.id}/${Math.min(f + 1, n)}`;
+  a.innerHTML = `<small>Meu plano de leitura</small><b>${esc(P.titulo)}</b><i class="hpl-bar"><i style="width:${pct}%"></i></i><span>Dia ${Math.min(f + 1, n)} de ${n} · continuar ›</span>`;
 }
 // WhatsApp do pastor: o número da igreja (Dados da igreja) ou, se não houver, o do Pr. Gabriel no diretório
 async function falarPastor(msg){
@@ -7796,6 +7855,17 @@ async function cultoExcecao(id, d, cancelar, btn){
   const y = scrollY; router().then(()=>scrollTo(0,y));
 }
 function agSet(o){ Object.assign(window._ag, o); router(); }
+// Semana: toca na ficha e o cartão completo do dia abre logo abaixo da linha (toca de novo para fechar)
+function agFicha(el){
+  const g = el.parentElement, ja = el.classList.contains('on');
+  g.querySelectorAll('.agf.on').forEach(x=>{ x.classList.remove('on'); x.setAttribute('aria-expanded','false'); }); g.querySelector('.agf-ab')?.remove();
+  if (ja) return;
+  el.classList.add('on'); el.setAttribute('aria-expanded','true');
+  const fs = [...g.querySelectorAll('.agf')], i = fs.indexOf(el), fimLinha = fs[i % 2 === 0 ? Math.min(i + 1, fs.length - 1) : i];
+  const ab = document.createElement('div'); ab.className = 'agf-ab'; ab.append(el.querySelector('template').content.cloneNode(true));
+  fimLinha.after(ab);
+  setTimeout(()=>{ const r = ab.getBoundingClientRect(); if (r.bottom > innerHeight - 90) scrollBy({top: r.bottom - innerHeight + 110, behavior:'smooth'}); }, 60);
+}
 function agMes(d){ const [a,m] = window._ag.mes.split('-').map(Number); const x = new Date(a, m-1+d, 1); agSet({mes:`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`, dia:null, passados:false}); }
 function agDia(d){ window._ag.dia = d; const y = scrollY; router().then(()=>scrollTo(0,y)); }
 
