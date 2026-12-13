@@ -2040,6 +2040,11 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .se-mu>span{display:flex;flex-direction:column;line-height:1.15;max-width:5em}.se-mu b{font-size:.46em;overflow:hidden;text-overflow:ellipsis}.se-mu small{font-size:.38em;color:#666;overflow:hidden;text-overflow:ellipsis}
 .se-mu em{color:#e2775a;display:grid;place-items:center}.se-mu em svg{width:.5em;height:.5em}
 .st-mu-bt{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:30;border:0;border-radius:999px;padding:10px 16px;background:rgba(0,0,0,.6);color:#fff;font-weight:700;font-size:14px;backdrop-filter:blur(6px);cursor:pointer}
+/* versículo do dia: Amém acende (preenchido) quando dado; Compartilhar fica só com contorno */
+.vdd-amem.on,html[data-tema="escuro"] .vdd-amem.on{background:linear-gradient(135deg,#f0a07c,#e2775a)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 0 0 4px rgba(226,119,90,.22),0 8px 22px rgba(226,119,90,.45);animation:vddAcende .5s ease}
+@keyframes vddAcende{0%{transform:scale(1)}35%{transform:scale(1.08);box-shadow:0 0 0 12px rgba(226,119,90,.0),0 8px 22px rgba(226,119,90,.45)}100%{transform:scale(1)}}
+.vdd-comp{background:transparent;border:2px solid var(--navy-2);color:var(--navy-2);font-weight:700}
+.vdd-comp svg{color:currentColor}
 </style>
 </head>
 <body>
@@ -3132,7 +3137,7 @@ const ROTAS = {
         <p>“${esc(v.texto)}”</p><b>${esc(v.ref)}</b></div>
       <div class="vdd-acoes">
         <button class="btn vdd-amem ${a.eu?'on':''}" onclick="vddAmem('${v.data}', this)">🙏 Amém${a.eu?'!':''}</button>
-        <button class="btn btn-navy" onclick="vddCompartilhar(this)">${I.wa ? I.wa.replace('<svg','<svg width="18" height="18"') : ''} Compartilhar</button>
+        <button class="btn vdd-comp" onclick="vddCompartilhar(this)">${I.wa ? I.wa.replace('<svg','<svg width="18" height="18"') : ''} Compartilhar</button>
       </div>
       <p class="small muted" id="vddN" style="text-align:center;margin-top:8px">${vddTxtAmens(a.total)}</p>
       <div class="card" style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
