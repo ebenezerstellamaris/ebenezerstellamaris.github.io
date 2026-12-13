@@ -2717,7 +2717,7 @@ async function telaAcesa(on){
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && _wakeQuer) telaAcesa(true); });
 // Toque na notificação: vai direto para o que ela anunciou (post, aviso, aula…)
 function pushIrPara(url){
-  try { const u = new URL(url, location.href); if (u.origin !== location.origin) return;
+  try { const u = new URL(url, location.href); if (u.origin !== location.origin) return; window._doPush = Date.now();
     const h = u.hash || '#inicio'; if (location.hash !== h) location.hash = h; else router();
   } catch(e){}
 }
@@ -3127,7 +3127,8 @@ const ROTAS = {
   async avisos(r){
     const avisos = await db.list('avisos',{order:'publicado_em',asc:false,limit:60});
     const av = avisosValidos(avisos);
-    const alvo = +String(r||'').split('/')[1] || 0;
+    let alvo = +String(r||'').split('/')[1] || 0;
+    if (!alvo && Date.now() - (window._doPush||0) < 6000 && av.length) alvo = av.reduce((m,a)=>String(a.publicado_em||'') > String(m.publicado_em||'') ? a : m).id;   // push antigo sem o número: destaca o aviso mais novo
     if (alvo) setTimeout(()=>{ const el = $('#av'+alvo); if (el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('av-alvo'); } }, 350);
     return `<h2>Avisos</h2>${av.length ? av.map(a=>`<div class="card av-card" id="av${a.id}">${a.imagem_url?`<span class="av-circ g" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div style="flex:1;min-width:0">${a.fixado?'<span class="tag">Fixado</span> ':''}<h3 style="margin-top:4px">${esc(a.titulo)}</h3>${avisoQuando(a)?`<p class="av-q">${avisoQuando(a)}</p>`:''}${a.texto?`<p class="muted" style="margin-top:4px;white-space:pre-line">${linkificar(a.texto)}</p>`:''}${localBtn(a.local)}<p class="small muted" style="margin-top:6px">Publicado ${fmtDT(a.publicado_em)}</p>${S.admin?`<button class="av-wa" onclick="avisoCompartilhar(${a.id})">${I.wa} Compartilhar</button>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum aviso no momento.</div>'}`;
   },
