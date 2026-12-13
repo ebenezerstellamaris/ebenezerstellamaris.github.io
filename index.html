@@ -2519,7 +2519,11 @@ async function reduzirFoto(file, max=800){
     const k = Math.min(1, max/Math.max(img.width,img.height));
     const c = document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    return await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.82));
+    const blob = await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.82));
+    c.width = c.height = 0;   // iPhone: libera a memória da tela na hora (senão a 2ª, 3ª foto do carrossel falha)
+    img.src = '';
+    if (!blob){ if (max > 900) return reduzirFoto(file, 900); throw new Error('foto_memoria'); }
+    return blob;
   } finally { URL.revokeObjectURL(url); }
 }
 async function enviarFoto(input, pasta, max=800){
@@ -4664,7 +4668,7 @@ const fd = {
   async publicar(row){
     if (DEMO){ demoDB.posts.push({id:++seq, autor_id:fd.uid(), ...row, oficial: !!row.oficial && demoAdmin, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); return; }
     let {error} = await sb.from('posts').insert(row);
-    if (error && row.midias && /midias/.test(error.message||'')) { delete row.midias; ({error} = await sb.from('posts').insert(row)); }
+    if (error && row.midias && /column|schema cache/i.test(error.message||'') && /midias/.test(error.message||'')) { delete row.midias; ({error} = await sb.from('posts').insert(row)); }   // só se a coluna não existir
     if (error) throw error;
   },
   async curtir(id, on){
@@ -5435,12 +5439,14 @@ async function publicarPost(ev){
     for (let k=0; k<pubArqs.length; k++){
       const f = pubArqs[k].f, video = /^video\//.test(f.type);
       btn.textContent = pubArqs.length>1 ? `Enviando ${k+1} de ${pubArqs.length}…` : (video?'Enviando vídeo…':'Enviando foto…');
-      ms_.push({url: await fd.enviar(f, 'post'), tipo: video ? 'video' : 'imagem'});
+      let url = null;
+      for (let t = 0; t < 2 && !url; t++){ try { url = await fd.enviar(f, 'post'); } catch(e){ if (t) throw new Error(`Não consegui enviar a foto ${k+1} de ${pubArqs.length}. Tente de novo (ou tire essa foto do carrossel).`); await new Promise(r=>setTimeout(r, 800)); } }
+      ms_.push({url, tipo: video ? 'video' : 'imagem'});
     }
     if (ms_.length){ row.midia_url = ms_[0].url; row.midia_tipo = ms_[0].tipo; }
     if (ms_.length > 1) row.midias = ms_;
     await fd.publicar(row);
-  }, 'Publicado! 🙌');
+  }, 'Publicado! 🙌', 30000 + pubArqs.length * 45000);   // várias fotos no 4G passam fácil de 12 s
   btn.disabled = false; btn.textContent = 'Publicar';
   if (ok){ pubArqs = []; go('feed'); }
 }
@@ -7973,8 +7979,8 @@ async function responderEscala(tk, sim){
   let st;
   if (await acao(async()=>{ st = await mn.responder(tk, sim); }, sim ? 'Obrigado! Presença confirmada 🙏' : 'Resposta registrada. A liderança será avisada.')) router();
 }
-async function acao(fn, ok){
-  try { await comTempo(fn()); if (ok) toast(ok); return true; }
+async function acao(fn, ok, ms=12000){
+  try { await comTempo(fn(), ms); if (ok) toast(ok); return true; }
   catch(e){ console.error(e); toast(traduzErro(e)); return false; }
 }
 // aceita link colado ou @; guarda só o usuário
