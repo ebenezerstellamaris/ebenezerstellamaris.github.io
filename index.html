@@ -1944,6 +1944,8 @@ html[data-tema="escuro"] .hgrid .tile[href="#biblia"] .ic,html[data-tema="escuro
 .tpv-tel .c1{top:62px;height:30px;right:38px;background:#173a37}.tpv-tel.claro .c1{background:#1f5552}
 .tpv-tel .c2{top:62px;height:30px;left:50px;background:#2a2419}.tpv-tel.claro .c2{background:#fde3d4}
 .tpv-tel .g{top:100px;height:38px;background:repeating-linear-gradient(90deg,#182b2a 0 14px,transparent 14px 18px)}.tpv-tel.claro .g{background:repeating-linear-gradient(90deg,#fffdf9 0 14px,transparent 14px 18px)}
+.btn-edit{background:transparent;border:1.5px solid var(--navy);color:var(--navy)}
+.lr-acoes{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 </style>
 </head>
 <body>
@@ -3923,7 +3925,7 @@ const ROTAS = {
     }
     if (aba==='avisos'){
       const xs = avisosOrdenados(await db.list('avisos',{order:'publicado_em',asc:false,limit:60})); window._admAvisos = xs;
-      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data do evento (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + `<p class="small muted" style="margin:2px 4px 8px">Use ▲ ▼ para escolher a ordem em que os avisos aparecem no app. O de cima aparece primeiro.</p>` + lista(xs,'avisos',(a,k)=>`<div style="display:flex;gap:10px;align-items:center"><span class="av-ord"><button aria-label="Subir" ${k===0?'disabled':''} onclick="avisoMover(${a.id},-1)">▲</button><button aria-label="Descer" ${k===xs.length-1?'disabled':''} onclick="avisoMover(${a.id},1)">▼</button></span>${a.imagem_url?`<span class="av-mini" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`);
+      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data do evento (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + `<p class="small muted" style="margin:2px 4px 8px">Use ▲ ▼ para escolher a ordem em que os avisos aparecem no app. O de cima aparece primeiro.</p>` + lista(xs,'avisos',(a,k)=>`<div style="display:flex;gap:10px;align-items:center"><span class="av-ord"><button aria-label="Subir" ${k===0?'disabled':''} onclick="avisoMover(${a.id},-1)">▲</button><button aria-label="Descer" ${k===xs.length-1?'disabled':''} onclick="avisoMover(${a.id},1)">▼</button></span>${a.imagem_url?`<span class="av-mini" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`, true);
     }
     if (aba==='agenda') corpo = await admAgenda();
     if (aba==='versiculo') corpo = await admVersiculos();
@@ -4185,10 +4187,10 @@ function form(t, campos){
     : tipo==='dia' ? `<label for="f_${k}">${l}</label><select id="f_${k}">${DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>`
     : tipo==='img' ? `<label for="f_${k}">${l}</label><label class="av-img-in" id="p_${k}"><span>🖼️ Escolher imagem</span><input id="f_${k}" type="file" accept="image/*" hidden onchange="const f=this.files[0];const p=$('#p_${k}');if(f&&p){p.style.backgroundImage='url('+window.URL.createObjectURL(f)+')';p.classList.add('tem');}"></label>`
     : `<label for="f_${k}">${l}</label><input id="f_${k}" type="${tipo}" ${req?'required':''}>`;
-  return `<div class="card"><form onsubmit="adicionar(event,'${t}',${esc(JSON.stringify(campos.map(c=>[c[0],c[2]])))})"><h3>Adicionar</h3>${campos.map(inp).join('')}<button class="btn btn-navy btn-block" style="margin-top:14px">Publicar</button></form></div>`;
+  return `<div class="card"><form id="admForm" onsubmit="adicionar(event,'${t}',${esc(JSON.stringify(campos.map(c=>[c[0],c[2]])))})"><h3>Adicionar</h3>${campos.map(inp).join('')}<button class="btn btn-navy btn-block" style="margin-top:14px">Publicar</button></form></div>`;
 }
-function lista(xs, t, fn){
-  return `<section><div class="card">${xs.length ? xs.map((x,k)=>`<div class="list-row"><div style="flex:1">${fn(x,k)}</div><button class="btn btn-danger btn-sm" onclick="remover('${t}',${x.id},this)">Apagar</button></div>`).join('') : '<div class="empty">Nada cadastrado.</div>'}</div></section>`;
+function lista(xs, t, fn, editar){
+  return `<section><div class="card">${xs.length ? xs.map((x,k)=>`<div class="list-row"><div style="flex:1">${fn(x,k)}</div><div class="lr-acoes">${editar?`<button class="btn btn-sm btn-edit" onclick="itemEditar('${t}',${x.id})">Editar</button>`:''}<button class="btn btn-danger btn-sm" onclick="remover('${t}',${x.id},this)">Apagar</button></div></div>`).join('') : '<div class="empty">Nada cadastrado.</div>'}</div></section>`;
 }
 
 /* ===================== Bíblia (Bíblia Livre, CC BY 3.0 BR) ===================== */
@@ -8330,14 +8332,34 @@ async function dzRelatorioHTML(k){
     <p class="small muted" style="margin:4px 4px 14px">Conta quando a pessoa, logada no app, escolhe dízimo ou oferta, digita o valor e copia o Pix. O app não tem como confirmar se o Pix foi pago de fato.</p>`;
 }
 async function dzTrocar(k){ const box = $('#dzBox'); if (!box) return; box.style.opacity = .5; box.innerHTML = await dzRelatorioHTML(k); box.style.opacity = 1; }
+// admin: editar um item já publicado (preenche o formulário de cima)
+function itemEditar(t, id){
+  const x = (t==='avisos' ? window._admAvisos : [])?.find(y=>y.id===id), f = $('#admForm'); if (!x || !f) return;
+  f.dataset.edit = id;
+  f.querySelectorAll('[id^="f_"]').forEach(el => { const k = el.id.slice(2), v = x[k];
+    if (el.type==='checkbox') el.checked = !!v;
+    else if (el.type==='file'){ el.value=''; const p = $('#p_'+k); if (p){ p.style.backgroundImage = v ? `url('${cssUrl(v)}')` : ''; p.classList.toggle('tem', !!v); } }
+    else if (el.type==='date') el.value = v ? String(v).slice(0,10) : '';
+    else if (el.type==='time') el.value = v ? String(v).slice(0,5) : '';
+    else el.value = v ?? ''; });
+  f.querySelector('h3').textContent = 'Editar';
+  const b = f.querySelector('button.btn-navy'); b.textContent = 'Salvar alterações';
+  if (!f.querySelector('.adm-cancelar')) b.insertAdjacentHTML('afterend', `<button type="button" class="btn btn-block btn-edit adm-cancelar" style="margin-top:8px" onclick="router()">Cancelar edição</button>`);
+  f.closest('.card').scrollIntoView({behavior:'smooth', block:'start'});
+}
 async function adicionar(ev, t, campos){
   ev.preventDefault();
+  const editId = +ev.target?.dataset?.edit || 0;
   const row = {};
   const imgs = [];
   for (const [k,tipo] of campos){ const el = $('#f_'+k); if (tipo==='img'){ if (el.files?.[0]) imgs.push([k, el]); continue; } row[k] = tipo==='check' ? el.checked : tipo==='dia' ? Number(el.value) : (el.value.trim() || null); }
   if (t==='avisos' && row.texto===null) row.texto='';
   if (t==='eventos' && row.descricao===null) row.descricao='';
-  if (t==='avisos' && !row.comunicado) delete row.comunicado;   // só manda quando marcado
+  if (t==='avisos' && !row.comunicado && !editId) delete row.comunicado;   // só manda quando marcado
+  if (editId){
+    if (await acao(async()=>{ for (const [k,el] of imgs) row[k] = await enviarFoto(el, t, 700); await db.update(t, editId, row); }, 'Alterações salvas!')){ const y = scrollY; await router(); scrollTo(0, y); }
+    return;
+  }
   if (await acao(async()=>{ for (const [k,el] of imgs) row[k] = await enviarFoto(el, t, 700);
     try { return await db.insert(t,row); }
     catch(e){ if (t==='avisos' && 'comunicado' in row && /comunicado/.test(String(e?.message||e))){ delete row.comunicado; toast('Publicado como aviso comum (o tipo "comunicado" ainda não está ativo).'); return db.insert(t,row); } throw e; } },'Publicado!')){
