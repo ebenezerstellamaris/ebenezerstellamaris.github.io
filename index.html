@@ -5601,6 +5601,8 @@ let pubArqs = [];
 const MAX_MIDIAS = 10;
 // Feed: foto sempre 3:4 (1080x1440) e vídeo 9:16 (1080x1920). Foto em outro formato passa pelo corte antes.
 const FOTO_AR = 3/4, VIDEO_AR = 9/16, VIDEO_MAX_S = 60;
+// cópia leve da foto logo ao escolher: menos memória no iPhone (evita tela branca) e envio mais rápido
+async function fotoLeve(f, max){ try { const b = await reduzirFoto(f, max); return b ? new File([b], 'foto-' + Date.now() + '.jpg', {type:'image/jpeg'}) : f; } catch(e){ return f; } }
 const medirImg = f => new Promise(ok => { const u = URL.createObjectURL(f), i = new Image(); i.onload = () => { ok({w:i.naturalWidth, h:i.naturalHeight}); URL.revokeObjectURL(u); }; i.onerror = () => { ok(null); URL.revokeObjectURL(u); }; i.src = u; });
 const medirVideo = f => new Promise(ok => { const u = URL.createObjectURL(f), v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; v.playsInline = true;
   v.onloadedmetadata = () => { ok({w:v.videoWidth, h:v.videoHeight, d:v.duration}); URL.revokeObjectURL(u); }; v.onerror = () => { ok(null); URL.revokeObjectURL(u); }; setTimeout(() => ok(null), 8000); v.src = u; });
@@ -5615,7 +5617,8 @@ async function pubEscolher(input){
       pubArqs.push({f, url: URL.createObjectURL(f)}); pubPrevia(); continue;
     }
     const m = await medirImg(f);
-    if (m && Math.abs(m.w / m.h - FOTO_AR) > .01){ const c = await cortarFoto(f, sel.length > 1 ? `Foto ${k+1} de ${sel.length}` : ''); if (!c) continue; f = c; }
+    if (m && Math.abs(m.w / m.h - FOTO_AR) > .01){ const c = await cortarFoto(await fotoLeve(f, 2400), sel.length > 1 ? `Foto ${k+1} de ${sel.length}` : ''); if (!c) continue; f = c; }
+    else f = await fotoLeve(f, 1440);   // iPhone já tira em 3:4: só reduz (12 MP abertos de uma vez derrubavam a página)
     pubArqs.push({f, url: URL.createObjectURL(f)}); pubPrevia();
   }
   pubPrevia();
@@ -5640,7 +5643,7 @@ async function pubRecortar(k){ const a = pubArqs[k]; if (!a) return;
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,video/*';
     inp.onchange = async () => { let nf = inp.files?.[0]; if (!nf) return;
       if (/^video\//.test(nf.type)){ const m = await medirVideo(nf); if (m && m.d > VIDEO_MAX_S + .5) return toast(`Vídeo de até ${VIDEO_MAX_S} segundos no feed.`); pubArqs[k] = {f:nf, url: URL.createObjectURL(nf)}; return pubPrevia(); }
-      const m = await medirImg(nf); let f = nf; if (m && Math.abs(m.w / m.h - FOTO_AR) > .01){ f = await cortarFoto(nf, '', true); if (!f) return; }
+      const m = await medirImg(nf); let f = await fotoLeve(nf, m && Math.abs(m.w / m.h - FOTO_AR) > .01 ? 2400 : 1440); if (m && Math.abs(m.w / m.h - FOTO_AR) > .01){ f = await cortarFoto(f, '', true); if (!f) return; }
       pubArqs[k] = /^video\//.test(f.type) ? {f, url: URL.createObjectURL(f)} : {f, orig: f._orig || nf, url: URL.createObjectURL(f)}; pubPrevia(); };
     inp.click(); return;
   }
@@ -5679,6 +5682,7 @@ function cortarFoto(file, titulo, trocar){
     ov.querySelector('.crt-troca input')?.addEventListener('change', async e => { const nf = e.target.files?.[0]; e.target.value = ''; if (!nf) return;
       if (/^video\//.test(nf.type)){ const m = await medirVideo(nf); if (m && m.d > VIDEO_MAX_S + .5){ toast(`Vídeo de até ${VIDEO_MAX_S} segundos no feed.`); return; } URL.revokeObjectURL(url); ov.remove(); document.body.style.overflow = ''; resolve(nf); return; }
       if (!/^image\//.test(nf.type)) return;
+      const leve = await fotoLeve(nf, 2400); URL.revokeObjectURL(url); file = leve; url = URL.createObjectURL(leve); z = 1; zoom.value = 1; img.src = url; return;
       URL.revokeObjectURL(url); file = nf; url = URL.createObjectURL(nf); z = 1; zoom.value = 1; img.src = url; });
     const fim = (r) => { URL.revokeObjectURL(url); ov.remove(); document.body.style.overflow = ''; resolve(r); };
     ov.querySelector('.crt-x').onclick = () => fim(null);
