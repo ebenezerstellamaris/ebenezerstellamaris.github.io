@@ -536,6 +536,48 @@ Deno.serve(async (req) => {
         body: corta(`${texto}. Você vai? Toque em "Eu vou" 🙋`, 180), url: "#euvou", tag: "amanha",
       }));
     }
+  } else if (tipo === "hoje") {
+    // de manhã, no dia de todo culto e evento: convite caloroso para ir
+    const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    const data = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+    const [{ data: cs }, { data: exc }, { data: evs }, { data: avs }] = await Promise.all([
+      sb.from("cultos").select("id,nome,horario").eq("dia_semana", agora.getDay()).order("horario"),
+      sb.from("cultos_excecoes").select("culto_id").eq("data", data),
+      sb.from("eventos").select("titulo,horario,local").eq("data", data).neq("visibilidade", "admin"),
+      sb.from("avisos").select("titulo,hora_evento,local").eq("data_evento", data),
+    ]);
+    const fora = new Set((exc || []).map((x) => x.culto_id));
+    const h = (x: string | null) => x ? String(x).slice(0, 5).replace(":00", "h").replace(":", "h") : "";
+    const norm = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+    const itens: { t: string; h: string; culto: boolean }[] = [];
+    const ja = new Set<string>();
+    const por = (t: string, hh: string | null, culto: boolean) => { const k = norm(t); if (!k || ja.has(k)) return; ja.add(k); itens.push({ t, h: hh || "", culto }); };
+    (evs || []).forEach((e) => por(e.titulo, e.horario, /culto/i.test(e.titulo)));
+    (avs || []).forEach((a) => por(a.titulo, a.hora_evento, /culto/i.test(a.titulo)));
+    (cs || []).filter((c) => !fora.has(c.id)).forEach((c) => {
+      // culto fixo no mesmo horário de um evento especial (ex.: Culto de Batismo às 9h): fica só o especial
+      if (itens.some((x) => x.h && c.horario && x.h.slice(0, 5) === String(c.horario).slice(0, 5))) return;
+      por(c.nome, c.horario, true);
+    });
+    itens.sort((a, b) => String(a.h || "99").localeCompare(String(b.h || "99")));
+    if (itens.length) {
+      const lista = itens.map((x) => x.t + (x.h ? " às " + h(x.h) : "")).join(" · ");
+      const soCulto = itens.every((x) => x.culto);
+      const CHAMADAS = [
+        "Sua presença faz diferença, a família da fé te espera de braços abertos! 🤗",
+        "Vamos juntos adorar ao Senhor! Traga alguém com você 🙌",
+        "Que alegria será te ver lá hoje! Separe esse tempo com Deus 💛",
+        "Hoje é dia de estar na casa do Pai. Te esperamos! 🙏",
+        "\"Alegrei-me quando me disseram: Vamos à casa do Senhor\" (Sl 122:1). Te vemos lá! 😊",
+      ];
+      const ch = CHAMADAS[(agora.getDate() + agora.getMonth()) % CHAMADAS.length];
+      const ids = await todosCadastrados();
+      const nomes = await nomesDe(ids);
+      await paralelo(ids, (u) => enviar([u], {
+        title: soCulto ? `☀️ Bom dia, ${primeiro(nomes[u])}! Hoje tem culto` : `☀️ Bom dia, ${primeiro(nomes[u])}! Hoje tem programação`,
+        body: corta(`${lista}. ${ch}`, 180), url: "#euvou", tag: "hoje",
+      }));
+    }
   } else if (tipo === "domingo") {
     const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
     const am = new Date(agora); am.setDate(am.getDate() + 1);
