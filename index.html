@@ -1967,6 +1967,18 @@ html .slide.av3,html[data-tema="escuro"] .slide.av3{background:linear-gradient(1
 .slide.av3 .av3-t h3{color:#fff}.slide.av3 .av3-t p{color:rgba(255,255,255,.92)}
 .slide.av3 .av3-canto{color:#fff;border-color:rgba(255,255,255,.55)}
 .slide.av3 .av3-canto.com{background:rgba(160,30,30,.35);border-color:rgba(255,140,130,.8)}
+.av-bn-in{display:grid;place-items:center;width:150px;aspect-ratio:4/5;border-radius:14px;border:2px dashed var(--line);background:var(--tint) center/cover no-repeat;color:var(--muted);font-size:12px;text-align:center;cursor:pointer;margin:4px 0;padding:8px}
+.av-bn-in small{display:block;font-size:10.5px;opacity:.8;margin-top:3px}.av-bn-in.tem span{display:none}
+.bn-dia{position:fixed;inset:0;z-index:700;background:rgba(5,14,13,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px 18px calc(20px + var(--safe-b));opacity:0;transition:opacity .25s}
+.bn-dia.on{opacity:1}
+.bn-box{position:relative;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:14px;transform:scale(.94);transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.bn-dia.on .bn-box{transform:none}
+.bn-box img{display:block;max-width:100%;max-height:68vh;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5);object-fit:contain}
+.bn-x{position:absolute;top:-8px;right:-4px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#123;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:1}
+.bn-bts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+.bn-bts .btn{flex:1 1 140px;min-height:46px;border-radius:999px;font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.bn-vou{background:linear-gradient(135deg,#2f9b8f,#1f7068);color:#fff;border:0}
+.bn-ver{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
 </style>
 </head>
 <body>
@@ -2187,9 +2199,11 @@ const demoDB = (() => {
 })();
 let demoUser = null; let demoAdmin = false; let seq = 100;
 
+// banner do dia (pop-up) fica guardado junto da imagem do aviso: imagem_url = "<imagem>#bn=<banner>"
+function avSepararBanner(a){ const u = String(a?.imagem_url||''), i = u.indexOf('#bn='); if (i < 0) return a; return {...a, imagem_url: u.slice(0,i) || null, banner: u.slice(i+4) || null}; }
 const db = {
   async list(t, {order, asc=true, filter, limit}={}){
-    if (DEMO){ let r=[...demoDB[t]]; if(filter) r=r.filter(filter.fn); if(order) r.sort((a,b)=> (a[order]>b[order]?1:-1)*(asc?1:-1)); return limit ? r.slice(0, limit) : r; }
+    if (DEMO){ let r=[...demoDB[t]]; if(filter) r=r.filter(filter.fn); if(order) r.sort((a,b)=> (a[order]>b[order]?1:-1)*(asc?1:-1)); r = limit ? r.slice(0, limit) : r; return t==='avisos' ? r.map(avSepararBanner) : r; }
     let q = sb.from(t).select('*');
     if (filter) q = q[filter.op](filter.col, filter.val);
     if (order) q = q.order(order, {ascending:asc});
@@ -2197,7 +2211,7 @@ const db = {
     const {data, error} = await q; if (error) throw error;
     // Endereço antigo do app (antes da mudança de repositório): aponta para o atual
     for (const r of data||[]) for (const k in r) if (typeof r[k]==='string' && r[k].startsWith('https://mxtraderx1-eng.github.io/ebenezer-app/')) r[k] = r[k].slice(46);
-    return data;
+    return t==='avisos' ? (data||[]).map(avSepararBanner) : data;
   },
   async insert(t, row){
     if (DEMO){ const r={id:++seq,...row}; if(t==='pedidos_oracao'){r.user_id=null;r.status='novo';r.criado_em=new Date().toISOString();r.nome=r.com_nome?demoUser.nome:null;r.telefone=r.com_nome?demoUser.telefone:null;} if(t==='avisos') r.publicado_em=new Date().toISOString(); demoDB[t].push(r); return r; }
@@ -2749,6 +2763,7 @@ async function router(){
   telaAcesa(base === 'biblia');
   const travado = S.user && S.perfil && !window._testeSemNasc && base !== 'perfil' && cadastroFalta().length;
   if (!travado && S.user && S.perfil) setTimeout(temaPrimeiraVez, 400);
+  if (!travado && base === 'inicio') setTimeout(bannerDoDia, 1600);
   const fn = travado ? async()=>telaCadastroIncompleto() : ROTAS[base] && !liberada(base) ? async()=>telaBloqueada() : (ROTAS[base] || ROTAS.inicio);
   try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user) setTimeout(()=>{ if (exigirNascimento()) return; if (!window._pushPedido){ window._pushPedido = true; if (exigirPush()) return; } if (!window._anivChecado && ehMembro()){ window._anivChecado = true; avisoAniversario(); } }, 1200); }
   catch(e){ console.error(e); view.innerHTML = `<div class="card empty">Não foi possível carregar agora. Verifique sua internet e tente de novo.</div>`; }
@@ -3947,7 +3962,7 @@ const ROTAS = {
     }
     if (aba==='avisos'){
       const xs = avisosOrdenados(await db.list('avisos',{order:'publicado_em',asc:false,limit:60})); window._admAvisos = xs;
-      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data (opcional)','date'],['hora_evento','Hora (opcional)','time'],['local','Local, se for fora da igreja (endereço ou link do Google Maps)','text'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + `<p class="small muted" style="margin:2px 4px 8px">Use ▲ ▼ para escolher a ordem em que os avisos aparecem no app. O de cima aparece primeiro.</p>` + lista(xs,'avisos',(a,k)=>`<div style="display:flex;gap:10px;align-items:center"><span class="av-ord"><button aria-label="Subir" ${k===0?'disabled':''} onclick="avisoMover(${a.id},-1)">▲</button><button aria-label="Descer" ${k===xs.length-1?'disabled':''} onclick="avisoMover(${a.id},1)">▼</button></span>${a.imagem_url?`<span class="av-mini" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}${a.local?`<div class="small muted">📍 ${esc(localNome(a.local))}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`, true);
+      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data (opcional)','date'],['hora_evento','Hora (opcional)','time'],['local','Local, se for fora da igreja (endereço ou link do Google Maps)','text'],['imagem_url','Imagem pequena (opcional)','img'],['banner','Banner do dia (opcional): aparece em tela cheia ao abrir o app no dia do evento','banner'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + `<p class="small muted" style="margin:2px 4px 8px">Use ▲ ▼ para escolher a ordem em que os avisos aparecem no app. O de cima aparece primeiro.</p>` + lista(xs,'avisos',(a,k)=>`<div style="display:flex;gap:10px;align-items:center"><span class="av-ord"><button aria-label="Subir" ${k===0?'disabled':''} onclick="avisoMover(${a.id},-1)">▲</button><button aria-label="Descer" ${k===xs.length-1?'disabled':''} onclick="avisoMover(${a.id},1)">▼</button></span>${a.imagem_url?`<span class="av-mini" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}${a.local?`<div class="small muted">📍 ${esc(localNome(a.local))}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`, true);
     }
     if (aba==='agenda') corpo = await admAgenda();
     if (aba==='versiculo') corpo = await admVersiculos();
@@ -4214,6 +4229,7 @@ function form(t, campos){
     : tipo==='check' ? `<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="f_${k}" type="checkbox" style="width:auto"> ${l}</label>`
     : tipo==='vis' ? `<label for="f_${k}">${l}</label><select id="f_${k}"><option value="membros">Todos os membros veem</option><option value="admin">Só a administração vê</option></select>`
     : tipo==='dia' ? `<label for="f_${k}">${l}</label><select id="f_${k}">${DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>`
+    : tipo==='banner' ? `<label for="f_${k}">${l}</label><label class="av-bn-in" id="p_${k}"><span>🖼️ Escolher banner<small>vertical, como post de Instagram</small></span><input id="f_${k}" type="file" accept="image/*" hidden onchange="const f=this.files[0];const p=$('#p_${k}');if(f&&p){p.style.backgroundImage='url('+window.URL.createObjectURL(f)+')';p.classList.add('tem');}"></label>`
     : tipo==='img' ? `<label for="f_${k}">${l}</label><label class="av-img-in" id="p_${k}"><span>🖼️ Escolher imagem</span><input id="f_${k}" type="file" accept="image/*" hidden onchange="const f=this.files[0];const p=$('#p_${k}');if(f&&p){p.style.backgroundImage='url('+window.URL.createObjectURL(f)+')';p.classList.add('tem');}"></label>`
     : `<label for="f_${k}">${l}</label><input id="f_${k}" type="${tipo}" ${req?'required':''}>`;
   const html = []; for (let i=0;i<campos.length;i++){ const c = campos[i], n = campos[i+1];
@@ -8380,20 +8396,26 @@ function itemEditar(t, id){
   if (!f.querySelector('.adm-cancelar')) b.insertAdjacentHTML('afterend', `<button type="button" class="btn btn-block btn-edit adm-cancelar" style="margin-top:8px" onclick="router()">Cancelar edição</button>`);
   f.closest('.card').scrollIntoView({behavior:'smooth', block:'start'});
 }
+function avJuntarBanner(t, row, atual){
+  if (t !== 'avisos') return;
+  const temBn = 'banner' in row, temImg = 'imagem_url' in row; if (!temBn && !temImg) return;
+  const img = temImg ? row.imagem_url : (atual?.imagem_url || ''), bn = temBn ? row.banner : (atual?.banner || '');
+  delete row.banner; row.imagem_url = ((img || '') + (bn ? '#bn=' + bn : '')) || null;
+}
 async function adicionar(ev, t, campos){
   ev.preventDefault();
   const editId = +ev.target?.dataset?.edit || 0;
   const row = {};
   const imgs = [];
-  for (const [k,tipo] of campos){ const el = $('#f_'+k); if (tipo==='img'){ if (el.files?.[0]) imgs.push([k, el]); continue; } row[k] = tipo==='check' ? el.checked : tipo==='dia' ? Number(el.value) : (el.value.trim() || null); }
+  for (const [k,tipo] of campos){ const el = $('#f_'+k); if (tipo==='img' || tipo==='banner'){ if (el.files?.[0]) imgs.push([k, el, tipo==='banner' ? 1080 : 700]); continue; } row[k] = tipo==='check' ? el.checked : tipo==='dia' ? Number(el.value) : (el.value.trim() || null); }
   if (t==='avisos' && row.texto===null) row.texto='';
   if (t==='eventos' && row.descricao===null) row.descricao='';
   if (t==='avisos' && !row.comunicado && !editId) delete row.comunicado;   // só manda quando marcado
   if (editId){
-    if (await acao(async()=>{ for (const [k,el] of imgs) row[k] = await enviarFoto(el, t, 700); try { await db.update(t, editId, row); } catch(e){ if (t==='avisos' && 'local' in row && /local/.test(String(e?.message||e))){ delete row.local; await db.update(t, editId, row); toast('Salvo, mas sem o local: o campo de local ainda está sendo ativado.'); } else throw e; } }, 'Alterações salvas!')){ const y = scrollY; await router(); scrollTo(0, y); }
+    if (await acao(async()=>{ for (const [k,el,mx] of imgs) row[k] = await enviarFoto(el, t, mx); avJuntarBanner(t, row, (window._admAvisos||[]).find(y=>y.id===editId)); try { await db.update(t, editId, row); } catch(e){ if (t==='avisos' && 'local' in row && /local/.test(String(e?.message||e))){ delete row.local; await db.update(t, editId, row); toast('Salvo, mas sem o local: o campo de local ainda está sendo ativado.'); } else throw e; } }, 'Alterações salvas!')){ const y = scrollY; await router(); scrollTo(0, y); }
     return;
   }
-  if (await acao(async()=>{ for (const [k,el] of imgs) row[k] = await enviarFoto(el, t, 700);
+  if (await acao(async()=>{ for (const [k,el,mx] of imgs) row[k] = await enviarFoto(el, t, mx); avJuntarBanner(t, row, null);
     try { return await db.insert(t,row); }
     catch(e){ if (t==='avisos' && 'local' in row && /local/.test(String(e?.message||e))){ delete row.local; toast('Publicado sem o local: o campo de local ainda está sendo ativado.'); return db.insert(t,row); }
       if (t==='avisos' && 'comunicado' in row && /comunicado/.test(String(e?.message||e))){ delete row.comunicado; toast('Publicado como aviso comum (o tipo "comunicado" ainda não está ativo).'); return db.insert(t,row); } throw e; } },'Publicado!')){
@@ -9027,6 +9049,27 @@ document.addEventListener('visibilitychange', () => {
 });
 function temaAtual(){ return document.documentElement.dataset.tema === 'escuro' ? 'escuro' : 'claro'; }
 // membro novo: depois do cadastro, escolhe o tema do app (uma vez só)
+// No dia do evento: banner em tela cheia ao abrir o app (uma vez por dia para cada aviso)
+async function bannerDoDia(){
+  try {
+    if (document.querySelector('.bn-dia,.tema-pv,.sheet-bg,.stv,.hm-ov.on') || (location.hash||'#inicio') !== '#inicio' && location.hash !== '') return;
+    const hj = hoje(), avs = await db.list('avisos', {order:'publicado_em', asc:false, limit:60}).catch(()=>[]);
+    const a = avs.find(x => x.banner && String(x.data_evento||'').slice(0,10) === hj && !lsGet('bnvisto:'+x.id+':'+hj));
+    if (!a || document.querySelector('.bn-dia,.tema-pv,.sheet-bg,.stv')) return;
+    lsSet('bnvisto:'+a.id+':'+hj, '1');
+    const h = a.hora_evento ? horaBr(a.hora_evento) : '';
+    const ov = document.createElement('div'); ov.className = 'bn-dia';
+    ov.innerHTML = `<div class="bn-box" role="dialog" aria-modal="true" aria-label="${esc(a.titulo)}">
+      <button class="bn-x" aria-label="Fechar">×</button>
+      <img src="${esc(a.banner)}" alt="${esc(a.titulo)}">
+      <div class="bn-bts">${S.user ? `<button class="btn bn-vou" data-ir="#euvou">🙋 Eu vou${h ? ' · ' + h : ''}</button>` : ''}
+        <button class="btn bn-ver" data-ir="#avisos/${a.id}">Ver aviso</button>
+        ${a.local ? `<a class="btn bn-ver" href="${esc(mapaUrl(a.local))}" target="_blank" rel="noopener">📍 Como chegar</a>` : ''}</div></div>`;
+    document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('on'));
+    const fechar = () => { ov.classList.remove('on'); setTimeout(() => ov.remove(), 250); };
+    ov.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b){ fechar(); location.hash = b.dataset.ir; return; } if (e.target === ov || e.target.closest('.bn-x')) fechar(); });
+  } catch(e){}
+}
 function temaPrimeiraVez(){
   let ja = null; try { ja = localStorage.getItem('temaEscolhido'); } catch(e){}
   if (ja || document.querySelector('.tema-pv') || DEMO_LINK) return;
