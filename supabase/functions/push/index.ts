@@ -395,8 +395,11 @@ Deno.serve(async (req) => {
       });
     }
   } else if (tipo === "stories") {
-    const { data: x } = await sb.from("stories").select("autor_id,legenda").eq("id", id).single();
-    if (x) {
+    const { data: x } = await sb.from("stories").select("autor_id,legenda,oficial").eq("id", id).single();
+    if (x && x.oficial) {
+      // story da igreja: aparece em nome da igreja, abre o círculo da igreja
+      await enviar(await membros(), { title: "✨ Novo story da Igreja Ebenézer", body: corta(x.legenda || "Toque para ver antes que ele suma em 24 horas."), url: "#feed/sigreja", tag: "story-igreja" }, [x.autor_id]);
+    } else if (x) {
       const { data: p } = await sb.from("perfis").select("nome").eq("id", x.autor_id).single();
       await enviar(await membros(), { title: `✨ Novo story de ${primeiro(p?.nome)}`, body: corta(x.legenda || "Toque para ver antes que ele suma em 24 horas."), url: "#feed/s" + x.autor_id, tag: "story-" + x.autor_id }, [x.autor_id]);
     }

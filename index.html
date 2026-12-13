@@ -2068,6 +2068,10 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .crt-bx{padding:12px 20px calc(18px + var(--safe-b));display:flex;flex-direction:column;gap:8px;align-items:center}
 .crt-bx small{font-size:12px;opacity:.75}.crt-bx input{width:100%;max-width:340px;accent-color:#8fd3c3}
 .crt-troca{margin-top:4px;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;color:#fff}
+.sted-quem{border:0;cursor:pointer;font:inherit}.sted-quem b{margin-left:6px;opacity:.8}
+.sted-quem.igreja{background:rgba(47,143,133,.9)!important;color:#fff}
+.sted-quem i.av-of{background-size:80%!important}
+.story-igreja .ring i.av-of{border:0}
 </style>
 </head>
 <body>
@@ -7097,11 +7101,12 @@ async function limparMeusStories(){
 // Agrupa: igreja (galeria de eventos) + cada membro com stories das últimas 24 h
 function montarGrupos(galeria, sts){
   const g = [];
-  const meus = sts.filter(x=>x.meu);
+  const meus = sts.filter(x=>x.meu && !x.oficial), daIgreja = sts.filter(x=>x.oficial);
   if (fd.uid()) g.push({meu:true, nome:'Seu story', foto:S.perfil?.foto_url, autor:S.perfil?.nome, itens: meus.map(x=>({id:x.id, url:x.midia_url, tipo:x.midia_tipo, legenda:x.legenda, quando:x.criado_em, meu:true}))});
+  if (daIgreja.length) g.push({id:'igreja', oficial:true, igreja:true, nome:'Igreja Ebenézer', itens: daIgreja.map(x=>({id:x.id, url:x.midia_url, tipo:x.midia_tipo, legenda:x.legenda, quando:x.criado_em, meu:x.meu}))});
   if (galeria.length) g.push({oficial:true, nome:'Eventos', itens: galeria.map(x=>({url:x.imagem_url, tipo:'imagem', legenda:x.titulo, sub: x.data ? fmtCurta(x.data) : 'Galeria de eventos'}))});
   const porAutor = {};
-  sts.filter(x=>!x.meu).forEach(x=>{ (porAutor[x.autor_id] = porAutor[x.autor_id] || {id:x.autor_id, nome:x.autor_nome, foto:x.autor_foto, itens:[]}).itens.push({id:x.id, url:x.midia_url, tipo:x.midia_tipo, legenda:x.legenda, quando:x.criado_em}); });
+  sts.filter(x=>!x.meu && !x.oficial).forEach(x=>{ (porAutor[x.autor_id] = porAutor[x.autor_id] || {id:x.autor_id, nome:x.autor_nome, foto:x.autor_foto, itens:[]}).itens.push({id:x.id, url:x.midia_url, tipo:x.midia_tipo, legenda:x.legenda, quando:x.criado_em}); });
   Object.values(porAutor).sort((a,b)=>String(b.itens.at(-1).quando).localeCompare(String(a.itens.at(-1).quando))).forEach(x=>g.push(x));
   return g;
 }
@@ -7110,6 +7115,7 @@ function storiesHTML(grupos){
   if (!grupos.length) return '';
   return `<div class="stories" aria-label="Stories">${grupos.map((gr,gi)=>{
     const todosVistos = gr.itens.length && gr.itens.every(storyVisto);
+    if (gr.igreja) return `<button class="story story-igreja ${todosVistos?'visto':''}" onclick="abrirStory(${gi})"><div class="ring"><i class="av-of" aria-hidden="true"></i></div><span>Igreja</span></button>`;
     const capa = gr.oficial ? `background-image:url('${cssUrl(gr.itens[0].url)}')` : (gr.foto ? `background-image:url('${cssUrl(gr.foto)}')` : '');
     if (gr.meu) return `<div class="story story-eu">${gr.itens.length ? `<button class="ring-bt" onclick="abrirStory(${gi})" aria-label="Ver seu story"><div class="ring ${todosVistos?'cinza':''}"><i style="${capa}">${gr.foto?'':esc(iniciais(gr.autor))}</i></div></button>` : `<button class="ring-bt" aria-label="Criar story" onclick="storyCriar()"><div class="ring cinza"><i style="${capa}">${gr.foto?'':esc(iniciais(gr.autor))}</i></div></button>`}
       <button class="mais-st" aria-label="Criar story" onclick="storyCriar()">+</button><span>Seu story</span></div>`;
@@ -7614,7 +7620,7 @@ function seAbrir(o){
     </div>
     <div class="sted-lixo" hidden><span>Arraste para excluir</span><i>${SE_LIXO}</i></div>
     ${SE.modo==='video' && SE.dur ? `<div class="sted-corte"><div class="sc-trilha"><div class="sc-fotos"></div><div class="sc-sel"><i class="sc-h sc-a" aria-label="Início"></i><i class="sc-h sc-b" aria-label="Fim"></i></div><b class="sc-play"></b></div><small class="sc-txt"></small></div>` : ''}
-    <div class="sted-baixo"><span class="sted-seus"><i style="${S.perfil?.foto_url?`background-image:url('${cssUrl(S.perfil.foto_url)}')`:''}"></i>Seus stories</span>
+    <div class="sted-baixo">${S.admin ? `<button type="button" class="sted-seus sted-quem" onclick="seQuem(this)" aria-label="Escolher em nome de quem publicar"><i style="${S.perfil?.foto_url?`background-image:url('${cssUrl(S.perfil.foto_url)}')`:''}"></i><span>Seus stories</span><b>⇄</b></button>` : `<span class="sted-seus"><i style="${S.perfil?.foto_url?`background-image:url('${cssUrl(S.perfil.foto_url)}')`:''}"></i>Seus stories</span>`}
       <button class="sted-env" aria-label="Publicar no story" onclick="sePublicar(this)">${SE_SETA}</button></div>`;
   document.body.append(el); document.body.style.overflow = 'hidden'; SE.el = el; barraEscura(true);
   history.pushState({sted:1}, '');
@@ -7705,6 +7711,10 @@ async function seMusica(){
   if (x.p) dz._f[x.id] = {x, em: Date.now()};
   muTocar(x.id, 'editor', true);
 }
+// administrador: publicar no seu story ou no story da igreja
+function seQuem(b){ SE.oficial = !SE.oficial; b.classList.toggle('igreja', SE.oficial); b.querySelector('span').textContent = SE.oficial ? 'Story da Igreja' : 'Seus stories';
+  const i = b.querySelector('i'); i.className = SE.oficial ? 'av-of' : ''; i.style.backgroundImage = SE.oficial ? '' : (S.perfil?.foto_url ? `url('${cssUrl(S.perfil.foto_url)}')` : '');
+  toast(SE.oficial ? 'Vai sair em nome da Igreja Batista Ebenézer ✓' : 'Vai sair no seu story'); }
 function seMusicaHTML(c){ const m = c.mu || {};
   return `<span class="se-mu">${m.c ? `<img src="${esc(m.c)}" alt="">` : `<i>${IC_MU}</i>`}<span><b>${esc(m.t||'')}</b><small>${esc(m.a||'')}</small></span><em>${IC_MU}</em></span>`; }
 function seMusicaEm(g, c, fs){
@@ -7972,10 +7982,10 @@ async function sePublicar(btn){
       if (temCamada){ const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; seCamadasEm(c.getContext('2d'), W, H);
         const png = await new Promise(r => c.toBlob(r, 'image/png')); url += '#ov=' + encodeURIComponent(await fd.enviarPng(png, 'story')); }
       const enq = SE.camadas.find(c => c.tipo === 'enquete'), enqRow = enq ? {pergunta:enq.pergunta, opcoes:enq.opcoes, x:enq.x, y:enq.y, s:enq.s} : null;
-      if (DEMO){ if (enqRow) (demoDB.story_enquetes = demoDB.story_enquetes||[]).push({story_id:seq+1, ...enqRow}); (demoDB.stories = demoDB.stories||[]).push({id:++seq, autor_id:fd.uid(), midia_url:url, midia_tipo:'video', legenda:null, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); }
-      else { const {data:st, error} = await sb.from('stories').insert({midia_url:url, midia_tipo:'video'}).select('id').single(); if (error) throw error;
+      if (DEMO){ if (enqRow) (demoDB.story_enquetes = demoDB.story_enquetes||[]).push({story_id:seq+1, ...enqRow}); (demoDB.stories = demoDB.stories||[]).push({id:++seq, autor_id:fd.uid(), midia_url:url, midia_tipo:'video', legenda:null, oficial:!!SE.oficial, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); }
+      else { const {data:st, error} = await sb.from('stories').insert({midia_url:url, midia_tipo:'video', ...(SE.oficial ? {oficial:true} : {})}).select('id').single(); if (error) throw error;
         if (enqRow){ const {error:e2} = await sb.from('story_enquetes').insert({story_id:st.id, ...enqRow}); if (e2) toast('O story saiu, mas a enquete não foi salva.'); } }
-      seFechar(); toast('Story publicado! Fica no ar por 24 horas.'); router(); return;
+      { const of = SE?.oficial; seFechar(); toast(of ? 'Story da Igreja publicado! Fica no ar por 24 horas.' : 'Story publicado! Fica no ar por 24 horas.'); router(); } return;
     }
     if (SE.modo==='boomerang'){
       n = SE.quadros.length; const W = 540, H = 960, c = document.createElement('canvas'); c.width = W; c.height = H*n; const g = c.getContext('2d');
@@ -7990,10 +8000,10 @@ async function sePublicar(btn){
     const muC = SE.camadas.find(c => c.tipo === 'musica'); if (muC) url += '#mu=' + (+muC.mu.id);
     const enq = SE.camadas.find(c => c.tipo === 'enquete'), enqRow = enq ? {pergunta:enq.pergunta, opcoes:enq.opcoes, x:enq.x, y:enq.y, s:enq.s} : null;
     if (DEMO && enqRow) (demoDB.story_enquetes = demoDB.story_enquetes||[]).push({story_id:seq+1, ...enqRow});
-    if (DEMO){ (demoDB.stories = demoDB.stories||[]).push({id:++seq, autor_id:fd.uid(), midia_url:url, midia_tipo:'imagem', legenda:null, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); }
-    else { const {data:st, error} = await sb.from('stories').insert({midia_url:url, midia_tipo:'imagem'}).select('id').single(); if (error) throw error;
+    if (DEMO){ (demoDB.stories = demoDB.stories||[]).push({id:++seq, autor_id:fd.uid(), midia_url:url, midia_tipo:'imagem', legenda:null, oficial:!!SE.oficial, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); }
+    else { const {data:st, error} = await sb.from('stories').insert({midia_url:url, midia_tipo:'imagem', ...(SE.oficial ? {oficial:true} : {})}).select('id').single(); if (error) throw error;
       if (enqRow){ const {error:e2} = await sb.from('story_enquetes').insert({story_id:st.id, ...enqRow}); if (e2) toast('O story saiu, mas a enquete não foi salva.'); } }
-    seFechar(); toast('Story publicado! Fica no ar por 24 horas.'); router();
+    { const of = SE?.oficial; seFechar(); toast(of ? 'Story da Igreja publicado! Fica no ar por 24 horas.' : 'Story publicado! Fica no ar por 24 horas.'); router(); }
   } catch(e){ btn.disabled = false; btn.classList.remove('env-ando'); toast(traduzErro(e)); }
 }
 // boomerang guardado como uma tira de quadros (#bmr=N no fim do endereço): toca indo e voltando
