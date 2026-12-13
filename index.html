@@ -8936,7 +8936,8 @@ function alertaInstalar(msg){ $('#view').insertAdjacentHTML('afterbegin', `<div 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const tinhaSW = !!navigator.serviceWorker.controller; let recarregou = false;
   // versão nova: recarrega sozinho; se a pessoa estiver escrevendo ou editando, espera ela terminar
-  const ocupado = () => { const a = document.activeElement; return !!(SE || document.querySelector('.sheet-bg, .hm-ov.on, .stv') || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) || a?.isContentEditable); };
+  // no meio do login (volta do Google com ?code= na barra, ou tela de entrar aberta) a atualização espera: recarregar ali quebra a entrada
+  const ocupado = () => { const a = document.activeElement; return !!(/[?&#](code|error|access_token)=/.test(location.href) || !S.user || SE || document.querySelector('.sheet-bg, .hm-ov.on, .stv') || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) || a?.isContentEditable); };
   const recarregar = () => { if (recarregou) return; if (ocupado()) return setTimeout(recarregar, 5000); recarregou = true; location.reload(); };
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinhaSW) recarregar(); });
   navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(reg => {
