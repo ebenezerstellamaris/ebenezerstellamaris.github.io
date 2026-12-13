@@ -2011,6 +2011,35 @@ html[data-tema="escuro"] .hf-nv{color:#c8e6a0}
 .hpl-bar{display:block;height:6px;border-radius:9px;background:var(--tint);overflow:hidden;margin:3px 0}.hpl-bar i{display:block;height:100%;background:#e2906c;border-radius:9px}
 .hpl.vz{background:linear-gradient(150deg,#fde3d4,#f9cfb8);border-color:transparent;color:#6b2e14}.hpl.vz small{color:#9b4a26}.hpl.vz span{color:#c4542f;font-weight:800}
 html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a2419);border-color:#4a3524;color:#f4c9a8}html[data-tema="escuro"] .hpl.vz small{color:#f4c9a8}html[data-tema="escuro"] .hpl.vz span{color:#e2906c}
+.mu-bar{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:8px 10px;border-radius:14px;background:var(--tint);border:1px solid var(--line)}
+.mu-bar img,.mu-bar .mu-cv,.mu-it img,.mu-it .mu-cv{width:42px;height:42px;border-radius:9px;object-fit:cover;flex:none;display:grid;place-items:center;background:#2f8f85;color:#fff}
+.mu-cv svg{width:20px;height:20px}
+.mu-tx{flex:1;min-width:0;display:flex;flex-direction:column}.mu-tx b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.mu-tx small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-play,.mu-ouvir{width:38px;height:38px;border-radius:50%;border:0;background:#2f8f85;color:#fff;display:grid;place-items:center;flex:none;cursor:pointer}
+.mu-ouvir{background:transparent;color:var(--navy-2);border:1.5px solid var(--line)}.mu-ouvir.on{background:#2f8f85;color:#fff;border-color:#2f8f85}
+.mu-bar.tocando .mu-play{background:#e2906c}
+.mu-dz{font-size:12px;font-weight:700;color:var(--navy-2);text-decoration:none;flex:none}
+.mu-pub{position:relative}.mu-tirar{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#c0392b;color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.mu-sel-fundo{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.45)}
+.mu-sel{position:fixed;left:0;right:0;bottom:0;z-index:2001;max-height:82vh;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:8px 16px calc(14px + var(--safe-b));animation:muSobe .22s ease;box-shadow:0 -10px 30px rgba(0,0,0,.3)}
+.mu-sel.saindo{transform:translateY(100%);transition:transform .18s}
+@keyframes muSobe{from{transform:translateY(100%)}to{transform:none}}
+.mu-sel .sted-puxa{display:block;margin:0 auto 6px;width:40px;height:4px;border-radius:9px;background:var(--line)}
+.mu-sel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mu-sel-top b{display:flex;gap:8px;align-items:center;font:700 18px Outfit,sans-serif}.mu-sel-top b svg{width:20px;height:20px}
+.mu-sel-top button{width:34px;height:34px;border-radius:50%;border:0;background:var(--tint);color:var(--ink);font-size:22px;cursor:pointer}
+.mu-sel input{width:100%;margin:0 0 10px}
+.mu-chips small{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.mu-chips div{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.mu-chips button{flex:none;border:1px solid var(--line);background:var(--tint);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.mu-res{overflow-y:auto;flex:1;min-height:120px}
+.mu-it{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.mu-dica{color:var(--muted);font-size:13px;text-align:center;padding:24px 10px}
+.se-mu{display:inline-flex;align-items:center;gap:.35em;background:#fff;color:#111;border-radius:.32em;padding:.3em;box-shadow:0 .06em .3em rgba(0,0,0,.35);white-space:nowrap;max-width:none}
+.se-mu img,.se-mu>i{width:1.25em;height:1.25em;border-radius:.16em;object-fit:cover;background:#2f8f85;display:grid;place-items:center;color:#fff}
+.se-mu>i svg{width:.6em;height:.6em}
+.se-mu>span{display:flex;flex-direction:column;line-height:1.15;max-width:5em}.se-mu b{font-size:.46em;overflow:hidden;text-overflow:ellipsis}.se-mu small{font-size:.38em;color:#666;overflow:hidden;text-overflow:ellipsis}
+.se-mu em{color:#e2775a;display:grid;place-items:center}.se-mu em svg{width:.5em;height:.5em}
+.st-mu-bt{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:30;border:0;border-radius:999px;padding:10px 16px;background:rgba(0,0,0,.6);color:#fff;font-weight:700;font-size:14px;backdrop-filter:blur(6px);cursor:pointer}
 </style>
 </head>
 <body>
@@ -3382,7 +3411,7 @@ const ROTAS = {
 
   async publicar(){
     if (!S.user) return `<h2>Nova publicação</h2><div class="card ag-vazio">Entre na sua conta para publicar.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
-    pubArqs = [];
+    pubArqs = []; pubMusica = null;
     return `<div class="bb-top"><a href="#feed">‹</a><h2>Nova publicação</h2></div>
       <div class="card"><form onsubmit="publicarPost(event)">
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${avatarDe(S.perfil?.nome, S.perfil?.foto_url)}<b>${esc(S.perfil?.nome||'Você')}</b></div>
@@ -3392,7 +3421,9 @@ const ROTAS = {
           <label class="cam">${CAMERA} Tirar foto<input type="file" ${CAM_FOTO} onchange="pubEscolher(this)"></label>
           <label>${FOTO} Galeria<input type="file" accept="image/*" multiple onchange="pubEscolher(this)"></label>
           <label onclick="pubLocal()">${IC_PIN} Localização</label>
+          <label onclick="pubMusicaEscolher()">${IC_MU} Música</label>
         </div>
+        <div id="pubMusPrev"></div>
         <p class="small muted" style="margin-top:6px">Para usar os modos da sua câmera (retrato, 0,5x, filtros…), tire a foto pela Câmera do celular e depois escolha em <b>Galeria</b>.</p>
         <div style="display:none">
         </div>
@@ -4617,6 +4648,101 @@ async function vincApagar(id){
 }
 function bbFonte(delta){ const f = Math.min(26, Math.max(14, (lsGet('bb:fonte',18))+delta)); lsSet('bb:fonte',f); const el=$('#bbText'); if(el) el.style.fontSize=f+'px'; }
 
+/* ===================== Música (prévias de 30 s do Deezer) ===================== */
+// Só prévias oficiais de 30 s (o app não tem licença para tocar a música inteira).
+const IC_MU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+const MU_SILENCIO = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAABgAAAykAWlpaWlpaWlpaWlpaWlpaWnt7e3t7e3t7e3t7e3t7e3t7nJycnJycnJycnJycnJycnL29vb29vb29vb29vb29vb293t7e3t7e3t7e3t7e3t7e3t7/////////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCowAAAAAAAAMpso+sIAAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
+const dz = {
+  _f: {},
+  jsonp(url){ return new Promise((ok, err) => { const cb = 'dz' + Math.random().toString(36).slice(2), sc = document.createElement('script');
+    const fim = () => { delete window[cb]; sc.remove(); clearTimeout(t); };
+    const t = setTimeout(() => { fim(); err(new Error('musica_tempo')); }, 9000);
+    window[cb] = d => { fim(); d?.error ? err(new Error('musica_erro')) : ok(d); };
+    sc.src = url + (url.includes('?') ? '&' : '?') + 'output=jsonp&callback=' + cb; sc.onerror = () => { fim(); err(new Error('musica_rede')); }; document.head.appendChild(sc); }); },
+  limpa: t => ({id: t.id, t: t.title_short || t.title, a: t.artist?.name || '', c: t.album?.cover_medium || t.album?.cover || '', p: t.preview || ''}),
+  async buscar(q){
+    if (DEMO) return [{id:1,t:'Bondade de Deus',a:'Isaías Saad',c:'',p:''},{id:2,t:'Grande é o Senhor',a:'Adhemar de Campos',c:'',p:''},{id:3,t:'Ousado Amor',a:'Isaías Saad',c:'',p:''}].filter(x => !q || (x.t+' '+x.a).toLowerCase().includes(q.toLowerCase()));
+    const r = await dz.jsonp('https://api.deezer.com/search?limit=25&q=' + encodeURIComponent(q));
+    return (r.data || []).filter(t => t.preview && t.readable !== false).map(dz.limpa);
+  },
+  // o link da prévia vence em algumas horas: busca de novo na hora de tocar
+  async faixa(id){
+    const c = dz._f[id]; if (c && Date.now() - c.em < 20*60*1000) return c.x;
+    if (DEMO) return {id, t:'Bondade de Deus', a:'Isaías Saad', c:'', p:''};
+    const x = dz.limpa(await dz.jsonp('https://api.deezer.com/track/' + id)); dz._f[id] = {x, em: Date.now()}; return x;
+  }
+};
+// um tocador só para o app inteiro (feed, story e editor)
+const MU = { a: null, id: null, dono: null, liberado: false };
+function muEl(){ if (!MU.a){ MU.a = new Audio(); MU.a.preload = 'auto'; MU.a.addEventListener('ended', () => { if (!MU.a.loop) muParou(); }); } return MU.a; }
+// iPhone: só deixa tocar som depois de um toque; destrava o tocador no próprio toque
+function muDesbloquear(){ const a = muEl(); if (MU.liberado) return; MU.liberado = true; try { a.src = MU_SILENCIO; a.play().catch(()=>{}); } catch(e){} }
+async function muTocar(id, dono, loop){
+  const a = muEl(); MU.id = id; MU.dono = dono; a.loop = !!loop;
+  try { const f = await dz.faixa(id); if (MU.id !== id || MU.dono !== dono || !f.p) return false; a.src = f.p; a.currentTime = 0; await a.play(); return true; }
+  catch(e){ return false; }
+}
+function muParar(dono){ if (dono && MU.dono !== dono) return; const a = MU.a; if (a){ try { a.pause(); } catch(e){} } MU.id = null; MU.dono = null; muParou(); }
+function muParou(){ document.querySelectorAll('.mu-bar.tocando').forEach(b => { b.classList.remove('tocando'); const x = b.querySelector('.mu-play'); if (x) x.innerHTML = MU_PLAY; }); }
+const MU_PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const MU_PAUSA = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+// barrinha da música no post do feed
+function musicaBarra(m){
+  return `<div class="mu-bar" data-mu="${+m.id}">${m.c ? `<img src="${esc(m.c)}" alt="" loading="lazy">` : `<i class="mu-cv">${IC_MU}</i>`}
+    <div class="mu-tx"><b>${esc(m.t||'Música')}</b><small>${esc(m.a||'')}</small></div>
+    <button type="button" class="mu-play" aria-label="Ouvir prévia" onclick="event.stopPropagation();muBarra(this)">${MU_PLAY}</button>
+    <a class="mu-dz" href="https://www.deezer.com/track/${+m.id}" target="_blank" rel="noopener" aria-label="Ouvir a música completa no Deezer" onclick="event.stopPropagation()">Completa ›</a></div>`;
+}
+async function muBarra(btn){
+  const bar = btn.closest('.mu-bar'), id = +bar.dataset.mu;
+  if (bar.classList.contains('tocando')){ muParar(); return; }
+  muParar(); muDesbloquear();
+  bar.classList.add('tocando'); btn.innerHTML = MU_PAUSA;
+  if (!await muTocar(id, 'feed')){ muParou(); toast('Não consegui tocar a prévia agora.'); }
+}
+// escolher música: busca no Deezer + atalhos do repertório do louvor
+function escolherMusica(){
+  return new Promise(resolve => {
+    muDesbloquear();
+    const fundo = document.createElement('div'); fundo.className = 'mu-sel-fundo';
+    const box = document.createElement('div'); box.className = 'mu-sel'; box.setAttribute('role','dialog'); box.setAttribute('aria-label','Escolher música');
+    box.innerHTML = `<i class="sted-puxa"></i><div class="mu-sel-top"><b>${IC_MU} Música</b><button type="button" aria-label="Fechar">×</button></div>
+      <input type="search" placeholder="Buscar música ou artista…" autocomplete="off" enterkeyhint="search">
+      <div class="mu-chips"></div><div class="mu-res"><p class="mu-dica">Prévias de 30 segundos. Busque pelo nome da música ou do cantor.</p></div>`;
+    document.body.append(fundo, box);
+    let feito = false;
+    const fim = (x) => { if (feito) return; feito = true; muParar('sel'); box.classList.add('saindo'); fundo.remove(); setTimeout(() => box.remove(), 180); resolve(x || null); };
+    fundo.onclick = () => fim(); box.querySelector('.mu-sel-top button').onclick = () => fim();
+    const inp = box.querySelector('input'), res = box.querySelector('.mu-res');
+    let ult = '', tm;
+    const mostrar = (xs) => {
+      res.innerHTML = xs.length ? xs.map((x, k) => `<div class="mu-it" data-k="${k}">${x.c ? `<img src="${esc(x.c)}" alt="" loading="lazy">` : `<i class="mu-cv">${IC_MU}</i>`}<div class="mu-tx"><b>${esc(x.t)}</b><small>${esc(x.a)}</small></div><button type="button" class="mu-ouvir" aria-label="Ouvir prévia">${MU_PLAY}</button></div>`).join('') : '<p class="mu-dica">Nada encontrado. Tente outro nome.</p>';
+      res.querySelectorAll('.mu-it').forEach(el => { const x = xs[+el.dataset.k];
+        el.onclick = () => fim(x);
+        el.querySelector('.mu-ouvir').onclick = async (e) => { e.stopPropagation(); const b = e.currentTarget;
+          if (b.classList.contains('on')){ muParar('sel'); b.classList.remove('on'); b.innerHTML = MU_PLAY; return; }
+          res.querySelectorAll('.mu-ouvir.on').forEach(o => { o.classList.remove('on'); o.innerHTML = MU_PLAY; });
+          b.classList.add('on'); b.innerHTML = MU_PAUSA; if (x.p){ dz._f[x.id] = {x, em: Date.now()}; } if (!await muTocar(x.id, 'sel')){ b.classList.remove('on'); b.innerHTML = MU_PLAY; } };
+      });
+    };
+    const buscar = async (q) => { q = q.trim(); if (q === ult) return; ult = q; if (q.length < 2){ res.innerHTML = '<p class="mu-dica">Prévias de 30 segundos. Busque pelo nome da música ou do cantor.</p>'; return; }
+      res.innerHTML = '<p class="mu-dica">Buscando…</p>';
+      try { const xs = await dz.buscar(q); if (q === ult) mostrar(xs); } catch(e){ if (q === ult) res.innerHTML = '<p class="mu-dica">Não consegui buscar agora. Confira a internet e tente de novo.</p>'; } };
+    inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => buscar(inp.value), 350); };
+    inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); clearTimeout(tm); buscar(inp.value); inp.blur(); } };
+    // atalhos: músicas do repertório do louvor
+    (async () => { try { const L = await lv.tudo(); const ms = (L.musicas || []).filter(m => m.titulo).slice().sort((a,b) => String(b.ultima||'').localeCompare(String(a.ultima||''))).slice(0, 12);
+      if (!ms.length || !box.isConnected) return;
+      const ch = box.querySelector('.mu-chips'); ch.innerHTML = '<small>Do repertório do louvor</small><div>' + ms.map((m, k) => `<button type="button" data-k="${k}">${esc(m.titulo)}</button>`).join('') + '</div>';
+      ch.querySelectorAll('button').forEach(b => b.onclick = () => { const m = ms[+b.dataset.k]; inp.value = m.titulo + (m.artista ? ' ' + m.artista : ''); buscar(inp.value); });
+    } catch(e){} })();
+    setTimeout(() => inp.focus(), 250);
+  });
+}
+// ---------- música no post ----------
+let pubMusica = null;
+async function pubMusicaEscolher(){ const x = await escolherMusica(); if (x){ pubMusica = {id: x.id, t: x.t, a: x.a, c: x.c}; pubMusicaPrev(); } }
+function pubMusicaPrev(){ const b = $('#pubMusPrev'); if (!b) return; b.innerHTML = pubMusica ? `<div class="mu-pub">${musicaBarra(pubMusica)}<button type="button" class="mu-tirar" aria-label="Tirar a música" onclick="pubMusica=null;muParar();pubMusicaPrev()">×</button></div>` : ''; }
 /* ===================== Carrossel ===================== */
 let carTimer = null;
 function irSlide(i){ const el=$('#slides'); if(!el) return; el.scrollTo({left: i*el.clientWidth, behavior:'smooth'}); }
@@ -5032,7 +5158,9 @@ function verMaisMenos(b){
 function postHTML(p){
   const nome = p.oficial ? 'Igreja Batista Ebenézer' : (p.autor_nome || 'Membro');
   const yt = ytId(p.video_link);
-  const lista = Array.isArray(p.midias) && p.midias.length > 1 ? p.midias : null;
+  const musica = Array.isArray(p.midias) ? p.midias.find(m => m && m.tipo === 'musica' && m.id) : null;
+  const fotos = Array.isArray(p.midias) ? p.midias.filter(m => m && m.tipo !== 'musica') : [];
+  const lista = fotos.length > 1 ? fotos : null;
   const midia = lista ? `<div class="post-m car" data-id="${p.id}"><div class="car-t" onscroll="carScroll(this)">${lista.map((m,k)=>m.tipo==='video'
         ? `<div class="car-i"><video src="${esc(m.url)}" playsinline muted loop controls preload="metadata" data-auto="1"></video></div>`
         : `<div class="car-i" ondblclick="curtirDuplo(${p.id})" onclick="fotoPostToque(this)"><img src="${esc(m.url)}" alt="" loading="${k?'lazy':'eager'}" ${k===0?'onload="carProporcao(this)"':''}></div>`).join('')}</div>
@@ -5053,6 +5181,7 @@ function postHTML(p){
     ${!midia && p.texto ? ytCard(p.texto, 'yt-post') : ''}
     ${p.texto && !ehMapa(p.video_link) && (midia || !ytId(p.texto)) ? `<div class="post-lk">${linkCardsTexto(p.texto)}</div>` : ''}
     ${midia}
+    ${musica ? musicaBarra(musica) : ''}
     ${(lista || (p.midia_tipo && p.midia_url)) && ehMapa(p.video_link) ? `<div class="post-lk">${mapaCard(p.video_link)}</div>` : ''}
     ${ig}
     <div class="post-a">
@@ -5430,7 +5559,8 @@ async function camRapida(input){
 async function publicarPost(ev){
   ev.preventDefault();
   const texto = mencoesCodificar($('#pubTexto').value.trim(), $('#pubTexto')._menc), link = normLink(($('#pubLink')?.value||'').trim());
-  if (!texto && !pubArqs.length && !link){ toast('Escreva algo ou escolha uma foto.'); return; }
+  if (!texto && !pubArqs.length && !link && !pubMusica){ toast('Escreva algo ou escolha uma foto.'); return; }
+  if (pubMusica && pubArqs.length >= MAX_MIDIAS){ toast(`Com música, o carrossel pode ter até ${MAX_MIDIAS - 1} fotos.`); return; }
   if (link && (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(link) || link.length > 1000)){ toast('Esse link não parece válido. Confira e tente de novo.'); return; }
   const btn = $('#pubBtn'); btn.disabled = true; btn.textContent = 'Publicando…';
   const ok = await acao(async()=>{
@@ -5444,11 +5574,11 @@ async function publicarPost(ev){
       ms_.push({url, tipo: video ? 'video' : 'imagem'});
     }
     if (ms_.length){ row.midia_url = ms_[0].url; row.midia_tipo = ms_[0].tipo; }
-    if (ms_.length > 1) row.midias = ms_;
+    if (ms_.length > 1 || pubMusica) row.midias = pubMusica ? [...ms_, {tipo:'musica', url:'', id:pubMusica.id, t:pubMusica.t, a:pubMusica.a, c:pubMusica.c}] : ms_;
     await fd.publicar(row);
   }, 'Publicado! 🙌', 30000 + pubArqs.length * 45000);   // várias fotos no 4G passam fácil de 12 s
   btn.disabled = false; btn.textContent = 'Publicar';
-  if (ok){ pubArqs = []; go('feed'); }
+  if (ok){ pubArqs = []; pubMusica = null; muParar(); go('feed'); }
 }
 async function membrosFiltrar(){
   const q = ($('#mbQ')?.value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
@@ -7269,7 +7399,7 @@ async function seCamGaleria(input){
 function stVidPartes(url){
   const [v0] = String(url).split('#ov=');
   const mc = v0.match(/#cut=([\d.]+)-([\d.]+)/), mt = v0.match(/#th=([^#]+)/);
-  return {vsrc: v0.replace(/#cut=[\d.\-]+/, '').replace(/#th=[^#]+/, ''), corte: mc ? [+mc[1], +mc[2]] : null, th: mt ? decodeURIComponent(mt[1]) : ''};
+  return {vsrc: v0.replace(/#cut=[\d.\-]+/, '').replace(/#th=[^#]+/, '').replace(/#mu=\d+/, ''), corte: mc ? [+mc[1], +mc[2]] : null, th: mt ? decodeURIComponent(mt[1]) : ''};
 }
 window._stVids = window._stVids || new Map();
 function stVidPegar(src){
@@ -7320,6 +7450,7 @@ function seAbrir(o){
       <button aria-label="Escrever texto" onclick="seTexto()"><b class="se-aa sm">Aa</b></button>
       <button aria-label="Emojis" onclick="seEmojis()">${SE_STICKER}</button>
       <button aria-label="Enquete" onclick="seEnquete()">${SE_ENQ}</button>
+      <button aria-label="Música" onclick="seMusica()">${IC_MU.replace('<svg','<svg width="26" height="26"')}</button>
       ${SE.modo==='texto'?'<button aria-label="Trocar cor do fundo" onclick="seTrocarFundo()"><i class="se-bola"></i></button>':''}
       ${SE.modo==='mosaico'?`<button aria-label="Trocar formato" onclick="seMosaicoEscolher()">${SE_ICON.layout}</button>`:''}
       ${SE.modo==='video'?`<button class="sted-som" aria-label="Ligar ou desligar o som" onclick="seSom()">${SE_SOM_OFF}</button>`:''}
@@ -7336,6 +7467,7 @@ function seAbrir(o){
   if (SE.modo==='texto') setTimeout(()=>seTexto(), 250);
 }
 function seFechar(semHist){
+  muParar('editor');
   if (!SE) return; cancelAnimationFrame(SE.raf); try { const ve = SE.el?.querySelector('.sted-vid'); if (ve){ ve.pause(); ve.removeAttribute('src'); ve.load(); } } catch(e){} if (SE.videoUrl) setTimeout(()=>URL.revokeObjectURL(SE?.videoUrl||''), 0); removeEventListener('resize', SE.rz); SE.el.remove(); SE = null; document.body.style.overflow = ''; setTimeout(()=>barraEscura(false), 0);
   if (!semHist && history.state?.sted) history.back();
 }
@@ -7401,8 +7533,38 @@ function seRenderCamadas(){
   const box = SE.el.querySelector('.sted-camadas');
   box.style.setProperty('--maxw', (SE.w*.86)+'px');
   box.innerHTML = SE.camadas.map(c => `<div class="sted-cam ${c.tipo}" data-id="${c.id}" style="left:${c.x*100}%;top:${c.y*100}%;font-size:${c.s*SE.w}px;transform:translate(-50%,-50%) rotate(${c.tipo==='enquete'?0:c.r}rad)">${
-    c.tipo==='enquete' ? `<div class="se-enq">${seEnqHTML(c)}</div>` : c.tipo==='emoji' ? c.txt : c.tipo==='hora' ? seHoraHTML(c) : `<span class="${seModoFundo(c)?'com-fundo':''}" style="${seEstiloTxt(c, '1em')}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
+    c.tipo==='enquete' ? `<div class="se-enq">${seEnqHTML(c)}</div>` : c.tipo==='emoji' ? c.txt : c.tipo==='hora' ? seHoraHTML(c) : c.tipo==='musica' ? seMusicaHTML(c) : `<span class="${seModoFundo(c)?'com-fundo':''}" style="${seEstiloTxt(c, '1em')}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
   const dica = SE.el.querySelector('.sted-dica-txt'); if (dica) dica.hidden = SE.camadas.length > 0;
+  if (MU.dono === 'editor' && !SE.camadas.some(c => c.tipo === 'musica')) muParar('editor');   // jogou a figurinha no lixo: para a música
+}
+// figurinha de música no story (toca a prévia de 30 s para quem vê)
+async function seMusica(){
+  const x = await escolherMusica(); if (!x || !SE) return;
+  SE.camadas = SE.camadas.filter(c => c.tipo !== 'musica');
+  const c = {id:++SE.seq, tipo:'musica', mu:x, x:.5, y:.74, s:.075, r:0};
+  if (x.c){ const im = new Image(); im.crossOrigin = 'anonymous'; im.src = x.c; c.img = im; }
+  SE.camadas.push(c); seRenderCamadas();
+  const v = SE.el.querySelector('.sted-vid'); if (v){ v.muted = true; const b = SE.el.querySelector('.sted-som'); if (b) b.innerHTML = SE_SOM_OFF; }
+  if (x.p) dz._f[x.id] = {x, em: Date.now()};
+  muTocar(x.id, 'editor', true);
+}
+function seMusicaHTML(c){ const m = c.mu || {};
+  return `<span class="se-mu">${m.c ? `<img src="${esc(m.c)}" alt="">` : `<i>${IC_MU}</i>`}<span><b>${esc(m.t||'')}</b><small>${esc(m.a||'')}</small></span><em>${IC_MU}</em></span>`; }
+function seMusicaEm(g, c, fs){
+  const m = c.mu || {}, cv = fs*1.25, pad = fs*.3, gap = fs*.35;
+  g.font = `700 ${fs*.46}px Inter, sans-serif`; const w1 = Math.min(g.measureText(m.t||'').width, fs*5);
+  g.font = `500 ${fs*.38}px Inter, sans-serif`; const w2 = Math.min(g.measureText(m.a||'').width, fs*5);
+  const W = pad + cv + gap + Math.max(w1, w2) + gap + fs*.5 + pad, H = cv + pad*2, x0 = -W/2, y0 = -H/2;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = fs*.3; g.shadowOffsetY = fs*.06; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x0, y0, W, H, fs*.32); g.fill(); g.restore();
+  g.save(); g.beginPath(); g.roundRect(x0 + pad, y0 + pad, cv, cv, fs*.16); g.clip();
+  if (c.img?.complete && c.img.naturalWidth){ try { g.drawImage(c.img, x0 + pad, y0 + pad, cv, cv); } catch(e){ g.fillStyle = '#2f8f85'; g.fillRect(x0 + pad, y0 + pad, cv, cv); } } else { g.fillStyle = '#2f8f85'; g.fillRect(x0 + pad, y0 + pad, cv, cv); }
+  g.restore();
+  const tx = x0 + pad + cv + gap; g.textAlign = 'left'; g.textBaseline = 'middle';
+  const corta = (t, max, font) => { g.font = font; t = String(t||''); if (g.measureText(t).width <= max) return t; while (t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+  g.fillStyle = '#111'; g.fillText(corta(m.t, fs*5, `700 ${fs*.46}px Inter, sans-serif`), tx, -fs*.22);
+  g.fillStyle = '#666'; g.fillText(corta(m.a, fs*5, `500 ${fs*.38}px Inter, sans-serif`), tx, fs*.28);
+  // notinha
+  g.fillStyle = '#e2775a'; g.font = `700 ${fs*.5}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`; g.textAlign = 'center'; g.fillText('🎵', x0 + W - pad - fs*.25, 0);
 }
 const seContraste = cor => ['#ffffff','#fdd835','#c8a57e','#fb8c00'].includes(cor) ? '#111' : '#fff';
 function seGestos(){
@@ -7620,6 +7782,7 @@ function seCamadasEm(g, W, H){
     g.save(); g.translate(c.x*W, c.y*H); g.rotate(c.r); const fs = c.s*W; g.textAlign = 'center'; g.textBaseline = 'middle';
     if (c.tipo === 'emoji'){ g.font = `${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(c.txt, 0, 0); g.restore(); continue; }
     if (c.tipo === 'hora'){ seHoraEm(g, c, fs); g.restore(); continue; }
+    if (c.tipo === 'musica'){ seMusicaEm(g, c, fs); g.restore(); continue; }
     g.font = seFonte(c, fs); const modo = seModoFundo(c), al = c.al || 'center';
     const max = W*.86, linhas = [];
     for (const par of seTxt(c).split('\n')){ let l = ''; for (const w of par.split(' ')){ const t = l ? l+' '+w : w; if (g.measureText(t).width > max && l){ linhas.push(l); l = w; } else l = t; } linhas.push(l); }
@@ -7647,6 +7810,7 @@ async function sePublicar(btn){
       let capa = ''; try { const ve = SE.el.querySelector('.sted-vid'); if (ve?.videoWidth){ const q = seQuadro(ve, false, 540, 960); const jb = await new Promise(r => q.toBlob(r, 'image/jpeg', .7)); capa = await fd.enviarPronto(jb, 'story-capa'); } } catch(e){}
       if (capa) url += '#th=' + encodeURIComponent(capa);
       if (!reduzido && SE.dur && (ca > .05 || cb < SE.dur - .05)) url += `#cut=${ca.toFixed(2)}-${cb.toFixed(2)}`;
+      const muC = SE.camadas.find(c => c.tipo === 'musica'); if (muC) url += '#mu=' + (+muC.mu.id);
       const temCamada = SE.camadas.some(c => c.tipo !== 'enquete');
       if (temCamada){ const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; seCamadasEm(c.getContext('2d'), W, H);
         const png = await new Promise(r => c.toBlob(r, 'image/png')); url += '#ov=' + encodeURIComponent(await fd.enviarPng(png, 'story')); }
@@ -7666,6 +7830,7 @@ async function sePublicar(btn){
     }
     let url = await fd.enviarPronto(blob, 'story');
     if (n) url += '#bmr=' + n;
+    const muC = SE.camadas.find(c => c.tipo === 'musica'); if (muC) url += '#mu=' + (+muC.mu.id);
     const enq = SE.camadas.find(c => c.tipo === 'enquete'), enqRow = enq ? {pergunta:enq.pergunta, opcoes:enq.opcoes, x:enq.x, y:enq.y, s:enq.s} : null;
     if (DEMO && enqRow) (demoDB.story_enquetes = demoDB.story_enquetes||[]).push({story_id:seq+1, ...enqRow});
     if (DEMO){ (demoDB.stories = demoDB.stories||[]).push({id:++seq, autor_id:fd.uid(), midia_url:url, midia_tipo:'imagem', legenda:null, criado_em:new Date().toISOString()}); if(!demoDB.pessoas.find(p=>p.id===fd.uid())) demoDB.pessoas.push({...demoUser, no_diretorio:false}); }
@@ -7687,6 +7852,7 @@ function bmrTocar(box, url, n){
 let ST = null;
 function abrirStory(gi, ii=0){
   const gs = window._grupos||[]; if (!gs[gi] || !gs[gi].itens.length) return;
+  muDesbloquear(); muParar();
   fecharStory(true);
   const el = document.createElement('div'); el.className='stv'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Stories');
   el.innerHTML = `<div class="fundo"></div><div class="barras"></div>
@@ -7735,6 +7901,12 @@ function storyMostrar(){
   el.querySelector('.lixo').hidden = !(it.id && (it.meu || S.admin));
   const box = el.querySelector('.img');
   window._stVids?.forEach(x => { try { x.pause(); } catch(e){} });
+  // música do story (#mu=ID): toca a prévia junto; o som do vídeo fica mudo
+  muParar('story'); el.querySelector('.st-mu-bt')?.remove();
+  const muId = +(String(it.url).match(/#mu=(\d+)/)||[])[1] || 0;
+  if (muId){ const qual = ST.g + ':' + ST.i;
+    muTocar(muId, 'story', true).then(ok => { if (!ok && ST && ST.g + ':' + ST.i === qual){ el.insertAdjacentHTML('beforeend', `<button class="st-mu-bt" onclick="event.stopPropagation();this.remove();muTocar(${muId},'story',true)">🔇 Toque para ouvir a música</button>`); } if (ST?.pausado) MU.a?.pause(); });
+    dz.faixa(muId).then(f => { if (ST && ST.g + ':' + ST.i === qual && f.t){ const sm = el.querySelector('.topo small'); sm.textContent = (sm.textContent ? sm.textContent + ' · ' : '') + '🎵 ' + f.t + (f.a ? ' · ' + f.a : ''); } }).catch(()=>{}); }
   if (it.tipo==='video'){
     const [vsrc0, ovp] = String(it.url).split('#ov='); const ov = ovp ? decodeURIComponent(ovp) : '';
     const {vsrc, corte, th} = stVidPartes(it.url);
@@ -7751,6 +7923,7 @@ function storyMostrar(){
     setTimeout(() => stVidPreparar(), 300);
     v.onloadedmetadata = () => { if (corte){ try { v.currentTime = corte[0]; } catch(e){} if (ST) ST.dur = Math.min(60000, (corte[1]-corte[0])*1000); } else if (isFinite(v.duration) && v.duration > 0) ST && (ST.dur = Math.min(60000, v.duration*1000)); };
     v.ontimeupdate = corte ? () => { if (v.currentTime >= corte[1]) v.pause(); } : null;
+    if (muId) v.muted = true;
     v.play().catch(()=>{ v.muted = true; v.play().catch(()=>{}); });
   } else if (nB) bmrTocar(box, it.url, nB);
   else box.innerHTML = `<img src="${esc(it.url)}" alt="${esc(it.legenda||'')}">`;
@@ -7819,7 +7992,8 @@ async function reagirStory(emoji){
   if (await enviarRespostaStory(emoji)) try { sessionStorage.setItem(k, 1); } catch(e){}
   storyPausa(false);
 }
-function storyPausa(on){ if (!ST) return; ST.pausado = !!on; ST.el.classList.toggle('pausado', !!on); const v=ST.el.querySelector('video'); if (v) on ? v.pause() : v.play().catch(()=>{}); }
+function storyPausa(on){ if (!ST) return; ST.pausado = !!on; ST.el.classList.toggle('pausado', !!on); const v=ST.el.querySelector('video'); if (v) on ? v.pause() : v.play().catch(()=>{});
+  if (MU.dono === 'story' && MU.a){ on ? MU.a.pause() : MU.a.play().catch(()=>{}); } }
 async function apagarStory(btn){
   if (!ST) return;
   if (!btn.dataset.ok){ btn.dataset.ok='1'; btn.textContent='Apagar?'; storyPausa(true); setTimeout(()=>{ if(btn.isConnected){ btn.dataset.ok=''; btn.textContent='🗑'; } }, 3000); return; }
@@ -7828,6 +8002,7 @@ async function apagarStory(btn){
 }
 function fecharStory(semHistorico){
   window._stVids?.forEach(x => { try { x.pause(); } catch(e){} });
+  muParar('story');
   if (!ST) return;
   cancelAnimationFrame(ST.raf); removeEventListener('keydown', ST.tecla); document.removeEventListener('visibilitychange', ST.vis);
   ST.el.remove(); ST = null; document.body.style.overflow=''; setTimeout(()=>barraEscura(false), 0);
