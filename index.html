@@ -1955,6 +1955,9 @@ html[data-tema="escuro"] .hgrid .tile[href="#biblia"] .ic,html[data-tema="escuro
 .tpv-tel .g{top:100px;height:38px;background:repeating-linear-gradient(90deg,#182b2a 0 14px,transparent 14px 18px)}.tpv-tel.claro .g{background:repeating-linear-gradient(90deg,#fffdf9 0 14px,transparent 14px 18px)}
 .btn-edit{background:transparent;border:1.5px solid var(--navy);color:var(--navy)}
 .lr-acoes{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.av-local{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--tint);border:1px solid var(--line);color:var(--ink);text-decoration:none;max-width:100%}
+.av-local>span:first-child{font-size:20px;flex:none}.av-local .tx{display:flex;flex-direction:column;min-width:0}.av-local b{font-size:14px;line-height:1.3;overflow-wrap:anywhere}.av-local small{color:var(--navy-2);font-weight:600;font-size:12px}
+html[data-tema="escuro"] .av-local{background:#132423}
 </style>
 </head>
 <body>
@@ -3117,7 +3120,7 @@ const ROTAS = {
     const av = avisosValidos(avisos);
     const alvo = +String(r||'').split('/')[1] || 0;
     if (alvo) setTimeout(()=>{ const el = $('#av'+alvo); if (el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('av-alvo'); } }, 350);
-    return `<h2>Avisos</h2>${av.length ? av.map(a=>`<div class="card av-card" id="av${a.id}">${a.imagem_url?`<span class="av-circ g" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div style="flex:1;min-width:0">${a.fixado?'<span class="tag">Fixado</span> ':''}<h3 style="margin-top:4px">${esc(a.titulo)}</h3>${avisoQuando(a)?`<p class="av-q">${avisoQuando(a)}</p>`:''}${a.texto?`<p class="muted" style="margin-top:4px;white-space:pre-line">${linkificar(a.texto)}</p>`:''}<p class="small muted" style="margin-top:6px">Publicado ${fmtDT(a.publicado_em)}</p>${S.admin?`<button class="av-wa" onclick="avisoCompartilhar(${a.id})">${I.wa} Compartilhar</button>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum aviso no momento.</div>'}`;
+    return `<h2>Avisos</h2>${av.length ? av.map(a=>`<div class="card av-card" id="av${a.id}">${a.imagem_url?`<span class="av-circ g" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div style="flex:1;min-width:0">${a.fixado?'<span class="tag">Fixado</span> ':''}<h3 style="margin-top:4px">${esc(a.titulo)}</h3>${avisoQuando(a)?`<p class="av-q">${avisoQuando(a)}</p>`:''}${a.texto?`<p class="muted" style="margin-top:4px;white-space:pre-line">${linkificar(a.texto)}</p>`:''}${localBtn(a.local)}<p class="small muted" style="margin-top:6px">Publicado ${fmtDT(a.publicado_em)}</p>${S.admin?`<button class="av-wa" onclick="avisoCompartilhar(${a.id})">${I.wa} Compartilhar</button>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum aviso no momento.</div>'}`;
   },
 
   async eventos(){
@@ -3297,7 +3300,7 @@ const ROTAS = {
     return `<div class="fd-top"><img src="logo-completa.png" alt="Igreja Batista Ebenézer Stella Maris"><span class="sp"></span>
         <button aria-label="Atualizar o feed" onclick="atualizarFeed(this)">${RECARREGAR}</button>${S.user?`<a class="ib" href="#mensagens" aria-label="Mensagens" style="position:relative">${BALAO}<span class="badge dot msg-n" id="fdMsgN" ${naoLidasN?'':'hidden'}>${naoLidasN>99?'99+':naoLidasN}</span></a>`:''}${S.user?`<a class="ib" href="#publicar" aria-label="Nova publicação">${MAIS}</a>`:''}<a class="ib" href="#membros" aria-label="Membros">${I.people}</a></div>
       ${storiesHTML(montarGrupos(galeria, sts))}
-      ${fix.length ? `<div class="fd-av-h"><b>📢 Avisos</b><span class="small muted">${fix.length>1?'‹ deslize para os lados ›':''}</span></div><div class="fd-avw">${fix.length>1?'<button class="fd-avb e" aria-label="Aviso anterior" onclick="avisoIr(-1)" hidden>‹</button><button class="fd-avb d" aria-label="Próximo aviso" onclick="avisoIr(1)">›</button>':''}<div class="fd-avs" id="fdAvs" onscroll="avisoScroll(this)">${fix.map(a=>`<a class="fd-av ${a.fixado?'fix':''}" href="#avisos/${a.id}">${S.admin?`<button class="fd-av-wa" aria-label="Compartilhar no WhatsApp" onclick="event.preventDefault();event.stopPropagation();avisoCompartilhar(${a.id})">${I.wa}</button>`:''}<span class="fd-av-top">${a.imagem_url?`<span class="av-circ" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<span class="fd-av-tx"><span class="fd-av-k">${a.fixado?'📌 Destaque':daSemana(a)?'🆕 Desta semana':'Este mês'}</span><b>${esc(a.titulo)}</b></span></span>${avisoQuando(a)?`<span class="fd-av-q">${avisoQuando(a)}</span>`:''}${a.texto?`<small>${esc(a.texto)}</small>`:''}<span class="fd-av-d">${a.publicado_em?'Publicado '+fmtCurta(String(a.publicado_em).slice(0,10)):''}</span></a>`).join('')}</div>${fix.length>1?`<div class="fd-avdots" id="fdAvDots">${fix.map((_,n)=>`<i class="${n?'':'on'}"></i>`).join('')}</div>`:''}</div>` : ''}
+      ${fix.length ? `<div class="fd-av-h"><b>📢 Avisos</b><span class="small muted">${fix.length>1?'‹ deslize para os lados ›':''}</span></div><div class="fd-avw">${fix.length>1?'<button class="fd-avb e" aria-label="Aviso anterior" onclick="avisoIr(-1)" hidden>‹</button><button class="fd-avb d" aria-label="Próximo aviso" onclick="avisoIr(1)">›</button>':''}<div class="fd-avs" id="fdAvs" onscroll="avisoScroll(this)">${fix.map(a=>`<a class="fd-av ${a.fixado?'fix':''}" href="#avisos/${a.id}">${S.admin?`<button class="fd-av-wa" aria-label="Compartilhar no WhatsApp" onclick="event.preventDefault();event.stopPropagation();avisoCompartilhar(${a.id})">${I.wa}</button>`:''}<span class="fd-av-top">${a.imagem_url?`<span class="av-circ" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<span class="fd-av-tx"><span class="fd-av-k">${a.fixado?'📌 Destaque':daSemana(a)?'🆕 Desta semana':'Este mês'}</span><b>${esc(a.titulo)}</b></span></span>${avisoQuando(a)?`<span class="fd-av-q">${avisoQuando(a)}</span>`:''}${a.texto?`<small>${esc(a.texto)}</small>`:''}${a.local?`<span class="fd-av-q">📍 ${esc(localNome(a.local))}</span>`:''}<span class="fd-av-d">${a.publicado_em?'Publicado '+fmtCurta(String(a.publicado_em).slice(0,10)):''}</span></a>`).join('')}</div>${fix.length>1?`<div class="fd-avdots" id="fdAvDots">${fix.map((_,n)=>`<i class="${n?'':'on'}"></i>`).join('')}</div>`:''}</div>` : ''}
       ${cartaoPush('msg')}
       ${S.user ? `<div class="card fd-novo" onclick="go('publicar')" role="button" tabindex="0" aria-label="Criar publicação">${avatarDe(eu, S.perfil?.foto_url)}<span class="campo">Compartilhe algo com a igreja${eu?', '+esc(eu.split(' ')[0]):''}…</span><button type="button" class="ft" onclick="event.stopPropagation();seCamera('normal', 'post')" aria-label="Câmera e galeria" style="cursor:pointer;margin:0;border:0">${CAMERA}</button></div>`
         : `<div class="card" style="text-align:center"><b style="color:var(--navy)">Faça parte da comunidade</b><p class="small muted" style="margin:4px 0 10px">Entre para ver as publicações dos irmãos, curtir, comentar e compartilhar.</p><a class="btn btn-navy btn-block" href="#perfil">Entrar ou criar conta</a></div>`}
@@ -3934,7 +3937,7 @@ const ROTAS = {
     }
     if (aba==='avisos'){
       const xs = avisosOrdenados(await db.list('avisos',{order:'publicado_em',asc:false,limit:60})); window._admAvisos = xs;
-      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + `<p class="small muted" style="margin:2px 4px 8px">Use ▲ ▼ para escolher a ordem em que os avisos aparecem no app. O de cima aparece primeiro.</p>` + lista(xs,'avisos',(a,k)=>`<div style="display:flex;gap:10px;align-items:center"><span class="av-ord"><button aria-label="Subir" ${k===0?'disabled':''} onclick="avisoMover(${a.id},-1)">▲</button><button aria-label="Descer" ${k===xs.length-1?'disabled':''} onclick="avisoMover(${a.id},1)">▼</button></span>${a.imagem_url?`<span class="av-mini" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`, true);
+      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data (opcional)','date'],['hora_evento','Hora (opcional)','time'],['local','Local, se for fora da igreja (endereço ou link do Google Maps)','text'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + `<p class="small muted" style="margin:2px 4px 8px">Use ▲ ▼ para escolher a ordem em que os avisos aparecem no app. O de cima aparece primeiro.</p>` + lista(xs,'avisos',(a,k)=>`<div style="display:flex;gap:10px;align-items:center"><span class="av-ord"><button aria-label="Subir" ${k===0?'disabled':''} onclick="avisoMover(${a.id},-1)">▲</button><button aria-label="Descer" ${k===xs.length-1?'disabled':''} onclick="avisoMover(${a.id},1)">▼</button></span>${a.imagem_url?`<span class="av-mini" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}${a.local?`<div class="small muted">📍 ${esc(localNome(a.local))}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`, true);
     }
     if (aba==='agenda') corpo = await admAgenda();
     if (aba==='versiculo') corpo = await admVersiculos();
@@ -4150,7 +4153,7 @@ const ROTAS = {
 
 function eventoRow(e){
   const d = parseDate(e.data);
-  return `<div class="list-row"><div class="datebox"><b>${d.getDate()}</b><span>${MESES[d.getMonth()]}</span></div><div style="flex:1"><h3>${esc(e.titulo)}</h3><p class="small muted">${DIAS[d.getDay()]}${e.horario?' · '+hm(e.horario):''}${e.local?' · '+esc(e.local):''}</p>${e.descricao?`<p style="margin-top:4px;white-space:pre-line">${esc(e.descricao)}</p>`:''}</div></div>`;
+  return `<div class="list-row"><div class="datebox"><b>${d.getDate()}</b><span>${MESES[d.getMonth()]}</span></div><div style="flex:1"><h3>${esc(e.titulo)}</h3><p class="small muted">${DIAS[d.getDay()]}${e.horario?' · '+hm(e.horario):''}</p>${e.descricao?`<p style="margin-top:4px;white-space:pre-line">${esc(e.descricao)}</p>`:''}${localBtn(e.local)}</div></div>`;
 }
 // ordem dos avisos: a que a administração escolheu (aviso novo, ainda sem posição, entra no topo); depois fixados e mais recentes
 const avisoCmp = (a,b) => ((a.ordem ?? -1e9) - (b.ordem ?? -1e9)) || ((b.fixado?1:0)-(a.fixado?1:0)) || String(b.publicado_em).localeCompare(String(a.publicado_em));
@@ -4176,14 +4179,21 @@ function avSlide(a){
   if (d){
     const dt = new Date(d+'T12:00:00'), falta = Math.round((new Date(d+'T12:00:00') - new Date(hoje()+'T12:00:00')) / 864e5);
     quad = `<div class="av3-q dt"><small>${MESES_C[dt.getMonth()]}</small><b>${dt.getDate()}</b><small>${DIAS[dt.getDay()].slice(0,3).toLowerCase()}</small></div>`;
-    sub = (falta <= 0 ? 'É hoje' : falta === 1 ? 'É amanhã' : `Faltam ${falta} dias`) + (h ? ' · ' + h : '');
+    sub = (falta <= 0 ? 'É hoje' : falta === 1 ? 'É amanhã' : `Faltam ${falta} dias`) + (h ? ' · ' + h : '') + (a.local ? ' · 📍 ' + esc(localNome(a.local).split(',')[0].slice(0,28)) : '');
   } else if (a.imagem_url){ quad = `<div class="av3-q img" style="background-image:url('${cssUrl(a.imagem_url)}')"></div>`; sub = h ? h + ' · toque para ver' : 'Toque para ver'; }
   else { quad = `<div class="av3-q ic">${F.avisos}</div>`; sub = 'Toque para ler'; }
   const tag = a.comunicado ? ['Comunicado','com'] : d ? ['Evento','ev'] : ['Aviso','avs'];
   const txt = String(a.texto||'').trim();
   if (txt && !d) sub = h;   // com descrição, o "toque para ler" sai
-  return `<a class="slide av3" href="#avisos">${quad}<span class="av3-canto ${tag[1]}">${tag[0]}</span><div class="av3-t"><h3>${esc(a.titulo)}</h3>${txt?`<p class="av3-d">${esc(txt)}</p>`:''}${sub?`<p>${sub}</p>`:''}</div></a>`;
+  return `<a class="slide av3" href="#avisos${a.id?'/'+a.id:''}">${quad}<span class="av3-canto ${tag[1]}">${tag[0]}</span><div class="av3-t"><h3>${esc(a.titulo)}</h3>${txt?`<p class="av3-d">${esc(txt)}</p>`:''}${sub?`<p>${sub}</p>`:''}</div></a>`;
 }
+// local do evento (fora da igreja): endereço escrito ou link do Google Maps
+function mapaUrl(l){ l = String(l||'').trim(); if (!l) return '';
+  if (/^https?:\/\//i.test(l)) return l;
+  return ehIOS ? 'https://maps.apple.com/?q=' + encodeURIComponent(l) : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l); }
+function mapaUrlWa(l){ l = String(l||'').trim(); return /^https?:\/\//i.test(l) ? l : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l); }
+const localNome = l => /^https?:\/\//i.test(String(l||'').trim()) ? 'Ver localização' : String(l||'').trim();
+const localBtn = l => l ? `<a class="av-local" href="${esc(mapaUrl(l))}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><span>📍</span><span class="tx"><b>${esc(localNome(l))}</b><small>Abrir no mapa ›</small></span></a>` : '';
 function avisoQuando(a){
   if (!a.data_evento && !a.hora_evento) return '';
   const d = a.data_evento ? `📅 ${diaCurto(a.data_evento)}` : '', h = a.hora_evento ? `🕖 ${hm(String(a.hora_evento).slice(0,5))}` : '';
@@ -8370,12 +8380,13 @@ async function adicionar(ev, t, campos){
   if (t==='eventos' && row.descricao===null) row.descricao='';
   if (t==='avisos' && !row.comunicado && !editId) delete row.comunicado;   // só manda quando marcado
   if (editId){
-    if (await acao(async()=>{ for (const [k,el] of imgs) row[k] = await enviarFoto(el, t, 700); await db.update(t, editId, row); }, 'Alterações salvas!')){ const y = scrollY; await router(); scrollTo(0, y); }
+    if (await acao(async()=>{ for (const [k,el] of imgs) row[k] = await enviarFoto(el, t, 700); try { await db.update(t, editId, row); } catch(e){ if (t==='avisos' && 'local' in row && /local/.test(String(e?.message||e))){ delete row.local; await db.update(t, editId, row); toast('Salvo, mas sem o local: o campo de local ainda está sendo ativado.'); } else throw e; } }, 'Alterações salvas!')){ const y = scrollY; await router(); scrollTo(0, y); }
     return;
   }
   if (await acao(async()=>{ for (const [k,el] of imgs) row[k] = await enviarFoto(el, t, 700);
     try { return await db.insert(t,row); }
-    catch(e){ if (t==='avisos' && 'comunicado' in row && /comunicado/.test(String(e?.message||e))){ delete row.comunicado; toast('Publicado como aviso comum (o tipo "comunicado" ainda não está ativo).'); return db.insert(t,row); } throw e; } },'Publicado!')){
+    catch(e){ if (t==='avisos' && 'local' in row && /local/.test(String(e?.message||e))){ delete row.local; toast('Publicado sem o local: o campo de local ainda está sendo ativado.'); return db.insert(t,row); }
+      if (t==='avisos' && 'comunicado' in row && /comunicado/.test(String(e?.message||e))){ delete row.comunicado; toast('Publicado como aviso comum (o tipo "comunicado" ainda não está ativo).'); return db.insert(t,row); } throw e; } },'Publicado!')){
     if (t==='avisos') setTimeout(()=>avisoCompartilhar(null, row), 400);
   } router();
 }
@@ -9095,7 +9106,8 @@ async function avisoCompartilhar(id, novo){
   if (!a) return toast('Aviso não encontrado.');
   const link = APP_URL + (a.id ? '#avisos/' + a.id : '#avisos');
   const q = [a.data_evento ? `🗓️ ${diaCurto(a.data_evento)}` : '', a.hora_evento ? `🕖 ${hm(String(a.hora_evento).slice(0,5))}` : ''].filter(Boolean).join(' · ');
-  const txt = `📢 *${a.comunicado ? 'Novo comunicado' : 'Novo aviso'} da Igreja Ebenézer*\n\n*${a.titulo}*${q ? '\n' + q : ''}\n\nVeja os detalhes no app da igreja 👇\n${link}\n\n_Ainda não tem o app? Abra o link e toque em "Instalar" para receber os avisos direto no celular._`;
+  const lc = a.local ? `\n📍 ${/^https?:/i.test(String(a.local).trim()) ? '' : String(a.local).trim() + '\n'}🗺️ Mapa: ${mapaUrlWa(a.local)}` : '';
+  const txt = `📢 *${a.comunicado ? 'Novo comunicado' : 'Novo aviso'} da Igreja Ebenézer*\n\n*${a.titulo}*${q ? '\n' + q : ''}${lc}\n\nVeja os detalhes no app da igreja 👇\n${link}\n\n_Ainda não tem o app? Abra o link e toque em "Instalar" para receber os avisos direto no celular._`;
   window._waTxt = txt;
   abrirSheet('Compartilhar no WhatsApp', `<div class="sheet-l" style="padding-bottom:16px">
     <p class="small muted" style="margin:0 0 8px">A mensagem leva a pessoa direto para o aviso no app.</p>
