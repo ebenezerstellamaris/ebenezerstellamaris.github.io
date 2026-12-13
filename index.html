@@ -1451,6 +1451,11 @@ html,body{overflow-x:clip;max-width:100%}
 .av3-tag.ev{background:var(--gold);color:#04342c}
 .av3-tag.avs{background:#e1f5ee;color:#04342c}
 .av3-tag.com{background:#fac775;color:#412402}
+.slide.av3{position:relative}
+.av3-canto{position:absolute;top:10px;right:14px;font-size:10.5px;font-weight:600;letter-spacing:.04em;color:currentColor;opacity:.62;display:flex;align-items:center;gap:5px;pointer-events:none}
+.av3-canto::before{content:'';width:6px;height:6px;border-radius:50%;background:#8fd3c3}
+.av3-canto.com::before{background:#f2c46d}.av3-canto.ev::before{background:#e2906c}
+.slide.av3 .av3-t h3{padding-right:78px}
 .av3-t h3{color:#fff;font-size:16px;line-height:1.25;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .av3-t .av3-d{color:rgba(255,255,255,.85);font-weight:500;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .av3-t p{margin:0;font-size:12.5px;color:#9fe1cb;font-weight:600}
@@ -4174,10 +4179,10 @@ function avSlide(a){
     sub = (falta <= 0 ? 'É hoje' : falta === 1 ? 'É amanhã' : `Faltam ${falta} dias`) + (h ? ' · ' + h : '');
   } else if (a.imagem_url){ quad = `<div class="av3-q img" style="background-image:url('${cssUrl(a.imagem_url)}')"></div>`; sub = h ? h + ' · toque para ver' : 'Toque para ver'; }
   else { quad = `<div class="av3-q ic">${F.avisos}</div>`; sub = 'Toque para ler'; }
-  const tag = a.comunicado ? ['COMUNICADO','com'] : d ? ['EVENTO','ev'] : ['AVISO','avs'];
+  const tag = a.comunicado ? ['Comunicado','com'] : d ? ['Evento','ev'] : ['Aviso','avs'];
   const txt = String(a.texto||'').trim();
   if (txt && !d) sub = h;   // com descrição, o "toque para ler" sai
-  return `<a class="slide av3" href="#avisos">${quad}<div class="av3-t"><span class="av3-tag ${tag[1]}">${tag[0]}</span><h3>${esc(a.titulo)}</h3>${txt?`<p class="av3-d">${esc(txt)}</p>`:''}${sub?`<p>${sub}</p>`:''}</div></a>`;
+  return `<a class="slide av3" href="#avisos">${quad}<span class="av3-canto ${tag[1]}">${tag[0]}</span><div class="av3-t"><h3>${esc(a.titulo)}</h3>${txt?`<p class="av3-d">${esc(txt)}</p>`:''}${sub?`<p>${sub}</p>`:''}</div></a>`;
 }
 function avisoQuando(a){
   if (!a.data_evento && !a.hora_evento) return '';
