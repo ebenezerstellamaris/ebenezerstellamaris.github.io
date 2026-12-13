@@ -191,6 +191,10 @@ label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin:12px
 input,select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,74,.2)}
 textarea{min-height:110px;resize:vertical}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;box-sizing:border-box;min-height:46px;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+#admForm textarea{min-height:200px;line-height:1.45}
+.f-par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.f-par>div{min-width:0}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pix-box{text-align:center}
 .valor-box{position:relative;display:flex;align-items:center}
@@ -3925,7 +3929,7 @@ const ROTAS = {
     }
     if (aba==='avisos'){
       const xs = avisosOrdenados(await db.list('avisos',{order:'publicado_em',asc:false,limit:60})); window._admAvisos = xs;
-      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data do evento (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + `<p class="small muted" style="margin:2px 4px 8px">Use ▲ ▼ para escolher a ordem em que os avisos aparecem no app. O de cima aparece primeiro.</p>` + lista(xs,'avisos',(a,k)=>`<div style="display:flex;gap:10px;align-items:center"><span class="av-ord"><button aria-label="Subir" ${k===0?'disabled':''} onclick="avisoMover(${a.id},-1)">▲</button><button aria-label="Descer" ${k===xs.length-1?'disabled':''} onclick="avisoMover(${a.id},1)">▼</button></span>${a.imagem_url?`<span class="av-mini" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`, true);
+      corpo = form('avisos',[['titulo','Título','text',1],['texto','Mensagem','textarea'],['data_evento','Data (opcional)','date'],['hora_evento','Hora (opcional)','time'],['imagem_url','Imagem pequena (opcional)','img'],['comunicado','É um comunicado (mudança importante, ex.: culto cancelado)','check'],['fixado','Fixar no topo','check']]) + `<p class="small muted" style="margin:2px 4px 8px">Use ▲ ▼ para escolher a ordem em que os avisos aparecem no app. O de cima aparece primeiro.</p>` + lista(xs,'avisos',(a,k)=>`<div style="display:flex;gap:10px;align-items:center"><span class="av-ord"><button aria-label="Subir" ${k===0?'disabled':''} onclick="avisoMover(${a.id},-1)">▲</button><button aria-label="Descer" ${k===xs.length-1?'disabled':''} onclick="avisoMover(${a.id},1)">▼</button></span>${a.imagem_url?`<span class="av-mini" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div><b>${esc(a.titulo)}</b>${a.comunicado?' <span class="tag" style="background:#fac775;color:#412402">Comunicado</span>':''}${a.fixado?' <span class="tag">Fixado</span>':''}${a.data_evento && String(a.data_evento).slice(0,10) < hoje() ? ' <span class="tag" style="background:var(--line);color:var(--muted)">Já passou · não aparece mais</span>':''}${avisoQuando(a)?`<div class="small" style="color:var(--navy-2);font-weight:600">${avisoQuando(a)}</div>`:''}<div class="small muted">Publicado ${fmtDT(a.publicado_em)}</div></div></div>`, true);
     }
     if (aba==='agenda') corpo = await admAgenda();
     if (aba==='versiculo') corpo = await admVersiculos();
@@ -4181,13 +4185,15 @@ function avisoQuando(a){
   return [d,h].filter(Boolean).join(' · ');
 }
 function form(t, campos){
-  const inp = ([k,l,tipo,req]) => tipo==='textarea' ? `<label for="f_${k}">${l}</label><textarea id="f_${k}" ${req?'required':''}></textarea>`
+  const inp = ([k,l,tipo,req]) => tipo==='textarea' ? `<label for="f_${k}">${l}</label><textarea id="f_${k}" ${req?'required':''} oninput="fCrescer(this)"></textarea>`
     : tipo==='check' ? `<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="f_${k}" type="checkbox" style="width:auto"> ${l}</label>`
     : tipo==='vis' ? `<label for="f_${k}">${l}</label><select id="f_${k}"><option value="membros">Todos os membros veem</option><option value="admin">Só a administração vê</option></select>`
     : tipo==='dia' ? `<label for="f_${k}">${l}</label><select id="f_${k}">${DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>`
     : tipo==='img' ? `<label for="f_${k}">${l}</label><label class="av-img-in" id="p_${k}"><span>🖼️ Escolher imagem</span><input id="f_${k}" type="file" accept="image/*" hidden onchange="const f=this.files[0];const p=$('#p_${k}');if(f&&p){p.style.backgroundImage='url('+window.URL.createObjectURL(f)+')';p.classList.add('tem');}"></label>`
     : `<label for="f_${k}">${l}</label><input id="f_${k}" type="${tipo}" ${req?'required':''}>`;
-  return `<div class="card"><form id="admForm" onsubmit="adicionar(event,'${t}',${esc(JSON.stringify(campos.map(c=>[c[0],c[2]])))})"><h3>Adicionar</h3>${campos.map(inp).join('')}<button class="btn btn-navy btn-block" style="margin-top:14px">Publicar</button></form></div>`;
+  const html = []; for (let i=0;i<campos.length;i++){ const c = campos[i], n = campos[i+1];
+    if (c[2]==='date' && n && n[2]==='time'){ html.push(`<div class="f-par"><div>${inp(c)}</div><div>${inp(n)}</div></div>`); i++; } else html.push(inp(c)); }
+  return `<div class="card"><form id="admForm" onsubmit="adicionar(event,'${t}',${esc(JSON.stringify(campos.map(c=>[c[0],c[2]])))})"><h3>Adicionar</h3>${html.join('')}<button class="btn btn-navy btn-block" style="margin-top:14px">Publicar</button></form></div>`;
 }
 function lista(xs, t, fn, editar){
   return `<section><div class="card">${xs.length ? xs.map((x,k)=>`<div class="list-row"><div style="flex:1">${fn(x,k)}</div><div class="lr-acoes">${editar?`<button class="btn btn-sm btn-edit" onclick="itemEditar('${t}',${x.id})">Editar</button>`:''}<button class="btn btn-danger btn-sm" onclick="remover('${t}',${x.id},this)">Apagar</button></div></div>`).join('') : '<div class="empty">Nada cadastrado.</div>'}</div></section>`;
@@ -8333,6 +8339,7 @@ async function dzRelatorioHTML(k){
 }
 async function dzTrocar(k){ const box = $('#dzBox'); if (!box) return; box.style.opacity = .5; box.innerHTML = await dzRelatorioHTML(k); box.style.opacity = 1; }
 // admin: editar um item já publicado (preenche o formulário de cima)
+function fCrescer(el){ el.style.height = 'auto'; el.style.height = Math.min(Math.max(el.scrollHeight + 2, 200), innerHeight*0.7) + 'px'; }
 function itemEditar(t, id){
   const x = (t==='avisos' ? window._admAvisos : [])?.find(y=>y.id===id), f = $('#admForm'); if (!x || !f) return;
   f.dataset.edit = id;
@@ -8342,6 +8349,7 @@ function itemEditar(t, id){
     else if (el.type==='date') el.value = v ? String(v).slice(0,10) : '';
     else if (el.type==='time') el.value = v ? String(v).slice(0,5) : '';
     else el.value = v ?? ''; });
+  f.querySelectorAll('textarea').forEach(fCrescer);
   f.querySelector('h3').textContent = 'Editar';
   const b = f.querySelector('button.btn-navy'); b.textContent = 'Salvar alterações';
   if (!f.querySelector('.adm-cancelar')) b.insertAdjacentHTML('afterend', `<button type="button" class="btn btn-block btn-edit adm-cancelar" style="margin-top:8px" onclick="router()">Cancelar edição</button>`);
