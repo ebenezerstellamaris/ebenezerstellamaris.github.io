@@ -206,7 +206,7 @@ Deno.serve(async (req) => {
     const { data: a } = await sb.from("avisos").select("titulo,texto,data_evento,hora_evento").eq("id", id).single();
     if (a) {
       const quando = [a.data_evento ? `📅 ${DIAS[new Date(a.data_evento + "T12:00:00").getDay()]}, ${a.data_evento.slice(8, 10)}/${a.data_evento.slice(5, 7)}` : "", a.hora_evento ? `🕖 ${a.hora_evento.slice(0, 5).replace(":00", "h").replace(":", "h")}` : ""].filter(Boolean).join(" · ");
-      await enviar(null, { title: "📢 " + a.titulo, body: corta([quando, a.texto || (quando ? "" : "Novo aviso da igreja")].filter(Boolean).join(" — ")), url: "#avisos", tag: "aviso" });
+      await enviar(null, { title: "📢 " + a.titulo, body: corta([quando, a.texto || (quando ? "" : "Novo aviso da igreja")].filter(Boolean).join(" — ")), url: "#avisos/" + id, tag: "aviso" });
     }
   } else if (tipo === "eventos") {
     // novo evento na agenda: todos os membros (evento só da administração → só admins)
