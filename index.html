@@ -124,6 +124,7 @@ html[data-tema="escuro"] .slide.av3,html[data-tema="escuro"] .vdd-grande.vdd3,ht
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
+iframe,video{touch-action:pan-x pan-y}
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea{font-size:16px}
 a{color:inherit}
@@ -2080,6 +2081,8 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .lgm-it em{font-style:normal;font-weight:800;color:#e2775a;white-space:nowrap;font-size:14px}
 .lgm-p{font-size:13.5px;color:var(--muted);margin:0 0 4px;line-height:1.45}
 .lgm-dica{background:var(--tint)}
+/* iPhone amplia a tela ao tocar em campo com letra menor que 16px: todos os campos com 16px */
+.se-enq-card input,.st-resp input,.mu-sel input,input,select,textarea{font-size:max(16px,1em)}
 </style>
 </head>
 <body>
@@ -2182,6 +2185,12 @@ const CAM_FOTO = 'accept="image/*" capture="environment"';
 // Sem zoom de pinça (o iPhone ignora o user-scalable do HTML, então bloqueamos o gesto)
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev, e=>e.preventDefault(), {passive:false}));
 document.addEventListener('touchmove', e=>{ if (e.touches && e.touches.length > 1) e.preventDefault(); }, {passive:false});
+document.addEventListener('touchstart', e=>{ if (e.touches && e.touches.length > 1 && !(e.target.closest && e.target.closest('.zoom-v,.foto-zoom,.crt,.edf,.pdfs,.stv,.sted,.se-cam'))) e.preventDefault(); }, {passive:false});
+// se mesmo assim a tela ficar ampliada (ex.: pinça em cima de um vídeo do YouTube/Instagram), volta ao tamanho normal sozinha
+(function(){ const vv = window.visualViewport, meta = document.querySelector('meta[name="viewport"]'); if (!vv || !meta) return; let t;
+  vv.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => {
+    if (vv.scale > 1.02 && !document.querySelector('.zoom-v,.foto-zoom,.crt,.edf,.pdfs.zoom')){ const c = meta.content; meta.content = c + ', minimum-scale=1'; setTimeout(() => meta.content = c, 60); }
+  }, 250); }); })();
 /* ---- Zoom de pinça nas fotos do feed ---- */
 (function(){
   let V=null, img=null, s=1, tx=0, ty=0, g=null, ultToque=0;
