@@ -2067,6 +2067,7 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .crt-fr .g1{left:33.33%;top:0;bottom:0;width:1px}.crt-fr .g2{left:66.66%;top:0;bottom:0;width:1px}.crt-fr .g3{top:33.33%;left:0;right:0;height:1px}.crt-fr .g4{top:66.66%;left:0;right:0;height:1px}
 .crt-bx{padding:12px 20px calc(18px + var(--safe-b));display:flex;flex-direction:column;gap:8px;align-items:center}
 .crt-bx small{font-size:12px;opacity:.75}.crt-bx input{width:100%;max-width:340px;accent-color:#8fd3c3}
+.crt-troca{margin-top:4px;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer;color:#fff}
 </style>
 </head>
 <body>
@@ -5634,18 +5635,27 @@ async function pubSalvarEdicao(ed, row){
   }
   Object.assign(ed, novo, {editado_em: new Date().toISOString()});
 }
-async function pubRecortar(k){ const a = pubArqs[k]; if (!a || pubEhVideo(a)) return;
+async function pubRecortar(k){ const a = pubArqs[k]; if (!a) return;
+  if (pubEhVideo(a)){   // vídeo: trocar por outra foto ou vídeo na mesma posição
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,video/*';
+    inp.onchange = async () => { let nf = inp.files?.[0]; if (!nf) return;
+      if (/^video\//.test(nf.type)){ const m = await medirVideo(nf); if (m && m.d > VIDEO_MAX_S + .5) return toast(`Vídeo de até ${VIDEO_MAX_S} segundos no feed.`); pubArqs[k] = {f:nf, url: URL.createObjectURL(nf)}; return pubPrevia(); }
+      const m = await medirImg(nf); let f = nf; if (m && Math.abs(m.w / m.h - FOTO_AR) > .01){ f = await cortarFoto(nf, '', true); if (!f) return; }
+      pubArqs[k] = /^video\//.test(f.type) ? {f, url: URL.createObjectURL(f)} : {f, orig: f._orig || nf, url: URL.createObjectURL(f)}; pubPrevia(); };
+    inp.click(); return;
+  }
   let orig = a.orig || a.f;
   if (!orig && a.ex){ try { toast('Abrindo a foto…'); const b = await (await fetch(a.url, {mode:'cors'})).blob(); orig = new File([b], 'foto.jpg', {type: b.type || 'image/jpeg'}); } catch(e){ toast('Não consegui abrir essa foto para cortar.'); return; } }
-  const c = await cortarFoto(orig, ''); if (!c) return; pubArqs[k] = {f:c, orig, url: URL.createObjectURL(c)}; pubPrevia(); }
+  const c = await cortarFoto(orig, pubArqs.length > 1 ? `Item ${k+1} de ${pubArqs.length}` : '', true); if (!c) return;
+  pubArqs[k] = /^video\//.test(c.type) ? {f:c, url: URL.createObjectURL(c)} : {f:c, orig: c._orig || orig, url: URL.createObjectURL(c)}; pubPrevia(); }
 // corte da foto em 3:4: arrastar para mover, pinça (ou a barra) para aproximar
-function cortarFoto(file, titulo){
+function cortarFoto(file, titulo, trocar){
   return new Promise(resolve => {
-    const url = URL.createObjectURL(file), img = new Image();
+    let url = URL.createObjectURL(file); const img = new Image();
     const ov = document.createElement('div'); ov.className = 'crt';
     ov.innerHTML = `<div class="crt-top"><button type="button" class="crt-x">Cancelar</button><b>${esc(titulo || 'Ajustar foto')}</b><button type="button" class="crt-ok">Usar</button></div>
       <div class="crt-area"><div class="crt-fr"><img alt=""><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></div></div>
-      <div class="crt-bx"><small>Arraste para posicionar · aproxime com dois dedos</small><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Aproximar"><small class="crt-fmt">Formato do feed: 3:4 (1080 × 1440)</small></div>`;
+      <div class="crt-bx"><small>Arraste para posicionar · aproxime com dois dedos</small><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Aproximar"><small class="crt-fmt">Formato do feed: 3:4 (1080 × 1440)</small>${trocar ? `<label class="crt-troca">🔄 Trocar por outra foto ou vídeo<input type="file" accept="image/*,video/*" hidden></label>` : ''}</div>`;
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     const fr = ov.querySelector('.crt-fr'), im = ov.querySelector('img'), zoom = ov.querySelector('input');
     let Fw = 0, Fh = 0, base = 1, z = 1, x = 0, y = 0;
@@ -5665,13 +5675,18 @@ function cortarFoto(file, titulo){
     const solta = e => { ps.delete(e.pointerId); if (ps.size < 2) d0 = 0; };
     fr.addEventListener('pointerup', solta); fr.addEventListener('pointercancel', solta);
     zoom.oninput = () => zoomEm(+zoom.value, Fw/2, Fh/2);
+    // trocar a foto na mesma posição do carrossel
+    ov.querySelector('.crt-troca input')?.addEventListener('change', async e => { const nf = e.target.files?.[0]; e.target.value = ''; if (!nf) return;
+      if (/^video\//.test(nf.type)){ const m = await medirVideo(nf); if (m && m.d > VIDEO_MAX_S + .5){ toast(`Vídeo de até ${VIDEO_MAX_S} segundos no feed.`); return; } URL.revokeObjectURL(url); ov.remove(); document.body.style.overflow = ''; resolve(nf); return; }
+      if (!/^image\//.test(nf.type)) return;
+      URL.revokeObjectURL(url); file = nf; url = URL.createObjectURL(nf); z = 1; zoom.value = 1; img.src = url; });
     const fim = (r) => { URL.revokeObjectURL(url); ov.remove(); document.body.style.overflow = ''; resolve(r); };
     ov.querySelector('.crt-x').onclick = () => fim(null);
     ov.querySelector('.crt-ok').onclick = async () => {
       const W = 1080, H = 1440, k = W / Fw, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
       g.fillStyle = '#000'; g.fillRect(0, 0, W, H); const s = base*z; g.drawImage(img, x*k, y*k, img.naturalWidth*s*k, img.naturalHeight*s*k);
       const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9)); c.width = c.height = 0;
-      fim(b ? new File([b], 'foto-' + Date.now() + '.jpg', {type:'image/jpeg'}) : file);
+      const out = b ? new File([b], 'foto-' + Date.now() + '.jpg', {type:'image/jpeg'}) : file; out._orig = file; fim(out);
     };
   });
 }
@@ -5683,7 +5698,7 @@ function pubPrevia(){
   if (!pubArqs.length){ box.innerHTML=''; return; }
   if (pubArqs.length === 1){ const {url} = pubArqs[0];
     box.innerHTML = `<div class="pub-prev">${pubEhVideo(pubArqs[0])?`<video src="${url}" controls playsinline></video>`:`<img src="${url}" alt="Prévia"><button type="button" class="pub-crt" onclick="pubRecortar(0)">✂️ Ajustar</button>`}<button type="button" aria-label="Remover" onclick="pubRemover(0)">×</button></div><p class="small muted" style="margin-top:6px">Quer um carrossel? Toque em Galeria e escolha mais fotos ou vídeos.</p>`; return; }
-  box.innerHTML = `<p class="small" style="margin-top:10px;font-weight:600;color:var(--navy)">Carrossel · ${pubArqs.length} de ${MAX_MIDIAS}</p><div class="pub-thumbs">${pubArqs.map((a,k)=>{ const url = a.url; return `<div class="pt">${pubEhVideo(a)?`<video src="${url}#t=0.1" muted playsinline preload="metadata"></video><span class="pv">▶</span>`:`<img src="${url}" alt="" onclick="pubRecortar(${k})"><span class="pc" aria-hidden="true">✂️</span>`}<span class="n">${k+1}</span><button type="button" class="rm" aria-label="Remover" onclick="pubRemover(${k})">×</button><div class="mv">${k>0?`<button type="button" aria-label="Mover para a esquerda" onclick="pubMover(${k},-1)">‹</button>`:'<i></i>'}${k<pubArqs.length-1?`<button type="button" aria-label="Mover para a direita" onclick="pubMover(${k},1)">›</button>`:'<i></i>'}</div></div>`; }).join('')}</div>`;
+  box.innerHTML = `<p class="small" style="margin-top:10px;font-weight:600;color:var(--navy)">Carrossel · ${pubArqs.length} de ${MAX_MIDIAS}</p><div class="pub-thumbs">${pubArqs.map((a,k)=>{ const url = a.url; return `<div class="pt">${pubEhVideo(a)?`<video src="${url}#t=0.1" muted playsinline preload="metadata" onclick="pubRecortar(${k})"></video><span class="pv">🔄</span>`:`<img src="${url}" alt="" onclick="pubRecortar(${k})"><span class="pc" aria-hidden="true">✂️</span>`}<span class="n">${k+1}</span><button type="button" class="rm" aria-label="Remover" onclick="pubRemover(${k})">×</button><div class="mv">${k>0?`<button type="button" aria-label="Mover para a esquerda" onclick="pubMover(${k},-1)">‹</button>`:'<i></i>'}${k<pubArqs.length-1?`<button type="button" aria-label="Mover para a direita" onclick="pubMover(${k},1)">›</button>`:'<i></i>'}</div></div>`; }).join('')}</div>`;
 }
 async function camRapida(input){
   const f = input.files?.[0]; if (!f) return;
