@@ -2095,6 +2095,12 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .vira-e .st-folha-sombra{background:linear-gradient(to left,rgba(0,0,0,.55),rgba(0,0,0,.1) 60%,rgba(255,255,255,.06))}
 .vira-d .st-folha-sombra{background:linear-gradient(to right,rgba(0,0,0,.55),rgba(0,0,0,.1) 60%,rgba(255,255,255,.06))}
 @keyframes stSombra{to{opacity:1}}
+.bolha[data-id]{position:relative;-webkit-user-select:none;user-select:none}
+.msg-curt{position:absolute;bottom:-11px;right:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;font-size:11px;line-height:1;padding:3px 6px;box-shadow:0 2px 6px rgba(0,0,0,.12);color:var(--ink);font-style:normal}
+.bolha.eu .msg-curt{right:auto;left:8px}
+.bolha:has(.msg-curt){margin-bottom:12px}
+.msg-coracao{position:absolute;left:50%;top:50%;font-size:34px;font-style:normal;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:msgCor .8s ease forwards;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
+@keyframes msgCor{0%{transform:translate(-50%,-50%) scale(0)}25%{transform:translate(-50%,-50%) scale(1.25)}45%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
 </style>
 </head>
 <body>
@@ -6355,10 +6361,11 @@ async function atualizarGrupo(g, rolar){
   const me = fd.uid();
   window._chatMsgs = Object.fromEntries(xs.map(m=>[m.id,m])); window._chatTabela = 'grupo_mensagens'; window._chatRecarregar = () => atualizarGrupo(g, false);
   const chave = xs.map(m=>m.id+(m.editado_em||'')+m.texto.length).join(',') + '|' + Math.floor(Date.now()/60000);
+  chatCurtidasPintar(L, 'grupo_mensagens', xs.map(m=>m.id));
   if (L.dataset.k === chave && !rolar) return; L.dataset.k = chave;
   L.innerHTML = xs.length ? xs.map((m,k)=>{ const ant = xs[k-1], seguido = ant && ant.de===m.de && (new Date(m.criado_em)-new Date(ant.criado_em)) < 5*60e3;
     if (m.de===me) return `<div class="msg-w" data-id="${m.id}"><div class="msg-acts">${podeEditar(m)?`<button class="ma-ed" aria-label="Editar" onclick="editarMsg(${m.id})">✏️</button>`:''}<button class="ma-del" aria-label="Apagar" onclick="apagarMsg(${m.id})">🗑️</button></div><div class="bolha eu" data-id="${m.id}">${msgCorpo(m.texto)}${ytCard(m.texto)}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}</small></div></div>`;
-    return `<div class="gr-msg">${seguido ? '<span style="width:32px;flex:none"></span>' : `<a href="#membros/${esc(m.de)}" aria-label="${esc(m.nome||'')}">${avatarDe(m.nome, m.foto_url, 'xs')}</a>`}<div class="bolha">${seguido?'':`<b class="autor">${esc(m.nome||'Membro')}</b>`}${msgCorpo(m.texto)}${ytCard(m.texto)}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}</small></div></div>`; }).join('')
+    return `<div class="gr-msg">${seguido ? '<span style="width:32px;flex:none"></span>' : `<a href="#membros/${esc(m.de)}" aria-label="${esc(m.nome||'')}">${avatarDe(m.nome, m.foto_url, 'xs')}</a>`}<div class="bolha" data-id="${m.id}">${seguido?'':`<b class="autor">${esc(m.nome||'Membro')}</b>`}${msgCorpo(m.texto)}${ytCard(m.texto)}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}</small></div></div>`; }).join('')
     : '<div class="ag-vazio">Grupo criado! Mande a primeira mensagem. 👋</div>';
   if (rolar || perto) L.scrollTop = L.scrollHeight;
   const G = window._grupo; if (xs.some(m=>m.de!==me) ) gr.lido(g);
@@ -6466,9 +6473,10 @@ async function atualizarChat(outro, rolar){
   window._chatMsgs = Object.fromEntries(xs.map(m=>[m.id,m])); window._chatOutro = outro; window._chatTabela = 'mensagens'; window._chatRecarregar = null;
   const chave = xs.map(m=>m.id+(m.lida_em?'l':'')+(m.entregue_em?'e':'')+(m.editado_em||'')+m.texto.length).join(',') + '|' + Math.floor(Date.now()/60000);
   if (!rolar && [...L.querySelectorAll('audio')].some(a=>!a.paused)) return;   // não interrompe áudio tocando
+  chatCurtidasPintar(L, 'mensagens', xs.map(m=>m.id));
   if (L.dataset.k === chave && !rolar) return; L.dataset.k = chave;
   for (const m of xs) if (m.audio_path) m._url = await urlAudio(m.audio_path);
-  L.innerHTML = xs.length ? xs.map(m=>`${m.de===me?`<div class="msg-w" data-id="${m.id}"><div class="msg-acts">${podeEditar(m)?`<button class="ma-ed" aria-label="Editar" onclick="editarMsg(${m.id})">✏️</button>`:''}<button class="ma-del" aria-label="Apagar" onclick="apagarMsg(${m.id})">🗑️</button></div>`:''}<div class="bolha ${m.de===me?'eu':''} ${m.audio_path?'aud':''}" ${m.de===me?`data-id="${m.id}"`:''}>${m.audio_path ? `<div class="aud-p"><span class="aud-ic">🎤</span><audio controls preload="metadata" src="${esc(m._url||'')}"></audio>${m.audio_seg?`<small class="aud-s">${Math.floor(m.audio_seg/60)}:${String(m.audio_seg%60).padStart(2,'0')}</small>`:''}</div>` : `${msgCorpo(m.texto)}${ytCard(m.texto)}`}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}${m.de===me?tiques(m):''}</small></div>${m.de===me?'</div>':''}`).join('') : '<div class="ag-vazio">Comece a conversa com uma mensagem.</div>';
+  L.innerHTML = xs.length ? xs.map(m=>`${m.de===me?`<div class="msg-w" data-id="${m.id}"><div class="msg-acts">${podeEditar(m)?`<button class="ma-ed" aria-label="Editar" onclick="editarMsg(${m.id})">✏️</button>`:''}<button class="ma-del" aria-label="Apagar" onclick="apagarMsg(${m.id})">🗑️</button></div>`:''}<div class="bolha ${m.de===me?'eu':''} ${m.audio_path?'aud':''}" data-id="${m.id}">${m.audio_path ? `<div class="aud-p"><span class="aud-ic">🎤</span><audio controls preload="metadata" src="${esc(m._url||'')}"></audio>${m.audio_seg?`<small class="aud-s">${Math.floor(m.audio_seg/60)}:${String(m.audio_seg%60).padStart(2,'0')}</small>`:''}</div>` : `${msgCorpo(m.texto)}${ytCard(m.texto)}`}<small>${m.editado_em?'editada · ':''}${quandoFoi(m.criado_em)}${m.de===me?tiques(m):''}</small></div>${m.de===me?'</div>':''}`).join('') : '<div class="ag-vazio">Comece a conversa com uma mensagem.</div>';
   if (rolar || perto) L.scrollTop = L.scrollHeight;
   if (xs.some(m=>m.para===me && !m.lida_em)) ms.lidas(outro);
 }
@@ -8202,6 +8210,36 @@ function storyMostrar(){
 }
 // resposta/curtida de story no chat: a marca [[st:ID]] vira a miniatura do story
 const semStMarca = t => t == null ? t : String(t).replace(/\n?\[\[st:\d+\]\]/g, '');
+// ---------- curtir mensagem com dois toques ----------
+const CHAT_CURT = {};   // 'tabela:id' -> {n, eu}
+async function chatCurtidasPintar(L, tab, ids){
+  if (!ids.length) return;
+  if (!DEMO){ try { const {data, error} = await sb.rpc('chat_curtidas_de', {t: tab, ids}); if (error) throw error;
+      ids.forEach(id => delete CHAT_CURT[tab + ':' + id]); (data||[]).forEach(r => CHAT_CURT[tab + ':' + r.msg_id] = {n: r.n, eu: r.eu}); } catch(e){ } }
+  setTimeout(() => chatCurtidasDesenhar(L, tab), 30);
+}
+function chatCurtidasDesenhar(L, tab){
+  L.querySelectorAll('.bolha[data-id]').forEach(b => { const c = CHAT_CURT[tab + ':' + b.dataset.id]; let e = b.querySelector('.msg-curt');
+    if (!c || !c.n){ e?.remove(); return; }
+    if (!e){ e = document.createElement('span'); e.className = 'msg-curt'; b.appendChild(e); }
+    e.classList.toggle('eu', !!c.eu); e.textContent = '❤️' + (c.n > 1 ? ' ' + c.n : ''); });
+}
+async function chatCurtir(b){
+  const tab = window._chatTabela, id = +b.dataset.id; if (!tab || !id) return;
+  const k = tab + ':' + id, c = CHAT_CURT[k] || {n:0, eu:false}, eu = !c.eu;
+  CHAT_CURT[k] = {n: Math.max(0, c.n + (eu ? 1 : -1)), eu};
+  if (eu){ const h = document.createElement('i'); h.className = 'msg-coracao'; h.textContent = '❤️'; b.appendChild(h); setTimeout(() => h.remove(), 800); navigator.vibrate?.(15); }
+  chatCurtidasDesenhar(b.closest('#chatL') || document, tab);
+  if (DEMO) return;
+  try { const {error} = await sb.rpc('chat_curtir', {t: tab, id}); if (error) throw error; }
+  catch(e){ CHAT_CURT[k] = c; chatCurtidasDesenhar(b.closest('#chatL') || document, tab); toast(/function|PGRST202|schema cache/i.test((e?.message||'') + (e?.code||'')) ? 'Curtir mensagens está sendo liberado. Tente daqui a pouco.' : 'Não consegui curtir agora.'); }
+}
+// dois toques (ou duplo clique) em qualquer balão de mensagem
+(function(){ let ult = 0, alvo = null;
+  document.addEventListener('dblclick', e => { const b = e.target.closest?.('.bolha[data-id]'); if (!b || e.target.closest('a,button,audio,video,input')) return; e.preventDefault(); chatCurtir(b); });
+  document.addEventListener('touchend', e => { const b = e.target.closest?.('.bolha[data-id]'); if (!b || e.target.closest('a,button,audio,video,input')) return;
+    const t = Date.now(); if (alvo === b && t - ult < 320){ e.preventDefault(); ult = 0; alvo = null; chatCurtir(b); } else { ult = t; alvo = b; } }, {passive:false});
+})();
 function msgCorpo(t){
   const m = String(t||'').match(/\[\[st:(\d+)\]\]/);
   const txt = `<span>${linkificar(semStMarca(t))}</span>`;
