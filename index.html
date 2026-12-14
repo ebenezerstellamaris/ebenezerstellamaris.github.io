@@ -2083,6 +2083,8 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .lgm-dica{background:var(--tint)}
 /* iPhone amplia a tela ao tocar em campo com letra menor que 16px: todos os campos com 16px */
 .se-enq-card input,.st-resp input,.mu-sel input,input,select,textarea{font-size:max(16px,1em)}
+.stv.st-vai-e .img,.stv.st-vai-e .fundo{animation:stVaiE .28s ease}.stv.st-vai-d .img,.stv.st-vai-d .fundo{animation:stVaiD .28s ease}
+@keyframes stVaiE{from{transform:translateX(35%);opacity:.3}to{transform:none;opacity:1}}@keyframes stVaiD{from{transform:translateX(-35%);opacity:.3}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -8082,10 +8084,11 @@ function abrirStory(gi, ii=0){
       <button class="env" aria-label="Enviar resposta">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form>`;
   document.body.appendChild(el); document.body.style.overflow='hidden'; barraEscura(true);
   ST = {el, gs, g:gi, i:ii, t0:0, gasto:0, pausado:false, raf:0, dur:STORY_MS};
-  let ini=null, y0=0, longo=false;
+  let ini=null, y0=0, x0=0, longo=false;
   el.querySelectorAll('.zona').forEach(z=>{
-    z.addEventListener('pointerdown', e=>{ ini=Date.now(); y0=e.clientY; longo=false; setTimeout(()=>{ if(ini){ longo=true; storyPausa(true); } }, 220); });
-    z.addEventListener('pointerup', e=>{ const dur = Date.now()-(ini||0); const dy = e.clientY-y0; ini=null; storyPausa(false);
+    z.addEventListener('pointerdown', e=>{ try { z.setPointerCapture(e.pointerId); } catch(_){} ini=Date.now(); y0=e.clientY; x0=e.clientX; longo=false; setTimeout(()=>{ if(ini){ longo=true; storyPausa(true); } }, 220); });
+    z.addEventListener('pointerup', e=>{ const dur = Date.now()-(ini||0); const dy = e.clientY-y0, dx = e.clientX-x0; ini=null; storyPausa(false);
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) return storyGrupo(dx < 0 ? 1 : -1);   // arrastar para o lado: story da próxima pessoa
       if (dy > 80) return fecharStory();
       if (longo || dur > 220) return;
       z.classList.contains('e') ? storyPasso(-1) : storyPasso(1); });
@@ -8096,6 +8099,15 @@ function abrirStory(gi, ii=0){
   ST.vis = () => storyPausa(document.hidden);
   document.addEventListener('visibilitychange', ST.vis);
   history.pushState({story:1}, '');
+  storyMostrar();
+}
+// pula para o story da pessoa ao lado (arrastando para a esquerda = próxima; para a direita = anterior)
+function storyGrupo(d){
+  if (!ST) return;
+  let g = ST.g + d; while (ST.gs[g] && !ST.gs[g].itens.length) g += d;
+  if (!ST.gs[g]){ if (d > 0) return fecharStory(); ST.i = 0; return storyMostrar(); }
+  ST.g = g; ST.i = 0;
+  const el = ST.el; el.classList.remove('st-vai-e','st-vai-d'); void el.offsetWidth; el.classList.add(d > 0 ? 'st-vai-e' : 'st-vai-d');
   storyMostrar();
 }
 function storyPasso(d){
