@@ -3996,7 +3996,7 @@ const ROTAS = {
       ${S.admin ? `<a class="btn btn-line btn-block" href="#admin/historia" style="margin-bottom:12px">+ Adicionar momento</a>` : ''}
       ${xs.length ? `<div class="hist">${xs.map((h,k)=>`<div class="hist-it" style="animation-delay:${k*60}ms"><span class="hist-dot"></span>
           <div class="hist-ano">${h.mes?MES[h.mes]+' de ':''}${h.ano}</div>
-          <div class="card hist-card">${h.foto_url?`<img src="${esc(h.foto_url)}" alt="${esc(h.titulo)}" loading="lazy" onclick="window.open(this.src,'_blank')">`:''}<div class="hist-tx"><b>${esc(h.titulo)}</b>${h.texto?`<p>${linkificar(h.texto)}</p>`:''}</div></div></div>`).join('')}
+          <div class="card hist-card">${h.foto_url?`<img src="${esc(h.foto_url)}" alt="${esc(h.titulo)}" loading="lazy" draggable="false" style="pointer-events:none;-webkit-touch-callout:none">`:''}<div class="hist-tx"><b>${esc(h.titulo)}</b>${h.texto?`<p>${linkificar(h.texto)}</p>`:''}</div></div></div>`).join('')}
           <div class="hist-it fim"><span class="hist-dot"></span><div class="hist-ano">Hoje</div><div class="card hist-card"><div class="hist-tx"><b>E a história continua… 🙏</b><p>“Até aqui nos ajudou o Senhor.” — 1 Samuel 7:12</p></div></div></div></div>`
         : '<div class="card ag-vazio">A linha do tempo ainda está sendo montada.</div>'}`;
   },
