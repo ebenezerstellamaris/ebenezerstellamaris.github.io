@@ -2101,6 +2101,8 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .bolha:has(.msg-curt){margin-bottom:12px}
 .msg-coracao{position:absolute;left:50%;top:50%;font-size:34px;font-style:normal;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:msgCor .8s ease forwards;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
 @keyframes msgCor{0%{transform:translate(-50%,-50%) scale(0)}25%{transform:translate(-50%,-50%) scale(1.25)}45%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+#bbFim{height:1px}
+.pl-it.bloq{opacity:.55}
 </style>
 </head>
 <body>
@@ -3948,12 +3950,14 @@ const ROTAS = {
       const grf = await grifosCap(L[0], cap);
       lsSet('bb:ultimo', [L[0], cap]);
       const lidos = lsGet('bb:lidos',{}); lidos[L[0]+':'+cap]=1; lsSet('bb:lidos', lidos);
+      setTimeout(() => bbAcompanhar(L[0], cap), 0);
       const idx = LIVROS.indexOf(L);
       const ant = cap>1 ? [L[0],cap-1] : idx>0 ? [LIVROS[idx-1][0], LIVROS[idx-1][2]] : null;
       const prox = cap<L[2] ? [L[0],cap+1] : idx<LIVROS.length-1 ? [LIVROS[idx+1][0],1] : null;
       return `<div class="bb-top"><a href="#biblia/livro/${L[0]}">‹</a><h2>${esc(L[1])} ${cap}</h2><button onclick="bbFonte(-2)" aria-label="Diminuir letra">A−</button><button onclick="bbFonte(2)" aria-label="Aumentar letra">A+</button></div>
         <div class="bb-text" id="bbText" style="font-size:${lsGet('bb:fonte',18)}px;line-height:1.75">${vs.map(([n,t])=>`<span class="v${typeof grf[n]==='string'?' g-'+grf[n]:''}" data-v="${n}" onclick="bbToggle(this)"><sup>${n}</sup>${grfTexto(t, grf[n])}</span> `).join('')}</div>
         <div class="bb-nav">${ant?`<a class="btn btn-line" href="#biblia/ler/${ant[0]}/${ant[1]}">‹ Anterior</a>`:'<span style="flex:1"></span>'}${prox?`<a class="btn btn-navy" href="#biblia/ler/${prox[0]}/${prox[1]}">Próximo ›</a>`:'<span style="flex:1"></span>'}</div>
+        <div id="bbFim" aria-hidden="true"></div><div id="bbPlLido"></div>
         <p class="bb-fonte">Toque no versículo para grifar o versículo inteiro — ou segure o dedo no texto e arraste para grifar só uma parte.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
         <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts">${ehMembro()?'<button onclick="bbVincular()">⛪ Culto</button>':''}<button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
     }
@@ -5108,7 +5112,7 @@ function lgManual(){
     <h3 class="pl-h">☀️ Todo dia</h3>
     <div class="card lgm">
       ${it('📖','Versículo do dia','+10','Toque no cartão do versículo no início para <b>abrir a tela do versículo</b>. É ao abrir essa tela que o ponto conta — só ver o cartão no início não conta. Vale 1 vez por dia.')}
-      ${it('📚','Leitura do plano','+15','Abra seu plano de leitura e marque a leitura do dia como feita. Vale 1 vez por dia: marcar vários dias de uma vez no mesmo dia conta 15.')}
+      ${it('📚','Leitura do plano','+15','Abra o capítulo do dia e leia até o fim: ele é marcado sozinho. Cada dia do plano libera no seu dia (não dá para adiantar) e vale 1 vez por dia.')}
     </div>
     <h3 class="pl-h">🔥 Dias seguidos</h3>
     <div class="card lgm">
@@ -5120,7 +5124,7 @@ function lgManual(){
     </div>
     <h3 class="pl-h">⭐ Bônus</h3>
     <div class="card lgm">
-      ${it('📖','Concluir o plano da igreja','+100','Termine todos os dias do plano de leitura que a igreja destacou e ganhe também o selo do plano.')}
+      ${it('📖','Concluir o plano da igreja','+100','Termine o plano que a igreja destacou (7 dias ou mais), lendo em dias diferentes, e ganhe também o selo do plano.')}
       ${it('🏆','Top 10 do mês','Selo','No dia 1º de cada mês, os 10 que mais pontuaram no mês anterior ganham o selo do mês.')}
     </div>
     <h3 class="pl-h">🌱 Níveis</h3>
@@ -6010,7 +6014,7 @@ function plDataBonita(iso, longo){
   return dif===0 ? (longo?`Hoje, ${txt}`:'hoje') : dif===1 ? (longo?`Amanhã, ${txt}`:'amanhã') : (longo?txt:`em ${txt}`);
 }
 // início do plano para mim: data definida pelo autor (grupo) ou o dia em que eu comecei
-function plInicio(x){ if (x.data_inicio) return String(x.data_inicio).slice(0,10); if (x.iniciado_em) return String(x.iniciado_em).slice(0,10); return null; }
+function plInicio(x){ if (x.data_inicio) return String(x.data_inicio).slice(0,10); if (x.iniciado_em){ const d = new Date(x.iniciado_em); return isNaN(d) ? String(x.iniciado_em).slice(0,10) : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; } return null; }
 function plCapaHTML(x, tam){
   const u = x.capa_url && (urlOk(x.capa_url) || String(x.capa_url).startsWith('data:image/') || /^galeria\//.test(x.capa_url));
   return u ? `<div class="pl-capa ${tam}" style="background-image:url('${cssUrl(x.capa_url)}')"></div>`
@@ -6022,6 +6026,31 @@ function plItens(d){
   const out = []; plTrechos(d).forEach(x=>{ if (x.v) return out.push({l:x.l, c:x.a, v:x.v, t:plRefNome(x)}); for (let c=x.a;c<=x.b;c++) out.push({l:x.l, c, t:`${livro(x.l)[1]} ${c}`}); }); return out;
 }
 const plChecks = (pid, d) => lsGet(`pl:p:${pid}:${d}`, []);
+// ---------- regras justas do plano ----------
+// leitura conta quando a pessoa abre o capítulo, rola até o fim e fica um tempo mínimo lendo
+const BB_MIN_S = 20;
+const bbLidoReal = (l, c) => { const t = lsGet('bb:lidoReal', {})[l + ':' + c]; return t && Date.now() - t < 7 * 864e5; };
+function bbAcompanhar(l, c){
+  if (bbLidoReal(l, c)) return bbPlanoAvisar(l, c);
+  const t0 = Date.now(), fim = $('#bbFim'); if (!fim || !('IntersectionObserver' in window)) return;
+  let viu = false, tm = null;
+  const concluir = () => { if (!document.body.contains(fim)) return; const x = lsGet('bb:lidoReal', {}); x[l + ':' + c] = Date.now(); lsSet('bb:lidoReal', x); bbPlanoAvisar(l, c, true); };
+  const ob = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting) || viu) return; viu = true; ob.disconnect();
+    const falta = BB_MIN_S * 1000 - (Date.now() - t0); falta > 0 ? (tm = setTimeout(concluir, falta)) : concluir(); });
+  ob.observe(fim);
+  addEventListener('hashchange', () => { ob.disconnect(); clearTimeout(tm); }, {once:true});
+}
+// leu um capítulo que está no plano de hoje: marca a bolinha sozinho
+async function bbPlanoAvisar(l, c, agora){
+  const P = window._pl?.P, sel = window._plSel; if (!P || !sel || !window._pl.info?.inscrito) return;
+  const itens = plItens(P.dias[sel.d-1]); const k = itens.findIndex(it => it.l === l && (it.c|0) === c); if (k < 0) return;
+  const box = $('#bbPlLido'); if (box) box.innerHTML = `<a class="btn btn-navy btn-block" href="#leitura/${sel.pid}" style="margin-top:10px">✓ Lido · voltar ao plano (dia ${sel.d})</a>`;
+  if (!agora) return;
+  const ch = plChecks(sel.pid, sel.d); if (!ch.includes(k)){ window._plSel = sel; await plCheck(sel.pid, sel.d, k, true); }
+}
+// dia N libera N-1 dias depois do início (não dá para adiantar)
+function plLiberaEm(d){ const {P, info} = window._pl || {}; const ini = plInicio({...(info||{}), data_inicio: P?.data_inicio}) || hoje(); return plSomaDias(ini, d - 1); }
+const plLiberado = d => plLiberaEm(d) <= hoje();
 function plDiaHTML(pid, d){
   const {P, info, feitos} = window._pl; const itens = plItens(P.dias[d-1]), ch = plChecks(pid, d), feito = feitos.has(d), ini = plInicio({...info, data_inicio:P.data_inicio});
   const nota = (P.notas||{})[d];
@@ -6044,9 +6073,13 @@ async function plCarregarLeram(pid, d){
   if (!ehMembro()) return; const xs = await pl.leitoresDia(pid, d).catch(()=>[]); const el = $('#plLeram'); if (!el || window._plSel?.d!==d) return;
   el.innerHTML = xs.length ? `${plAvatares(xs, 6)}<span>${xs.length===1 ? `${esc(primeiroN(xs[0].nome))} já leu` : `${xs.length} pessoas já leram`}</span>` : '';
 }
-async function plCheck(pid, d, k){
+async function plCheck(pid, d, k, auto){
   const {P, feitos} = window._pl; const itens = plItens(P.dias[d-1]);
   let ch = plChecks(pid, d);
+  if (!feitos.has(d) && !ch.includes(k)){
+    if (!plLiberado(d)) return toast(`O dia ${d} libera em ${plDataBonita(plLiberaEm(d), true)}. Um dia de cada vez. 🙏`);
+    const it = itens[k]; if (!auto && it?.l && !bbLidoReal(it.l, it.c|0)){ toast('Toque no capítulo para ler. Ao terminar a leitura ele é marcado sozinho. 📖'); return; }
+  }
   if (feitos.has(d)){ ch = itens.map((_,i)=>i).filter(i=>i!==k); lsSet(`pl:p:${pid}:${d}`, ch); await pl.marcar(pid, d, false).catch(()=>{}); feitos.delete(d); }
   else { ch = ch.includes(k) ? ch.filter(i=>i!==k) : [...ch, k]; lsSet(`pl:p:${pid}:${d}`, ch);
     if (itens.every((_,i)=>ch.includes(i))){ try { await pl.marcar(pid, d, true); feitos.add(d); toast(`Dia ${d} concluído! 🎉`); try{navigator.vibrate?.(30);}catch(e){} } catch(e){ toast(traduzErro(e)); } } }
@@ -6056,7 +6089,7 @@ async function plCheck(pid, d, k){
 function plMenu(pid){
   const {P, info} = window._pl; const meu = P.autor_id===fd.uid();
   abrirSheet('Plano', `<div class="sheet-l" style="padding-bottom:16px;display:grid;gap:8px">
-    ${S.admin ? `<button class="btn btn-line btn-block" onclick="plDestaque(${pid},${!P.destaque})">${P.destaque?'Tirar do destaque':'⭐ Colocar em destaque (plano da igreja)'}</button>` : ''}
+    ${S.admin && (!meu || P.destaque) ? `<button class="btn btn-line btn-block" onclick="plDestaque(${pid},${!P.destaque})">${P.destaque?'Tirar do destaque':'⭐ Colocar em destaque (plano da igreja)'}</button>` : ''}
     ${meu ? `<button class="btn btn-line btn-block" onclick="plEditar(${pid})">✏️ Editar plano</button>` : ''}
     ${meu ? `<label class="btn btn-line btn-block" style="cursor:pointer">🖼️ ${P.capa_url?'Trocar':'Colocar'} imagem de capa<input type="file" accept="image/*" hidden onchange="plCapa(${pid}, this)"></label>` : ''}
     ${info.inscrito && !meu ? `<button class="btn btn-line btn-block" onclick="plSair(${pid},this)">Sair deste plano</button>` : ''}
@@ -6125,6 +6158,11 @@ function abrirConviteTexto(t){
   fecharSheet(); go(m[1]);
 }
 async function plMarcar(id, dia, on){
+  if (on && window._pl?.P?.id === id){
+    if (!plLiberado(dia)) return toast(`O dia ${dia} libera em ${plDataBonita(plLiberaEm(dia), true)}. Um dia de cada vez. 🙏`);
+    const falta = plItens(window._pl.P.dias[dia-1]).find(it => it.l && !bbLidoReal(it.l, it.c|0));
+    if (falta) return toast(`Leia ${falta.t} primeiro: abra o capítulo e leia até o fim. 📖`);
+  }
   if (await acao(()=>pl.marcar(id, dia, on), on ? 'Dia marcado como lido ✓' : 'Marcação removida.')){
     router();
   }
@@ -8455,6 +8493,8 @@ async function acao(fn, ok, ms=12000){
 const instaLimpo = v => String(v||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^instagram\.com\//i,'').replace(/[?#].*$/,'').replace(/\/+$/,'').replace(/^@/,'').trim();
 function traduzErro(e){
   const m = (e?.message||'').toLowerCase();
+  if (m.includes('dia_futuro')) return 'Esse dia do plano ainda não foi liberado. Cada dia libera no seu dia.';
+  if (m.includes('destaque_proprio')) return 'Outro administrador precisa colocar o seu plano em destaque.';
   if (m.includes('perfis_insta_ok')) return 'Instagram inválido: coloque só o @ (letras, números, ponto e _).';
   if (m.includes('cadastro_duplicado')){ const [,em,pr] = String(e.message).split('|'); setTimeout(()=>avisoDuplicado(em, pr==='google', true), 50); return 'Você já tem um cadastro no app.'; }
   if (m.includes('so_membros')) return 'Disponível só para membros liberados.';
