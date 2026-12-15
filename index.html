@@ -2146,6 +2146,18 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .bb-q-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;color:var(--navy)}
 .bb-q b{color:var(--navy);font-size:12.5px;line-height:1.15}.bb-q small{color:var(--muted);font-size:10.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media (max-width:340px){.bb-qs{grid-template-columns:repeat(2,1fr)}}
+.lp-agora,.lp-prox{padding:12px 14px;margin-bottom:8px}.lp-agora{border:1.5px solid var(--navy-2)}.lp-agora .k,.lp-prox .k{font-size:12px;font-weight:700;color:var(--navy-2);text-transform:uppercase;letter-spacing:.5px}
+.lp-agora p,.lp-prox p{margin:4px 0 0}.lp-agora b,.lp-prox b{color:var(--navy)}.lp-agora small,.lp-prox small{display:block;color:var(--muted);margin-top:3px;font-size:13px}
+.lp-minha{background:var(--gold-soft);color:var(--navy);border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:14px}
+.lp-ano{padding:12px 14px}.lp-ano summary{cursor:pointer;font-weight:700;color:var(--navy)}.lp-leg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
+.lp-g{font-style:normal;font-size:12px;border-radius:8px;padding:3px 8px;background:var(--tint);color:var(--navy)}.lp-g.g2{background:#f6ead0;color:#7a5512}.lp-g.g3{background:#dff0ec;color:#1f5d52}.lp-g.g4{background:#f3e3cf;color:#7a4a16}
+.lp-mes{margin-top:12px}.lp-mes>b{display:block;color:var(--navy);margin-bottom:4px}.lp-l{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:4px 0;border-bottom:1px solid var(--line)}.lp-l span{font-weight:700;color:var(--gold,#b8862e);min-width:44px}.lp-l.on{background:var(--tint);border-radius:8px;padding-left:6px}
+.lp-frase{text-align:center;font-style:italic;color:var(--navy-2);margin:0 0 10px}.lp-org{padding:12px 14px}.lp-org b{color:var(--navy)}.lp-org p{margin:6px 0 2px}.lp-org ul{margin:0 0 6px;padding-left:0;list-style:none}.lp-org li{margin:3px 0}.lp-org small{color:var(--muted)}
+.lp-rot{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lp-it{padding:10px 12px;margin:0}.lp-it:last-child{grid-column:1/-1}.lp-it-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}.lp-it-h b{color:var(--navy);font-size:14px;line-height:1.2}
+.lp-n{width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;flex:none}.lp-ic{font-size:20px}
+.lp-it ul{margin:0;padding-left:16px;font-size:13px;line-height:1.4}.lp-it li{margin:2px 0}
+.lp-vers{margin-top:10px;text-align:center;font-style:italic;padding:14px}.lp-vers small{display:block;font-style:normal;color:var(--muted);margin-top:4px}
+@media (max-width:360px){.lp-rot{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -3907,6 +3919,7 @@ const ROTAS = {
         ${m.descricao?`<h3 style="margin-top:8px">O que fazemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.descricao)}</p>`:''}
         ${m.historico?`<h3 style="margin-top:14px">O que já fizemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.historico)}</p>`:''}</div></div>
         ${m.membros.length?`<section><h2>Equipe</h2><div class="card"><div class="mn-equipe">${m.membros.map(p=>`<div class="mn-pessoa"><div class="mn-av">${avatar(p)}</div><div class="mn-tx"><b>${esc(p.nome)}</b>${p.funcao?`<div class="small muted">${esc(p.funcao)}</div>`:''}</div>${instrumento(p.funcao)?`<span class="mn-inst" aria-hidden="true">${instrumento(p.funcao)}</span>`:''}</div>`).join('')}</div></div></section>`:''}
+        ${/limpeza/i.test(m.nome||'') ? limpezaHTML() : ''}
         ${await minMuralHTML(m)}
         ${await minParticiparHTML(m)}
 `;
@@ -7127,6 +7140,54 @@ function rdSessao(m){
 }
 addEventListener('hashchange', () => setTimeout(rdPilula, 50));
 setInterval(() => { if (MU.dono !== 'radio' || !MU.a) return; const b = $('#rdBar'); if (b && MU.a.duration) b.style.width = (100 * MU.a.currentTime / MU.a.duration) + '%'; }, 500);
+
+/* ===================== Escala de limpeza 2027 (fixa) e roteiro ===================== */
+// rodízio semanal a partir do sábado 02/01/2027: o grupo do sábado limpa também no domingo (manhã e noite) e na quinta seguinte
+const LP_GRUPOS = [
+  {n:1, nomes:'Elaine, Veiga e Dora', quem:[/elaine/i, /evandro/i, /dora le[aã]o/i]},
+  {n:2, nomes:'Izabel e Osvaldo', quem:[/i[sz]abel/i, /osvaldo/i]},
+  {n:3, nomes:'Pastor Gabriel, Márcia Costa, Dorinha e Irá', quem:[/gabriel bessa/i, /m[aá]rcia costa/i, /doralice|dorinha/i, /iraildes/i]},
+  {n:4, nomes:'Luciana e Denis', quem:[/luciana/i, /denis/i]},
+];
+const LP_INI = '2027-01-02', LP_FIM = '2027-12-25';
+function lpSemanas(){ const xs = []; for (let d = LP_INI, k = 0; d <= LP_FIM; d = somaDias(d, 7), k++) xs.push({sab: d, dom: somaDias(d, 1), qui: somaDias(d, 5), g: LP_GRUPOS[k % 4]}); return xs; }
+const lpDM = d => d.slice(8,10) + '/' + d.slice(5,7);
+function limpezaHTML(){
+  const xs = lpSemanas(), hj = hoje();
+  const atual = xs.find(x => hj >= x.sab && hj <= x.qui) || null, prox = xs.find(x => x.sab > hj) || null;
+  const meu = S.perfil?.nome ? LP_GRUPOS.find(g => g.quem.some(r => r.test(S.perfil.nome))) : null;
+  const minha = meu ? xs.find(x => x.g === meu && x.qui >= hj) : null;
+  const sem = x => `<b>Grupo ${x.g.n}</b> · ${esc(x.g.nomes)}<small>Sáb ${lpDM(x.sab)} · Dom ${lpDM(x.dom)} (manhã e noite) · Qui ${lpDM(x.qui)}</small>`;
+  const meses = [...new Set(xs.map(x => x.sab.slice(5,7)))];
+  return `<section><h2>🧹 Escala de limpeza 2027</h2>
+    ${atual ? `<div class="card lp-agora"><span class="k">Esta semana</span><p>${sem(atual)}</p></div>` : ''}
+    ${prox ? `<div class="card lp-prox"><span class="k">${atual ? 'Próxima' : hj < LP_INI ? 'Começa em 02/01/2027' : 'Próxima'}</span><p>${sem(prox)}</p></div>` : ''}
+    ${minha ? `<div class="lp-minha">🙋 Sua próxima limpeza: <b>sáb ${lpDM(minha.sab)}</b> (Grupo ${meu.n})</div>` : ''}
+    <details class="card lp-ano"><summary>Ver a escala do ano todo</summary>
+      <div class="lp-leg">${LP_GRUPOS.map(g => `<span class="lp-g g${g.n}"><b>Grupo ${g.n}</b> ${esc(g.nomes)}</span>`).join('')}</div>
+      ${meses.map(mm => `<div class="lp-mes"><b>${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][+mm-1]}</b>${xs.filter(x => x.sab.slice(5,7) === mm).map(x => `<div class="lp-l ${x === atual ? 'on' : ''}"><span>${lpDM(x.sab)}</span><i class="lp-g g${x.g.n}">G${x.g.n}</i>${esc(x.g.nomes)}</div>`).join('')}</div>`).join('')}
+    </details></section>
+    ${lpRoteiroHTML()}`;
+}
+const LP_ROTEIRO = [
+  ['🧹','Área externa',['Varrer a frente da igreja','Varrer as laterais','Recolher folhas e lixo','Verificar se a entrada está limpa e organizada']],
+  ['🪣','Área interna (salão)',['Varrer todo o interior (inclusive cantos e debaixo dos bancos)','Passar pano úmido no chão','Limpar bancos e cadeiras (tirar o pó)','Organizar os assentos']],
+  ['🎤','Altar',['Tirar o pó com cuidado','Deixar organizados os microfones e os itens do altar']],
+  ['🚻','Banheiros',['Lavar vaso sanitário e pia','Limpar espelhos','Passar pano no chão','Repor papel higiênico, sabonete e papel toalha']],
+  ['🗑️','Lixeiras',['Recolher todo o lixo (interno e externo)','Trocar os sacos de lixo','Descartar corretamente']],
+  ['🚰','Bebedouro e cafeteira',['Verificar os copos descartáveis','Limpar as superfícies','Organizar o espaço']],
+  ['✅','Finalização',['Conferir se tudo está limpo e organizado','Verificar o cheiro do ambiente (desinfetante ou aromatizador, se precisar)','Checar portas, janelas e luzes','Deixar tudo pronto para o próximo culto']],
+];
+function lpRoteiroHTML(){
+  return `<section><h2>📋 Roteiro de limpeza da igreja</h2>
+    <p class="lp-frase">Servir na casa de Deus é um ato de amor! 💚</p>
+    <div class="card lp-org"><b>📅 Organização das equipes</b><p>O grupo da escala de sábado também assume a limpeza:</p>
+      <ul><li>✔️ No domingo, após o culto da manhã</li><li>✔️ No domingo, após o culto da noite</li><li>✔️ Na quinta-feira, após o culto</li></ul>
+      <small>Cada equipe é responsável por manter a igreja limpa durante todo o período.</small></div>
+    <div class="lp-rot">${LP_ROTEIRO.map(([ic, t, its], i) => `<div class="card lp-it"><div class="lp-it-h"><span class="lp-n">${i+1}</span><span class="lp-ic">${ic}</span><b>${t}</b></div><ul>${its.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
+    <div class="card lp-vers">“Tudo quanto fizerem, façam de todo o coração, como para o Senhor, e não para os homens.”<small>Colossenses 3:23</small></div>
+    <p class="lp-frase">Obrigado por servir com amor e dedicação! 🙌</p></section>`;
+}
 
 // o mesmo esquema da EBD serve de mural para qualquer ministério (escalas, orientações, avisos da equipe)
 let EBM = null;
