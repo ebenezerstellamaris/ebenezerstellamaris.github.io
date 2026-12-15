@@ -4618,12 +4618,14 @@ async function vddImagem(v){
 async function vddCompartilhar(btn){
   const v = window._vdd; if (!v) return;
   const t0 = btn?.innerHTML; if (btn){ btn.disabled = true; btn.textContent = 'Preparando…'; }
-  const txt = `☀️ Versículo do dia\n\n“${v.texto}”\n— ${v.ref}\n\nIgreja Batista Ebenézer Stella Maris\n${location.origin + location.pathname}#versiculo`;
+  const link = `${location.origin + location.pathname}#versiculo`;
+  // a imagem já traz o versículo e a logo: a legenda leva só o link do app
+  const txt = link;
   try {
     const blob = await vddImagem(v), f = new File([blob], 'versiculo-do-dia.jpg', {type:'image/jpeg'});
     if (navigator.canShare?.({files:[f]})) await navigator.share({files:[f], text: txt});
-    else if (navigator.share) await navigator.share({text: txt});
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'versiculo-do-dia.jpg'; a.click(); window.open('https://wa.me/?text='+encodeURIComponent(txt), '_blank'); }
+    else if (navigator.share) await navigator.share({text: `“${v.texto}” — ${v.ref}\n\n${link}`});
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'versiculo-do-dia.jpg'; a.click(); window.open('https://wa.me/?text='+encodeURIComponent(`“${v.texto}” — ${v.ref}\n\n${link}`), '_blank'); }
   } catch(e){ if (e?.name !== 'AbortError') toast('Não foi possível compartilhar agora.'); }
   if (btn){ btn.disabled = false; btn.innerHTML = t0; }
 }
