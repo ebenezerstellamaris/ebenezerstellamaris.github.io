@@ -2105,6 +2105,32 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 @keyframes msgCor{0%{transform:translate(-50%,-50%) scale(0)}25%{transform:translate(-50%,-50%) scale(1.25)}45%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
 #bbFim{height:1px}
 .pl-it.bloq{opacity:.55}
+.mu-post{display:block;padding:0;overflow:hidden;text-decoration:none;color:inherit;margin-bottom:12px}
+.mu-post img{width:100%;display:block;max-height:none;background:var(--tint)}.mu-post img+img{border-top:3px solid var(--card)}
+.mu-pt{padding:10px 14px 12px}.mu-pt b{color:var(--navy);font-size:16px}.mu-pt p{margin:4px 0 2px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mb-niv{display:flex;gap:6px;overflow-x:auto;margin:-2px 0 12px;scrollbar-width:none}.mb-niv::-webkit-scrollbar{display:none}
+.mb-niv button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.mb-niv button b{opacity:.6;margin-left:2px}.mb-niv button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.mb-nv{display:inline-block;vertical-align:2px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:4px;background:#e6f1ee;color:var(--navy-2)}
+.mb-nv.visitante{background:#fbf0dc;color:#8a5a12}
+.rd-hero{display:flex;gap:14px;align-items:center;background:linear-gradient(140deg,#0d5c5d,#073e40);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px}
+.rd-hero h2{color:#fff;margin:4px 0 2px}.rd-hero p{opacity:.85;font-size:14px;margin:0}.rd-ic{flex:none;width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.14);display:grid;place-items:center}.rd-ic svg{width:30px;height:30px}
+.rd-player{text-align:center;padding:18px 16px}.rd-capa{width:min(220px,62vw);aspect-ratio:1;margin:0 auto 12px;border-radius:18px;background:var(--tint) center/cover;box-shadow:0 12px 30px rgba(4,60,60,.25);display:grid;place-items:center;font-size:56px}
+.rd-capa:not([style*="url"])::after{content:"📻"}.rd-player.tocando .rd-capa{animation:rdPulso 2.4s ease-in-out infinite}
+@keyframes rdPulso{50%{transform:scale(1.03)}}
+.rd-info b{display:block;font-size:18px;color:var(--navy)}.rd-info span{display:block;color:var(--navy-2)}.rd-info small{display:block;margin-top:2px}
+.rd-ctl{display:flex;justify-content:center;align-items:center;gap:22px;margin:14px 0 10px}.rd-ctl button{border:0;background:none;font-size:24px;cursor:pointer;color:var(--navy)}
+.rd-ctl .rd-play{width:64px;height:64px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(4,88,90,.3)}
+.rd-bar{height:4px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 6px}.rd-bar i{display:block;height:100%;width:0;background:var(--gold,#c9a24a);transition:width .5s linear}
+.rd-full{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:var(--navy-2)}
+.rd-lista{padding:4px 6px}.rd-it{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 6px;border-radius:12px;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.rd-it img,.rd-sc{width:44px;height:44px;border-radius:9px;object-fit:cover;flex:none;background:var(--tint);display:grid;place-items:center}
+.rd-tx{flex:1;min-width:0}.rd-tx b,.rd-tx small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rd-tx b{color:var(--navy)}.rd-tx small{color:var(--muted,#6b7f7c)}
+.rd-it.on{background:var(--tint)}.rd-eq{display:none;gap:2px;align-items:flex-end;height:14px}.rd-it.on .rd-eq{display:flex}.rd-eq i{width:3px;background:var(--navy);border-radius:2px;animation:rdEq .9s ease-in-out infinite}.rd-eq i:nth-child(2){animation-delay:.2s}.rd-eq i:nth-child(3){animation-delay:.4s}
+@keyframes rdEq{0%,100%{height:4px}50%{height:14px}}
+.rd-pil{position:fixed;left:12px;right:12px;bottom:calc(78px + var(--safe-b,0px));z-index:60;max-width:536px;margin:0 auto;display:flex;align-items:center;gap:6px;background:#073e40;color:#fff;border-radius:16px;padding:7px 8px 7px 10px;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.rd-pil a{flex:1;min-width:0;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}.rd-pil-t{min-width:0}.rd-pil-t b,.rd-pil-t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rd-pil-t small{opacity:.75;font-size:12px}
+.rd-pil button{border:0;background:rgba(255,255,255,.14);color:#fff;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none}
 </style>
 </head>
 <body>
@@ -2136,6 +2162,7 @@ const F = {
   ministerios:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.9l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/><path d="M4 20.5c1.6-1.7 4.6-2.8 8-2.8s6.4 1.1 8 2.8a.8.8 0 0 1-.6 1.3H4.6a.8.8 0 0 1-.6-1.3z"/></svg>',
   chegar:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5a8 8 0 0 1 8 8c0 5.6-6.6 12-7.3 12.7a1 1 0 0 1-1.4 0C10.6 21.5 4 15.1 4 9.5a8 8 0 0 1 8-8zm0 4.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z"/></svg>',
   escalas:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zM4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9zm11.7 2.3a1 1 0 0 1 0 1.4l-4 4a1 1 0 0 1-1.4 0l-2-2a1 1 0 1 1 1.4-1.4l1.3 1.3 3.3-3.3a1 1 0 0 1 1.4 0z"/></svg>',
+  radio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l13-5"/><rect x="3" y="9" width="18" height="12" rx="2.5"/><circle cx="15.5" cy="15" r="2.8"/><path d="M6.5 13.5h4M6.5 16.5h4"/></svg>',
   louvor:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 3.2v11.3a3.5 3.5 0 1 1-2-3.16V7.3l-8 1.9v7.8A3.5 3.5 0 1 1 8 13.84V6.2a1 1 0 0 1 .77-.97l10-2.4A1 1 0 0 1 20 3.2z"/></svg>',
   biblia:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 0 1 2 2v14.5a.5.5 0 0 1-.5.5H6.5a1.5 1.5 0 0 0 0 3H19a1 1 0 0 1 0 2H6.5A3.5 3.5 0 0 1 3 20.5V5a3 3 0 0 1 3-3zm5 4v2.5H8.5v2H11V17h2v-6.5h2.5v-2H13V6z"/></svg>',
   agenda:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zM4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9zm3 2h3v3H7zm5 0h3v3h-3z"/></svg>',
@@ -3242,6 +3269,7 @@ const ROTAS = {
           t('#biblia', F.biblia, 'Bíblia'),
           ehCongregado() ? t('#louvor', F.louvor, 'Louvor') : '',
           t('#oracao', F.oracao, 'Oração'),
+          ehMembro() ? t('#radio', F.radio, 'Rádio<br>Ebenézer') : '',
           t('#contribuir', F.pix, 'Dízimos e<br>Ofertas'),
           !ehMembro() ? t('#leitura', F.leitura, 'Plano de<br>Leitura') : '',
           ehMembro() ? t('#aniversarios', F.bolo, 'Aniversários') : '',
@@ -3545,12 +3573,14 @@ const ROTAS = {
     }
     const eu = S.perfil || {};
     const norm = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-    return `<div class="mb-tit"><h2>Membros</h2>${xs.length?`<span class="mb-total" id="mbTotal" data-n="${xs.length}">${xs.length} ${xs.length===1?'membro':'membros'}</span>`:''}</div><p class="muted" style="margin:-4px 0 12px">Conheça os irmãos da Ebenézer e o que cada um faz.</p>
+    return `<div class="mb-tit"><h2>Membros</h2>${xs.length?`<span class="mb-total" id="mbTotal" data-n="${xs.length}">${xs.length} ${xs.length===1?'pessoa':'pessoas'}</span>`:''}</div><p class="muted" style="margin:-4px 0 12px">Conheça os irmãos da Ebenézer e o que cada um faz.</p>${(setTimeout(()=>window._mbNiv && membrosFiltrar(),0),'')}
       
       <div class="mb-busca">${LUPA}<input id="mbQ" type="search" placeholder="Buscar por nome, profissão ou bairro" oninput="membrosFiltrar()" aria-label="Buscar membros"></div>
+      ${(()=>{ const n = v => xs.filter(m=>(m.vinculo||'membro')===v).length, nc = n('congregado'), nv = n('visitante'); window._mbNiv = window._mbNiv || '';
+        return nc || nv ? `<div class="mb-niv">${[['','Todos',xs.length],['membro','Membros',n('membro')],['congregado','Congregados',nc],['visitante','Visitantes',nv]].filter(x=>x[2]).map(([k,t,q])=>`<button type="button" class="${window._mbNiv===k?'on':''}" data-k="${k}" onclick="window._mbNiv='${k}';document.querySelectorAll('.mb-niv button').forEach(b=>b.classList.toggle('on',b.dataset.k==='${k}'));membrosFiltrar()">${t} <b>${q}</b></button>`).join('')}</div>` : ''; })()}
       <div class="mb-lista">${xs.map((m,i)=>{
-        return `<div class="mb-card mb-row" data-q="${esc(norm([m.nome,m.profissao,m.empresa,m.bairro,m.cidade].join(' ')))}" style="animation-delay:${Math.min(i,12)*25}ms">
-          <a class="mb-info-l" href="#membros/${esc(m.id)}">${avatarDe(m.nome, m.foto_url, '', false, m.id)}<div class="tx"><b>${esc(m.nome)}</b>${m.profissao?`<div class="pf">${esc(m.profissao)}</div>`:''}${m.empresa?`<div class="ln">${IC_MALA}<span>${esc(m.empresa)}</span></div>`:''}${m.bairro||m.cidade?`<div class="ln">${IC_PIN}<span>${esc([m.bairro,m.cidade].filter(Boolean).join(', '))}</span></div>`:''}${m.bio?`<p class="bio">${esc(m.bio)}</p>`:''}</div></a>
+        return `<div class="mb-card mb-row" data-v="${esc(m.vinculo||'membro')}" data-q="${esc(norm([m.nome,m.profissao,m.empresa,m.bairro,m.cidade].join(' ')))}" style="animation-delay:${Math.min(i,12)*25}ms">
+          <a class="mb-info-l" href="#membros/${esc(m.id)}">${avatarDe(m.nome, m.foto_url, '', false, m.id)}<div class="tx"><b>${esc(m.nome)}</b>${m.vinculo==='congregado'||m.vinculo==='visitante'?` <span class="mb-nv ${m.vinculo}">${m.vinculo==='congregado'?'Congregado':'Visitante'}</span>`:''}${m.profissao?`<div class="pf">${esc(m.profissao)}</div>`:''}${m.empresa?`<div class="ln">${IC_MALA}<span>${esc(m.empresa)}</span></div>`:''}${m.bairro||m.cidade?`<div class="ln">${IC_PIN}<span>${esc([m.bairro,m.cidade].filter(Boolean).join(', '))}</span></div>`:''}${m.bio?`<p class="bio">${esc(m.bio)}</p>`:''}</div></a>
         </div>`; }).join('')}</div>
       <div class="card ag-vazio" id="mbVazio" ${xs.length?'hidden':''}>${xs.length?'Ninguém encontrado com essa busca.':'Ainda não há membros cadastrados.'}</div>`;
   },
@@ -3595,6 +3625,7 @@ const ROTAS = {
 
   async ebd(r){
     if (!S.user) return `<h2>EBD</h2><div class="card ag-vazio">Entre na sua conta para ver as aulas da Escola Bíblica.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
+    EBM = null;
     const min = await ebdMinisterio();
     if (!min) return `<h2>EBD</h2><div class="card ag-vazio">A área da EBD ainda não foi ativada.</div>`;
     const pode = S.admin || S.lider.includes(min.id);
@@ -3620,6 +3651,38 @@ const ROTAS = {
       <div class="card ag-vazio" id="ebdVazio" ${xs.length?'hidden':''}>${xs.length ? 'Nenhuma aula encontrada.' : 'Ainda não há aulas publicadas.'}</div>`;
   },
 
+
+  async radio(){
+    if (!S.user) { go('perfil'); return ''; }
+    const xs = await rdLista();
+    setTimeout(rdPintar, 0);
+    return `<div class="rd-hero"><span class="rd-ic">${F.radio}</span><div><span class="av3-tag com">Gospel · ao vivo do app</span><h2>Rádio Ebenézer</h2><p>As músicas que a igreja posta no feed e nos stories, tocando em sequência.</p></div></div>
+      ${xs.length ? `<div class="card rd-player" id="rdPlayer">
+          <div class="rd-capa" id="rdCapa"></div>
+          <div class="rd-info"><b id="rdTit">Toque no play para começar</b><span id="rdArt">${xs.length} ${xs.length===1?'música':'músicas'} na programação</span><small id="rdQuem" class="muted"></small></div>
+          <div class="rd-ctl"><button type="button" aria-label="Anterior" onclick="rdProx(-1)">⏮</button><button type="button" class="rd-play" id="rdPlay" aria-label="Tocar" onclick="rdAlternar()">${MU_PLAY.replace(/18/g,'30')}</button><button type="button" aria-label="Próxima" onclick="rdProx()">⏭</button></div>
+          <div class="rd-bar"><i id="rdBar"></i></div>
+          <a class="rd-full" id="rdFull" target="_blank" rel="noopener" href="#">Ouvir a música completa no Deezer ›</a>
+        </div>
+        <p class="small muted" style="text-align:center;margin:-4px 0 14px">Cada música toca um trecho de 30 segundos (é o que o Deezer libera). Poste uma música no feed ou no story e ela entra na rádio.</p>
+        <section><h2 style="font-size:18px">Programação</h2><div class="card rd-lista">${xs.map((m,k)=>`<button type="button" class="rd-it" data-k="${k}" onclick="rdTocarIdx(${k})">${m.c?`<img src="${esc(m.c)}" alt="" loading="lazy">`:'<span class="rd-sc">🎵</span>'}<span class="rd-tx"><b>${esc(m.t||'Música')}</b><small>${esc(m.a||'')}${m.quem?' · postada por '+esc(String(m.quem).split(' ')[0]):''}</small></span><span class="rd-eq"><i></i><i></i><i></i></span></button>`).join('')}</div></section>`
+      : `<div class="card ag-vazio">📻<br>A rádio ainda está sem músicas.<br><span class="small muted">Ao publicar no feed ou no story, toque em 🎵 Música: ela entra na programação.</span></div>`}`;
+  },
+
+  async mural(r){
+    if (!S.user) { go('perfil'); return ''; }
+    const ps = r.split('/'), mid = +ps[1], sub = ps[2];
+    const {mins} = await mn.tudo(hoje()); const m = mins.find(x=>x.id===mid); if (!m){ go('ministerios'); return ''; }
+    EBM = {mid, nome: m.nome};
+    const pode = S.admin || S.lider.includes(mid);
+    if (sub === 'nova') return pode ? ebdFormHTML(mid) : (go('ministerios/'+mid), '');
+    const xs = await eb.aulas(mid); if (!xs){ go('ministerios/'+mid); return ''; }
+    window._ebd = Object.fromEntries(xs.map(a=>[a.id,a]));
+    const a = window._ebd[+sub]; if (!a){ go('ministerios/'+mid); return ''; }
+    if (ps[3] === 'editar' && a.posso_editar) return ebdFormHTML(mid, a);
+    setTimeout(()=>ebdCarregarDuvidas(a.id), 0);
+    return ebdAulaHTML(a).replace(`href="#mural/${mid}">‹`, `href="#ministerios/${mid}">‹`);
+  },
 
   async aniversarios(){
     if (!S.user) return `<h2>Aniversariantes</h2><div class="card ag-vazio">Entre na sua conta para ver os aniversariantes da igreja.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
@@ -3816,6 +3879,7 @@ const ROTAS = {
         ${m.descricao?`<h3 style="margin-top:8px">O que fazemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.descricao)}</p>`:''}
         ${m.historico?`<h3 style="margin-top:14px">O que já fizemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.historico)}</p>`:''}</div></div>
         ${m.membros.length?`<section><h2>Equipe</h2><div class="card"><div class="mn-equipe">${m.membros.map(p=>`<div class="mn-pessoa"><div class="mn-av">${avatar(p)}</div><div class="mn-tx"><b>${esc(p.nome)}</b>${p.funcao?`<div class="small muted">${esc(p.funcao)}</div>`:''}</div>${instrumento(p.funcao)?`<span class="mn-inst" aria-hidden="true">${instrumento(p.funcao)}</span>`:''}</div>`).join('')}</div></div></section>`:''}
+        ${await minMuralHTML(m)}
         ${await minParticiparHTML(m)}
 `;
     }
@@ -4758,7 +4822,7 @@ const dz = {
 };
 // um tocador só para o app inteiro (feed, story e editor)
 const MU = { a: null, id: null, dono: null, liberado: false };
-function muEl(){ if (!MU.a){ MU.a = new Audio(); MU.a.preload = 'auto'; MU.a.addEventListener('ended', () => { if (!MU.a.loop) muParou(); }); } return MU.a; }
+function muEl(){ if (!MU.a){ MU.a = new Audio(); MU.a.preload = 'auto'; MU.a.addEventListener('ended', () => { if (MU.dono === 'radio') return rdProx(); if (!MU.a.loop) muParou(); }); } return MU.a; }
 // iPhone: só deixa tocar som depois de um toque; destrava o tocador no próprio toque
 function muDesbloquear(){ const a = muEl(); if (MU.liberado) return; MU.liberado = true; if (MU.id) return; try { a.src = MU_SILENCIO; a.play().catch(()=>{}); } catch(e){} }
 async function muTocar(id, dono, loop){
@@ -4780,7 +4844,7 @@ function muObservar(){
 }
 function muFeedChecar(){
   for (const el of [...MU.vis.keys()]) if (!el.isConnected) MU.vis.delete(el);
-  if (ST || SE || document.hidden) return;
+  if (ST || SE || document.hidden || MU.dono === 'radio') return;
   let melhor = null, r = .55; for (const [el, v] of MU.vis) if (v >= r){ r = v; melhor = el; }
   document.querySelectorAll('.post.mu-on').forEach(x => x !== melhor && x.classList.remove('mu-on'));
   if (!melhor || MU.mudo){ if (String(MU.dono||'').startsWith('feed')) muParar(); return; }
@@ -5826,10 +5890,11 @@ async function publicarPost(ev){
 }
 async function membrosFiltrar(){
   const q = ($('#mbQ')?.value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
-  document.querySelectorAll('.mb-card').forEach(c=>{ c.hidden = q && !c.dataset.q.includes(q); });
+  const nv = window._mbNiv || '';
+  document.querySelectorAll('.mb-card').forEach(c=>{ c.hidden = (q && !c.dataset.q.includes(q)) || (nv && c.dataset.v !== nv); });
   const vis = document.querySelectorAll('.mb-card:not([hidden])').length;
   $('#mbVazio').hidden = vis>0;
-  const t = $('#mbTotal'); if (t){ const n = +t.dataset.n; t.textContent = q ? `${vis} de ${n}` : `${n} ${n===1?'membro':'membros'}`; }
+  const t = $('#mbTotal'); if (t){ const n = +t.dataset.n; t.textContent = q || nv ? `${vis} de ${n}` : `${n} ${n===1?'pessoa':'pessoas'}`; }
 }
 
 /* ===================== Aniversários e mensagens: dados ===================== */
@@ -6769,6 +6834,93 @@ function tipoArquivo(f){
 const tamanhoTxt = b => !b ? '' : b < 1048576 ? Math.max(1,Math.round(b/1024))+' KB' : (b/1048576).toFixed(1).replace('.',',')+' MB';
 // a EBD é do Ministério de Ensino (aceita também um ministério chamado "EBD" ou "Escola Bíblica")
 async function ebdMinisterio(){ const {mins} = await mn.tudo(hoje()); return mins.find(m=>/^ebd|escola b[ií]blica/i.test(m.nome)) || mins.find(m=>ehEnsino(m)); }
+/* ===================== Rádio Ebenézer: músicas postadas no app ===================== */
+const RD = { xs: null, em: 0, k: -1, ordem: [] };
+async function rdLista(){
+  if (RD.xs && Date.now() - RD.em < 10*60e3) return RD.xs;
+  const vistos = new Set(), xs = [];
+  const add = (m, quem) => { const id = +m?.id; if (!id || vistos.has(id)) return; vistos.add(id); xs.push({id, t:m.t||'', a:m.a||'', c:m.c||'', quem:quem||''}); };
+  try {
+    let antes = null;
+    for (let pg = 0; pg < 8; pg++){
+      const ps = await fd.feed(antes); if (!ps?.length) break;
+      ps.forEach(p => (Array.isArray(p.midias) ? p.midias : []).forEach(m => m?.tipo === 'musica' && add(m, p.oficial ? 'Igreja Ebenézer' : p.autor_nome)));
+      antes = ps[ps.length-1].criado_em; if (ps.length < 15) break;
+    }
+  } catch(e){}
+  try { (await storiesAtivos()).forEach(x => { const id = +(JSON.stringify(x).match(/#mu=(\d+)/)||[])[1]; if (id) add({id}, x.oficial ? 'Igreja Ebenézer' : x.autor_nome); }); } catch(e){}
+  RD.xs = xs; RD.em = Date.now();
+  if (RD.ordem.length !== xs.length){ RD.ordem = xs.map((_,i)=>i).sort(()=>Math.random()-.5); }
+  return xs;
+}
+async function rdTocarIdx(k){
+  muDesbloquear();
+  const xs = RD.xs || await rdLista(); if (!xs.length) return;
+  RD.k = (k + xs.length) % xs.length; const m = xs[RD.k];
+  rdPintar(true);
+  const ok = await muTocar(m.id, 'radio', false);
+  if (!ok && MU.dono === 'radio' && MU.id === m.id){ RD.falhas = (RD.falhas||0) + 1; if (RD.falhas < 5) return rdProx(); toast('Não consegui tocar a rádio agora. Confira a internet.'); return muParar('radio'); }
+  RD.falhas = 0;
+  try { const f = await dz.faixa(m.id); Object.assign(m, {t: m.t || f.t, a: m.a || f.a, c: m.c || f.c}); } catch(e){}
+  rdPintar(); rdSessao(m);
+}
+function rdProx(dir){
+  const xs = RD.xs || []; if (!xs.length) return;
+  const pos = RD.ordem.indexOf(RD.k), n = RD.ordem.length;
+  const prox = RD.ordem[((pos < 0 ? -1 : pos) + (dir === -1 ? -1 : 1) + n) % n];
+  rdTocarIdx(prox);
+}
+function rdAlternar(){
+  muDesbloquear();
+  if (MU.dono === 'radio'){ const a = MU.a; if (a.paused){ a.play().catch(()=>{}); } else a.pause(); return rdPintar(); }
+  rdTocarIdx(RD.k >= 0 ? RD.k : RD.ordem[0] ?? 0);
+}
+function rdPintar(carregando){
+  const xs = RD.xs || [], m = xs[RD.k], tocando = MU.dono === 'radio' && MU.a && !MU.a.paused;
+  document.querySelectorAll('.rd-it').forEach(b => b.classList.toggle('on', +b.dataset.k === RD.k && MU.dono === 'radio'));
+  const pl = $('#rdPlay'); if (pl) pl.innerHTML = (tocando || carregando ? MU_PAUSA : MU_PLAY).replace(/18/g,'30');
+  $('#rdPlayer')?.classList.toggle('tocando', !!tocando);
+  if (m && $('#rdTit')){ $('#rdTit').textContent = m.t || 'Música'; $('#rdArt').textContent = m.a || ''; $('#rdQuem').textContent = m.quem ? 'Postada por ' + m.quem : '';
+    $('#rdCapa').style.backgroundImage = m.c ? `url('${cssUrl(m.c)}')` : ''; $('#rdFull').href = 'https://www.deezer.com/track/' + m.id; }
+  rdPilula();
+}
+// barrinha fora da página da rádio: dá para pausar de qualquer lugar do app
+function rdPilula(){
+  let p = $('#rdPil'); const ativo = MU.dono === 'radio' && location.hash !== '#radio';
+  if (!ativo){ p?.remove(); return; }
+  const m = (RD.xs||[])[RD.k] || {}, tocando = MU.a && !MU.a.paused;
+  if (!p){ p = document.createElement('div'); p.id = 'rdPil'; p.className = 'rd-pil'; document.body.appendChild(p); }
+  p.innerHTML = `<a href="#radio"><span class="rd-pil-ic">📻</span><span class="rd-pil-t"><b>${esc(m.t||'Rádio Ebenézer')}</b><small>${esc(m.a||'')}</small></span></a><button type="button" aria-label="${tocando?'Pausar':'Tocar'}" onclick="rdAlternar()">${tocando?MU_PAUSA:MU_PLAY}</button><button type="button" aria-label="Fechar a rádio" onclick="muParar('radio');rdPilula()">✕</button>`;
+}
+function rdSessao(m){
+  if (!('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({title: m.t || 'Música', artist: m.a || '', album: 'Rádio Ebenézer', artwork: m.c ? [{src: m.c, sizes: '250x250', type: 'image/jpeg'}] : []});
+    navigator.mediaSession.setActionHandler('nexttrack', () => rdProx());
+    navigator.mediaSession.setActionHandler('previoustrack', () => rdProx(-1));
+    navigator.mediaSession.setActionHandler('play', () => { MU.a?.play().catch(()=>{}); rdPintar(); });
+    navigator.mediaSession.setActionHandler('pause', () => { MU.a?.pause(); rdPintar(); });
+  } catch(e){}
+}
+addEventListener('hashchange', () => setTimeout(rdPilula, 50));
+setInterval(() => { if (MU.dono !== 'radio' || !MU.a) return; const b = $('#rdBar'); if (b && MU.a.duration) b.style.width = (100 * MU.a.currentTime / MU.a.duration) + '%'; }, 500);
+
+// o mesmo esquema da EBD serve de mural para qualquer ministério (escalas, orientações, avisos da equipe)
+let EBM = null;
+const ebB = () => EBM ? 'mural/' + EBM.mid : 'ebd';
+const ebT = (ebd, mural) => EBM ? mural : ebd;
+async function minMuralHTML(m){
+  const ens = await ebdMinisterio().catch(()=>null); if (ens && ens.id === m.id) return '';
+  const xs = await eb.aulas(m.id).catch(()=>null); if (xs === null) return '';
+  const pode = S.admin || S.lider.includes(m.id); if (!xs.length && !pode) return '';
+  window._ebd = Object.fromEntries(xs.map(a=>[a.id,a]));
+  const imgs = a => { const xs = (a.arquivos||[]).filter(x=>x.tipo==='imagem' && x.url).map(x=>x.url); return xs.length ? xs : a.capa_url ? [a.capa_url] : []; };
+  return `<section><h2>📌 Mural da equipe</h2>
+    ${pode ? `<a class="btn btn-navy btn-block" href="#mural/${m.id}/nova" style="margin-bottom:12px">+ Publicar no mural</a>` : ''}
+    ${xs.length ? xs.map(a=>`<a class="card mu-post" href="#mural/${m.id}/${a.id}">${imgs(a).map(u=>`<img src="${esc(u)}" alt="${esc(a.titulo)}" loading="lazy" draggable="false" oncontextmenu="return false">`).join('')}
+      <div class="mu-pt"><b>${esc(a.titulo)}</b>${a.descricao?`<p>${esc(a.descricao)}</p>`:''}<small class="muted">${esc(String(a.autor_nome||'').split(' ').slice(0,2).join(' '))} · ${fmtCurta(String(a.criado_em).slice(0,10))}${(a.arquivos||[]).length>1?` · ${a.arquivos.length} arquivos`:''}</small></div></a>`).join('')
+      : '<div class="card ag-vazio">Nada publicado ainda. Poste aqui a escala, orientações e recados para a equipe.</div>'}</section>`;
+}
 const eb = {
   async aulas(mid){
     if (DEMO){ const me = fd.uid(); return (demoDB.ebd_aulas||[]).filter(a=>a.ministerio_id===mid).sort((a,b)=>b.criado_em.localeCompare(a.criado_em)).map(a=>{ const au = fd.pessoa(a.autor_id);
@@ -6837,38 +6989,38 @@ function ebdAulaHTML(a){
     : x.tipo==='pdf' ? `<div class="ebd-arq" role="button" style="cursor:pointer" onclick="pdfVer(${esc(JSON.stringify(x.url))}, ${esc(JSON.stringify(x.nome||'PDF'))})">`
       + `<span class="ebd-ai">${TIPOS_EBD.pdf?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD.pdf?.[0]||'PDF'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><button type="button" class="btn btn-line btn-sm" onclick="event.stopPropagation();pdfBaixar(${esc(JSON.stringify(x.url))}, ${esc(JSON.stringify(x.nome||'material'))}, this)">Baixar</button><span class="btn btn-line btn-sm">Abrir</span></div>`
     : `<a class="ebd-arq" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="ebd-ai">${TIPOS_EBD[x.tipo]?.[2]||'📄'}</span><div class="ebd-an"><b>${esc(x.nome||'Arquivo')}</b><small class="muted">${TIPOS_EBD[x.tipo]?.[0]||'Arquivo'}${x.tamanho?' · '+tamanhoTxt(x.tamanho):''}</small></div><span class="btn btn-line btn-sm">Abrir</span></a>`;
-  return `<div class="bb-top"><a href="#ebd">‹</a><h2>EBD</h2></div>
+  return `<div class="bb-top"><a href="#${ebB()}">‹</a><h2>${EBM?esc(EBM.nome):'EBD'}</h2></div>
     <article class="card ebd-aula">
       ${ebdCapa(a, true)}
       <div class="ebd-cb"><h2 class="ebd-tit g">${esc(a.titulo)}</h2>
-        <div class="ebd-autor">${avatarDe(a.autor_nome, a.autor_foto, 'sm')}<div><b>${esc(a.autor_nome||'Professor(a)')}</b><small class="muted">Professor(a) · ${fmtCurta(String(a.criado_em).slice(0,10))}</small></div></div>
+        <div class="ebd-autor">${avatarDe(a.autor_nome, a.autor_foto, 'sm')}<div><b>${esc(a.autor_nome||'')}</b><small class="muted">${ebT('Professor(a)','Liderança')} · ${fmtCurta(String(a.criado_em).slice(0,10))}</small></div></div>
         ${a.descricao ? `<p class="ebd-dfull">${linkificar(a.descricao)}</p>` : ''}
       </div>
       ${yt ? `<div class="ebd-yt"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Gravação da aula" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : ''}
-      ${(a.arquivos||[]).length ? `<div class="ebd-cb"><h3 class="ebd-sec">Materiais da aula</h3>${a.arquivos.map(arq).join('')}</div>` : ''}
+      ${(a.arquivos||[]).length ? `<div class="ebd-cb"><h3 class="ebd-sec">${ebT('Materiais da aula','Arquivos')}</h3>${a.arquivos.map(arq).join('')}</div>` : ''}
       <div class="post-a ebd-ac"><button class="${a.curti?'on':''}" id="ebc${a.id}" aria-label="Curtir a aula" onclick="ebdCurtir(${a.id})">${a.curti?CORACAO_C:CORACAO}<span>${+a.curtidas||''}</span></button><button type="button" class="small muted ebd-qc" style="flex:1;text-align:left;border:0;background:none;padding:0;font:inherit;cursor:pointer" onclick="+(window._ebd?.[${a.id}]?.curtidas)>0 && verCurtidas(${a.id}, 'ebd')">${ebdCurtTxt(a)}</button>
-        ${a.posso_editar ? `<a class="ebd-ed" href="#ebd/${a.id}/editar" aria-label="Editar a aula">✏️ Editar</a><button aria-label="Apagar a aula" onclick="ebdApagarAula(${a.id},this)">🗑️</button>` : ''}</div>
+        ${a.posso_editar ? `<a class="ebd-ed" href="#${ebB()}/${a.id}/editar" aria-label="Editar a aula">✏️ Editar</a><button aria-label="Apagar a aula" onclick="ebdApagarAula(${a.id},this)">🗑️</button>` : ''}</div>
     </article>
-    <section><h2 style="font-size:19px">❓ Dúvidas <small class="muted" id="ebdNd" style="font-size:14px;font-weight:600"></small></h2>
+    <section><h2 style="font-size:19px">${ebT('❓ Dúvidas','💬 Comentários')} <small class="muted" id="ebdNd" style="font-size:14px;font-weight:600"></small></h2>
       <div class="card"><div id="ebdDuv"><div class="spin"></div></div>
-        <form class="ebd-dform" onsubmit="ebdEnviarDuvida(event,${a.id})"><textarea id="ebdDt" maxlength="1000" rows="2" placeholder="Escreva sua dúvida sobre a aula…"></textarea><button class="btn btn-navy" aria-label="Enviar dúvida">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form>
+        <form class="ebd-dform" onsubmit="ebdEnviarDuvida(event,${a.id})"><textarea id="ebdDt" maxlength="1000" rows="2" placeholder="${ebT('Escreva sua dúvida sobre a aula…','Escreva um comentário…')}"></textarea><button class="btn btn-navy" aria-label="Enviar dúvida">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form>
       </div></section>`;
 }
 async function ebdCarregarDuvidas(id){
   const box = $('#ebdDuv'); if (!box) return;
   let xs; try { xs = await eb.duvidas(id); } catch(e){ box.innerHTML = `<p class="small muted">${esc(traduzErro(e))}</p>`; return; }
   const n = $('#ebdNd'); if (n) n.textContent = xs.length ? `(${xs.length})` : '';
-  box.innerHTML = xs.length ? xs.map(c=>`<div class="ebd-duv ${c.professor?'prof':''}">${avatarDe(c.autor_nome, c.autor_foto, 'sm')}<div class="ebd-dt"><b>${esc(c.autor_nome||'Membro')}${c.professor?' <span class="ebd-pb">Professor(a)</span>':''}</b><p>${linkificar(c.texto)}</p><small class="muted">${quandoFoi(c.criado_em)}</small></div>${c.posso_apagar?`<button class="ebd-dx" aria-label="Apagar" onclick="ebdApagarDuvida(${c.id},${id},this)">✕</button>`:''}</div>`).join('')
-    : '<p class="small muted" style="padding:6px 2px 10px">Nenhuma dúvida ainda. Pergunte aqui que o(a) professor(a) responde.</p>';
+  box.innerHTML = xs.length ? xs.map(c=>`<div class="ebd-duv ${c.professor?'prof':''}">${avatarDe(c.autor_nome, c.autor_foto, 'sm')}<div class="ebd-dt"><b>${esc(c.autor_nome||'Membro')}${c.professor?` <span class="ebd-pb">${ebT('Professor(a)','Liderança')}</span>`:''}</b><p>${linkificar(c.texto)}</p><small class="muted">${quandoFoi(c.criado_em)}</small></div>${c.posso_apagar?`<button class="ebd-dx" aria-label="Apagar" onclick="ebdApagarDuvida(${c.id},${id},this)">✕</button>`:''}</div>`).join('')
+    : `<p class="small muted" style="padding:6px 2px 10px">${ebT('Nenhuma dúvida ainda. Pergunte aqui que o(a) professor(a) responde.','Nenhum comentário ainda.')}</p>`;
 }
 async function ebdEnviarDuvida(ev, id){
   ev.preventDefault(); const t = $('#ebdDt'); const v = (t.value||'').trim(); if (!v) return;
   const b = ev.target.querySelector('button'); b.disabled = true;
-  if (await acao(()=>eb.duvidar(id, v), 'Dúvida enviada!')){ t.value = ''; await ebdCarregarDuvidas(id); const a = window._ebd?.[id]; if (a) a.comentarios = (+a.comentarios||0)+1; }
+  if (await acao(()=>eb.duvidar(id, v), ebT('Dúvida enviada!','Comentário enviado!'))){ t.value = ''; await ebdCarregarDuvidas(id); const a = window._ebd?.[id]; if (a) a.comentarios = (+a.comentarios||0)+1; }
   b.disabled = false;
 }
 async function ebdApagarDuvida(cid, id, btn){ if (!confirmar2(btn)) return; if (await acao(()=>eb.apagarDuvida(cid), 'Apagada.')) ebdCarregarDuvidas(id); }
-function ebdCurtTxt(a){ const n=+a.curtidas||0; if(!n) return 'Curta esta aula'; if(a.curti) return n===1?'Você curtiu':`Curtido por <b>você</b> e mais <b>${n-1}</b> ${n-1===1?'pessoa':'pessoas'}`; return `Curtido por <b>${n}</b> ${n===1?'pessoa':'pessoas'}`; }
+function ebdCurtTxt(a){ const n=+a.curtidas||0; if(!n) return ebT('Curta esta aula','Curta esta publicação'); if(a.curti) return n===1?'Você curtiu':`Curtido por <b>você</b> e mais <b>${n-1}</b> ${n-1===1?'pessoa':'pessoas'}`; return `Curtido por <b>${n}</b> ${n===1?'pessoa':'pessoas'}`; }
 async function ebdCurtir(id){
   const a = window._ebd?.[id]; if (!a || a._c) return; a._c = true;
   const on = !a.curti; const pinta = () => { const b = $('#ebc'+id); if (b){ b.classList.toggle('on', !!a.curti); b.innerHTML = (a.curti?CORACAO_C:CORACAO)+`<span>${+a.curtidas||''}</span>`; const t = b.nextElementSibling; if (t) t.innerHTML = ebdCurtTxt(a); } };
@@ -6877,7 +7029,7 @@ async function ebdCurtir(id){
   finally { a._c = false; }
 }
 async function ebdApagarAula(id, btn){ if (!confirmar2(btn)) return;
-  if (await acao(async()=>{ if (DEMO){ demoDB.ebd_aulas = demoDB.ebd_aulas.filter(x=>x.id!==id); return; } const {error} = await sb.from('ebd_aulas').delete().eq('id', id); if (error) throw error; }, 'Aula apagada.')) go('ebd'); }
+  if (await acao(async()=>{ if (DEMO){ demoDB.ebd_aulas = demoDB.ebd_aulas.filter(x=>x.id!==id); return; } const {error} = await sb.from('ebd_aulas').delete().eq('id', id); if (error) throw error; }, ebT('Aula apagada.','Publicação apagada.'))) go(ebB()); }
 function ebdFiltrar(){
   const q = ($('#ebdQ')?.value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
   let n = 0; document.querySelectorAll('.ebd-card').forEach(el=>{ const ok = !q || el.dataset.q.includes(q); el.hidden = !ok; if (ok) n++; });
@@ -6888,19 +7040,19 @@ let ebdArqs = [], ebdCapaArq = null;
 function ebdFormHTML(mid, a){
   ebdArqs = []; ebdCapaArq = null; window._ebdRemover = [];
   const ed = !!a, capa = a?.capa_url;
-  return `<div class="bb-top"><a href="#ebd${ed?'/'+a.id:''}">‹</a><h2>${ed?'Editar aula':'Nova aula'}</h2></div>
+  return `<div class="bb-top"><a href="#${ebB()}${ed?'/'+a.id:''}">‹</a><h2>${ed?ebT('Editar aula','Editar publicação'):ebT('Nova aula','Nova publicação')}</h2></div>
     <div class="card"><form onsubmit="ebdPublicar(event,${mid}${ed?','+a.id:''})">
-      <label>Capa da aula</label>
+      <label>${ebT('Capa da aula','Capa')}</label>
       <label class="ebd-capa-in ${capa?'tem':''}" id="ebdCapaPrev" ${capa?`style="background-image:url('${cssUrl(capa)}')"`:''}><span>🖼️<br>Toque para escolher a capa<br><small>(opcional — se não tiver, usamos a primeira imagem ou o vídeo)</small></span><input type="file" accept="image/*" hidden onchange="ebdEscolherCapa(this)"></label>
-      <label for="ebdTit">Título *</label><input id="ebdTit" maxlength="160" required placeholder="Ex.: Lição 3 — Os patriarcas" value="${esc(a?.titulo||'')}">
-      <label for="ebdDesc">Descrição breve</label><textarea id="ebdDesc" maxlength="1500" rows="3" placeholder="Do que se tratou a aula, texto-base…">${esc(a?.descricao||'')}</textarea>
+      <label for="ebdTit">Título *</label><input id="ebdTit" maxlength="160" required placeholder="${ebT('Ex.: Lição 3 — Os patriarcas','Ex.: Escala de limpeza 2027')}" value="${esc(a?.titulo||'')}">
+      <label for="ebdDesc">Descrição breve</label><textarea id="ebdDesc" maxlength="1500" rows="3" placeholder="${ebT('Do que se tratou a aula, texto-base…','Orientações, recados…')}">${esc(a?.descricao||'')}</textarea>
       ${ed && (a.arquivos||[]).length ? `<label>Materiais já publicados</label>${a.arquivos.map(x=>`<div class="ebd-sel" id="ebdJa${x.id}"><span>${TIPOS_EBD[x.tipo]?.[2]||'📎'}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.nome||'arquivo')}</span><button type="button" class="btn btn-line btn-sm" onclick="ebdMarcarRemover(${x.id})">Remover</button></div>`).join('')}` : ''}
       <label>${ed?'Adicionar materiais':'Materiais'} (PDF, imagens, áudios, vídeos, Word…)</label>
       <label class="btn btn-line btn-block" style="margin:0;cursor:pointer">📎 Escolher arquivos<input type="file" multiple hidden accept=".pdf,image/*,audio/*,video/*,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" onchange="ebdEscolher(this)"></label>
       <div id="ebdSel"></div>
       <label for="ebdYt">Link do YouTube com a gravação (opcional)</label><input id="ebdYt" inputmode="url" placeholder="https://youtube.com/…" value="${esc(a?.youtube_url||'')}">
       <p class="small muted" style="margin-top:6px">Até 50 MB por arquivo.</p>
-      <button class="btn btn-navy btn-block" id="ebdBtn" style="margin-top:12px">${ed?'Salvar alterações':'Publicar aula'}</button>
+      <button class="btn btn-navy btn-block" id="ebdBtn" style="margin-top:12px">${ed?'Salvar alterações':ebT('Publicar aula','Publicar')}</button>
     </form></div>`;
 }
 function ebdEscolherCapa(input){
@@ -6926,7 +7078,7 @@ function ebdMarcarRemover(id){
 async function ebdPublicar(ev, mid, editId){
   ev.preventDefault();
   const titulo = $('#ebdTit').value.trim(), descricao = $('#ebdDesc').value.trim() || null, yt = $('#ebdYt').value.trim() || null;
-  if (!titulo) return toast('Coloque o título da aula.');
+  if (!titulo) return toast(ebT('Coloque o título da aula.','Coloque um título.'));
   if (yt && !ytId(yt)) return toast('O link do YouTube não parece válido.');
   const b = $('#ebdBtn'); b.disabled = true;
   let novaId = null;
@@ -6955,9 +7107,9 @@ async function ebdPublicar(ev, mid, editId){
       if (DEMO) demoDB.materiais.push({id:++seq, ...m, autor_id: fd.uid(), criado_em: new Date().toISOString()});
       else { const {error} = await sb.from('materiais').insert(m); if (error) throw error; }
     }
-  }, editId ? 'Aula atualizada ✅' : 'Aula publicada! 📖');
-  b.disabled = false; b.textContent = editId ? 'Salvar alterações' : 'Publicar aula';
-  if (ok){ ebdArqs = []; ebdCapaArq = null; go('ebd/'+novaId); }
+  }, editId ? ebT('Aula atualizada ✅','Publicação atualizada ✅') : ebT('Aula publicada! 📖','Publicado no mural! 📌'));
+  b.disabled = false; b.textContent = editId ? 'Salvar alterações' : ebT('Publicar aula','Publicar');
+  if (ok){ ebdArqs = []; ebdCapaArq = null; go(ebB()+'/'+novaId); }
 }
 
 /* ===================== Escala do mês e disponibilidade: dados ===================== */
