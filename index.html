@@ -2131,6 +2131,7 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .rd-pil{position:fixed;left:12px;right:12px;bottom:calc(78px + var(--safe-b,0px));z-index:60;max-width:536px;margin:0 auto;display:flex;align-items:center;gap:6px;background:#073e40;color:#fff;border-radius:16px;padding:7px 8px 7px 10px;box-shadow:0 10px 26px rgba(0,0,0,.28)}
 .rd-pil a{flex:1;min-width:0;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}.rd-pil-t{min-width:0}.rd-pil-t b,.rd-pil-t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rd-pil-t small{opacity:.75;font-size:12px}
 .rd-pil button{border:0;background:rgba(255,255,255,.14);color:#fff;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none}
+.rd-seg{margin-bottom:14px}.av-capa{background-size:contain!important;background-repeat:no-repeat;background-color:#fff}.av-live{color:#d33!important;font-weight:700;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -3269,7 +3270,6 @@ const ROTAS = {
           t('#biblia', F.biblia, 'Bíblia'),
           ehCongregado() ? t('#louvor', F.louvor, 'Louvor') : '',
           t('#oracao', F.oracao, 'Oração'),
-          ehMembro() ? t('#radio', F.radio, 'Rádio<br>Ebenézer') : '',
           t('#contribuir', F.pix, 'Dízimos e<br>Ofertas'),
           !ehMembro() ? t('#leitura', F.leitura, 'Plano de<br>Leitura') : '',
           ehMembro() ? t('#aniversarios', F.bolo, 'Aniversários') : '',
@@ -3284,6 +3284,7 @@ const ROTAS = {
           ehCongregado() ? t('#ebd', F.ebd, 'EBD') : '',
           ehMembro() ? t('#mensagens', F.msg, 'Chat') : '',
           ehMembro() ? t('#caminhada', F.passos, 'Caminhada') : '',
+          ehMembro() ? t('#radio', F.radio, 'Rádio') : '',
           `<a class="tile" href="#euvou"><span class="ic ev-ic">${F.euvou}<b id="evN" class="ev-n" hidden></b></span>Eu vou</a>`
         ].filter(Boolean);
         // Dízimos logo abaixo da Bíblia (os dois em laranja, um em cima do outro)
@@ -3652,11 +3653,19 @@ const ROTAS = {
   },
 
 
-  async radio(){
+  async radio(r){
     if (!S.user) { go('perfil'); return ''; }
+    const aba = location.hash === '#radio/app' || (location.hash === '#radio' && MU.dono === 'radio') ? 'app' : 'aovivo';
+    const seg = `<div class="bb-seg rd-seg"><button class="${aba==='aovivo'?'on':''}" onclick="go('radio/aovivo')">🔴 Gospel ao vivo</button><button class="${aba==='app'?'on':''}" onclick="go('radio/app')">🎵 Músicas da igreja</button></div>`;
+    if (aba === 'aovivo'){ setTimeout(avCarregar, 0);
+      return `<div class="rd-hero"><span class="rd-ic">${F.radio}</span><div><span class="av3-tag com">Ao vivo</span><h2>Rádio</h2><p>Rádios gospel do Brasil transmitindo agora.</p></div></div>${seg}
+        <div class="card rd-player" id="avPlayer" hidden><div class="rd-capa av-capa" id="avCapa"></div><div class="rd-info"><b id="avNome"></b><span id="avLocal"></span><small class="muted av-live">● AO VIVO</small></div>
+          <div class="rd-ctl"><button type="button" class="rd-play" id="avPlay" aria-label="Tocar" onclick="avAlternar()">${MU_PLAY.replace(/18/g,'30')}</button></div></div>
+        <section><h2 style="font-size:18px">Estações</h2><div class="card rd-lista" id="avLista"><div class="spin"></div></div></section>
+        <p class="small muted" style="text-align:center">Transmissão das próprias rádios. Se uma não abrir, escolha outra.</p>`; }
     const xs = await rdLista();
     setTimeout(rdPintar, 0);
-    return `<div class="rd-hero"><span class="rd-ic">${F.radio}</span><div><span class="av3-tag com">Gospel · ao vivo do app</span><h2>Rádio Ebenézer</h2><p>As músicas que a igreja posta no feed e nos stories, tocando em sequência.</p></div></div>
+    return `<div class="rd-hero"><span class="rd-ic">${F.radio}</span><div><span class="av3-tag com">Músicas da igreja</span><h2>Rádio Ebenézer</h2><p>As músicas que a igreja posta no feed e nos stories, tocando em sequência.</p></div></div>${seg}
       ${xs.length ? `<div class="card rd-player" id="rdPlayer">
           <div class="rd-capa" id="rdCapa"></div>
           <div class="rd-info"><b id="rdTit">Toque no play para começar</b><span id="rdArt">${xs.length} ${xs.length===1?'música':'músicas'} na programação</span><small id="rdQuem" class="muted"></small></div>
@@ -4844,7 +4853,7 @@ function muObservar(){
 }
 function muFeedChecar(){
   for (const el of [...MU.vis.keys()]) if (!el.isConnected) MU.vis.delete(el);
-  if (ST || SE || document.hidden || MU.dono === 'radio') return;
+  if (ST || SE || document.hidden || MU.dono === 'radio' || MU.dono === 'aovivo') return;
   let melhor = null, r = .55; for (const [el, v] of MU.vis) if (v >= r){ r = v; melhor = el; }
   document.querySelectorAll('.post.mu-on').forEach(x => x !== melhor && x.classList.remove('mu-on'));
   if (!melhor || MU.mudo){ if (String(MU.dono||'').startsWith('feed')) muParar(); return; }
@@ -6834,6 +6843,52 @@ function tipoArquivo(f){
 const tamanhoTxt = b => !b ? '' : b < 1048576 ? Math.max(1,Math.round(b/1024))+' KB' : (b/1048576).toFixed(1).replace('.',',')+' MB';
 // a EBD é do Ministério de Ensino (aceita também um ministério chamado "EBD" ou "Escola Bíblica")
 async function ebdMinisterio(){ const {mins} = await mn.tudo(hoje()); return mins.find(m=>/^ebd|escola b[ií]blica/i.test(m.nome)) || mins.find(m=>ehEnsino(m)); }
+/* ===================== Rádio ao vivo: estações gospel do Brasil (diretório aberto Radio Browser) ===================== */
+const AV = { xs: null, em: 0, k: -1 };
+const AV_SERV = ['https://de1.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info', 'https://de2.api.radio-browser.info'];
+const ehIOSav = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+async function avEstacoes(){
+  if (AV.xs && Date.now() - AV.em < 30*60e3) return AV.xs;
+  const q = 'json/stations/search?tag=gospel&countrycode=BR&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=40';
+  for (const sv of AV_SERV){
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
+      const r = await fetch(`${sv}/${q}`, {signal: ctl.signal}); clearTimeout(t); if (!r.ok) continue;
+      const vistos = new Set();
+      AV.xs = (await r.json()).filter(x => x.url_resolved && /^https:/.test(x.url_resolved) && (ehIOSav || !/\.m3u8/i.test(x.url_resolved)))
+        .filter(x => { const k = x.name.trim().toLowerCase(); if (vistos.has(k)) return false; vistos.add(k); return true; })
+        .slice(0, 25).map(x => ({id: x.stationuuid, n: x.name.trim(), u: x.url_resolved, f: /^https:/.test(x.favicon||'') ? x.favicon : '', l: [x.state, 'Brasil'].filter(Boolean).join(' · ')}));
+      AV.em = Date.now(); return AV.xs;
+    } catch(e){}
+  }
+  return AV.xs || [];
+}
+async function avCarregar(){
+  const box = $('#avLista'); if (!box) return;
+  const xs = await avEstacoes();
+  if (!$('#avLista')) return;
+  box.innerHTML = xs.length ? xs.map((x,k)=>`<button type="button" class="rd-it" data-k="${k}" onclick="avTocar(${k})">${x.f?`<img src="${esc(x.f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-sc',textContent:'📻'}))">`:'<span class="rd-sc">📻</span>'}<span class="rd-tx"><b>${esc(x.n)}</b><small>${esc(x.l)}</small></span><span class="rd-eq"><i></i><i></i><i></i></span></button>`).join('')
+    : '<div class="ag-vazio">Não consegui carregar as rádios agora. Confira a internet e tente de novo.</div>';
+  avPintar();
+}
+async function avTocar(k){
+  muDesbloquear(); const x = (AV.xs||[])[k]; if (!x) return;
+  AV.k = k; const a = muEl(); MU.id = 'av:' + x.id; MU.dono = 'aovivo'; a.loop = false;
+  avPintar(true);
+  try { a.src = x.u; await a.play(); }
+  catch(e){ if (MU.dono === 'aovivo' && AV.k === k){ toast('Essa rádio não abriu agora. Escolha outra. 📻'); muParar('aovivo'); } }
+  avPintar(); try { if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: x.n, artist: 'Ao vivo', album: 'Rádio', artwork: x.f ? [{src: x.f}] : []}); } catch(e){}
+}
+function avAlternar(){ if (MU.dono === 'aovivo'){ const a = MU.a; if (a.paused){ a.play().catch(()=>{}); } else a.pause(); return avPintar(); } avTocar(AV.k >= 0 ? AV.k : 0); }
+function avPintar(carregando){
+  const x = (AV.xs||[])[AV.k], tocando = MU.dono === 'aovivo' && MU.a && !MU.a.paused;
+  document.querySelectorAll('#avLista .rd-it').forEach(b => b.classList.toggle('on', +b.dataset.k === AV.k && MU.dono === 'aovivo'));
+  const p = $('#avPlayer'); if (p){ p.hidden = !x; p.classList.toggle('tocando', !!tocando); }
+  if (x && $('#avNome')){ $('#avNome').textContent = x.n; $('#avLocal').textContent = x.l; $('#avCapa').style.backgroundImage = x.f ? `url('${cssUrl(x.f)}')` : ''; }
+  const pl = $('#avPlay'); if (pl) pl.innerHTML = (tocando || carregando ? MU_PAUSA : MU_PLAY).replace(/18/g,'30');
+  rdPilula();
+}
+
 /* ===================== Rádio Ebenézer: músicas postadas no app ===================== */
 const RD = { xs: null, em: 0, k: -1, ordem: [] };
 async function rdLista(){
@@ -6886,11 +6941,12 @@ function rdPintar(carregando){
 }
 // barrinha fora da página da rádio: dá para pausar de qualquer lugar do app
 function rdPilula(){
-  let p = $('#rdPil'); const ativo = MU.dono === 'radio' && location.hash !== '#radio';
+  let p = $('#rdPil'); const vivo = MU.dono === 'aovivo', ativo = (MU.dono === 'radio' || vivo) && !location.hash.startsWith('#radio');
   if (!ativo){ p?.remove(); return; }
-  const m = (RD.xs||[])[RD.k] || {}, tocando = MU.a && !MU.a.paused;
+  const x = vivo ? (AV.xs||[])[AV.k] || {} : null;
+  const m = vivo ? {t: x.n, a: '● Ao vivo'} : (RD.xs||[])[RD.k] || {}, tocando = MU.a && !MU.a.paused;
   if (!p){ p = document.createElement('div'); p.id = 'rdPil'; p.className = 'rd-pil'; document.body.appendChild(p); }
-  p.innerHTML = `<a href="#radio"><span class="rd-pil-ic">📻</span><span class="rd-pil-t"><b>${esc(m.t||'Rádio Ebenézer')}</b><small>${esc(m.a||'')}</small></span></a><button type="button" aria-label="${tocando?'Pausar':'Tocar'}" onclick="rdAlternar()">${tocando?MU_PAUSA:MU_PLAY}</button><button type="button" aria-label="Fechar a rádio" onclick="muParar('radio');rdPilula()">✕</button>`;
+  p.innerHTML = `<a href="#radio"><span class="rd-pil-ic">📻</span><span class="rd-pil-t"><b>${esc(m.t||'Rádio Ebenézer')}</b><small>${esc(m.a||'')}</small></span></a><button type="button" aria-label="${tocando?'Pausar':'Tocar'}" onclick="${vivo?'avAlternar()':'rdAlternar()'};rdPilula()">${tocando?MU_PAUSA:MU_PLAY}</button><button type="button" aria-label="Fechar a rádio" onclick="muParar();rdPilula()">✕</button>`;
 }
 function rdSessao(m){
   if (!('mediaSession' in navigator)) return;
