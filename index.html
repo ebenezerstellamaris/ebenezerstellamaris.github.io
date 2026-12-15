@@ -2160,6 +2160,9 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 @media (max-width:360px){.lp-rot{grid-template-columns:1fr}}
 .agp-it.agp-minha{background:var(--gold-soft);border-radius:12px;padding:8px 10px;margin:4px 0}.agp-it.agp-minha h3{color:var(--navy)}
 .agf-tb.mi{background:var(--gold-soft)!important;color:var(--navy)!important;font-weight:700}
+.rd-it.rd-fixa{background:var(--gold-soft)}.rd-it.rd-fixa b{color:var(--navy)}
+.av-widget iframe{width:100%;height:190px;border:0;border-radius:14px;display:block}.av-widget p{margin:6px 0 0}
+.rd-player.so-widget .rd-capa,.rd-player.so-widget .rd-ctl{display:none}
 </style>
 </head>
 <body>
@@ -3692,8 +3695,8 @@ const ROTAS = {
     const aba = location.hash === '#radio/app' || (location.hash === '#radio' && MU.dono === 'radio') ? 'app' : 'aovivo';
     const seg = `<div class="bb-seg rd-seg"><button class="${aba==='aovivo'?'on':''}" onclick="go('radio/aovivo')">🔴 Gospel ao vivo</button><button class="${aba==='app'?'on':''}" onclick="go('radio/app')">🎵 Músicas da igreja</button></div>`;
     if (aba === 'aovivo'){ setTimeout(avCarregar, 0);
-      return `<div class="rd-hero"><span class="rd-ic">${F.radio}</span><div><span class="av3-tag com">Ao vivo</span><h2>Rádio</h2><p>Rádios gospel do Brasil transmitindo agora.</p></div></div>${seg}
-        <div class="card rd-player" id="avPlayer" hidden><div class="rd-capa av-capa" id="avCapa"></div><div class="rd-info"><b id="avNome"></b><span id="avLocal"></span><small class="muted av-live">● AO VIVO</small></div>
+      return `<div class="rd-hero"><span class="rd-ic">${F.radio}</span><div><span class="av3-tag com">Ao vivo</span><h2>Rádio</h2><p>A Rede 3.16, rádio batista, e outras rádios gospel do Brasil transmitindo agora.</p></div></div>${seg}
+        <div class="card rd-player" id="avPlayer" hidden><div class="rd-capa av-capa" id="avCapa"></div><div id="avWidget" class="av-widget"></div><div class="rd-info"><b id="avNome"></b><span id="avLocal"></span><small class="muted av-live">● AO VIVO</small></div>
           <div class="rd-ctl"><button type="button" aria-label="Rádio anterior" onclick="avProx(-1)">⏮</button><button type="button" class="rd-play" id="avPlay" aria-label="Tocar" onclick="avAlternar()">${MU_PLAY.replace(/18/g,'30')}</button><button type="button" aria-label="Próxima rádio" onclick="avProx()">⏭</button></div></div>
         <section><h2 style="font-size:18px">Estações</h2><div class="card rd-lista" id="avLista"><div class="spin"></div></div></section>
         <p class="small muted" style="text-align:center">Transmissão das próprias rádios. Se uma não abrir, escolha outra.</p>`; }
@@ -7033,32 +7036,48 @@ async function ebdMinisterio(){ const {mins} = await mn.tudo(hoje()); return min
 const AV = { xs: null, em: 0, k: -1 };
 const AV_SERV = ['https://de1.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info', 'https://de2.api.radio-browser.info'];
 const ehIOSav = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// rádio principal, pedida pelo pastor: Rede 3.16 (Junta de Missões Nacionais da Convenção Batista Brasileira)
+const AV_PRINCIPAL = {n:'Rede 3.16', l:'⭐ Principal · Rádio Batista (Missões Nacionais · CBB)', f:'https://rede316.com.br/wp-content/uploads/2025/05/botao-play-rede-316.png', fixa:true,
+  // se a transmissão direta não for achada, usa o player oficial do site deles (sinal Bahia)
+  widget:'https://public-player-widget.webradiosite.com/?cover=1&current_track=1&schedules=0&link=0&popup=0&share=0&embed=0&auto_play=0&source=6705&theme=light&color=3&identifier=Rede%203.16%20-%20Bahia&info=https%3A%2F%2Fpublic-player-widget.webradiosite.com%2Fapp%2Fplayer%2Finfo%2F251396%3Fhash%3D81803ce69c94644cb560bac8ceaeb9705aa17a52&locale=pt-br'};
+async function avBuscar(q){
+  for (const sv of AV_SERV){
+    try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
+      const r = await fetch(`${sv}/${q}`, {signal: ctl.signal}); clearTimeout(t); if (r.ok) return await r.json(); } catch(e){}
+  }
+  return null;
+}
 async function avEstacoes(){
   if (AV.xs && Date.now() - AV.em < 30*60e3) return AV.xs;
-  const q = 'json/stations/search?tag=gospel&countrycode=BR&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=40';
-  for (const sv of AV_SERV){
-    try {
-      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 7000);
-      const r = await fetch(`${sv}/${q}`, {signal: ctl.signal}); clearTimeout(t); if (!r.ok) continue;
-      const vistos = new Set();
-      AV.xs = (await r.json()).filter(x => x.url_resolved && /^https:/.test(x.url_resolved) && (ehIOSav || !/\.m3u8/i.test(x.url_resolved)))
+  const [lista, r316] = await Promise.all([
+    avBuscar('json/stations/search?tag=gospel&countrycode=BR&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=40'),
+    avBuscar('json/stations/search?name=Rede%203.16&hidebroken=true&order=clickcount&reverse=true&limit=10')]);
+  const p316 = (r316||[]).find(x => /rede\s*3[.,]?16/i.test(x.name) && /^https:/.test(x.url_resolved||''));
+  const principal = {...AV_PRINCIPAL, id: p316?.stationuuid || 'rede316', u: p316?.url_resolved || ''};
+  { const r = lista ? {ok:true, json: async () => lista} : null;
+    try { if (!r) throw 0;
+      const vistos = new Set(['rede 3.16']);
+      AV.xs = [principal, ...(await r.json()).filter(x => x.url_resolved && /^https:/.test(x.url_resolved) && (ehIOSav || !/\.m3u8/i.test(x.url_resolved)))
         .filter(x => { const k = x.name.trim().toLowerCase(); if (vistos.has(k)) return false; vistos.add(k); return true; })
-        .slice(0, 25).map(x => ({id: x.stationuuid, n: x.name.trim(), u: x.url_resolved, f: /^https:/.test(x.favicon||'') ? x.favicon : '', l: [x.state, 'Brasil'].filter(Boolean).join(' · ')}));
+        .filter(x => !/rede\s*3[.,]?16/i.test(x.name))
+        .slice(0, 25).map(x => ({id: x.stationuuid, n: x.name.trim(), u: x.url_resolved, f: /^https:/.test(x.favicon||'') ? x.favicon : '', l: [x.state, 'Brasil'].filter(Boolean).join(' · ')}))];
       AV.em = Date.now(); return AV.xs;
     } catch(e){}
   }
-  return AV.xs || [];
+  return AV.xs || [principal];
 }
 async function avCarregar(){
   const box = $('#avLista'); if (!box) return;
   const xs = await avEstacoes();
   if (!$('#avLista')) return;
-  box.innerHTML = xs.length ? xs.map((x,k)=>`<button type="button" class="rd-it" data-k="${k}" onclick="avTocar(${k})">${x.f?`<img src="${esc(x.f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-sc',textContent:'📻'}))">`:'<span class="rd-sc">📻</span>'}<span class="rd-tx"><b>${esc(x.n)}</b><small>${esc(x.l)}</small></span><span class="rd-eq"><i></i><i></i><i></i></span></button>`).join('')
+  if (AV.k < 0 && xs[0]?.fixa) AV.k = 0;
+  box.innerHTML = xs.length ? xs.map((x,k)=>`<button type="button" class="rd-it ${x.fixa?'rd-fixa':''}" data-k="${k}" onclick="avTocar(${k})">${x.f?`<img src="${esc(x.f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-sc',textContent:'📻'}))">`:'<span class="rd-sc">📻</span>'}<span class="rd-tx"><b>${esc(x.n)}</b><small>${esc(x.l)}</small></span><span class="rd-eq"><i></i><i></i><i></i></span></button>`).join('')
     : '<div class="ag-vazio">Não consegui carregar as rádios agora. Confira a internet e tente de novo.</div>';
   avPintar();
 }
 async function avTocar(k){
   muDesbloquear(); const x = (AV.xs||[])[k]; if (!x) return;
+  if (!x.u && x.widget){ AV.k = k; if (MU.dono === 'aovivo') muParar('aovivo'); avPintar(); const w = $('#avWidget'); if (w && !w.innerHTML) w.innerHTML = `<iframe src="${esc(x.widget)}" title="Player da ${esc(x.n)}" allow="autoplay" loading="lazy"></iframe><p class="small muted">Toque no ▶ do player acima para ouvir.</p>`; return; }
   AV.k = k; const a = muEl(); MU.id = 'av:' + x.id; MU.dono = 'aovivo'; a.loop = false;
   avPintar(true);
   try { a.src = x.u; await a.play(); }
@@ -7072,7 +7091,7 @@ function avAlternar(){ if (MU.dono === 'aovivo'){ const a = MU.a; if (a.paused){
 function avPintar(carregando){
   const x = (AV.xs||[])[AV.k], tocando = MU.dono === 'aovivo' && MU.a && !MU.a.paused;
   document.querySelectorAll('#avLista .rd-it').forEach(b => b.classList.toggle('on', +b.dataset.k === AV.k && MU.dono === 'aovivo'));
-  const p = $('#avPlayer'); if (p){ p.hidden = !x; p.classList.toggle('tocando', !!tocando); }
+  const p = $('#avPlayer'); if (p){ p.hidden = !x; p.classList.toggle('tocando', !!tocando); p.classList.toggle('so-widget', !!(x && !x.u && x.widget)); if (!(x && !x.u && x.widget)){ const w = $('#avWidget'); if (w) w.innerHTML = ''; } }
   if (x && $('#avNome')){ $('#avNome').textContent = x.n; $('#avLocal').textContent = x.l; $('#avCapa').style.backgroundImage = x.f ? `url('${cssUrl(x.f)}')` : ''; }
   const pl = $('#avPlay'); if (pl) pl.innerHTML = (tocando || carregando ? MU_PAUSA : MU_PLAY).replace(/18/g,'30');
   rdPilula();
