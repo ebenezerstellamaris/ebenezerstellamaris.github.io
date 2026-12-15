@@ -4581,36 +4581,8 @@ const vddTxtAmens = n => n ? `${n} ${n===1?'irmão disse':'irmãos disseram'} am
 const VDD_CORES = [['#0d6e6e','#033f40'],['#245a5a','#0f3333'],['#2e6b5a','#14382d'],['#2f5d6b','#14303a'],['#4a6b4f','#22371f'],['#6b5a3a','#352a17'],['#1f5552','#0d2928']];   // só tons da paleta da igreja
 const vddCor = d => VDD_CORES[(parseDate(d||hoje())||new Date()).getDay()] || VDD_CORES[0];
 const vddFundo = d => { const [a,b] = vddCor(d); return `background:linear-gradient(150deg,${a},${b})`; };
-// cada compartilhamento sai com um fundo diferente: degradê suave de luzes coloridas (estilo aurora), sem desenhos
-const VDD_CENAS = [
-  {base:'#0f4c5c', luzes:['#2bb3a3','#f2c46d','#1d7a8c','#7fd1c7']},   // turquesa e dourado
-  {base:'#2a1f4f', luzes:['#7b5cd6','#e58fb5','#3d6fd1','#b79cf2']},   // lilás e rosa
-  {base:'#123a5e', luzes:['#3e8ed8','#79d3e8','#2457a6','#c4e3f2']},   // azul céu
-  {base:'#4a2a22', luzes:['#e08a5a','#f6c27a','#b2563f','#f0a58a']},   // terracota e pêssego
-  {base:'#1d3b2a', luzes:['#4fae7a','#c8dd7a','#2b7a5a','#9fd8b0']},   // verde folha
-  {base:'#3b1f3a', luzes:['#c2577f','#f2a679','#7a3f8f','#f5c6a5']},   // vinho e coral
-  {base:'#14324a', luzes:['#2f9fb0','#9a7fe0','#1f5f9a','#7fe0d0']},   // azul e violeta
-  {base:'#3a3218', luzes:['#d6a640','#f4dc8a','#a07a2a','#e9c26a']},   // dourado
-];
-function vddFundoAurora(g, W, H, cena, rnd){
-  g.fillStyle = cena.base; g.fillRect(0, 0, W, H);
-  // manchas grandes de luz bem desfocadas
-  const k = .25; const cv = document.createElement('canvas'); cv.width = W*k; cv.height = H*k; const q = cv.getContext('2d');
-  q.fillStyle = cena.base; q.fillRect(0, 0, cv.width, cv.height);
-  q.filter = 'blur(38px)';
-  for (let i = 0; i < 7; i++){ const cor = cena.luzes[i % cena.luzes.length];
-    q.globalAlpha = .55 + rnd()*.35; q.fillStyle = cor; q.beginPath();
-    q.ellipse(rnd()*cv.width, rnd()*cv.height, cv.width*(.22 + rnd()*.3), cv.height*(.14 + rnd()*.22), rnd()*3, 0, 7); q.fill(); }
-  q.filter = 'none'; q.globalAlpha = 1;
-  g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, W, H); cv.width = cv.height = 0;
-  // pontinhos de luz bem sutis
-  for (let i = 0; i < 26; i++){ const r = 3 + rnd()*14, x = rnd()*W, y = rnd()*H; const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
-  // granulado leve para não ficar "chapado"
-  const ruido = g.getImageData(0, 0, W, H), d = ruido.data;
-  for (let i = 0; i < d.length; i += 4){ const n = (rnd() - .5) * 10; d[i] += n; d[i+1] += n; d[i+2] += n; }
-  g.putImageData(ruido, 0, 0);
-}
+// cada compartilhamento sai com uma foto de paisagem diferente (pasta versiculo/); o versículo fica no céu, como nos modelos da Dora
+const VDD_FOTOS = ['versiculo/paisagem-1.jpg', 'versiculo/paisagem-2.jpg'];
 // logo da igreja em branco, sem caixa
 async function vddLogoBranca(lw){
   const img = new Image(); img.src = 'logo-completa.png'; await img.decode();
@@ -4619,28 +4591,28 @@ async function vddLogoBranca(lw){
   return cv;
 }
 async function vddImagem(v){
-  try { await document.fonts.load('500 60px Montserrat'); } catch(e){}
+  try { await Promise.all([document.fonts.load('700 60px Outfit'), document.fonts.load('600 60px Caveat')]); } catch(e){}
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  let semente = (Math.random() * 1e9) | 0; const rnd = () => ((semente = (semente * 1664525 + 1013904223) >>> 0) / 4294967296);
-  const ult = lsGet('vdd:cena', -1); let k = Math.floor(Math.random() * VDD_CENAS.length); if (k === ult) k = (k + 1) % VDD_CENAS.length; lsSet('vdd:cena', k);
-  vddFundoAurora(g, W, H, VDD_CENAS[k], rnd);
-  const veu = g.createLinearGradient(0, 0, 0, H); veu.addColorStop(0, 'rgba(0,0,0,.18)'); veu.addColorStop(.5, 'rgba(0,0,0,.22)'); veu.addColorStop(1, 'rgba(0,0,0,.28)');
-  g.fillStyle = veu; g.fillRect(0, 0, W, H);
-  let topo = 80;
-  try { const lg = await vddLogoBranca(390); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 16; g.drawImage(lg, W/2 - lg.width/2, topo); g.shadowBlur = 0; topo += lg.height; }
-  catch(e){ g.fillStyle = '#fff'; g.font = '700 38px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('Igreja Batista Ebenézer', W/2, topo + 40); topo += 50; }
-  g.textAlign = 'center'; g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 12;
-  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '700 30px Inter, system-ui, sans-serif'; g.fillText('VERSÍCULO DO DIA', W/2, topo + 90);
-  g.shadowBlur = 0; g.fillRect(W/2 - 40, topo + 110, 80, 3);
-  const texto = '“' + v.texto + '”', ini = topo + 160, area = H - ini - 170; let fs = 64, linhas;
-  const quebrar = () => { const ps = texto.split(' '), ls = []; let l = ''; g.font = `500 ${fs}px Montserrat, Inter, sans-serif`;
-    for (const w of ps){ const t = l ? l+' '+w : w; if (g.measureText(t).width > W-180 && l){ ls.push(l); l = w; } else l = t; } if (l) ls.push(l); return ls; };
-  do { linhas = quebrar(); if (linhas.length * fs * 1.38 + 90 > area) fs -= 3; else break; } while (fs > 30);
-  const alt = linhas.length * fs * 1.38, y0 = ini + (area - alt - 90) / 2 + fs;
-  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 16; g.fillStyle = '#fff';
-  linhas.forEach((l, i) => g.fillText(l, W/2, y0 + i*fs*1.38));
-  g.font = '700 44px Inter, system-ui, sans-serif'; g.fillText(v.ref, W/2, y0 + alt + 50);
-  g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '600 26px Inter, sans-serif'; g.fillText('Stella Maris · Salvador', W/2, H - 64);
+  const ult = lsGet('vdd:foto', -1); let k = Math.floor(Math.random() * VDD_FOTOS.length); if (k === ult && VDD_FOTOS.length > 1) k = (k + 1) % VDD_FOTOS.length; lsSet('vdd:foto', k);
+  try { const im = new Image(); im.src = VDD_FOTOS[k]; await im.decode(); const sc = Math.max(W / im.width, H / im.height); g.drawImage(im, (W - im.width*sc)/2, (H - im.height*sc)/2, im.width*sc, im.height*sc); }
+  catch(e){ const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#9fc3d8'); gr.addColorStop(1, '#2f6a63'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+  // texto no céu: escuro em céu claro, branco em céu escuro
+  const amostra = g.getImageData(160, 200, W - 320, 420).data; let lum = 0; for (let i = 0; i < amostra.length; i += 16) lum += .2126*amostra[i] + .7152*amostra[i+1] + .0722*amostra[i+2];
+  lum /= amostra.length / 16; const escuro = lum > 150, cor = escuro ? '#1f1d1a' : '#ffffff';
+  const texto = v.texto.replace(/\s+/g, ' ').trim(); let fs = 70, linhas;
+  const quebrar = () => { const ps = texto.split(' '), ls = []; let l = ''; g.font = `700 ${fs}px Outfit, Inter, sans-serif`;
+    for (const w of ps){ const t = l ? l+' '+w : w; if (g.measureText(t).width > W - 240 && l){ ls.push(l); l = w; } else l = t; } if (l) ls.push(l); return ls; };
+  do { linhas = quebrar(); if (linhas.length * fs * 1.2 > 400) fs -= 2; else break; } while (fs > 36);
+  const alt = linhas.length * fs * 1.2, y0 = Math.max(120, 380 - alt/2) + fs*.85;
+  // véu bem suave atrás do texto quando o versículo é longo e desce perto da paisagem
+  if (y0 + alt > 560){ const vg = g.createLinearGradient(0, 0, 0, y0 + alt + 200); const vc = escuro ? '255,255,255' : '0,0,0';
+    vg.addColorStop(0, `rgba(${vc},.0)`); vg.addColorStop(.35, `rgba(${vc},.28)`); vg.addColorStop(.85, `rgba(${vc},.28)`); vg.addColorStop(1, `rgba(${vc},0)`); g.fillStyle = vg; g.fillRect(0, 0, W, y0 + alt + 200); }
+  g.textAlign = 'center'; g.fillStyle = cor; g.shadowColor = escuro ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)'; g.shadowBlur = 10;
+  linhas.forEach((l, i) => g.fillText(l, W/2, y0 + i*fs*1.2));
+  g.font = '600 58px Caveat, cursive'; g.fillText(v.ref, W/2, y0 + alt + 62);
+  // logo branca embaixo, sobre a paisagem
+  try { const lg = await vddLogoBranca(300); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 22; g.drawImage(lg, W/2 - lg.width/2, H - lg.height - 70); } catch(e){}
+  g.shadowBlur = 0;
   return await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
 }
 async function vddCompartilhar(btn){
