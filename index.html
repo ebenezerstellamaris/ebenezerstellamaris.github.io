@@ -4581,68 +4581,66 @@ const vddTxtAmens = n => n ? `${n} ${n===1?'irmão disse':'irmãos disseram'} am
 const VDD_CORES = [['#0d6e6e','#033f40'],['#245a5a','#0f3333'],['#2e6b5a','#14382d'],['#2f5d6b','#14303a'],['#4a6b4f','#22371f'],['#6b5a3a','#352a17'],['#1f5552','#0d2928']];   // só tons da paleta da igreja
 const vddCor = d => VDD_CORES[(parseDate(d||hoje())||new Date()).getDay()] || VDD_CORES[0];
 const vddFundo = d => { const [a,b] = vddCor(d); return `background:linear-gradient(150deg,${a},${b})`; };
-// cada compartilhamento sai com uma paisagem suave diferente (céu, sol e montanhas/mar desenhados na hora)
+// cada compartilhamento sai com um fundo diferente: degradê suave de luzes coloridas (estilo aurora), sem desenhos
 const VDD_CENAS = [
-  {ceu:['#f6c79b','#e98b7a','#6b4f7a'], sol:'#fff1c9', ter:['#8a5a78','#5a3e63','#33284a'], tipo:'montanha'},    // pôr do sol
-  {ceu:['#a7d3e8','#6fa9cf','#2f6390'], sol:'#fffbe6', ter:['#4f8fa8','#2d6c8a','#174b66'], tipo:'mar'},          // manhã no mar
-  {ceu:['#ffe2b0','#f3b27a','#c8775c'], sol:'#fff6d8', ter:['#b9875d','#8c6142','#5b3f2c'], tipo:'campo'},        // campo dourado
-  {ceu:['#c9b8e8','#8f7cc4','#3f3577'], sol:'#fbe9ff', ter:['#6e5ea8','#4a3f86','#2a2457'], tipo:'montanha'},    // entardecer lilás
-  {ceu:['#bfe3d3','#7cbfa7','#2f7464'], sol:'#f4fff6', ter:['#5ea38a','#3b7f6a','#1f5547'], tipo:'colinas'},     // vale verde
-  {ceu:['#fbd3c4','#f19aa0','#7f5a8f'], sol:'#fff0e6', ter:['#c77f8e','#8f5a76','#4e3a5f'], tipo:'mar'},          // aurora rosada
-  {ceu:['#9fc6e6','#5b8fc2','#223e6b'], sol:'#f2f7ff', ter:['#4b77a6','#2f5785','#18355a'], tipo:'montanha'},    // montanhas azuis
-  {ceu:['#ffe9a8','#f4c46a','#d0884a'], sol:'#fffbe8', ter:['#7aa36b','#557f4c','#355a33'], tipo:'colinas'},     // manhã no campo
+  {base:'#0f4c5c', luzes:['#2bb3a3','#f2c46d','#1d7a8c','#7fd1c7']},   // turquesa e dourado
+  {base:'#2a1f4f', luzes:['#7b5cd6','#e58fb5','#3d6fd1','#b79cf2']},   // lilás e rosa
+  {base:'#123a5e', luzes:['#3e8ed8','#79d3e8','#2457a6','#c4e3f2']},   // azul céu
+  {base:'#4a2a22', luzes:['#e08a5a','#f6c27a','#b2563f','#f0a58a']},   // terracota e pêssego
+  {base:'#1d3b2a', luzes:['#4fae7a','#c8dd7a','#2b7a5a','#9fd8b0']},   // verde folha
+  {base:'#3b1f3a', luzes:['#c2577f','#f2a679','#7a3f8f','#f5c6a5']},   // vinho e coral
+  {base:'#14324a', luzes:['#2f9fb0','#9a7fe0','#1f5f9a','#7fe0d0']},   // azul e violeta
+  {base:'#3a3218', luzes:['#d6a640','#f4dc8a','#a07a2a','#e9c26a']},   // dourado
 ];
-function vddPaisagem(g, W, H, cena, rnd){
-  const ceu = g.createLinearGradient(0, 0, 0, H); ceu.addColorStop(0, cena.ceu[2]); ceu.addColorStop(.55, cena.ceu[1]); ceu.addColorStop(1, cena.ceu[0]);
-  g.fillStyle = ceu; g.fillRect(0, 0, W, H);
-  const sx = W * (.25 + rnd() * .5), sy = H * (.6 + rnd() * .06), sr = 90 + rnd() * 40;
-  const halo = g.createRadialGradient(sx, sy, sr * .4, sx, sy, sr * 4); halo.addColorStop(0, cena.sol + 'cc'); halo.addColorStop(1, cena.sol + '00');
-  g.fillStyle = halo; g.fillRect(0, 0, W, H); g.fillStyle = cena.sol; g.globalAlpha = .9; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill(); g.globalAlpha = 1;
-  // nuvens bem leves
-  g.fillStyle = 'rgba(255,255,255,.16)';
-  for (let k = 0; k < 4; k++){ const cx = rnd() * W, cy = H * (.12 + rnd() * .35), cw = 160 + rnd() * 200; g.beginPath(); g.ellipse(cx, cy, cw, cw * .16, 0, 0, 7); g.ellipse(cx + cw*.3, cy - cw*.08, cw*.5, cw*.14, 0, 0, 7); g.fill(); }
-  const camadas = cena.ter, base = [.7, .78, .87];
-  camadas.forEach((cor, k) => {
-    const y0 = H * base[k]; g.fillStyle = cor; g.beginPath(); g.moveTo(0, H);
-    if (cena.tipo === 'mar' && k > 0){ const amp = 10 + k*6; for (let x = 0; x <= W; x += 20) g.lineTo(x, y0 + Math.sin(x/(70+k*30) + rnd()*.2 + k) * amp); }
-    else {
-      const picos = cena.tipo === 'montanha' ? 4 + k : 3, amp = cena.tipo === 'montanha' ? 170 - k*35 : cena.tipo === 'campo' ? 40 - k*8 : 90 - k*20;
-      const pts = [...Array(picos + 1)].map((_, i) => [i * W / picos + (rnd() - .5) * 80, y0 - rnd() * amp]);
-      g.lineTo(-20, pts[0][1]);
-      for (let i = 0; i < pts.length - 1; i++){ const [x1,y1] = pts[i], [x2,y2] = pts[i+1], mx = (x1+x2)/2;
-        if (cena.tipo === 'montanha') { g.lineTo(mx, Math.min(y1, y2) - amp * .25 * rnd()); g.lineTo(x2, y2); } else g.quadraticCurveTo(x1 + (x2-x1)*.5, (y1+y2)/2 - amp*.6, x2, y2); }
-      g.lineTo(W + 20, pts[pts.length-1][1]);
-    }
-    g.lineTo(W, H); g.closePath(); g.fill();
-  });
+function vddFundoAurora(g, W, H, cena, rnd){
+  g.fillStyle = cena.base; g.fillRect(0, 0, W, H);
+  // manchas grandes de luz bem desfocadas
+  const k = .25; const cv = document.createElement('canvas'); cv.width = W*k; cv.height = H*k; const q = cv.getContext('2d');
+  q.fillStyle = cena.base; q.fillRect(0, 0, cv.width, cv.height);
+  q.filter = 'blur(38px)';
+  for (let i = 0; i < 7; i++){ const cor = cena.luzes[i % cena.luzes.length];
+    q.globalAlpha = .55 + rnd()*.35; q.fillStyle = cor; q.beginPath();
+    q.ellipse(rnd()*cv.width, rnd()*cv.height, cv.width*(.22 + rnd()*.3), cv.height*(.14 + rnd()*.22), rnd()*3, 0, 7); q.fill(); }
+  q.filter = 'none'; q.globalAlpha = 1;
+  g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, W, H); cv.width = cv.height = 0;
+  // pontinhos de luz bem sutis
+  for (let i = 0; i < 26; i++){ const r = 3 + rnd()*14, x = rnd()*W, y = rnd()*H; const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  // granulado leve para não ficar "chapado"
+  const ruido = g.getImageData(0, 0, W, H), d = ruido.data;
+  for (let i = 0; i < d.length; i += 4){ const n = (rnd() - .5) * 10; d[i] += n; d[i+1] += n; d[i+2] += n; }
+  g.putImageData(ruido, 0, 0);
+}
+// logo da igreja em branco, sem caixa
+async function vddLogoBranca(lw){
+  const img = new Image(); img.src = 'logo-completa.png'; await img.decode();
+  const lh = Math.round(lw * img.height / img.width), cv = document.createElement('canvas'); cv.width = lw; cv.height = lh; const q = cv.getContext('2d');
+  q.drawImage(img, 0, 0, lw, lh); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, lw, lh);
+  return cv;
 }
 async function vddImagem(v){
   try { await document.fonts.load('500 60px Montserrat'); } catch(e){}
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   let semente = (Math.random() * 1e9) | 0; const rnd = () => ((semente = (semente * 1664525 + 1013904223) >>> 0) / 4294967296);
   const ult = lsGet('vdd:cena', -1); let k = Math.floor(Math.random() * VDD_CENAS.length); if (k === ult) k = (k + 1) % VDD_CENAS.length; lsSet('vdd:cena', k);
-  vddPaisagem(g, W, H, VDD_CENAS[k], rnd);
-  // véu escuro suave atrás do texto para ler bem em qualquer céu
-  const veu = g.createLinearGradient(0, 0, 0, H); veu.addColorStop(0, 'rgba(10,20,30,.42)'); veu.addColorStop(.55, 'rgba(10,20,30,.34)'); veu.addColorStop(1, 'rgba(10,20,30,.12)');
+  vddFundoAurora(g, W, H, VDD_CENAS[k], rnd);
+  const veu = g.createLinearGradient(0, 0, 0, H); veu.addColorStop(0, 'rgba(0,0,0,.18)'); veu.addColorStop(.5, 'rgba(0,0,0,.22)'); veu.addColorStop(1, 'rgba(0,0,0,.28)');
   g.fillStyle = veu; g.fillRect(0, 0, W, H);
-  // logo no alto
-  let topo = 70;
-  try { const img = new Image(); img.src = 'logo-completa.png'; await img.decode();
-    const lw = 300, lh = lw * img.height / img.width;
-    g.fillStyle = 'rgba(255,255,255,.94)'; g.beginPath(); g.roundRect(W/2 - lw/2 - 28, topo - 16, lw + 56, lh + 32, 26); g.fill(); g.drawImage(img, W/2 - lw/2, topo, lw, lh); topo += lh + 16;
-  } catch(e){ g.fillStyle = '#fff'; g.font = '700 38px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('Igreja Batista Ebenézer', W/2, topo + 40); topo += 60; }
-  g.textAlign = 'center'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 14;
-  g.fillStyle = '#ffe6b3'; g.font = '700 32px Inter, system-ui, sans-serif'; g.fillText('VERSÍCULO DO DIA', W/2, topo + 78);
-  g.shadowBlur = 0; g.fillRect(W/2 - 50, topo + 100, 100, 4);
-  const texto = '“' + v.texto + '”', ini = topo + 150, area = H - ini - 190; let fs = 64, linhas;
+  let topo = 80;
+  try { const lg = await vddLogoBranca(390); g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 16; g.drawImage(lg, W/2 - lg.width/2, topo); g.shadowBlur = 0; topo += lg.height; }
+  catch(e){ g.fillStyle = '#fff'; g.font = '700 38px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('Igreja Batista Ebenézer', W/2, topo + 40); topo += 50; }
+  g.textAlign = 'center'; g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 12;
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '700 30px Inter, system-ui, sans-serif'; g.fillText('VERSÍCULO DO DIA', W/2, topo + 90);
+  g.shadowBlur = 0; g.fillRect(W/2 - 40, topo + 110, 80, 3);
+  const texto = '“' + v.texto + '”', ini = topo + 160, area = H - ini - 170; let fs = 64, linhas;
   const quebrar = () => { const ps = texto.split(' '), ls = []; let l = ''; g.font = `500 ${fs}px Montserrat, Inter, sans-serif`;
     for (const w of ps){ const t = l ? l+' '+w : w; if (g.measureText(t).width > W-180 && l){ ls.push(l); l = w; } else l = t; } if (l) ls.push(l); return ls; };
   do { linhas = quebrar(); if (linhas.length * fs * 1.38 + 90 > area) fs -= 3; else break; } while (fs > 30);
   const alt = linhas.length * fs * 1.38, y0 = ini + (area - alt - 90) / 2 + fs;
-  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 18; g.fillStyle = '#fff';
+  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 16; g.fillStyle = '#fff';
   linhas.forEach((l, i) => g.fillText(l, W/2, y0 + i*fs*1.38));
-  g.fillStyle = '#ffe6b3'; g.font = '700 44px Inter, system-ui, sans-serif'; g.fillText(v.ref, W/2, y0 + alt + 50);
-  g.shadowBlur = 10; g.fillStyle = 'rgba(255,255,255,.92)'; g.font = '600 28px Inter, sans-serif'; g.fillText('Stella Maris · Salvador', W/2, H - 60);
+  g.font = '700 44px Inter, system-ui, sans-serif'; g.fillText(v.ref, W/2, y0 + alt + 50);
+  g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.8)'; g.font = '600 26px Inter, sans-serif'; g.fillText('Stella Maris · Salvador', W/2, H - 64);
   return await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
 }
 async function vddCompartilhar(btn){
