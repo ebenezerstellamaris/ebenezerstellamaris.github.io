@@ -380,7 +380,7 @@ a.vc-op{text-decoration:none}
 .vc-it a span{display:block;font-size:14px;color:var(--muted);margin-top:2px;font-family:Montserrat,Inter,sans-serif}
 .vc-it button{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
 .bb-bar{flex-direction:column;align-items:stretch;width:max-content;max-width:calc(100vw - 24px)}
-.bb-bar .bb-acts{display:flex;gap:8px;justify-content:center}
+.bb-bar .bb-acts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.bb-bar .bb-acts button{padding-left:12px;padding-right:12px}
 .bb-cores{display:flex;gap:10px;justify-content:center;align-items:center;padding:4px 4px 2px}
 .bb-bar .bb-cores button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.85);flex:none}
 .bb-cores .tira[hidden]{display:none!important}
@@ -2136,6 +2136,11 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .se-fo.e0{border-radius:.12em;box-shadow:0 .08em .3em rgba(0,0,0,.35)}.se-fo.e1{border:.13em solid #fff;border-radius:.05em;box-shadow:0 .08em .3em rgba(0,0,0,.35)}
 .se-fo.e2{border-radius:50%;box-shadow:0 .08em .3em rgba(0,0,0,.35)}.se-fo.e3{border-radius:0}
 .pl-bloq{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--tint);color:var(--navy);text-align:center;font-size:14.5px}
+.bn-box{margin-top:16px;text-align:left}.bn-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.bn-cab b{color:var(--navy)}
+.bn-it{display:block;width:100%;text-align:left;border:0;background:var(--tint);border-radius:12px;padding:10px 12px;margin-top:8px;font:inherit;color:inherit;cursor:pointer}
+.bn-it small{display:block;color:var(--navy-2);font-weight:700;font-size:12.5px;margin-bottom:2px}.bn-it span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.bn-lista{padding:4px 10px 12px}.bn-ref{font-weight:700;color:var(--navy);margin:0 0 8px}
+.bn-mk{border:0;background:none;padding:0 2px;font-size:.8em;cursor:pointer;vertical-align:.15em}
 </style>
 </head>
 <body>
@@ -4015,6 +4020,17 @@ const ROTAS = {
         <p class="muted small" style="margin-bottom:10px">Escolha o capítulo</p>
         <div class="bb-caps">${Array.from({length:L[2]},(_,i)=>`<a class="${lidos[L[0]+':'+(i+1)]?'lido':''}" href="#biblia/ler/${L[0]}/${i+1}">${i+1}</a>`).join('')}</div>`;
     }
+    if (modo === 'notas'){
+      if (!S.user){ go('perfil'); return ''; }
+      let xs = []; try { xs = await bn.todas(); } catch(e){}
+      window._bnTodas = xs;
+      const ordem = id => LIVROS.findIndex(l => l[0] === id);
+      xs = xs.slice().sort((a,b) => ordem(a.livro) - ordem(b.livro) || a.cap - b.cap || (a.verso||0) - (b.verso||0));
+      return `<div class="bb-top"><a href="#biblia">‹</a><h2>Minhas anotações</h2></div>
+        ${xs.length ? `<div class="mb-busca">${LUPA}<input type="search" placeholder="Buscar nas anotações" oninput="const q=bnNorm(this.value);document.querySelectorAll('.bn-lista .bn-it').forEach(b=>b.hidden=q&&!b.dataset.q.includes(q))" aria-label="Buscar nas anotações"></div>
+          <div class="card bn-lista">${xs.map(n => `<button type="button" class="bn-it" data-q="${esc(bnNorm(bnRef(n)+' '+n.texto))}" onclick="bnAbrir(${n.id})"><small>${esc(bnRef(n))} · ${quandoFoi(n.atualizado_em)}</small><span>${esc(n.texto)}</span></button>`).join('')}</div>`
+          : '<div class="card ag-vazio">📝<br>Você ainda não fez anotações.<br><span class="small muted">Abra um capítulo e toque em <b>+ Anotar</b> no fim do texto, ou toque num versículo e depois em <b>📝 Anotar</b>.</span></div>'}`;
+    }
     if (modo === 'grifos'){
       await grifosBaixarTodos();
       const g = lsGet('bb:grifos',{}); const ks = Object.keys(g).map(k=>{ const [id,c,v]=k.split(':'); return {id, c:+c, v:+v, cor:g[k]}; }).filter(x=>livro(x.id))
@@ -4034,7 +4050,7 @@ const ROTAS = {
       const grf = await grifosCap(L[0], cap);
       lsSet('bb:ultimo', [L[0], cap]);
       const lidos = lsGet('bb:lidos',{}); lidos[L[0]+':'+cap]=1; lsSet('bb:lidos', lidos);
-      setTimeout(() => bbAcompanhar(L[0], cap), 0);
+      setTimeout(() => { bbAcompanhar(L[0], cap); bnCarregarCap(L[0], cap); }, 0);
       const idx = LIVROS.indexOf(L);
       const ant = cap>1 ? [L[0],cap-1] : idx>0 ? [LIVROS[idx-1][0], LIVROS[idx-1][2]] : null;
       const prox = cap<L[2] ? [L[0],cap+1] : idx<LIVROS.length-1 ? [LIVROS[idx+1][0],1] : null;
@@ -4042,8 +4058,9 @@ const ROTAS = {
         <div class="bb-text" id="bbText" style="font-size:${lsGet('bb:fonte',18)}px;line-height:1.75">${vs.map(([n,t])=>`<span class="v${typeof grf[n]==='string'?' g-'+grf[n]:''}" data-v="${n}" onclick="bbToggle(this)"><sup>${n}</sup>${grfTexto(t, grf[n])}</span> `).join('')}</div>
         <div class="bb-nav">${ant?`<a class="btn btn-line" href="#biblia/ler/${ant[0]}/${ant[1]}">‹ Anterior</a>`:'<span style="flex:1"></span>'}${prox?`<a class="btn btn-navy" href="#biblia/ler/${prox[0]}/${prox[1]}">Próximo ›</a>`:'<span style="flex:1"></span>'}</div>
         <div id="bbFim" aria-hidden="true"></div><div id="bbPlLido"></div>
+        ${S.user ? '<div class="card bn-box" id="bbNotas"></div>' : ''}
         <p class="bb-fonte">Toque no versículo para grifar o versículo inteiro — ou segure o dedo no texto e arraste para grifar só uma parte.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
-        <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts">${ehMembro()?'<button onclick="bbVincular()">⛪ Culto</button>':''}<button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
+        <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts">${S.user?'<button onclick="bnNova()">📝 Anotar</button>':''}${ehMembro()?'<button onclick="bbVincular()">⛪ Culto</button>':''}<button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
     }
     const test = modo === 'nt' ? 'nt' : 'at';
     const lista = test==='nt' ? LIVROS.slice(39) : LIVROS.slice(0,39);
@@ -4051,6 +4068,7 @@ const ROTAS = {
     return `<h2>Bíblia Sagrada</h2>
       ${ult && livro(ult[0]) ? `<a class="card" href="#biblia/ler/${ult[0]}/${ult[1]}" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span class="ic" style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${F.biblia.replace('<svg','<svg width="22" height="22"')}</span><div style="flex:1"><b style="color:var(--navy)">Continuar lendo</b><div class="small muted">${esc(livro(ult[0])[1])} ${ult[1]}</div></div><span class="chev">›</span></a>` : ''}
       ${true ? `<a class="card" href="#leitura" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span style="width:40px;height:40px;border-radius:12px;background:var(--gold-soft);display:grid;place-items:center;color:var(--navy)">${F.leitura.replace('<svg','<svg width="22" height="22"')}</span><div style="flex:1"><b style="color:var(--navy)">📖 Plano de leitura</b><div class="small muted">Leia no seu ritmo e converse com os irmãos</div></div><span class="chev">›</span></a>` : ''}
+      ${S.user ? `<a class="card" href="#biblia/notas" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span style="width:40px;height:40px;border-radius:12px;background:var(--tint);display:grid;place-items:center;font-size:20px">📝</span><span style="flex:1"><b style="color:var(--navy)">Minhas anotações</b><small style="display:block;color:var(--muted)">Suas dúvidas e reflexões na leitura</small></span><span class="chev">›</span></a>` : ''}
       ${Object.keys(lsGet('bb:grifos',{})).length ? `<a class="card" href="#biblia/grifos" style="display:flex;align-items:center;gap:12px;text-decoration:none;margin-top:10px"><span style="width:40px;height:40px;border-radius:12px;background:#fff176;display:grid;place-items:center;font-size:20px">🖍️</span><div style="flex:1"><b style="color:var(--navy)">Meus grifos</b><div class="small muted">${Object.keys(lsGet('bb:grifos',{})).length} versículos grifados</div></div><span class="chev">›</span></a>` : ''}
       <div class="mb-busca" style="margin-top:14px">${LUPA}<input id="bbQ" type="search" placeholder="Buscar livro ou passagem (ex.: João 3:16, Sl 23)" oninput="bbBuscar(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();bbIrPrimeiro()}" aria-label="Buscar na Bíblia" autocomplete="off"></div>
       <div id="bbRes"></div>
@@ -4649,6 +4667,74 @@ function bbTextoSel(){
 /* ---- Grifos (cores nos versículos) ---- */
 const GRIFO_CORES = {am:['#fff176','amarelo'], vd:['#a5ec9d','verde'], az:['#b5d3ff','azul'], rs:['#ffbfdc','rosa'], lj:['#ffcb8c','laranja'], rx:['#d5c6ff','lilás']};
 const grifoSync = () => !DEMO && S.user && !window._semGrifos;
+/* ===================== Bloco de notas da Bíblia (só a pessoa vê) ===================== */
+const bn = {
+  async doCap(id, cap){
+    if (!S.user) return [];
+    if (DEMO) return lsGet('bn:demo', []).filter(x => x.livro === id && x.cap === cap);
+    const {data, error} = await sb.from('biblia_notas').select('id,livro,cap,verso,verso_fim,texto,atualizado_em').eq('livro', id).eq('cap', cap).order('verso', {nullsFirst:true}).order('criado_em');
+    if (error) throw error; return data || [];
+  },
+  async todas(){
+    if (!S.user) return [];
+    if (DEMO) return lsGet('bn:demo', []);
+    const {data, error} = await sb.from('biblia_notas').select('id,livro,cap,verso,verso_fim,texto,atualizado_em').order('atualizado_em', {ascending:false}).limit(1000);
+    if (error) throw error; return data || [];
+  },
+  async salvar(n){
+    if (DEMO){ const xs = lsGet('bn:demo', []); if (n.id){ const i = xs.findIndex(x => x.id === n.id); if (i >= 0) xs[i] = {...xs[i], ...n, atualizado_em: new Date().toISOString()}; } else xs.push({...n, id: Date.now(), atualizado_em: new Date().toISOString()}); lsSet('bn:demo', xs); return; }
+    const row = {livro: n.livro, cap: n.cap, verso: n.verso || null, verso_fim: n.verso_fim || null, texto: n.texto};
+    const {error} = n.id ? await sb.from('biblia_notas').update({texto: n.texto}).eq('id', n.id) : await sb.from('biblia_notas').insert(row);
+    if (error) throw error;
+  },
+  async apagar(id){
+    if (DEMO){ lsSet('bn:demo', lsGet('bn:demo', []).filter(x => x.id !== id)); return; }
+    const {error} = await sb.from('biblia_notas').delete().eq('id', id); if (error) throw error;
+  },
+};
+const bnNorm = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const bnRef = n => `${livro(n.livro)?.[1] || n.livro} ${n.cap}${n.verso ? ':' + n.verso + (n.verso_fim && n.verso_fim !== n.verso ? '-' + n.verso_fim : '') : ''}`;
+let BN_CAP = [];
+async function bnCarregarCap(id, cap){
+  const box = $('#bbNotas'); if (!box) return;
+  try { BN_CAP = await bn.doCap(id, cap); } catch(e){ BN_CAP = []; if (/biblia_notas/.test(e?.message||'')) { box.innerHTML = ''; return; } }
+  if (!$('#bbNotas') || bbAtual?.[0] !== id || bbAtual?.[1] !== cap) return;
+  document.querySelectorAll('#bbText .bn-mk').forEach(x => x.remove());
+  BN_CAP.filter(n => n.verso).forEach(n => { const v = document.querySelector(`#bbText .v[data-v="${n.verso_fim || n.verso}"]`);
+    if (v && !v.querySelector('.bn-mk')) v.insertAdjacentHTML('beforeend', `<button type="button" class="bn-mk" aria-label="Ver minha anotação" onclick="event.stopPropagation();bnAbrir(${n.id})">📝</button>`); });
+  box.innerHTML = `<div class="bn-cab"><b>📝 Minhas anotações</b><button type="button" class="btn btn-line btn-sm" onclick="bnNova()">+ Anotar</button></div>
+    ${BN_CAP.length ? BN_CAP.map(n => `<button type="button" class="bn-it" onclick="bnAbrir(${n.id})"><small>${esc(bnRef(n))}</small><span>${esc(n.texto)}</span></button>`).join('')
+      : '<p class="small muted" style="margin:2px 0 0">Anote aqui suas dúvidas e o que Deus falou com você neste capítulo. Só você vê. Para anotar num versículo, toque nele e depois em 📝 Anotar.</p>'}`;
+}
+function bnNova(){
+  if (!S.user) return toast('Entre na sua conta para fazer anotações.');
+  const [id, cap] = bbAtual || []; if (!id) return;
+  const vs = [...bbSel].sort((a,b) => a-b); bbLimpar();
+  bnEditor({livro:id, cap, verso: vs[0] || null, verso_fim: vs.length > 1 ? vs[vs.length-1] : null, texto:''});
+}
+function bnAbrir(nid){ const n = BN_CAP.find(x => x.id === nid) || (window._bnTodas||[]).find(x => x.id === nid); if (n) bnEditor(n); }
+function bnEditor(n){
+  window._bnEd = n;
+  abrirSheet(n.id ? 'Minha anotação' : 'Nova anotação', `<div class="sheet-l" style="padding-bottom:16px">
+    <p class="bn-ref">📖 ${esc(bnRef(n))}</p>
+    <textarea id="bnTxt" rows="7" maxlength="4000" placeholder="Sua dúvida, uma reflexão, uma oração… Só você vê.">${esc(n.texto||'')}</textarea>
+    <button class="btn btn-navy btn-block" style="margin-top:12px" onclick="bnSalvar(this)">Salvar anotação</button>
+    ${n.id ? `<button class="btn btn-line btn-block" style="margin-top:8px" onclick="bnApagar()">Apagar</button>` : ''}
+    ${location.hash.startsWith('#biblia/notas') ? `<a class="btn btn-line btn-block" style="margin-top:8px" href="#biblia/ler/${esc(n.livro)}/${n.cap}${n.verso?'/'+n.verso:''}" onclick="fecharSheet()">Abrir o texto na Bíblia ›</a>` : ''}</div>`);
+  setTimeout(() => { const t = $('#bnTxt'); if (t && !n.id){ t.focus(); } }, 250);
+}
+async function bnSalvar(btn){
+  const n = window._bnEd, texto = ($('#bnTxt')?.value || '').trim(); if (!n) return;
+  if (!texto) return toast('Escreva alguma coisa na anotação.');
+  btn.disabled = true; const ok = await acao(() => bn.salvar({...n, texto}), 'Anotação salva 📝'); btn.disabled = false;
+  if (ok){ fecharSheet(); bnDepois(); }
+}
+async function bnApagar(){
+  const n = window._bnEd; if (!n?.id || !confirm('Apagar esta anotação?')) return;
+  try { await bn.apagar(n.id); fecharSheet(); toast('Anotação apagada.'); bnDepois(); } catch(e){ toast(traduzErro(e)); }
+}
+function bnDepois(){ if (location.hash.startsWith('#biblia/notas')) return router(); if (bbAtual) bnCarregarCap(bbAtual[0], bbAtual[1]); }
+
 async function grifosCap(id, cap){
   const g = lsGet('bb:grifos',{}), pre = id+':'+cap+':';
   if (grifoSync()){
