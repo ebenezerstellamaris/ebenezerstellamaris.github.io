@@ -2135,6 +2135,7 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .sted-cam.foto{line-height:0}.se-fo{display:block;width:2.6em;height:auto;object-fit:cover;pointer-events:none;-webkit-user-select:none;user-select:none}
 .se-fo.e0{border-radius:.12em;box-shadow:0 .08em .3em rgba(0,0,0,.35)}.se-fo.e1{border:.13em solid #fff;border-radius:.05em;box-shadow:0 .08em .3em rgba(0,0,0,.35)}
 .se-fo.e2{border-radius:50%;box-shadow:0 .08em .3em rgba(0,0,0,.35)}.se-fo.e3{border-radius:0}
+.pl-bloq{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--tint);color:var(--navy);text-align:center;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -3765,7 +3766,12 @@ const ROTAS = {
       window._plSel = {pid, d: dia};
       return `<div class="bb-top"><a href="#leitura/${pid}">‹</a><h2>Dia ${dia} <small style="font-size:14px;color:var(--muted);font-weight:500">de ${n}</small></h2></div>
         <div class="card pl-dia"><span class="k">${esc(P.titulo)}</span><div class="pl-refs">${plRefsHTML(P.dias[dia-1])}</div>
-          ${info.inscrito ? `<button class="btn ${feitos.has(dia)?'btn-line':'btn-navy'} btn-block" style="margin-top:12px" onclick="plMarcar(${pid},${dia},${!feitos.has(dia)})">${feitos.has(dia)?'✓ Lido — desmarcar':'Marcar como lido ✓'}</button>` : ''}
+          ${info.inscrito ? (()=>{ const feito = feitos.has(dia);
+            if (feito) return `<button class="btn btn-line btn-block" style="margin-top:12px" onclick="plMarcar(${pid},${dia},false)">✓ Lido — desmarcar</button>`;
+            if (!plLiberado(dia)) return `<div class="pl-bloq">🔒 Este dia libera em <b>${plDataBonita(plLiberaEm(dia), true)}</b>. Um dia de cada vez. 🙏</div>`;
+            const it = plItens(P.dias[dia-1]).find(x => x.l && !bbLidoReal(x.l, x.c|0));
+            return it ? `<a class="btn btn-navy btn-block" style="margin-top:12px" href="#biblia/ler/${esc(it.l)}/${it.c|0}${it.v?'/'+(it.v|0):''}">Começar a leitura ▸</a><p class="small muted" style="margin:6px 2px 0;text-align:center">Leia até o fim: o dia é marcado sozinho.</p>`
+              : `<button class="btn btn-navy btn-block" style="margin-top:12px" onclick="plMarcar(${pid},${dia},true)">Marcar como lido ✓</button>`; })() : ''}
           ${leram.length ? `<div class="pl-leram">${plAvatares(leram, 6)}<span>${leram.length===1 ? `${esc(primeiroN(leram[0].nome))} já leu` : `${leram.length} pessoas já leram`} este dia</span></div>` : ''}
           <div class="row2" style="margin-top:10px">${dia>1?`<a class="btn btn-line btn-sm" href="#leitura/${pid}/${dia-1}">‹ Dia ${dia-1}</a>`:'<span></span>'}${dia<n?`<a class="btn btn-line btn-sm" href="#leitura/${pid}/${dia+1}">Dia ${dia+1} ›</a>`:'<span></span>'}</div></div>
         ${(()=>{ const nota = (P.notas||{})[dia], pode = P.autor_id===fd.uid();
@@ -4575,37 +4581,79 @@ const vddTxtAmens = n => n ? `${n} ${n===1?'irmão disse':'irmãos disseram'} am
 const VDD_CORES = [['#0d6e6e','#033f40'],['#245a5a','#0f3333'],['#2e6b5a','#14382d'],['#2f5d6b','#14303a'],['#4a6b4f','#22371f'],['#6b5a3a','#352a17'],['#1f5552','#0d2928']];   // só tons da paleta da igreja
 const vddCor = d => VDD_CORES[(parseDate(d||hoje())||new Date()).getDay()] || VDD_CORES[0];
 const vddFundo = d => { const [a,b] = vddCor(d); return `background:linear-gradient(150deg,${a},${b})`; };
+// cada compartilhamento sai com uma paisagem suave diferente (céu, sol e montanhas/mar desenhados na hora)
+const VDD_CENAS = [
+  {ceu:['#f6c79b','#e98b7a','#6b4f7a'], sol:'#fff1c9', ter:['#8a5a78','#5a3e63','#33284a'], tipo:'montanha'},    // pôr do sol
+  {ceu:['#a7d3e8','#6fa9cf','#2f6390'], sol:'#fffbe6', ter:['#4f8fa8','#2d6c8a','#174b66'], tipo:'mar'},          // manhã no mar
+  {ceu:['#ffe2b0','#f3b27a','#c8775c'], sol:'#fff6d8', ter:['#b9875d','#8c6142','#5b3f2c'], tipo:'campo'},        // campo dourado
+  {ceu:['#c9b8e8','#8f7cc4','#3f3577'], sol:'#fbe9ff', ter:['#6e5ea8','#4a3f86','#2a2457'], tipo:'montanha'},    // entardecer lilás
+  {ceu:['#bfe3d3','#7cbfa7','#2f7464'], sol:'#f4fff6', ter:['#5ea38a','#3b7f6a','#1f5547'], tipo:'colinas'},     // vale verde
+  {ceu:['#fbd3c4','#f19aa0','#7f5a8f'], sol:'#fff0e6', ter:['#c77f8e','#8f5a76','#4e3a5f'], tipo:'mar'},          // aurora rosada
+  {ceu:['#9fc6e6','#5b8fc2','#223e6b'], sol:'#f2f7ff', ter:['#4b77a6','#2f5785','#18355a'], tipo:'montanha'},    // montanhas azuis
+  {ceu:['#ffe9a8','#f4c46a','#d0884a'], sol:'#fffbe8', ter:['#7aa36b','#557f4c','#355a33'], tipo:'colinas'},     // manhã no campo
+];
+function vddPaisagem(g, W, H, cena, rnd){
+  const ceu = g.createLinearGradient(0, 0, 0, H); ceu.addColorStop(0, cena.ceu[2]); ceu.addColorStop(.55, cena.ceu[1]); ceu.addColorStop(1, cena.ceu[0]);
+  g.fillStyle = ceu; g.fillRect(0, 0, W, H);
+  const sx = W * (.25 + rnd() * .5), sy = H * (.6 + rnd() * .06), sr = 90 + rnd() * 40;
+  const halo = g.createRadialGradient(sx, sy, sr * .4, sx, sy, sr * 4); halo.addColorStop(0, cena.sol + 'cc'); halo.addColorStop(1, cena.sol + '00');
+  g.fillStyle = halo; g.fillRect(0, 0, W, H); g.fillStyle = cena.sol; g.globalAlpha = .9; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill(); g.globalAlpha = 1;
+  // nuvens bem leves
+  g.fillStyle = 'rgba(255,255,255,.16)';
+  for (let k = 0; k < 4; k++){ const cx = rnd() * W, cy = H * (.12 + rnd() * .35), cw = 160 + rnd() * 200; g.beginPath(); g.ellipse(cx, cy, cw, cw * .16, 0, 0, 7); g.ellipse(cx + cw*.3, cy - cw*.08, cw*.5, cw*.14, 0, 0, 7); g.fill(); }
+  const camadas = cena.ter, base = [.7, .78, .87];
+  camadas.forEach((cor, k) => {
+    const y0 = H * base[k]; g.fillStyle = cor; g.beginPath(); g.moveTo(0, H);
+    if (cena.tipo === 'mar' && k > 0){ const amp = 10 + k*6; for (let x = 0; x <= W; x += 20) g.lineTo(x, y0 + Math.sin(x/(70+k*30) + rnd()*.2 + k) * amp); }
+    else {
+      const picos = cena.tipo === 'montanha' ? 4 + k : 3, amp = cena.tipo === 'montanha' ? 170 - k*35 : cena.tipo === 'campo' ? 40 - k*8 : 90 - k*20;
+      const pts = [...Array(picos + 1)].map((_, i) => [i * W / picos + (rnd() - .5) * 80, y0 - rnd() * amp]);
+      g.lineTo(-20, pts[0][1]);
+      for (let i = 0; i < pts.length - 1; i++){ const [x1,y1] = pts[i], [x2,y2] = pts[i+1], mx = (x1+x2)/2;
+        if (cena.tipo === 'montanha') { g.lineTo(mx, Math.min(y1, y2) - amp * .25 * rnd()); g.lineTo(x2, y2); } else g.quadraticCurveTo(x1 + (x2-x1)*.5, (y1+y2)/2 - amp*.6, x2, y2); }
+      g.lineTo(W + 20, pts[pts.length-1][1]);
+    }
+    g.lineTo(W, H); g.closePath(); g.fill();
+  });
+}
 async function vddImagem(v){
   try { await document.fonts.load('500 60px Montserrat'); } catch(e){}
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, W, H); const [c1,c2] = vddCor(v.data); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  g.globalAlpha = .08; g.fillStyle = '#fff'; g.beginPath(); g.arc(W*.92, H*.08, 340, 0, 7); g.fill(); g.beginPath(); g.arc(W*.05, H*.95, 280, 0, 7); g.fill(); g.globalAlpha = 1;
-  g.fillStyle = '#C8A57E'; g.font = '700 34px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('VERSÍCULO DO DIA', W/2, 200);
-  g.fillRect(W/2-60, 232, 120, 4);
-  // texto com quebra automática e tamanho ajustado
-  const texto = '“' + v.texto + '”'; let fs = 64, linhas;
+  let semente = (Math.random() * 1e9) | 0; const rnd = () => ((semente = (semente * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const ult = lsGet('vdd:cena', -1); let k = Math.floor(Math.random() * VDD_CENAS.length); if (k === ult) k = (k + 1) % VDD_CENAS.length; lsSet('vdd:cena', k);
+  vddPaisagem(g, W, H, VDD_CENAS[k], rnd);
+  // véu escuro suave atrás do texto para ler bem em qualquer céu
+  const veu = g.createLinearGradient(0, 0, 0, H); veu.addColorStop(0, 'rgba(10,20,30,.42)'); veu.addColorStop(.55, 'rgba(10,20,30,.34)'); veu.addColorStop(1, 'rgba(10,20,30,.12)');
+  g.fillStyle = veu; g.fillRect(0, 0, W, H);
+  // logo no alto
+  let topo = 70;
+  try { const img = new Image(); img.src = 'logo-completa.png'; await img.decode();
+    const lw = 300, lh = lw * img.height / img.width;
+    g.fillStyle = 'rgba(255,255,255,.94)'; g.beginPath(); g.roundRect(W/2 - lw/2 - 28, topo - 16, lw + 56, lh + 32, 26); g.fill(); g.drawImage(img, W/2 - lw/2, topo, lw, lh); topo += lh + 16;
+  } catch(e){ g.fillStyle = '#fff'; g.font = '700 38px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('Igreja Batista Ebenézer', W/2, topo + 40); topo += 60; }
+  g.textAlign = 'center'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 14;
+  g.fillStyle = '#ffe6b3'; g.font = '700 32px Inter, system-ui, sans-serif'; g.fillText('VERSÍCULO DO DIA', W/2, topo + 78);
+  g.shadowBlur = 0; g.fillRect(W/2 - 50, topo + 100, 100, 4);
+  const texto = '“' + v.texto + '”', ini = topo + 150, area = H - ini - 190; let fs = 64, linhas;
   const quebrar = () => { const ps = texto.split(' '), ls = []; let l = ''; g.font = `500 ${fs}px Montserrat, Inter, sans-serif`;
     for (const w of ps){ const t = l ? l+' '+w : w; if (g.measureText(t).width > W-180 && l){ ls.push(l); l = w; } else l = t; } if (l) ls.push(l); return ls; };
-  do { linhas = quebrar(); if (linhas.length * fs * 1.4 > 720) fs -= 4; else break; } while (fs > 34);
-  g.fillStyle = '#fff'; const alt = linhas.length * fs * 1.4, y0 = 330 + (760 - alt)/2 + fs;
-  linhas.forEach((l, i) => g.fillText(l, W/2, y0 + i*fs*1.4));
-  g.fillStyle = '#C8A57E'; g.font = '700 46px Inter, system-ui, sans-serif'; g.fillText(v.ref, W/2, y0 + alt + 40);
-  try { const img = new Image(); img.src = 'logo-completa.png'; await img.decode();
-    const lw = 360, lh = lw * img.height / img.width, bx = W/2 - lw/2 - 30, by = H - lh - 120;
-    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(bx, by - 20, lw + 60, lh + 40, 28); g.fill(); g.drawImage(img, W/2 - lw/2, by, lw, lh);
-  } catch(e){ g.fillStyle = '#fff'; g.font = '700 40px Inter, sans-serif'; g.fillText('Igreja Batista Ebenézer', W/2, H - 150); }
-  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '500 28px Inter, sans-serif'; g.fillText('Stella Maris · Salvador', W/2, H - 60);
-  return await new Promise(r => c.toBlob(r, 'image/png'));
+  do { linhas = quebrar(); if (linhas.length * fs * 1.38 + 90 > area) fs -= 3; else break; } while (fs > 30);
+  const alt = linhas.length * fs * 1.38, y0 = ini + (area - alt - 90) / 2 + fs;
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 18; g.fillStyle = '#fff';
+  linhas.forEach((l, i) => g.fillText(l, W/2, y0 + i*fs*1.38));
+  g.fillStyle = '#ffe6b3'; g.font = '700 44px Inter, system-ui, sans-serif'; g.fillText(v.ref, W/2, y0 + alt + 50);
+  g.shadowBlur = 10; g.fillStyle = 'rgba(255,255,255,.92)'; g.font = '600 28px Inter, sans-serif'; g.fillText('Stella Maris · Salvador', W/2, H - 60);
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
 }
 async function vddCompartilhar(btn){
   const v = window._vdd; if (!v) return;
   const t0 = btn?.innerHTML; if (btn){ btn.disabled = true; btn.textContent = 'Preparando…'; }
   const txt = `☀️ Versículo do dia\n\n“${v.texto}”\n— ${v.ref}\n\nIgreja Batista Ebenézer Stella Maris\n${location.origin + location.pathname}#versiculo`;
   try {
-    const blob = await vddImagem(v), f = new File([blob], 'versiculo-do-dia.png', {type:'image/png'});
+    const blob = await vddImagem(v), f = new File([blob], 'versiculo-do-dia.jpg', {type:'image/jpeg'});
     if (navigator.canShare?.({files:[f]})) await navigator.share({files:[f], text: txt});
     else if (navigator.share) await navigator.share({text: txt});
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'versiculo-do-dia.png'; a.click(); window.open('https://wa.me/?text='+encodeURIComponent(txt), '_blank'); }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'versiculo-do-dia.jpg'; a.click(); window.open('https://wa.me/?text='+encodeURIComponent(txt), '_blank'); }
   } catch(e){ if (e?.name !== 'AbortError') toast('Não foi possível compartilhar agora.'); }
   if (btn){ btn.disabled = false; btn.innerHTML = t0; }
 }
@@ -6147,23 +6195,33 @@ const plChecks = (pid, d) => lsGet(`pl:p:${pid}:${d}`, []);
 // leitura conta quando a pessoa abre o capítulo, rola até o fim e fica um tempo mínimo lendo
 const BB_MIN_S = 20;
 const bbLidoReal = (l, c) => { const t = lsGet('bb:lidoReal', {})[l + ':' + c]; return t && Date.now() - t < 7 * 864e5; };
+let BB_ACOMP = null;
 function bbAcompanhar(l, c){
+  clearInterval(BB_ACOMP);
   if (bbLidoReal(l, c)) return bbPlanoAvisar(l, c);
-  const t0 = Date.now(), fim = $('#bbFim'); if (!fim || !('IntersectionObserver' in window)) return;
-  let viu = false, tm = null;
-  const concluir = () => { if (!document.body.contains(fim)) return; const x = lsGet('bb:lidoReal', {}); x[l + ':' + c] = Date.now(); lsSet('bb:lidoReal', x); bbPlanoAvisar(l, c, true); };
-  const ob = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting) || viu) return; viu = true; ob.disconnect();
-    const falta = BB_MIN_S * 1000 - (Date.now() - t0); falta > 0 ? (tm = setTimeout(concluir, falta)) : concluir(); });
-  ob.observe(fim);
-  addEventListener('hashchange', () => { ob.disconnect(); clearTimeout(tm); }, {once:true});
+  const rota = `#biblia/ler/${l}/${c}`, alvoV = bbAlvoPlano(l, c);
+  let seg = 0, viuFim = false;
+  BB_ACOMP = setInterval(() => {
+    if (!location.hash.startsWith(rota) || (location.hash.length > rota.length && location.hash[rota.length] !== '/')) return clearInterval(BB_ACOMP);
+    if (document.hidden) return; seg++;
+    const visto = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top < innerHeight - 40; };
+    if (!viuFim) viuFim = visto($('#bbFim')) || (alvoV && visto(document.querySelector(`#bbText .v[data-v="${alvoV}"]`)));
+    if (viuFim && seg >= BB_MIN_S){ clearInterval(BB_ACOMP); const x = lsGet('bb:lidoReal', {}); x[l + ':' + c] = Date.now(); lsSet('bb:lidoReal', x); bbPlanoAvisar(l, c, true); }
+  }, 1000);
+}
+// se o plano pede só alguns versículos do capítulo, chegar ao último deles já conta
+function bbAlvoPlano(l, c){
+  const P = window._pl?.P, sel = window._plSel; if (!P || !sel) return 0;
+  const its = plTrechos(plDiaNorm(P.dias[sel.d-1])).filter(x => x.l === l && x.v && x.a === c);
+  return its.length ? Math.max(...its.map(x => x.w || x.v)) : 0;
 }
 // leu um capítulo que está no plano de hoje: marca a bolinha sozinho
 async function bbPlanoAvisar(l, c, agora){
   const P = window._pl?.P, sel = window._plSel; if (!P || !sel || !window._pl.info?.inscrito) return;
-  const itens = plItens(P.dias[sel.d-1]); const k = itens.findIndex(it => it.l === l && (it.c|0) === c); if (k < 0) return;
+  const itens = plItens(P.dias[sel.d-1]); const ks = itens.map((it,i) => it.l === l && (it.c|0) === c ? i : -1).filter(i => i >= 0); if (!ks.length) return;
   const box = $('#bbPlLido'); if (box) box.innerHTML = `<a class="btn btn-navy btn-block" href="#leitura/${sel.pid}" style="margin-top:10px">✓ Lido · voltar ao plano (dia ${sel.d})</a>`;
   if (!agora) return;
-  const ch = plChecks(sel.pid, sel.d); if (!ch.includes(k)){ window._plSel = sel; await plCheck(sel.pid, sel.d, k, true); }
+  for (const k of ks){ const ch = plChecks(sel.pid, sel.d); if (!ch.includes(k)){ window._plSel = sel; await plCheck(sel.pid, sel.d, k, true); } }
 }
 // dia N libera N-1 dias depois do início (não dá para adiantar)
 function plLiberaEm(d){ const {P, info} = window._pl || {}; const ini = plInicio({...(info||{}), data_inicio: P?.data_inicio}) || hoje(); return plSomaDias(ini, d - 1); }
@@ -6177,7 +6235,7 @@ function plDiaHTML(pid, d){
       return `<div class="pl-it ${ok?'ok':''}"><button class="pl-ck" aria-label="${ok?'Desmarcar':'Marcar como lido'}" ${info.inscrito?'':'disabled'} onclick="plCheck(${pid},${d},${k})">${ok?'✓':''}</button>${it.l ? `<a href="#biblia/ler/${esc(it.l)}/${it.c|0}${it.v?'/'+(it.v|0):''}">${esc(it.t)}</a>` : `<span>${linkificar(it.t)}</span>`}</div>`; }).join('')}
       ${nota ? `<a class="pl-it" href="#leitura/${pid}/${d}"><span class="pl-ck nota">📝</span><span>Nota ${P.destaque?'do pastor':'do autor'}</span></a>` : ''}
       ${ehMembro() ? `<a class="pl-it" href="#leitura/${pid}/${d}"><span class="pl-ck conv">💬</span><span>Conversar</span></a>` : ''}</div>
-    ${info.inscrito ? (()=>{ const prim = itens.findIndex((it,k)=>!(feito || ch.includes(k)) && it.l); const it = itens[prim];
+    ${info.inscrito && !feito && !plLiberado(d) ? `<div class="pl-bloq">🔒 Este dia libera em <b>${plDataBonita(plLiberaEm(d), true)}</b>.</div>` : info.inscrito ? (()=>{ const prim = itens.findIndex((it,k)=>!(feito || ch.includes(k)) && it.l); const it = itens[prim];
       return it ? `<a class="btn btn-navy btn-block pl-comecar" href="#biblia/ler/${esc(it.l)}/${it.c|0}${it.v?'/'+(it.v|0):''}">Começar a leitura ▸</a>` : feito ? '' : `<button class="btn btn-navy btn-block pl-comecar" onclick="plMarcar(${pid},${d},true)">Marcar o dia como lido ✓</button>`; })() : ''}`;
 }
 async function plSelDia(pid, d){
@@ -6218,8 +6276,12 @@ const PL_ABREV = {pv:'PRO',sl:'PSA',gn:'GEN',ex:'EXO',mt:'MAT',mc:'MRK',lc:'LUK'
 function plLivroPorNome(n){ const ab = PL_ABREV[plSemAc(n).replace(/\.$/,'')]; if (ab) return livro(ab); n = plSemAc(n).replace(/^salmo$/,'salmos').replace(/^(\d)\s*/,'$1 '); return LIVROS.find(L=>plSemAc(L[1])===n) || LIVROS.find(L=>plSemAc(L[1]).startsWith(n) && n.length>=3); }
 // "Gênesis 1-3; Mateus 2" vira trechos com botões de capítulo; se não reconhecer, fica como texto
 function plLinhaParaDia(t){
-  const partes = t.split(/\s*;\s*|\s+e\s+|\s*,\s*(?=\D)/i).filter(Boolean), out = [];
-  for (const p0 of partes){ const p = p0.replace(/[.,]+$/,'').trim();
+  const partes = t.split(/\s*;\s*|\s+e\s+|\s*,\s*(?=[^\d\s])/i).filter(Boolean), out = [];
+  for (const p0 of partes){ let p = p0.replace(/[.,]+$/,'').trim();
+    const mx = p.match(/^(.+?\s+\d+\s*[:.]\s*\d+(?:\s*[-–]\s*\d+)?)((?:\s*,\s*\d+(?:\s*[-–]\s*\d+)?)+)$/);
+    if (mx){ const Lx = plLinhaParaDia(mx[1]); if (Array.isArray(Lx) && Lx.length === 1 && Lx[0].v){ out.push(Lx[0]);
+        for (const r of mx[2].split(',').map(x=>x.trim()).filter(Boolean)){ const [v, w] = r.split(/[-–]/).map(n=>+n); if (!(v >= 1) || (w && w < v)) return t; out.push({l:Lx[0].l, a:Lx[0].a, b:Lx[0].a, v, w: w || v}); }
+        continue; } }
     const mv = p.match(/^(.+?)\.?\s+(\d+)\s*[:.]\s*(\d+)(?:\s*(?:[-–]|a|ao)\s*(\d+))?\s*$/i), Lv = mv && plLivroPorNome(mv[1]);
     if (Lv){ const a = +mv[2], v = +mv[3], w = +(mv[4]||mv[3]); if (a<1 || a>Lv[2] || v<1 || w<v) return t; out.push({l:Lv[0], a, b:a, v, w}); continue; }
     const m = p.match(/^(.+?)\.?\s+(?:cap(?:[ií]tulos?|s?\.)?\s*)?(\d+)(?::[\d\s,–-]+)?(?:(?:\s*[-–]\s*|\s+a\s+|\s+ao\s+)(\d+)(?::[\d\s,–-]+)?)?$/i); const L = m && plLivroPorNome(m[1]); if (!L) return t;
@@ -6278,7 +6340,7 @@ async function plMarcar(id, dia, on){
   if (on && window._pl?.P?.id === id){
     if (!plLiberado(dia)) return toast(`O dia ${dia} libera em ${plDataBonita(plLiberaEm(dia), true)}. Um dia de cada vez. 🙏`);
     const falta = plItens(window._pl.P.dias[dia-1]).find(it => it.l && !bbLidoReal(it.l, it.c|0));
-    if (falta) return toast(`Leia ${falta.t} primeiro: abra o capítulo e leia até o fim. 📖`);
+    if (falta){ toast(`Abrindo ${falta.t}: leia até o fim e o dia é marcado sozinho. 📖`); window._plSel = {pid: id, d: dia}; return go(`biblia/ler/${falta.l}/${falta.c|0}${falta.v?'/'+(falta.v|0):''}`); }
   }
   if (await acao(()=>pl.marcar(id, dia, on), on ? 'Dia marcado como lido ✓' : 'Marcação removida.')){
     router();
