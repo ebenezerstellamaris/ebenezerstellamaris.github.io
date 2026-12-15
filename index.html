@@ -1430,7 +1430,7 @@ body.home header.top{display:none}
 .home-brand small{margin-top:12px;color:var(--muted);font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
 .home-brand b{font-family:Outfit,system-ui,sans-serif;font-size:34px;font-weight:800;color:var(--navy);line-height:1;letter-spacing:-.01em}
 .home-brand span{font-family:Outfit,system-ui,sans-serif;font-size:24px;font-weight:500;color:var(--navy-2);line-height:1.1}
-.home-brand .logo-home{width:min(280px,74%);height:auto;border-radius:0;box-shadow:none;margin-top:16px}
+.home-brand .logo-home{width:min(240px,62%);height:auto;border-radius:0;box-shadow:none;margin-top:16px}
 .home-brand .user-btn{position:absolute;right:0;top:8px;padding:6px 12px;font-size:12.5px}
 .next-pill{display:inline-flex;gap:6px;align-items:center;background:var(--sage);color:var(--navy);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;margin-top:8px;text-decoration:none}
 .grid9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -1789,7 +1789,7 @@ html.tela-preta body::before{display:none}
 html[data-tema="escuro"] .ag-modo{background:var(--tint);border-color:var(--line)}
 /* ===== Novo início ===== */
 .home-brand{padding:14px 0 6px}
-.home-brand .logo-home{width:min(212px,58%);margin-top:6px}
+.home-brand .logo-home{width:min(186px,50%);margin-top:6px}
 #homeSt .stories{margin-top:6px;padding-bottom:6px}
 .carousel{margin-top:12px}
 .slide.av3{min-height:0;padding:16px 16px;gap:14px;border-bottom-width:3px}
@@ -2186,7 +2186,7 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
   <main id="view"><div class="spin"></div></main>
 </div>
 
-<button class="radio-bt" id="radioBt" hidden aria-label="Rádio" onclick="go('radio')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path class="o1" d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/><path class="o2" d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 13.8V22"/></svg></button><button class="sino" id="sino" hidden aria-label="Notificações" onclick="abrirNotificacoesAdm()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="sinoN" hidden></b></button>
+<button class="radio-bt" id="radioBt" hidden aria-label="Ouvir a Rede 3.16 ao vivo" onclick="radioRapido()"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path class="o1" d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/><path class="o2" d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 13.8V22"/></svg></button><button class="sino" id="sino" hidden aria-label="Notificações" onclick="abrirNotificacoesAdm()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><b id="sinoN" hidden></b></button>
 <nav class="bar"><div class="in" id="nav"></div></nav>
 <div class="toast" id="toast"></div>
 
@@ -7077,11 +7077,14 @@ async function avEstacoes(){
   }
   return AV.xs || [principal];
 }
+// ícone ao lado do sino: abre a rádio e já toca a Rede 3.16 (o toque libera o som no iPhone)
+function radioRapido(){ muDesbloquear(); window._rdAuto = true; go('radio/aovivo'); }
 async function avCarregar(){
   const box = $('#avLista'); if (!box) return;
   const xs = await avEstacoes();
   if (!$('#avLista')) return;
   if (AV.k < 0 && xs[0]?.fixa) AV.k = 0;
+  if (window._rdAuto){ window._rdAuto = false; const k = xs.findIndex(x => x.fixa); if (k >= 0 && !(MU.dono === 'aovivo' && AV.k === k && !MU.a?.paused)) setTimeout(() => avTocar(k), 0); }
   box.innerHTML = xs.length ? xs.map((x,k)=>`<button type="button" class="rd-it ${x.fixa?'rd-fixa':''}" data-k="${k}" onclick="avTocar(${k})">${x.f?`<img src="${esc(x.f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-sc',textContent:'📻'}))">`:'<span class="rd-sc">📻</span>'}<span class="rd-tx"><b>${esc(x.n)}</b><small>${esc(x.l)}</small></span><span class="rd-eq"><i></i><i></i><i></i></span></button>`).join('')
     : '<div class="ag-vazio">Não consegui carregar as rádios agora. Confira a internet e tente de novo.</div>';
   avPintar();
