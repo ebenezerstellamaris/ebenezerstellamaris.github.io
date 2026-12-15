@@ -3679,7 +3679,7 @@ const ROTAS = {
         <p class="small muted" style="text-align:center">Transmissão das próprias rádios. Se uma não abrir, escolha outra.</p>`; }
     const xs = await rdLista();
     setTimeout(rdPintar, 0);
-    return `<div class="rd-hero"><span class="rd-ic">${F.radio}</span><div><span class="av3-tag com">Músicas da igreja</span><h2>Rádio Ebenézer</h2><p>As músicas que a igreja posta no feed e nos stories, tocando em sequência.</p></div></div>${seg}
+    return `<div class="rd-hero"><span class="rd-ic">${F.radio}</span><div><span class="av3-tag com">Músicas da igreja</span><h2>Rádio Ebenézer</h2><p>As músicas que a Igreja Ebenézer posta no feed e nos stories, tocando em sequência.</p></div></div>${seg}
       ${xs.length ? `<div class="card rd-player" id="rdPlayer">
           <div class="rd-capa" id="rdCapa"></div>
           <div class="rd-info"><b id="rdTit">Toque no play para começar</b><span id="rdArt">${xs.length} ${xs.length===1?'música':'músicas'} na programação</span><small id="rdQuem" class="muted"></small></div>
@@ -3687,9 +3687,9 @@ const ROTAS = {
           <div class="rd-bar"><i id="rdBar"></i></div>
           <a class="rd-full" id="rdFull" target="_blank" rel="noopener" href="#">Ouvir a música completa no Deezer ›</a>
         </div>
-        <p class="small muted" style="text-align:center;margin:-4px 0 14px">Cada música toca um trecho de 30 segundos (é o que o Deezer libera). Poste uma música no feed ou no story e ela entra na rádio.</p>
-        <section><h2 style="font-size:18px">Programação</h2><div class="card rd-lista">${xs.map((m,k)=>`<button type="button" class="rd-it" data-k="${k}" onclick="rdTocarIdx(${k})">${m.c?`<img src="${esc(m.c)}" alt="" loading="lazy">`:'<span class="rd-sc">🎵</span>'}<span class="rd-tx"><b>${esc(m.t||'Música')}</b><small>${esc(m.a||'')}${m.quem?' · postada por '+esc(String(m.quem).split(' ')[0]):''}</small></span><span class="rd-eq"><i></i><i></i><i></i></span></button>`).join('')}</div></section>`
-      : `<div class="card ag-vazio">📻<br>A rádio ainda está sem músicas.<br><span class="small muted">Ao publicar no feed ou no story, toque em 🎵 Música: ela entra na programação.</span></div>`}`;
+        <p class="small muted" style="text-align:center;margin:-4px 0 14px">Cada música toca um trecho de 30 segundos (é o que o Deezer libera). Só entram as músicas postadas em nome da Igreja (publicação ou story oficial).</p>
+        <section><h2 style="font-size:18px">Programação</h2><div class="card rd-lista">${xs.map((m,k)=>`<button type="button" class="rd-it" data-k="${k}" onclick="rdTocarIdx(${k})">${m.c?`<img src="${esc(m.c)}" alt="" loading="lazy">`:'<span class="rd-sc">🎵</span>'}<span class="rd-tx"><b>${esc(m.t||'Música')}</b><small>${esc(m.a||'')}</small></span><span class="rd-eq"><i></i><i></i><i></i></span></button>`).join('')}</div></section>`
+      : `<div class="card ag-vazio">📻<br>A rádio ainda está sem músicas.<br><span class="small muted">As músicas postadas em nome da Igreja entram aqui. Ao publicar como Igreja, toque em 🎵 Música.</span></div>`}`;
   },
 
   async mural(r){
@@ -7061,13 +7061,13 @@ async function rdLista(){
   const add = (m, quem) => { const id = +m?.id; if (!id || vistos.has(id)) return; vistos.add(id); xs.push({id, t:m.t||'', a:m.a||'', c:m.c||'', quem:quem||''}); };
   try {
     let antes = null;
-    for (let pg = 0; pg < 8; pg++){
+    for (let pg = 0; pg < 20; pg++){
       const ps = await fd.feed(antes); if (!ps?.length) break;
-      ps.forEach(p => (Array.isArray(p.midias) ? p.midias : []).forEach(m => m?.tipo === 'musica' && add(m, p.oficial ? 'Igreja Ebenézer' : p.autor_nome)));
+      ps.filter(p => p.oficial).forEach(p => (Array.isArray(p.midias) ? p.midias : []).forEach(m => m?.tipo === 'musica' && add(m, 'Igreja Ebenézer')));
       antes = ps[ps.length-1].criado_em; if (ps.length < 15) break;
     }
   } catch(e){}
-  try { (await storiesAtivos()).forEach(x => { const id = +(JSON.stringify(x).match(/#mu=(\d+)/)||[])[1]; if (id) add({id}, x.oficial ? 'Igreja Ebenézer' : x.autor_nome); }); } catch(e){}
+  try { (await storiesAtivos()).filter(x => x.oficial).forEach(x => { const id = +(JSON.stringify(x).match(/#mu=(\d+)/)||[])[1]; if (id) add({id}, 'Igreja Ebenézer'); }); } catch(e){}
   RD.xs = xs; RD.em = Date.now();
   if (RD.ordem.length !== xs.length){ RD.ordem = xs.map((_,i)=>i).sort(()=>Math.random()-.5); }
   return xs;
