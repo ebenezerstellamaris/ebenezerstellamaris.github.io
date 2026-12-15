@@ -4452,7 +4452,10 @@ function eventoRow(e){
 const avisoCmp = (a,b) => ((a.ordem ?? -1e9) - (b.ordem ?? -1e9)) || ((b.fixado?1:0)-(a.fixado?1:0)) || String(b.publicado_em).localeCompare(String(a.publicado_em));
 const avisosOrdenados = xs => [...xs].sort(avisoCmp);
 // os que têm data somem depois que o dia passa
-const avisosValidos = xs => avisosOrdenados(xs).filter(a => !a.data_evento || String(a.data_evento).slice(0,10) >= hoje());
+// no app: fixados primeiro; depois por data do evento, a mais próxima primeiro; sem data vão para o fim (mais novos antes)
+const avisoCmpData = (a,b) => ((b.fixado?1:0)-(a.fixado?1:0)) || ((a.data_evento?0:1)-(b.data_evento?0:1))
+  || String(a.data_evento||'').slice(0,10).localeCompare(String(b.data_evento||'').slice(0,10)) || String(a.hora_evento||a.hora||'').localeCompare(String(b.hora_evento||b.hora||'')) || avisoCmp(a,b);
+const avisosValidos = xs => [...xs].sort(avisoCmpData).filter(a => !a.data_evento || String(a.data_evento).slice(0,10) >= hoje());
 async function avisoMover(id, dir){
   const xs = avisosOrdenados(window._admAvisos||[]), i = xs.findIndex(a=>a.id===id), j = i + dir;
   if (i < 0 || j < 0 || j >= xs.length) return;
