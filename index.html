@@ -3660,7 +3660,7 @@ const ROTAS = {
     if (aba === 'aovivo'){ setTimeout(avCarregar, 0);
       return `<div class="rd-hero"><span class="rd-ic">${F.radio}</span><div><span class="av3-tag com">Ao vivo</span><h2>Rádio</h2><p>Rádios gospel do Brasil transmitindo agora.</p></div></div>${seg}
         <div class="card rd-player" id="avPlayer" hidden><div class="rd-capa av-capa" id="avCapa"></div><div class="rd-info"><b id="avNome"></b><span id="avLocal"></span><small class="muted av-live">● AO VIVO</small></div>
-          <div class="rd-ctl"><button type="button" class="rd-play" id="avPlay" aria-label="Tocar" onclick="avAlternar()">${MU_PLAY.replace(/18/g,'30')}</button></div></div>
+          <div class="rd-ctl"><button type="button" aria-label="Rádio anterior" onclick="avProx(-1)">⏮</button><button type="button" class="rd-play" id="avPlay" aria-label="Tocar" onclick="avAlternar()">${MU_PLAY.replace(/18/g,'30')}</button><button type="button" aria-label="Próxima rádio" onclick="avProx()">⏭</button></div></div>
         <section><h2 style="font-size:18px">Estações</h2><div class="card rd-lista" id="avLista"><div class="spin"></div></div></section>
         <p class="small muted" style="text-align:center">Transmissão das próprias rádios. Se uma não abrir, escolha outra.</p>`; }
     const xs = await rdLista();
@@ -6877,8 +6877,11 @@ async function avTocar(k){
   avPintar(true);
   try { a.src = x.u; await a.play(); }
   catch(e){ if (MU.dono === 'aovivo' && AV.k === k){ toast('Essa rádio não abriu agora. Escolha outra. 📻'); muParar('aovivo'); } }
-  avPintar(); try { if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: x.n, artist: 'Ao vivo', album: 'Rádio', artwork: x.f ? [{src: x.f}] : []}); } catch(e){}
+  avPintar(); try { if ('mediaSession' in navigator){ navigator.mediaSession.metadata = new MediaMetadata({title: x.n, artist: 'Ao vivo', album: 'Rádio', artwork: x.f ? [{src: x.f}] : []});
+    navigator.mediaSession.setActionHandler('nexttrack', () => avProx()); navigator.mediaSession.setActionHandler('previoustrack', () => avProx(-1));
+    navigator.mediaSession.setActionHandler('play', () => { MU.a?.play().catch(()=>{}); avPintar(); }); navigator.mediaSession.setActionHandler('pause', () => { MU.a?.pause(); avPintar(); }); } } catch(e){}
 }
+function avProx(dir){ const n = (AV.xs||[]).length; if (!n) return; avTocar(((AV.k < 0 ? 0 : AV.k) + (dir === -1 ? -1 : 1) + n) % n); }
 function avAlternar(){ if (MU.dono === 'aovivo'){ const a = MU.a; if (a.paused){ a.play().catch(()=>{}); } else a.pause(); return avPintar(); } avTocar(AV.k >= 0 ? AV.k : 0); }
 function avPintar(carregando){
   const x = (AV.xs||[])[AV.k], tocando = MU.dono === 'aovivo' && MU.a && !MU.a.paused;
@@ -6946,7 +6949,7 @@ function rdPilula(){
   const x = vivo ? (AV.xs||[])[AV.k] || {} : null;
   const m = vivo ? {t: x.n, a: '● Ao vivo'} : (RD.xs||[])[RD.k] || {}, tocando = MU.a && !MU.a.paused;
   if (!p){ p = document.createElement('div'); p.id = 'rdPil'; p.className = 'rd-pil'; document.body.appendChild(p); }
-  p.innerHTML = `<a href="#radio"><span class="rd-pil-ic">📻</span><span class="rd-pil-t"><b>${esc(m.t||'Rádio Ebenézer')}</b><small>${esc(m.a||'')}</small></span></a><button type="button" aria-label="${tocando?'Pausar':'Tocar'}" onclick="${vivo?'avAlternar()':'rdAlternar()'};rdPilula()">${tocando?MU_PAUSA:MU_PLAY}</button><button type="button" aria-label="Fechar a rádio" onclick="muParar();rdPilula()">✕</button>`;
+  p.innerHTML = `<a href="#radio"><span class="rd-pil-ic">📻</span><span class="rd-pil-t"><b>${esc(m.t||'Rádio Ebenézer')}</b><small>${esc(m.a||'')}</small></span></a><button type="button" aria-label="Anterior" onclick="${vivo?'avProx(-1)':'rdProx(-1)'}">⏮</button><button type="button" aria-label="${tocando?'Pausar':'Tocar'}" onclick="${vivo?'avAlternar()':'rdAlternar()'};rdPilula()">${tocando?MU_PAUSA:MU_PLAY}</button><button type="button" aria-label="Próxima" onclick="${vivo?'avProx()':'rdProx()'}">⏭</button><button type="button" aria-label="Fechar a rádio" onclick="muParar();rdPilula()">✕</button>`;
 }
 function rdSessao(m){
   if (!('mediaSession' in navigator)) return;
