@@ -2132,6 +2132,9 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .rd-pil a{flex:1;min-width:0;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}.rd-pil-t{min-width:0}.rd-pil-t b,.rd-pil-t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rd-pil-t small{opacity:.75;font-size:12px}
 .rd-pil button{border:0;background:rgba(255,255,255,.14);color:#fff;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none}
 .rd-seg{margin-bottom:14px}.av-capa{background-size:contain!important;background-repeat:no-repeat;background-color:#fff}.av-live{color:#d33!important;font-weight:700;letter-spacing:.5px}
+.sted-cam.foto{line-height:0}.se-fo{display:block;width:2.6em;height:auto;object-fit:cover;pointer-events:none;-webkit-user-select:none;user-select:none}
+.se-fo.e0{border-radius:.12em;box-shadow:0 .08em .3em rgba(0,0,0,.35)}.se-fo.e1{border:.13em solid #fff;border-radius:.05em;box-shadow:0 .08em .3em rgba(0,0,0,.35)}
+.se-fo.e2{border-radius:50%;box-shadow:0 .08em .3em rgba(0,0,0,.35)}.se-fo.e3{border-radius:0}
 </style>
 </head>
 <body>
@@ -5638,6 +5641,36 @@ async function feedAlvo(a, tent = 0){
   if (a[0] === 'c') setTimeout(() => abrirComentarios(id), el ? 450 : 0);
 }
 /* ===================== Enquete nos stories ===================== */
+const SE_FOTO_MAIS = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2.5"/><circle cx="8" cy="10" r="1.6"/><path d="M3.5 17l4.5-4.5 3 3 2-2 4 4"/><path d="M20 3v6M17 6h6"/></svg>';
+// foto sobreposta no story: escolhe da galeria, aparece por cima e dá para arrastar, girar e aumentar com dois dedos.
+// Toque na foto troca a moldura (cantos arredondados, borda branca, círculo); arraste para o lixo para tirar.
+function seFotoSobre(){
+  if (SE.camadas.filter(c => c.tipo === 'foto').length >= 6) return toast('Dá para colocar até 6 fotos por cima.');
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => { const f = inp.files?.[0]; if (!f) return;
+    try {
+      const transp = /png|webp|gif/.test(f.type);
+      const u0 = URL.createObjectURL(f), i0 = await new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = err; i.src = u0; });
+      const k = Math.min(1, 1080 / Math.max(i0.width, i0.height)), cv = document.createElement('canvas'); cv.width = Math.round(i0.width*k); cv.height = Math.round(i0.height*k);
+      cv.getContext('2d').drawImage(i0, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u0);
+      const b = await new Promise(ok => cv.toBlob(ok, transp ? 'image/png' : 'image/jpeg', .88)); const ar = cv.width / cv.height; cv.width = cv.height = 0;
+      const url = URL.createObjectURL(b), img = await new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = err; i.src = url; });
+      SE.camadas.push({id:++SE.seq, tipo:'foto', url, img, ar, estilo: transp ? 3 : 0, x:.5+(Math.random()-.5)*.1, y:.45+(Math.random()-.5)*.1, s:.16, r:0});
+      seRenderCamadas();
+    } catch(e){ toast('Não consegui abrir essa foto.'); }
+  };
+  inp.click();
+}
+// tamanho na tela: largura = 2.6 × o "tamanho da letra" da camada
+function seFotoEm(g, c, fs){
+  const w = fs * 2.6, h = c.estilo === 2 ? w : w / c.ar, r = c.estilo === 2 ? w/2 : c.estilo === 3 ? 0 : w * .045;
+  const desenhar = (x, y, ww, hh) => { const ir = c.ar, cr = ww / hh; let sx = 0, sy = 0, sw = c.img.naturalWidth, sh = c.img.naturalHeight;
+    if (ir > cr){ sw = sh * cr; sx = (c.img.naturalWidth - sw)/2; } else if (ir < cr){ sh = sw / cr; sy = (c.img.naturalHeight - sh)/2; }
+    g.drawImage(c.img, sx, sy, sw, sh, x, y, ww, hh); };
+  if (c.estilo === 1){ const p = w * .05; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = w*.06; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-w/2 - p, -h/2 - p, w + 2*p, h + 2*p, w*.02); g.fill(); g.shadowBlur = 0; desenhar(-w/2, -h/2, w, h); return; }
+  if (c.estilo !== 3){ g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = w*.06; g.beginPath(); g.roundRect(-w/2, -h/2, w, h, r); g.fillStyle = '#000'; g.fill(); g.shadowBlur = 0; g.save(); g.clip(); desenhar(-w/2, -h/2, w, h); g.restore(); return; }
+  desenhar(-w/2, -h/2, w, h);
+}
 const SE_ENQ = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 9h6M7 13h10M7 17h4"/></svg>';
 function seEnquete(){
   const c = SE.camadas.find(x => x.tipo === 'enquete');
@@ -7944,6 +7977,7 @@ function seAbrir(o){
       <button aria-label="Emojis" onclick="seEmojis()">${SE_STICKER}</button>
       <button aria-label="Enquete" onclick="seEnquete()">${SE_ENQ}</button>
       <button aria-label="Música" onclick="seMusica()">${IC_MU.replace('<svg','<svg width="26" height="26"')}</button>
+      <button aria-label="Adicionar foto por cima" onclick="seFotoSobre()">${SE_FOTO_MAIS}</button>
       ${SE.modo==='texto'?'<button aria-label="Trocar cor do fundo" onclick="seTrocarFundo()"><i class="se-bola"></i></button>':''}
       ${SE.modo==='mosaico'?`<button aria-label="Trocar formato" onclick="seMosaicoEscolher()">${SE_ICON.layout}</button>`:''}
       ${SE.modo==='video'?`<button class="sted-som" aria-label="Ligar ou desligar o som" onclick="seSom()">${SE_SOM_OFF}</button>`:''}
@@ -8026,7 +8060,7 @@ function seRenderCamadas(){
   const box = SE.el.querySelector('.sted-camadas');
   box.style.setProperty('--maxw', (SE.w*.86)+'px');
   box.innerHTML = SE.camadas.map(c => `<div class="sted-cam ${c.tipo}" data-id="${c.id}" style="left:${c.x*100}%;top:${c.y*100}%;font-size:${c.s*SE.w}px;transform:translate(-50%,-50%) rotate(${c.tipo==='enquete'?0:c.r}rad)">${
-    c.tipo==='enquete' ? `<div class="se-enq">${seEnqHTML(c)}</div>` : c.tipo==='emoji' ? c.txt : c.tipo==='hora' ? seHoraHTML(c) : c.tipo==='musica' ? seMusicaHTML(c) : `<span class="${seModoFundo(c)?'com-fundo':''}" style="${seEstiloTxt(c, '1em')}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
+    c.tipo==='enquete' ? `<div class="se-enq">${seEnqHTML(c)}</div>` : c.tipo==='emoji' ? c.txt : c.tipo==='hora' ? seHoraHTML(c) : c.tipo==='musica' ? seMusicaHTML(c) : c.tipo==='foto' ? `<img class="se-fo e${c.estilo||0}" src="${esc(c.url)}" alt="" draggable="false" style="aspect-ratio:${c.estilo===2?1:c.ar}">` : `<span class="${seModoFundo(c)?'com-fundo':''}" style="${seEstiloTxt(c, '1em')}">${esc(c.txt).replace(/\n/g,'<br>')}</span>`}</div>`).join('');
   const dica = SE.el.querySelector('.sted-dica-txt'); if (dica) dica.hidden = SE.camadas.length > 0;
   if (MU.dono === 'editor' && !SE.camadas.some(c => c.tipo === 'musica')) muParar('editor');   // jogou a figurinha no lixo: para a música
 }
@@ -8099,6 +8133,7 @@ function seGestos(){
     if (c?._lixo){ SE.camadas = SE.camadas.filter(x => x !== c); try { navigator.vibrate?.(20); } catch(_){} }
     else if (c && !moveu && c.tipo === 'texto') return seTexto(c);
     else if (c && !moveu && c.tipo === 'hora'){ c.estilo = ((c.estilo||0) + 1) % 4; return seRenderCamadas(); }
+    else if (c && !moveu && c.tipo === 'foto'){ c.estilo = ((c.estilo||0) + 1) % 4; return seRenderCamadas(); }
     else if (c && !moveu && c.tipo === 'enquete') return seEnquete();
     seRenderCamadas();
   };
@@ -8280,6 +8315,7 @@ function seCamadasEm(g, W, H){
     if (c.tipo === 'emoji'){ g.font = `${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(c.txt, 0, 0); g.restore(); continue; }
     if (c.tipo === 'hora'){ seHoraEm(g, c, fs); g.restore(); continue; }
     if (c.tipo === 'musica'){ seMusicaEm(g, c, fs); g.restore(); continue; }
+    if (c.tipo === 'foto'){ seFotoEm(g, c, fs); g.restore(); continue; }
     g.font = seFonte(c, fs); const modo = seModoFundo(c), al = c.al || 'center';
     const max = W*.86, linhas = [];
     for (const par of seTxt(c).split('\n')){ let l = ''; for (const w of par.split(' ')){ const t = l ? l+' '+w : w; if (g.measureText(t).width > max && l){ linhas.push(l); l = w; } else l = t; } linhas.push(l); }
