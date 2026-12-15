@@ -514,6 +514,34 @@ Deno.serve(async (req) => {
         body: `${a.titulo} · dia ${a.proximo} de ${a.n}. Leia e some +15 pontos no seu legado!`,
         url: `#leitura/${a.plano_id}`, tag: "plano_lembrete",
       }));
+  } else if (tipo === "minha_escala") {
+    // véspera: lembra cada pessoa escalada amanhã, em qualquer ministério
+    const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+    const am = new Date(agora); am.setDate(am.getDate() + 1);
+    const data = `${am.getFullYear()}-${String(am.getMonth() + 1).padStart(2, "0")}-${String(am.getDate()).padStart(2, "0")}`;
+    const { data: es } = await sb.from("escalas").select("ministerio_id,membro_id,horario,funcao,status").eq("data", data).neq("status", "recusado");
+    if (es?.length) {
+      const [{ data: mms }, { data: mis }] = await Promise.all([
+        sb.from("ministerio_membros").select("id,user_id").in("id", [...new Set(es.map((e) => e.membro_id))]),
+        sb.from("ministerios").select("id,nome").in("id", [...new Set(es.map((e) => e.ministerio_id))]),
+      ]);
+      const dono = new Map((mms || []).filter((m) => m.user_id).map((m) => [m.id, m.user_id as string]));
+      const nomeMin = new Map((mis || []).map((m) => [m.id, String(m.nome).replace(/^Minist[ée]rio d[eao]s? /i, "")]));
+      const porPessoa = new Map<string, string[]>();
+      for (const e of es) {
+        const u = dono.get(e.membro_id); if (!u) continue;
+        const h = e.horario && String(e.horario).slice(0, 5) !== "00:01" ? " às " + String(e.horario).slice(0, 5).replace(":00", "h").replace(":", "h") : "";
+        const t = `${nomeMin.get(e.ministerio_id) || "Ministério"}${e.funcao ? " (" + e.funcao + ")" : ""}${h}`;
+        porPessoa.set(u, [...(porPessoa.get(u) || []), t]);
+      }
+      const ids = [...porPessoa.keys()];
+      const nomes = await nomesDe(ids);
+      await paralelo(ids, (u) => enviar([u], {
+        title: `🙌 Amanhã você está escalado(a), ${primeiro(nomes[u])}!`,
+        body: corta([...new Set(porPessoa.get(u))].join(" · ") + ". Conte com Deus e com a igreja! 🙏", 180),
+        url: "#agenda", tag: "minha-escala",
+      }));
+    }
   } else if (tipo === "amanha") {
     // um dia antes de todo culto e evento: "Amanhã tem…  Você vai?"
     const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
