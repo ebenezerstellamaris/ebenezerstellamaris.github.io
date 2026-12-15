@@ -3716,6 +3716,7 @@ const ROTAS = {
     if (!S.user) { go('perfil'); return ''; }
     const ps = r.split('/'), mid = +ps[1], sub = ps[2];
     const {mins} = await mn.tudo(hoje()); const m = mins.find(x=>x.id===mid); if (!m){ go('ministerios'); return ''; }
+    if (!minDaEquipe(mid)){ go('ministerios/'+mid); return ''; }
     EBM = {mid, nome: m.nome};
     const pode = S.admin || S.lider.includes(mid);
     if (sub === 'nova') return pode ? ebdFormHTML(mid) : (go('ministerios/'+mid), '');
@@ -3927,8 +3928,8 @@ const ROTAS = {
         ${m.descricao?`<h3 style="margin-top:8px">O que fazemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.descricao)}</p>`:''}
         ${m.historico?`<h3 style="margin-top:14px">O que já fizemos</h3><p style="white-space:pre-line;margin-top:4px">${esc(m.historico)}</p>`:''}</div></div>
         ${m.membros.length?`<section><h2>Equipe</h2><div class="card"><div class="mn-equipe">${m.membros.map(p=>`<div class="mn-pessoa"><div class="mn-av">${avatar(p)}</div><div class="mn-tx"><b>${esc(p.nome)}</b>${p.funcao?`<div class="small muted">${esc(p.funcao)}</div>`:''}</div>${instrumento(p.funcao)?`<span class="mn-inst" aria-hidden="true">${instrumento(p.funcao)}</span>`:''}</div>`).join('')}</div></div></section>`:''}
-        ${/limpeza/i.test(m.nome||'') ? limpezaHTML() : ''}
-        ${await minMuralHTML(m)}
+        ${/limpeza/i.test(m.nome||'') && minDaEquipe(m.id) ? limpezaHTML() : ''}
+        ${minDaEquipe(m.id) ? await minMuralHTML(m) : ''}
         ${await minParticiparHTML(m)}
 `;
     }
@@ -7149,6 +7150,8 @@ function rdSessao(m){
 addEventListener('hashchange', () => setTimeout(rdPilula, 50));
 setInterval(() => { if (MU.dono !== 'radio' || !MU.a) return; const b = $('#rdBar'); if (b && MU.a.duration) b.style.width = (100 * MU.a.currentTime / MU.a.duration) + '%'; }, 500);
 
+// escala, roteiro e mural do ministério: só quem é da equipe, os líderes e a administração
+const minDaEquipe = mid => !!S.user && (S.admin || S.lider.includes(mid) || (S.equipes||[]).some(e => e.ministerio_id === mid));
 /* ===================== Escala de limpeza 2027 (fixa) e roteiro ===================== */
 // rodízio semanal a partir do sábado 02/01/2027: o grupo do sábado limpa também no domingo (manhã e noite) e na quinta seguinte
 const LP_GRUPOS = [
