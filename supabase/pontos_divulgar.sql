@@ -108,3 +108,29 @@ drop trigger if exists pontos_perfil on public.perfis;
 create trigger pontos_perfil after insert or update on public.perfis for each row execute function public.pontos_perfil();
 
 select 'pontos_ok' as status;
+
+-- ===== sem competição (pedido da Dora): ninguém vê o ranking nem o nível dos outros =====
+-- ranking: só pastores e administradores
+create or replace function public.ranking(periodo text)
+returns table(pos int, user_id uuid, nome text, foto_url text, pontos int, total int)
+language sql stable security definer set search_path = ''
+as $$
+  with base as (
+    select m.user_id, p.nome, p.foto_url,
+      coalesce((select sum(x.pontos) from public.pontos x where x.user_id = m.user_id
+        and (periodo = 'legado' or x.criado_em >= public.inicio_mes())), 0)::int pts,
+      coalesce((select sum(x.pontos) from public.pontos x where x.user_id = m.user_id), 0)::int tot
+    from public.membros_ids() m join public.perfis p on p.id = m.user_id
+  ), r as (select *, (rank() over (order by pts desc))::int ps from base)
+  select ps, user_id, nome, foto_url, pts, tot from r
+  where public.is_admin() or public.is_pastor_oracao()
+  order by ps, nome
+$$;
+-- pontos (anel de nível nas fotos): cada um só os próprios; pastores e administradores, todos
+create or replace function public.pontos_todos()
+returns table(user_id uuid, total int) language sql stable security definer set search_path = ''
+as $$ select x.user_id, sum(x.pontos)::int from public.pontos x
+      where public.participa() and (public.is_admin() or public.is_pastor_oracao() or x.user_id = (select auth.uid()))
+      group by x.user_id $$;
+-- fim do selo "Top 10 do mês"
+do $$ begin perform cron.unschedule(jobid) from cron.job where command ilike '%selos_top10_mes%'; exception when others then null; end $$;

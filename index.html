@@ -3617,7 +3617,7 @@ const ROTAS = {
             ${m.bairro||m.cidade?`<div class="mb-info">${PIN}<div><small>Mora em</small>${esc([m.bairro,m.cidade].filter(Boolean).join(', '))}</div></div>`:''}
             ${m.bio?`<div class="mb-info">${I.user}<div><small>Sobre</small><span style="white-space:pre-line">${esc(m.bio)}</span></div></div>`:''}
           </div>
-          <div id="mbSelos" data-u="${esc(m.id)}"></div>${(setTimeout(mbSelos, 0), '')}
+          ${m.id === fd.uid() || lgStaff() ? `<div id="mbSelos" data-u="${esc(m.id)}"></div>${(setTimeout(mbSelos, 0), '')}` : ''}
           <div class="mb-acts">
             ${m.id!==fd.uid()?`<a class="btn btn-navy" href="#mensagens/${esc(m.id)}">${BALAO.replace('<svg','<svg width="18" height="18"')} Mensagem</a>`:''}
             ${wa?`<a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/${wa}">${I.wa.replace('<svg','<svg width="18" height="18"')} WhatsApp</a>`:''}
@@ -3644,7 +3644,8 @@ const ROTAS = {
     if (!S.user || !participa()) return `<h2>Caminhada</h2><div class="card ag-vazio">A caminhada é para quem tem conta liberada no app.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
     if (r.split('/')[1] === 'como') return lgManual();
     const aba = r.split('/')[1] === 'mes' ? 'mes' : 'legado', me = fd.uid();
-    const [eu, xs] = await Promise.all([lg.meu(), lg.ranking(aba), lg.pts(true)]);
+    const staff = lgStaff();
+    const [eu, xs] = await Promise.all([lg.meu(), staff ? lg.ranking(aba) : Promise.resolve([]), lg.pts(true)]);
     const T = eu?.total || 0, v = nivelDe(T), prog = v.prox ? Math.round(100 * (T - v.min) / (v.prox.min - v.min)) : 100;
     if (S.verMembro) xs.splice(0, xs.length, ...xs.filter(x => x.pos <= 10 && x.pontos > 0));
     const completa = !S.verMembro && (xs.length > 10 || xs.some(x => !x.pontos));
@@ -3657,21 +3658,21 @@ const ROTAS = {
         <div class="lg-eu-top">${avatarDe(S.perfil?.nome, S.perfil?.foto_url, '', false, me)}<div><span class="lg-k">Seu legado</span><b class="lg-nv">${v.e} ${v.n}</b><span class="lg-pts">${fmtPts(T)} pontos · nível ${v.i + 1} de ${NIVEIS.length}</span></div></div>
         <div class="lg-bar"><i style="width:${prog}%"></i></div>
         <small class="muted">${v.prox ? `Faltam <b>${fmtPts(v.prox.min - T)}</b> pontos para ${v.prox.e} <b>${v.prox.n}</b>` : 'Você chegou ao nível mais alto. Glória a Deus! 🕊️'}</small>
-        ${eu ? `<div class="lg-pos"><div><b>${eu.pos_legado}º</b><small>na caminhada</small></div><div><b>${eu.pos_mes}º</b><small>este mês</small></div><div><b>${eu.selos?.length || 0}</b><small>${(eu.selos?.length||0)===1?'selo':'selos'}</small></div></div>` : ''}
+        ${eu ? `<div class="lg-pos"><div><b>${fmtPts(eu.mes || 0)}</b><small>pontos este mês</small></div><div><b>${v.i + 1}</b><small>nível</small></div><div><b>${eu.selos?.length || 0}</b><small>${(eu.selos?.length||0)===1?'selo':'selos'}</small></div></div>` : ''}
       </div>
+      ${staff ? `<h3 class="pl-h">👀 Acompanhamento <small class="muted" style="font-weight:500">só pastores e administradores veem</small></h3>
       <div class="lg-abas"><a class="${aba==='legado'?'on':''}" href="#caminhada">Toda a caminhada</a><a class="${aba==='mes'?'on':''}" href="#caminhada/mes">Este mês</a></div>
-      <p class="small muted" style="margin:0 0 8px">${aba==='legado' ? 'Todos os pontos desde o primeiro dia. Eles nunca zeram.' : 'Pontos deste mês. No dia 1º o Top 10 ganha o selo 🏆 do mês.'}</p>
-      ${completa ? '<div class="card lg-past">👀 <b>Lista completa</b>: só pastores e administradores veem. Quem está com 0 pode estar precisando de uma visita ou uma ligação.</div>' : ''}
-      <div class="card rk">${top.length ? top.map(x => rankingLinha(x, me)).join('') : '<div class="empty">Ninguém pontuou ainda. Leia o versículo de hoje e seja o primeiro! 🙏</div>'}
-        ${!estou && minhaPos ? `<div class="rk-sep">· · ·</div>${rankingLinha({pos:minhaPos, user_id:me, nome:S.perfil?.nome, foto_url:S.perfil?.foto_url, pontos:meus, total:T}, me)}` : ''}</div>
+      <div class="card lg-past">Os membros não veem esta lista nem a posição de ninguém: cada um vê só a própria caminhada. Quem está com 0 pode estar precisando de uma visita ou uma ligação.</div>
+      <div class="card rk">${xs.length ? xs.map(x => rankingLinha(x, me)).join('') : '<div class="empty">Ninguém pontuou ainda.</div>'}</div>` : ''}
       <h3 class="pl-h">🎖️ Meus selos</h3>
-      <div class="card">${eu?.selos?.length ? `<div class="lg-selos">${eu.selos.map(x => `<span class="lg-selo"><i>${esc(x.titulo.split(' ')[0])}</i><small>${esc(x.titulo.split(' ').slice(1).join(' '))}</small></span>`).join('')}</div>` : '<p class="small muted" style="margin:0">Seus selos aparecem aqui: 🔥 sequências de 7, 30, 100 e 365 dias, 📖 planos da igreja concluídos e 🏆 Top 10 do mês.</p>'}</div>
+      <div class="card">${eu?.selos?.length ? `<div class="lg-selos">${eu.selos.map(x => `<span class="lg-selo"><i>${esc(x.titulo.split(' ')[0])}</i><small>${esc(x.titulo.split(' ').slice(1).join(' '))}</small></span>`).join('')}</div>` : '<p class="small muted" style="margin:0">Seus selos aparecem aqui: 🔥 sequências de 7, 30, 100 e 365 dias e 📖 planos da igreja concluídos. Continue firme na caminhada!</p>'}</div>
       <h3 class="pl-h">✨ Como ganhar pontos <a class="small" href="#caminhada/como" style="font-weight:600">ver manual ›</a></h3>
       <div class="card lg-como">
+        <div><span>📲</span><p>Compartilhar o app</p><b>+50</b></div>
+        <div><span>🤝</span><p>Convidar alguém para o plano de leitura</p><b>+50</b></div>
+        <div><span>🖼️</span><p>Compartilhar o versículo</p><b>+20</b></div>
+        <div><span>🙋</span><p>Eu vou! (presença nos cultos)</p><b>+20</b></div>
         <div><span>☀️</span><p>Ler o versículo do dia</p><b>+10</b></div>
-        <div><span>📖</span><p>Leitura do plano (1 vez por dia)</p><b>+15</b></div>
-        <div><span>⭐</span><p>Concluir o plano da igreja</p><b>+100</b></div>
-        <div><span>🔥</span><p>Sequência de 7 · 30 · 100 · 365 dias</p><b>+50 a +1.500</b></div>
       </div>
       <h3 class="pl-h">🌱 Níveis</h3>
       <div class="card lg-niveis">${NIVEIS.map((x, k) => `<div class="${k===v.i?'on':''} ${k<v.i?'ok':''}" style="--nv:${x.c}"><span>${x.e}</span><b>${x.n}</b><small>${fmtPts(x.min)} pts</small></div>`).join('')}</div>`;
@@ -5317,10 +5318,11 @@ const DEMO_RANK = [['Pastor (exemplo)',1650],['Ana Exemplo',820],['Bruno Exemplo
 const lg = {
   _pts: 0,
   async pts(forcar){
-    if (!S.user || !ehMembro()) return S.pts || {};
+    if (!S.user || !participa()) return S.pts || {};
     if (!forcar && S.pts && Date.now() - lg._pts < 120000) return S.pts;
     if (DEMO){ const m = {}; demoDB.pessoas.forEach((p, k) => m[p.id] = DEMO_RANK[k]?.[1] ?? 50); m[fd.uid()] = lg._demoEu(); S.pts = m; lg._pts = Date.now(); return m; }
-    try { const {data, error} = await sb.rpc('pontos_todos'); if (error) throw error; const m = {}; (data||[]).forEach(x => m[x.user_id] = x.total); S.pts = m; lg._pts = Date.now(); } catch(e){ S.pts = S.pts || {}; }
+    // sem competição: cada um só vê o próprio nível; pastores e administradores acompanham todos
+    try { const {data, error} = await sb.rpc('pontos_todos'); if (error) throw error; const m = {}; (data||[]).forEach(x => { if (lgStaff() || x.user_id === fd.uid()) m[x.user_id] = x.total; }); S.pts = m; lg._pts = Date.now(); } catch(e){ S.pts = S.pts || {}; }
     return S.pts;
   },
   _demoEu(){ return 340 + 15 * lsGet('lg:demoLi', 0); },
@@ -5341,7 +5343,8 @@ const lg = {
   }
 };
 // sobe de nível / ganhou selo novo → comemoração
-// manual da caminhada: como ganhar pontos, sequência, níveis e ranking
+const lgStaff = () => !!(S.admin || S.pastor) && !S.verMembro;
+// manual da caminhada: como ganhar pontos, sequência, níveis
 function lgManual(){
   const it = (e, t, p, d) => `<div class="lgm-it"><span class="lgm-e">${e}</span><div><b>${t}</b><p>${d}</p></div><em>${p}</em></div>`;
   return `<div class="bb-top"><a href="#caminhada">‹</a><h2>Como ganhar pontos</h2></div>
@@ -5383,16 +5386,10 @@ function lgManual(){
     <h3 class="pl-h">⭐ Bônus</h3>
     <div class="card lgm">
       ${it('📖','Concluir o plano da igreja','+100','Termine o plano que a igreja destacou (7 dias ou mais), lendo em dias diferentes, e ganhe também o selo do plano.')}
-      ${it('🏆','Top 10 do mês','Selo','No dia 1º de cada mês, os 10 que mais pontuaram no mês anterior ganham o selo do mês.')}
     </div>
     <h3 class="pl-h">🌱 Níveis</h3>
     <div class="card lg-niveis">${NIVEIS.map(x => `<div style="--nv:${x.c}"><span>${x.e}</span><b>${x.n}</b><small>${fmtPts(x.min)} pts</small></div>`).join('')}</div>
-    <h3 class="pl-h">📊 Ranking</h3>
-    <div class="card lgm-intro">
-      <p>• <b>Toda a caminhada</b> soma todos os pontos desde o primeiro dia. <b>Este mês</b> recomeça no dia 1º.</p>
-      <p>• A lista mostra o <b>Top 10</b>. Se você estiver abaixo, sua posição aparece no fim da lista e no seu cartão (“na caminhada” e “este mês”).</p>
-      <p>• Entram no ranking os <b>membros, congregados e visitantes</b> com conta liberada.</p>
-    </div>
+    <div class="card lgm-intro">🙏 A caminhada é <b>só sua</b>: ninguém vê a sua posição nem compara com os outros. O objetivo é crescer na Palavra e levar a igreja a mais gente, não competir.</div>
     <div class="card lgm-dica">💡 <b>Dica:</b> abra o app todo dia, toque no versículo, leia com calma e marque o seu plano. Constância vale mais que quantidade. 🙏</div>
     <a class="btn btn-navy btn-block" href="#versiculo" style="margin:6px 0 20px">Ler o versículo de hoje</a>`;
 }
