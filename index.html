@@ -2175,7 +2175,6 @@ html[data-tema="escuro"] .hpl.vz{background:linear-gradient(135deg,#3a2a1f,#2a24
 .rd-player.so-widget .rd-capa,.rd-player.so-widget .rd-ctl{display:none}
 .av-agora{margin:10px auto 0;max-width:320px;background:var(--tint);border-radius:12px;padding:8px 12px}.av-agora span{display:block;font-size:11.5px;font-weight:700;color:var(--navy-2);letter-spacing:.3px}
 .av-agora b{display:block;color:var(--navy);font-size:15px;line-height:1.3;margin:2px 0 4px}.av-agora a{font-size:12.5px;font-weight:600;color:var(--navy-2)}
-.av-ocultas{display:block;width:100%;border:0;background:none;color:var(--navy-2);font:inherit;font-size:13px;font-weight:600;padding:10px 6px 4px;text-align:left;cursor:pointer}
 </style>
 </head>
 <body>
@@ -7087,24 +7086,22 @@ async function avCarregar(){
   const box = $('#avLista'); if (!box) return;
   let xs = await avEstacoes();
   if (!$('#avLista')) return;
-  if (AV.xs){ AV.todas = [...new Set([...(AV.todas||[]), ...AV.xs])]; const atual = AV.xs[AV.k]; AV.xs = AV.todas.filter(x => !avRuim(x)); xs = AV.xs; AV.k = atual ? AV.xs.indexOf(atual) : -1; }
-  const escondidas = (AV.todas||[]).filter(avRuim);
   if (AV.k < 0 && xs[0]?.fixa) AV.k = 0;
   if (window._rdAuto){ window._rdAuto = false; const k = xs.findIndex(x => x.fixa); if (k >= 0 && !(MU.dono === 'aovivo' && AV.k === k && !MU.a?.paused)) setTimeout(() => avTocar(k), 0); }
-  box.innerHTML = xs.length ? xs.map((x,k)=>`<button type="button" class="rd-it ${x.fixa?'rd-fixa':''}" data-k="${k}" onclick="avTocar(${k})">${x.f?`<img src="${esc(x.f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-sc',textContent:'📻'}))">`:'<span class="rd-sc">📻</span>'}<span class="rd-tx"><b>${esc(x.n)}</b><small>${esc(x.l)}</small></span><span class="rd-eq"><i></i><i></i><i></i></span></button>`).join('')
+  box.innerHTML = xs.length ? xs.map((x,k)=>`<button type="button" class="rd-it ${x.fixa?'rd-fixa':''}" data-k="${k}" onclick="AV.pulos=0;avTocar(${k})">${x.f?`<img src="${esc(x.f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-sc',textContent:'📻'}))">`:'<span class="rd-sc">📻</span>'}<span class="rd-tx"><b>${esc(x.n)}</b><small>${esc(x.l)}</small></span><span class="rd-eq"><i></i><i></i><i></i></span></button>`).join('')
     : '<div class="ag-vazio">Não consegui carregar as rádios agora. Confira a internet e tente de novo.</div>';
-  if (escondidas.length) box.insertAdjacentHTML('beforeend', `<button type="button" class="av-ocultas" onclick="lsSet('av:ruins',{});avCarregar()">Mostrar ${escondidas.length === 1 ? esc(escondidas[0].n) : escondidas.length + ' rádios'} que não ${escondidas.length === 1 ? 'abriu' : 'abriram'} há pouco ›</button>`);
   avPintar();
 }
-// rádio que falhou some da lista por 6 horas neste aparelho (a Rede 3.16 nunca some)
-function avMarcarRuim(x){ if (x.fixa) return; const r = lsGet('av:ruins', {}); r[x.id] = Date.now(); lsSet('av:ruins', r); }
-const avRuim = x => !x.fixa && Date.now() - (lsGet('av:ruins', {})[x.id] || 0) < 6 * 36e5;
 async function avTocar(k){
   muDesbloquear(); const x = (AV.xs||[])[k]; if (!x) return;
-  if (!x.u && x.widget){ AV.k = k; if (MU.dono === 'aovivo') muParar('aovivo'); avPintar(); const w = $('#avWidget'); setTimeout(avAgoraBuscar, 1500); if (w && !w.innerHTML) w.innerHTML = `<iframe src="${esc(x.widget)}" title="Player da ${esc(x.n)}" allow="autoplay" loading="lazy"></iframe><p class="small muted">Toque no ▶ do player acima para ouvir.</p>`; return; }
+  if (!x.u && x.widget){ AV.k = k; AV.pulos = 0; if (MU.dono === 'aovivo') muParar('aovivo'); avPintar(); const w = $('#avWidget'); setTimeout(avAgoraBuscar, 1500); if (w && !w.innerHTML) w.innerHTML = `<iframe src="${esc(x.widget)}" title="Player da ${esc(x.n)}" allow="autoplay" loading="lazy"></iframe><p class="small muted">Toque no ▶ do player acima para ouvir.</p>`; return; }
   AV.k = k; const a = muEl(); MU.id = 'av:' + x.id; MU.dono = 'aovivo'; a.loop = false;
   avPintar(true);
-  const falhou = () => { if (MU.dono !== 'aovivo' || AV.k !== k) return; avMarcarRuim(x); toast(`${x.n} está fora do ar agora. Escolha outra. 📻`); muParar('aovivo'); avCarregar(); };
+  const falhou = () => { if (MU.dono !== 'aovivo' || AV.k !== k) return;
+    // não abriu: pula para a próxima (a rádio continua na lista, pode voltar a funcionar)
+    AV.pulos = (AV.pulos || 0) + 1;
+    if (AV.pulos >= (AV.xs||[]).length){ AV.pulos = 0; toast('Nenhuma rádio abriu agora. Confira a internet e tente de novo.'); return muParar('aovivo'); }
+    toast(`${x.n} não abriu agora. Indo para a próxima… 📻`); avProx(1, true); };
   try {
     a.src = x.u;
     // se em 15 s não sair som (rádio fora do ar ou travada), avisa em vez de ficar "carregando" para sempre
@@ -7113,6 +7110,7 @@ async function avTocar(k){
       new Promise(res => a.addEventListener('error', () => res(false), {once:true})),
       new Promise(res => setTimeout(() => res(!a.paused && a.currentTime > 0), 15000))]);
     if (!ok) return falhou();
+    AV.pulos = 0;
   }
   catch(e){ return falhou(); }
   AV.agora = ''; setTimeout(avAgoraBuscar, 1500);
@@ -7120,7 +7118,7 @@ async function avTocar(k){
     navigator.mediaSession.setActionHandler('nexttrack', () => avProx()); navigator.mediaSession.setActionHandler('previoustrack', () => avProx(-1));
     navigator.mediaSession.setActionHandler('play', () => { MU.a?.play().catch(()=>{}); avPintar(); }); navigator.mediaSession.setActionHandler('pause', () => { MU.a?.pause(); avPintar(); }); } } catch(e){}
 }
-function avProx(dir){ const n = (AV.xs||[]).length; if (!n) return; avTocar(((AV.k < 0 ? 0 : AV.k) + (dir === -1 ? -1 : 1) + n) % n); }
+function avProx(dir, auto){ const n = (AV.xs||[]).length; if (!n) return; if (!auto) AV.pulos = 0; avTocar(((AV.k < 0 ? 0 : AV.k) + (dir === -1 ? -1 : 1) + n) % n); }
 // música tocando agora: lê o "status" público do servidor da rádio (Icecast), quando ele permite
 // procura "artista - música" em qualquer resposta JSON (cada serviço de rádio usa nomes diferentes)
 function avAcharTitulo(j, prof = 0){
