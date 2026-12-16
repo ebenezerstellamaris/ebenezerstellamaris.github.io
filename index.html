@@ -3354,7 +3354,7 @@ const ROTAS = {
     let alvo = +String(r||'').split('/')[1] || 0;
     if (!alvo && Date.now() - (window._doPush||0) < 6000 && av.length) alvo = av.reduce((m,a)=>String(a.publicado_em||'') > String(m.publicado_em||'') ? a : m).id;   // push antigo sem o número: destaca o aviso mais novo
     if (alvo) setTimeout(()=>{ const el = $('#av'+alvo); if (el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('av-alvo'); } }, 350);
-    return `<h2>Avisos</h2>${av.length ? av.map(a=>`<div class="card av-card" id="av${a.id}">${a.imagem_url?`<span class="av-circ g" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div style="flex:1;min-width:0">${a.fixado?'<span class="tag">Fixado</span> ':''}<h3 style="margin-top:4px">${esc(a.titulo)}</h3>${avisoQuando(a)?`<p class="av-q">${avisoQuando(a)}</p>`:''}${a.texto?`<p class="muted" style="margin-top:4px;white-space:pre-line">${linkificar(a.texto)}</p>`:''}${localBtn(a.local)}<p class="small muted" style="margin-top:6px">Publicado ${fmtDT(a.publicado_em)}</p>${S.admin?`<button class="av-wa" onclick="avisoCompartilhar(${a.id})">${I.wa} Compartilhar</button>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum aviso no momento.</div>'}`;
+    return `<h2>Avisos</h2>${av.length ? av.map(a=>`<div class="card av-card" id="av${a.id}">${a.imagem_url?`<span class="av-circ g" style="background-image:url('${cssUrl(a.imagem_url)}')"></span>`:''}<div style="flex:1;min-width:0">${a.fixado?'<span class="tag">Fixado</span> ':''}<h3 style="margin-top:4px">${esc(a.titulo)}</h3>${avisoQuando(a)?`<p class="av-q">${avisoQuando(a)}</p>`:''}${a.texto?`<p class="muted" style="margin-top:4px;white-space:pre-line">${linkificar(a.texto)}</p>`:''}${localBtn(a.local)}<p class="small muted" style="margin-top:6px">Publicado ${fmtDT(a.publicado_em)}</p>${ehMembro()?`<button class="av-wa" onclick="avisoCompartilhar(${a.id})">${I.wa} Compartilhar</button>`:''}</div></div>`).join('') : '<div class="card empty">Nenhum aviso no momento.</div>'}`;
   },
 
   async eventos(){
@@ -4684,6 +4684,7 @@ async function vddImagem(v){
 }
 async function vddCompartilhar(btn){
   const v = window._vdd; if (!v) return;
+  pontosAcao('versiculo');
   const t0 = btn?.innerHTML; if (btn){ btn.disabled = true; btn.textContent = 'Preparando…'; }
   const link = `${location.origin + location.pathname}#versiculo`;
   // a imagem já traz o versículo e a logo: a legenda leva só o link do app
@@ -4889,6 +4890,7 @@ async function bbGrifar(cor){
 function bbLimpar(){ window._bbTrecho = null; try { if ($('#bbText') && !getSelection().isCollapsed) getSelection().removeAllRanges(); } catch(e){} $('#bbBar')?.classList.remove('trecho'); bbSel.clear(); document.querySelectorAll('.bb-text .v.sel').forEach(e=>e.classList.remove('sel')); $('#bbBar')?.classList.remove('show'); }
 function bbCopiar(){ if (window._bbTrecho){ const [id,cap] = bbAtual; copiar(`"${window._bbTrecho.texto.trim()}"\n— ${livro(id)[1]} ${cap} (Bíblia Livre)`, 'Trecho copiado!'); window._bbTrecho = null; try{getSelection().removeAllRanges();}catch(e){} return bbBarModo(); } copiar(bbTextoSel(),'Versículo copiado!'); bbLimpar(); }
 async function bbCompartilhar(){
+  pontosAcao('biblia');
   const t = window._bbTrecho ? `"${window._bbTrecho.texto.trim()}"\n— ${livro(bbAtual[0])[1]} ${bbAtual[1]} (Bíblia Livre)` : bbTextoSel();
   if (navigator.share){ try { await navigator.share({text:t}); bbLimpar(); return; } catch {} }
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); bbLimpar();
@@ -5347,6 +5349,22 @@ function lgManual(){
       ${it('📖','Versículo do dia','+10','Toque no cartão do versículo no início para <b>abrir a tela do versículo</b>. É ao abrir essa tela que o ponto conta — só ver o cartão no início não conta. Vale 1 vez por dia.')}
       ${it('📚','Leitura do plano','+15','Abra o capítulo do dia e leia até o fim: ele é marcado sozinho. Cada dia do plano libera no seu dia (não dá para adiantar) e vale 1 vez por dia.')}
     </div>
+    <h3 class="pl-h">📣 Leve a igreja para fora (vale mais!)</h3>
+    <div class="card lgm">
+      <p class="lgm-p">Toque em <b>Compartilhar</b> e mande para o seu status, Instagram ou para um amigo. Cada tipo vale <b>1 vez por dia</b>.</p>
+      ${it('📲','Compartilhar o app','+30','Em Conta → Convidar / Compartilhar o app.')}
+      ${it('🖼️','Compartilhar o versículo do dia','+25','Na tela do versículo, toque em Compartilhar e poste no status.')}
+      ${it('🤝','Convidar alguém para o plano de leitura','+25','No seu plano, toque em Convidar para ler comigo.')}
+      ${it('📢','Compartilhar um aviso ou evento','+15','No aviso, toque em Compartilhar no WhatsApp.')}
+      ${it('📰','Compartilhar uma publicação do feed','+15','Na publicação, toque em compartilhar para fora do app.')}
+      ${it('📖','Compartilhar um trecho da Bíblia','+10','Toque no versículo, depois em Compartilhar.')}
+    </div>
+    <h3 class="pl-h">💬 Participe no app</h3>
+    <div class="card lgm">
+      ${it('✍️','Publicar no feed','+10','1 vez por dia.')}
+      ${it('📸','Postar um story','+10','1 vez por dia.')}
+      ${it('💬','Comentar uma publicação','+3','Até 5 comentários por dia.')}
+    </div>
     <h3 class="pl-h">🔥 Dias seguidos</h3>
     <div class="card lgm">
       <p class="lgm-p">Abra o versículo do dia todos os dias para manter a sequência. <b>Se passar um dia sem abrir, a sequência volta para zero</b> — mas os pontos que você já ganhou continuam.</p>
@@ -5665,7 +5683,13 @@ async function salvarEdicao(ev, id){
   }
 }
 async function apagarPost(id, btn){ if(!confirmar2(btn)) return; if (await acao(()=>fd.apagar('posts',id),'Publicação apagada.')) { fecharSheet(); $('#post'+id)?.remove(); delete window._posts[id]; } }
+// tocou em Compartilhar: vale pontos 1 vez por dia em cada tipo (o banco controla)
+async function pontosAcao(a){
+  if (!S.user || DEMO) return;
+  try { const {data} = await sb.rpc('pontos_acao', {a}); if (data > 0){ setTimeout(() => toast(`+${data} pontos por levar a igreja para fora! 📣`), 1200); lg._pts = 0; } } catch(e){}
+}
 function compartilharApp(){
+  pontosAcao('app');
   const link = location.origin + location.pathname;
   if (navigator.share) navigator.share({title:'App da Igreja Batista Ebenézer', text:'Baixe o app da Igreja Batista Ebenézer — Stella Maris:', url:link}).catch(()=>{});
   else copiar(link, 'Link do app copiado!');
@@ -5698,6 +5722,7 @@ async function encEnviar(id){
   else { b.disabled = false; b.textContent = 'Enviar'; }
 }
 function compartilharFora(id){
+  pontosAcao('post');
   const link = location.origin + location.pathname;
   const p = window._posts[id]; const txt = (p?.texto||'').slice(0,120);
   if (navigator.share) navigator.share({title:'Igreja Batista Ebenézer', text: txt ? txt+'\n\nVeja no app da Ebenézer:' : 'Veja no app da Ebenézer:', url: link}).catch(()=>{});
@@ -6262,6 +6287,7 @@ async function plConvidar(id){
     <button class="btn btn-line btn-block" style="margin-top:8px" onclick="copiar(plTextoConvite(${id}),'Convite copiado!')">🔗 Copiar link do convite</button></div>`);
 }
 async function plConvidarShare(id){
+  pontosAcao('plano');
   const t = plTextoConvite(id);
   if (navigator.share){ try { await navigator.share({text:t}); return; } catch(e){ if (e?.name==='AbortError') return; } }
   window.open('https://wa.me/?text='+encodeURIComponent(t), '_blank');
@@ -10286,10 +10312,10 @@ function ajudaInstalarIOS(){
     <ol style="margin:10px 0 0 18px;line-height:1.7"><li>No Safari, toque em <b>Compartilhar</b> (o quadrado com a setinha ↑)</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Abra o app pelo ícone novo e toque em <b>Ativar notificações</b></li></ol>
     <p class="small muted" style="margin-top:10px">Precisa do iOS 16.4 ou mais novo.</p></div>`);
 }
-// ---- Compartilhar aviso no WhatsApp (só administradores) ----
+// ---- Compartilhar aviso no WhatsApp (membros) ----
 const APP_URL = 'https://ebenezerstellamaris.github.io/';
 async function avisoCompartilhar(id, novo){
-  if (!S.admin) return;
+  if (!ehMembro()) return;
   let a = null;
   if (id) a = (await db.list('avisos',{order:'publicado_em',asc:false,limit:60})).find(x=>x.id===id);
   else if (novo){
@@ -10305,8 +10331,8 @@ async function avisoCompartilhar(id, novo){
   abrirSheet('Compartilhar no WhatsApp', `<div class="sheet-l" style="padding-bottom:16px">
     <p class="small muted" style="margin:0 0 8px">A mensagem leva a pessoa direto para o aviso no app.</p>
     <div class="wa-prev">${esc(txt).replace(/\*(.+?)\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\n/g,'<br>')}</div>
-    <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${I.wa} Enviar no WhatsApp</a>
-    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="copiarTexto(window._waTxt).then(()=>toast('Mensagem copiada ✅'))">Copiar mensagem</button></div>`);
+    <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener" onclick="pontosAcao('aviso')">${I.wa} Enviar no WhatsApp</a>
+    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="pontosAcao('aviso');copiarTexto(window._waTxt).then(()=>toast('Mensagem copiada ✅'))">Copiar mensagem</button></div>`);
 }
 async function copiarTexto(t){ try { await navigator.clipboard.writeText(t); } catch(e){ const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); document.execCommand('copy'); x.remove(); } }
 function cartaoPush(onde){
