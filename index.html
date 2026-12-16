@@ -2780,7 +2780,10 @@ function ehCongregado(){ return ehMembro() || (!!S.user && S.acesso === 'congreg
 // Visitante / cadastro pendente / sem conta só vê estas telas
 const PUBLICAS = ['resumo','domingo','versiculo','avisos','contribuir','inicio','menu','mais','perfil','agenda','biblia','leitura','chegar','sobre','historia','eventos','oracao','verificar','batismo'];
 const DO_CONGREGADO = ['louvor','ebd'];
-const liberada = base => PUBLICAS.includes(base) || ehMembro() || (DO_CONGREGADO.includes(base) && ehCongregado()) || (base==='servir' && S.equipes?.length);
+// pontuação e rádio: membros, congregados e visitantes já liberados
+const DE_TODOS = ['caminhada','radio'];
+function participa(){ return ehCongregado() || (!!S.user && S.acesso === 'visitante'); }
+const liberada = base => PUBLICAS.includes(base) || ehMembro() || (DE_TODOS.includes(base) && participa()) || (DO_CONGREGADO.includes(base) && ehCongregado()) || (base==='servir' && S.equipes?.length);
 const EST_CIVIL = {solteiro:'Solteiro(a)', casado:'Casado(a)', uniao_estavel:'União estável', divorciado:'Divorciado(a)', viuvo:'Viúvo(a)'};
 const NIVEL_NOME = {membro:'Membro', congregado:'Congregado', visitante:'Visitante', pendente:'Aguardando'};
 function telaBloqueada(){
@@ -2806,7 +2809,7 @@ async function notifsMsgs(){
 }
 async function atualizarSino(){
   const b = $('#sino'); if (!b) return;
-  const rb = $('#radioBt'); if (rb) rb.hidden = !ehMembro();
+  const rb = $('#radioBt'); if (rb) rb.hidden = !participa();
   if (!S.user){ b.hidden = true; return; }
   const [msgs, pend] = await Promise.all([notifsMsgs(), pendentesAdm()]);
   window._pendAdm = pend; window._msgsNovas = msgs;
@@ -3327,8 +3330,8 @@ const ROTAS = {
           `<a class="tile" href="#" onclick="event.preventDefault();homeMaisFechar();compartilharApp()"><span class="ic">${ENVIAR}</span>Compartilhar</a>`,
           ehCongregado() ? t('#ebd', F.ebd, 'EBD') : '',
           ehMembro() ? t('#mensagens', F.msg, 'Chat') : '',
-          ehMembro() ? t('#caminhada', F.passos, 'Caminhada') : '',
-          ehMembro() ? t('#radio', F.radio, 'Rádio') : '',
+          participa() ? t('#caminhada', F.passos, 'Caminhada') : '',
+          participa() ? t('#radio', F.radio, 'Rádio') : '',
           `<a class="tile" href="#euvou"><span class="ic ev-ic">${F.euvou}<b id="evN" class="ev-n" hidden></b></span>Eu vou</a>`
         ].filter(Boolean);
         // Dízimos logo abaixo da Bíblia (os dois em laranja, um em cima do outro)
@@ -3638,7 +3641,7 @@ const ROTAS = {
 
   async caminhada(r){ return ROTAS.ranking(r); },
   async ranking(r){
-    if (!S.user || !ehMembro()) return `<h2>Caminhada</h2><div class="card ag-vazio">A caminhada é para os membros da igreja.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
+    if (!S.user || !participa()) return `<h2>Caminhada</h2><div class="card ag-vazio">A caminhada é para quem tem conta liberada no app.<a class="btn btn-navy btn-block" style="margin-top:12px" href="#perfil">Entrar</a></div>`;
     if (r.split('/')[1] === 'como') return lgManual();
     const aba = r.split('/')[1] === 'mes' ? 'mes' : 'legado', me = fd.uid();
     const [eu, xs] = await Promise.all([lg.meu(), lg.ranking(aba), lg.pts(true)]);
@@ -4890,7 +4893,6 @@ async function bbGrifar(cor){
 function bbLimpar(){ window._bbTrecho = null; try { if ($('#bbText') && !getSelection().isCollapsed) getSelection().removeAllRanges(); } catch(e){} $('#bbBar')?.classList.remove('trecho'); bbSel.clear(); document.querySelectorAll('.bb-text .v.sel').forEach(e=>e.classList.remove('sel')); $('#bbBar')?.classList.remove('show'); }
 function bbCopiar(){ if (window._bbTrecho){ const [id,cap] = bbAtual; copiar(`"${window._bbTrecho.texto.trim()}"\n— ${livro(id)[1]} ${cap} (Bíblia Livre)`, 'Trecho copiado!'); window._bbTrecho = null; try{getSelection().removeAllRanges();}catch(e){} return bbBarModo(); } copiar(bbTextoSel(),'Versículo copiado!'); bbLimpar(); }
 async function bbCompartilhar(){
-  pontosAcao('biblia');
   const t = window._bbTrecho ? `"${window._bbTrecho.texto.trim()}"\n— ${livro(bbAtual[0])[1]} ${bbAtual[1]} (Bíblia Livre)` : bbTextoSel();
   if (navigator.share){ try { await navigator.share({text:t}); bbLimpar(); return; } catch {} }
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); bbLimpar();
@@ -5351,19 +5353,24 @@ function lgManual(){
     </div>
     <h3 class="pl-h">📣 Leve a igreja para fora (vale mais!)</h3>
     <div class="card lgm">
-      <p class="lgm-p">Toque em <b>Compartilhar</b> e mande para o seu status, Instagram ou para um amigo. Cada tipo vale <b>1 vez por dia</b>.</p>
-      ${it('📲','Compartilhar o app','+30','Em Conta → Convidar / Compartilhar o app.')}
-      ${it('🖼️','Compartilhar o versículo do dia','+25','Na tela do versículo, toque em Compartilhar e poste no status.')}
-      ${it('🤝','Convidar alguém para o plano de leitura','+25','No seu plano, toque em Convidar para ler comigo.')}
-      ${it('📢','Compartilhar um aviso ou evento','+15','No aviso, toque em Compartilhar no WhatsApp.')}
-      ${it('📰','Compartilhar uma publicação do feed','+15','Na publicação, toque em compartilhar para fora do app.')}
-      ${it('📖','Compartilhar um trecho da Bíblia','+10','Toque no versículo, depois em Compartilhar.')}
+      <p class="lgm-p">Toque em <b>Compartilhar</b> e mande para o seu status, Instagram ou para um amigo. Cada um vale <b>1 vez por dia</b>.</p>
+      ${it('📲','Compartilhar o app','+50','Em Conta, toque em Compartilhar o app.')}
+      ${it('🤝','Convidar alguém para o plano de leitura','+50','No seu plano, toque em Convidar para ler comigo.')}
+      ${it('🖼️','Compartilhar o versículo','+20','Na tela do versículo, toque em Compartilhar e poste no status.')}
     </div>
-    <h3 class="pl-h">💬 Participe no app</h3>
+    <h3 class="pl-h">⛪ Na igreja</h3>
     <div class="card lgm">
-      ${it('✍️','Publicar no feed','+10','1 vez por dia.')}
-      ${it('📸','Postar um story','+10','1 vez por dia.')}
-      ${it('💬','Comentar uma publicação','+3','Até 5 comentários por dia.')}
+      ${it('🙋','Eu vou! (presença nos cultos)','+20','Confirme que vai a um culto ou evento desta semana. Vale para cada culto.')}
+      ${it('💚','Fazer um PIX','+30','Registre seu dízimo ou oferta em Contribuir. Vale 1 vez por semana.')}
+      ${it('🗓️','Marcar disponibilidade na escala','+10','Só para voluntários dos ministérios. Vale 1 vez por mês.')}
+    </div>
+    <h3 class="pl-h">💬 No app</h3>
+    <div class="card lgm">
+      ${it('✍️','Comentar ou postar no feed ou story','+10','1 vez por dia. (Feed e stories são dos membros.)')}
+      ${it('📻','Ouvir a rádio','+10','5 minutos ouvindo. 1 vez por dia.')}
+      ${it('📚','Entrar num plano de leitura','+10','1 vez por dia.')}
+      ${it('🔔','Ativar as notificações','+10','Uma vez só.')}
+      ${it('👤','Completar o perfil','+10','Foto, telefone, nascimento, estado civil, bairro, cidade, profissão e um pouco sobre você. Uma vez só.')}
     </div>
     <h3 class="pl-h">🔥 Dias seguidos</h3>
     <div class="card lgm">
@@ -5384,7 +5391,7 @@ function lgManual(){
     <div class="card lgm-intro">
       <p>• <b>Toda a caminhada</b> soma todos os pontos desde o primeiro dia. <b>Este mês</b> recomeça no dia 1º.</p>
       <p>• A lista mostra o <b>Top 10</b>. Se você estiver abaixo, sua posição aparece no fim da lista e no seu cartão (“na caminhada” e “este mês”).</p>
-      <p>• Entram no ranking os <b>membros</b> da igreja.</p>
+      <p>• Entram no ranking os <b>membros, congregados e visitantes</b> com conta liberada.</p>
     </div>
     <div class="card lgm-dica">💡 <b>Dica:</b> abra o app todo dia, toque no versículo, leia com calma e marque o seu plano. Constância vale mais que quantidade. 🙏</div>
     <a class="btn btn-navy btn-block" href="#versiculo" style="margin:6px 0 20px">Ler o versículo de hoje</a>`;
@@ -5686,7 +5693,7 @@ async function apagarPost(id, btn){ if(!confirmar2(btn)) return; if (await acao(
 // tocou em Compartilhar: vale pontos 1 vez por dia em cada tipo (o banco controla)
 async function pontosAcao(a){
   if (!S.user || DEMO) return;
-  try { const {data} = await sb.rpc('pontos_acao', {a}); if (data > 0){ setTimeout(() => toast(`+${data} pontos por levar a igreja para fora! 📣`), 1200); lg._pts = 0; } } catch(e){}
+  try { const {data} = await sb.rpc('pontos_acao', {a}); if (data > 0){ setTimeout(() => toast(`+${data} pontos na sua caminhada! ${({app:'📲',versiculo:'🖼️',plano:'🤝',radio:'📻',notificacoes:'🔔'})[a]||'⭐'}`), 1200); lg._pts = 0; } } catch(e){}
 }
 function compartilharApp(){
   pontosAcao('app');
@@ -5722,7 +5729,6 @@ async function encEnviar(id){
   else { b.disabled = false; b.textContent = 'Enviar'; }
 }
 function compartilharFora(id){
-  pontosAcao('post');
   const link = location.origin + location.pathname;
   const p = window._posts[id]; const txt = (p?.texto||'').slice(0,120);
   if (navigator.share) navigator.share({title:'Igreja Batista Ebenézer', text: txt ? txt+'\n\nVeja no app da Ebenézer:' : 'Veja no app da Ebenézer:', url: link}).catch(()=>{});
@@ -6302,7 +6308,7 @@ async function plEnviarConvites(id, btn){
   const ids = grMarcados(); if (!ids.length) return toast('Escolha pelo menos uma pessoa.');
   btn.disabled = true; let ok = 0; const t = plTextoConvite(id);
   for (const u of ids){ btn.textContent = `Enviando ${ok+1}/${ids.length}…`; try { await ms.enviar(u, t); ok++; } catch(e){} }
-  fecharSheet(); toast(`Convite enviado para ${ok} ${ok===1?'pessoa':'pessoas'} 📖`);
+  fecharSheet(); toast(`Convite enviado para ${ok} ${ok===1?'pessoa':'pessoas'} 📖`); if (ok) pontosAcao('plano');
 }
 const plSomaDias = (iso, k) => { const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+k); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const plDataCurta = iso => { const d = new Date(iso+'T12:00:00'); return `${d.getDate()} ${MESES[d.getMonth()].toLowerCase().slice(0,3)}.`; };
@@ -7268,6 +7274,8 @@ function rdSessao(m){
   } catch(e){}
 }
 addEventListener('hashchange', () => setTimeout(rdPilula, 50));
+let RD_OUVIU = 0;
+setInterval(() => { if ((MU.dono === 'radio' || MU.dono === 'aovivo') && MU.a && !MU.a.paused){ RD_OUVIU += 5; if (RD_OUVIU === 300) pontosAcao('radio'); } }, 5000);
 setInterval(() => { const rb = $('#radioBt'); if (rb) rb.classList.toggle('on', (MU.dono === 'radio' || MU.dono === 'aovivo') && !!MU.a && !MU.a.paused); }, 1000);
 setInterval(() => { if (MU.dono !== 'radio' || !MU.a) return; const b = $('#rdBar'); if (b && MU.a.duration) b.style.width = (100 * MU.a.currentTime / MU.a.duration) + '%'; }, 500);
 
@@ -10296,7 +10304,7 @@ async function ativarNotificacoes(){
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') return toast('Sem permitir, você não recebe os avisos da igreja. Ative em Conta → Ativar notificações.');
     await inscreverPush();
-    toast('Pronto! Você vai receber as notificações 🔔'); router();
+    toast('Pronto! Você vai receber as notificações 🔔'); pontosAcao('notificacoes'); router();
   } catch(e){ const m = String(e?.message || e || ''); toast('Não foi possível ativar agora' + (m ? ' (' + m.slice(0, 80) + ')' : '') + '. Tente de novo; se continuar, mande um print para a administração.', 6000); }
 }
 async function desativarNotificacoes(){
@@ -10331,8 +10339,8 @@ async function avisoCompartilhar(id, novo){
   abrirSheet('Compartilhar no WhatsApp', `<div class="sheet-l" style="padding-bottom:16px">
     <p class="small muted" style="margin:0 0 8px">A mensagem leva a pessoa direto para o aviso no app.</p>
     <div class="wa-prev">${esc(txt).replace(/\*(.+?)\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\n/g,'<br>')}</div>
-    <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener" onclick="pontosAcao('aviso')">${I.wa} Enviar no WhatsApp</a>
-    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="pontosAcao('aviso');copiarTexto(window._waTxt).then(()=>toast('Mensagem copiada ✅'))">Copiar mensagem</button></div>`);
+    <a class="btn btn-wa btn-block" style="margin-top:12px" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${I.wa} Enviar no WhatsApp</a>
+    <button class="btn btn-line btn-block" style="margin-top:8px" onclick="copiarTexto(window._waTxt).then(()=>toast('Mensagem copiada ✅'))">Copiar mensagem</button></div>`);
 }
 async function copiarTexto(t){ try { await navigator.clipboard.writeText(t); } catch(e){ const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); document.execCommand('copy'); x.remove(); } }
 function cartaoPush(onde){
@@ -10347,7 +10355,7 @@ function cartaoPush(onde){
 let PUSH_REPARO = null;
 function pushReparar(){
   if (PUSH_REPARO) return PUSH_REPARO;
-  PUSH_REPARO = (async () => { try { await inscreverPush(); return true; } catch(e){ window._pushErro = e?.message || String(e); return false; } })();
+  PUSH_REPARO = (async () => { try { await inscreverPush(); pontosAcao('notificacoes'); return true; } catch(e){ window._pushErro = e?.message || String(e); return false; } })();
   return PUSH_REPARO;
 }
 function exigirPush(){
