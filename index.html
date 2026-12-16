@@ -7084,21 +7084,34 @@ async function avEstacoes(){
 function radioRapido(){ muDesbloquear(); window._rdAuto = true; go('radio/aovivo'); }
 async function avCarregar(){
   const box = $('#avLista'); if (!box) return;
-  const xs = await avEstacoes();
+  let xs = await avEstacoes();
   if (!$('#avLista')) return;
+  if (AV.xs){ const atual = AV.xs[AV.k]; AV.xs = AV.xs.filter(x => !avRuim(x)); xs = AV.xs; AV.k = atual ? AV.xs.indexOf(atual) : -1; }
   if (AV.k < 0 && xs[0]?.fixa) AV.k = 0;
   if (window._rdAuto){ window._rdAuto = false; const k = xs.findIndex(x => x.fixa); if (k >= 0 && !(MU.dono === 'aovivo' && AV.k === k && !MU.a?.paused)) setTimeout(() => avTocar(k), 0); }
   box.innerHTML = xs.length ? xs.map((x,k)=>`<button type="button" class="rd-it ${x.fixa?'rd-fixa':''}" data-k="${k}" onclick="avTocar(${k})">${x.f?`<img src="${esc(x.f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rd-sc',textContent:'📻'}))">`:'<span class="rd-sc">📻</span>'}<span class="rd-tx"><b>${esc(x.n)}</b><small>${esc(x.l)}</small></span><span class="rd-eq"><i></i><i></i><i></i></span></button>`).join('')
     : '<div class="ag-vazio">Não consegui carregar as rádios agora. Confira a internet e tente de novo.</div>';
   avPintar();
 }
+// rádio que falhou some da lista por 6 horas neste aparelho (a Rede 3.16 nunca some)
+function avMarcarRuim(x){ if (x.fixa) return; const r = lsGet('av:ruins', {}); r[x.id] = Date.now(); lsSet('av:ruins', r); }
+const avRuim = x => !x.fixa && Date.now() - (lsGet('av:ruins', {})[x.id] || 0) < 6 * 36e5;
 async function avTocar(k){
   muDesbloquear(); const x = (AV.xs||[])[k]; if (!x) return;
   if (!x.u && x.widget){ AV.k = k; if (MU.dono === 'aovivo') muParar('aovivo'); avPintar(); const w = $('#avWidget'); setTimeout(avAgoraBuscar, 1500); if (w && !w.innerHTML) w.innerHTML = `<iframe src="${esc(x.widget)}" title="Player da ${esc(x.n)}" allow="autoplay" loading="lazy"></iframe><p class="small muted">Toque no ▶ do player acima para ouvir.</p>`; return; }
   AV.k = k; const a = muEl(); MU.id = 'av:' + x.id; MU.dono = 'aovivo'; a.loop = false;
   avPintar(true);
-  try { a.src = x.u; await a.play(); }
-  catch(e){ if (MU.dono === 'aovivo' && AV.k === k){ toast('Essa rádio não abriu agora. Escolha outra. 📻'); muParar('aovivo'); } }
+  const falhou = () => { if (MU.dono !== 'aovivo' || AV.k !== k) return; avMarcarRuim(x); toast(`${x.n} está fora do ar agora. Escolha outra. 📻`); muParar('aovivo'); avCarregar(); };
+  try {
+    a.src = x.u;
+    // se em 15 s não sair som (rádio fora do ar ou travada), avisa em vez de ficar "carregando" para sempre
+    const ok = await Promise.race([
+      new Promise(res => { const f = () => { a.removeEventListener('playing', f); res(true); }; a.addEventListener('playing', f); a.play().catch(() => res(false)); }),
+      new Promise(res => a.addEventListener('error', () => res(false), {once:true})),
+      new Promise(res => setTimeout(() => res(!a.paused && a.currentTime > 0), 15000))]);
+    if (!ok) return falhou();
+  }
+  catch(e){ return falhou(); }
   AV.agora = ''; setTimeout(avAgoraBuscar, 1500);
   avPintar(); try { if ('mediaSession' in navigator){ navigator.mediaSession.metadata = new MediaMetadata({title: x.n, artist: 'Ao vivo', album: 'Rádio', artwork: x.f ? [{src: x.f}] : []});
     navigator.mediaSession.setActionHandler('nexttrack', () => avProx()); navigator.mediaSession.setActionHandler('previoustrack', () => avProx(-1));
