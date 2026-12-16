@@ -10210,7 +10210,7 @@ async function ativarNotificacoes(){
     if (perm !== 'granted') return toast('Sem permitir, você não recebe os avisos da igreja. Ative em Conta → Ativar notificações.');
     await inscreverPush();
     toast('Pronto! Você vai receber as notificações 🔔'); router();
-  } catch(e){ toast('Não foi possível ativar agora. Tente de novo.'); }
+  } catch(e){ const m = String(e?.message || e || ''); toast('Não foi possível ativar agora' + (m ? ' (' + m.slice(0, 80) + ')' : '') + '. Tente de novo; se continuar, mande um print para a administração.', 6000); }
 }
 async function desativarNotificacoes(){
   if (DEMO){ window._demoPush = 'desligado'; return router(); }
@@ -10256,10 +10256,22 @@ function cartaoPush(onde){
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-navy btn-sm" onclick="ativarNotificacoes()">Ativar notificações</button></div></div></div>`;
 }
 // Notificações obrigatórias: toda vez que o app abre sem elas, pede para ativar (sem "agora não")
+// já deu permissão neste aparelho mas o app não tem o registro (trocou de conta, limpou dados, falhou na hora): refaz sozinho
+let PUSH_REPARO = null;
+function pushReparar(){
+  if (PUSH_REPARO) return PUSH_REPARO;
+  PUSH_REPARO = (async () => { try { await inscreverPush(); return true; } catch(e){ window._pushErro = e?.message || String(e); return false; } })();
+  return PUSH_REPARO;
+}
 function exigirPush(){
   if (DEMO && !window._testePush) return false;
   if (!S.user || !ehMembro() || $('.sheet') || $('.nasc-obrig')) return false;
   const st = pushEstado(); if (st === 'ligado' || st === 'sem-suporte') return false;
+  if (st === 'desligado' && pushSuportado() && Notification.permission === 'granted' && !window._pushReparoFeito){
+    window._pushReparoFeito = true;
+    pushReparar().then(ok => { if (ok) { atualizarSino?.(); if (location.hash.startsWith('#perfil')) router(); } else exigirPush(); });
+    return false;
+  }
   const txt = st === 'instalar' ? `<p>Para receber os avisos da igreja, mensagens e escalas, o app precisa estar <b>instalado na Tela de Início</b> do iPhone:</p>
       <ol style="margin:10px 0 0 18px;line-height:1.7"><li>No Safari, toque em <b>Compartilhar</b> (↑)</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Abra o app pelo ícone novo e ative as notificações</li></ol>`
     : st === 'bloqueado' ? `<p>As notificações do app estão <b>bloqueadas</b> neste celular, e elas são obrigatórias para os membros.</p><p class="small muted" style="margin-top:8px">${ehIOS?'Abra <b>Ajustes → Notificações → Ebenézer</b> e ative <b>Permitir Notificações</b>.':'Abra <b>Configurações → Apps → Chrome (ou Ebenézer) → Notificações</b> e permita.'}</p>`
