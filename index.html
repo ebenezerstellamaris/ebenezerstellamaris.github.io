@@ -511,6 +511,8 @@ html[data-tema="escuro"] .bb-text .v.sel:not([class*="g-"]){background:#3a3420;b
 .gal-admin{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .gal-admin .it{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:var(--sage) center/cover no-repeat}
 .gal-admin .it .t{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font-size:11px;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7));line-height:1.2}
+.gal-admin .gd{display:block;margin:4px 0 0;font-size:11px;color:var(--muted)}
+.gal-admin .gd input{margin-top:2px;padding:6px 8px;font-size:13px;width:100%}
 .gal-admin .it button{position:absolute;top:6px;right:6px;padding:4px 8px;font-size:11px}
 .ag-mes{display:flex;align-items:center;justify-content:space-between;padding:12px 8px}
 .ag-mes button.nav{width:42px;height:42px;border-radius:50%;border:0;background:var(--sage);color:var(--navy);font-size:22px;cursor:pointer}
@@ -4315,12 +4317,12 @@ const ROTAS = {
     if (aba==='galeria'){
       const xs = await galeriaLista().catch(()=>null);
       corpo = xs===null ? `<div class="card empty">A galeria ainda não foi ativada no banco de dados (falta rodar o arquivo galeria.sql no Supabase).</div>` : `<div class="card"><form onsubmit="galSalvar(event)"><h3>Publicar fotos e banners</h3>
-          <p class="small muted">Aparecem na tela inicial em "Galeria de Eventos Ebenézer", com rolagem para os lados. Pode escolher várias imagens de uma vez.</p>
+          <p class="small muted">Aparecem na tela inicial em "Galeria de Eventos Ebenézer", com rolagem para os lados, em ordem pela data do evento (a mais recente primeiro). Pode escolher várias imagens de uma vez.</p>
           <label for="g_fotos">Imagens</label><input id="g_fotos" type="file" accept="image/*" multiple required>
           <label for="g_titulo">Título (opcional)</label><input id="g_titulo" placeholder="Ex.: Culto de Ação de Graças">
           <label for="g_data">Data do evento (opcional)</label><input id="g_data" type="date">
           <button class="btn btn-navy btn-block" id="g_btn" style="margin-top:14px">Publicar na galeria</button></form></div>
-        <section><h2 style="font-size:18px">Publicadas (${xs.length})</h2>${xs.length?`<div class="gal-admin">${xs.map(g=>`<div class="it" style="background-image:url('${cssUrl(g.imagem_url)}')"><button class="btn btn-danger btn-sm" onclick="remover('galeria',${g.id},this)">Apagar</button>${g.titulo||g.data?`<div class="t">${esc(g.titulo||'')}${g.data?'<br>'+fmtCurta(g.data):''}</div>`:''}</div>`).join('')}</div>`:'<div class="card empty">Nenhuma imagem ainda.</div>'}</section>`;
+        <section><h2 style="font-size:18px">Publicadas (${xs.length})</h2>${xs.length?`<p class="small muted" style="margin-top:-6px">Para mudar a ordem, troque a data do evento da foto. Sem data, vale o dia em que foi publicada.</p>`:''}${xs.length?`<div class="gal-admin">${xs.map(g=>`<div class="gi"><div class="it" style="background-image:url('${cssUrl(g.imagem_url)}')"><button class="btn btn-danger btn-sm" onclick="remover('galeria',${g.id},this)">Apagar</button>${g.titulo?`<div class="t">${esc(g.titulo)}</div>`:''}</div><label class="gd">📅 Data do evento<input type="date" value="${esc(String(g.data||'').slice(0,10))}" onchange="galData(${g.id},this)"></label></div>`).join('')}</div>`:'<div class="card empty">Nenhuma imagem ainda.</div>'}</section>`;
     }
     if (!S.admin && !['escalas','ministerios'].includes(aba)) { go('admin/escalas'); return ''; }
     if (aba==='ministerios'){
@@ -8977,7 +8979,9 @@ function agDia(d){ window._ag.dia = d; const y = scrollY; router().then(()=>scro
 /* ===================== Galeria de eventos ===================== */
 async function galeriaLista(){
   const xs = await db.list('galeria');
-  return xs.sort((a,b)=> (b.ordem||0)-(a.ordem||0) || String(b.data||b.criado_em||'').localeCompare(String(a.data||a.criado_em||'')) || b.id-a.id);
+  // ordem pela data do evento (mais recente primeiro); sem data, vale o dia em que foi publicada
+  const dia = g => String(g.data||g.criado_em||'').slice(0,10);
+  return xs.sort((a,b)=> dia(b).localeCompare(dia(a)) || b.id-a.id);
 }
 const fmtCurta = d => { if(!d) return ''; const x=parseDate(d); return `${x.getDate()} de ${MESES[x.getMonth()].toLowerCase()} de ${x.getFullYear()}`; };
 function galeriaHTML(xs){
@@ -9047,6 +9051,11 @@ function fecharGaleria(viaVoltar){
   if (!viaVoltar && history.state && history.state.lb) history.back();
 }
 addEventListener('popstate', ()=>{ if ($('.lb')) fecharGaleria(true); });
+async function galData(id, el){
+  el.disabled = true;
+  if (await acao(()=>db.update('galeria', id, {data: el.value||null}), 'Data salva. Ordem atualizada.')) router();
+  else el.disabled = false;
+}
 async function galSalvar(ev){
   ev.preventDefault();
   const fs = [...($('#g_fotos').files||[])];
