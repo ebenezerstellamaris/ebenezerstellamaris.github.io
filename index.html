@@ -2782,8 +2782,8 @@ function ehCongregado(){ return ehMembro() || (!!S.user && S.acesso === 'congreg
 // Visitante / cadastro pendente / sem conta só vê estas telas
 const PUBLICAS = ['resumo','domingo','versiculo','avisos','contribuir','inicio','menu','mais','perfil','agenda','biblia','leitura','chegar','sobre','historia','eventos','oracao','verificar','batismo'];
 const DO_CONGREGADO = ['louvor','ebd'];
-// pontuação e rádio: membros, congregados e visitantes já liberados
-const DE_TODOS = ['caminhada','radio'];
+// pontuação, rádio, "Eu vou" e aniversariantes: membros, congregados e visitantes já liberados
+const DE_TODOS = ['caminhada','radio','euvou','aniversarios'];
 function participa(){ return ehCongregado() || (!!S.user && S.acesso === 'visitante'); }
 const liberada = base => PUBLICAS.includes(base) || ehMembro() || (DE_TODOS.includes(base) && participa()) || (DO_CONGREGADO.includes(base) && ehCongregado()) || (base==='servir' && S.equipes?.length);
 const EST_CIVIL = {solteiro:'Solteiro(a)', casado:'Casado(a)', uniao_estavel:'União estável', divorciado:'Divorciado(a)', viuvo:'Viúvo(a)'};
@@ -2978,7 +2978,7 @@ async function router(){
   if (!travado && S.user && S.perfil) setTimeout(temaPrimeiraVez, 400);
   if (!travado && base === 'inicio') setTimeout(bannerDoDia, 1600);
   const fn = travado ? async()=>telaCadastroIncompleto() : ROTAS[base] && !liberada(base) ? async()=>telaBloqueada() : (ROTAS[base] || ROTAS.inicio);
-  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user) setTimeout(()=>{ if (exigirNascimento()) return; if (!window._pushPedido){ window._pushPedido = true; if (exigirPush()) return; } if (!window._anivChecado && ehMembro()){ window._anivChecado = true; avisoAniversario(); } }, 1200); }
+  try { view.innerHTML = await comTempo(fn(r)); window.scrollTo(0,0); iniciarCarrossel(); iniciarGaleria(); if (r.startsWith('perfil')) prepararGoogleUmToque(); if (S.user) setTimeout(()=>{ if (exigirNascimento()) return; if (!window._pushPedido){ window._pushPedido = true; if (exigirPush()) return; } if (!window._anivChecado && participa()){ window._anivChecado = true; avisoAniversario(); } }, 1200); }
   catch(e){ console.error(e); view.innerHTML = `<div class="card empty">Não foi possível carregar agora. Verifique sua internet e tente de novo.</div>`; }
 }
 
@@ -3321,7 +3321,7 @@ const ROTAS = {
           t('#oracao', F.oracao, 'Oração'),
           t('#contribuir', F.pix, 'Dízimos e<br>Ofertas'),
           !ehMembro() ? t('#leitura', F.leitura, 'Plano de<br>Leitura') : '',
-          ehMembro() ? t('#aniversarios', F.bolo, 'Aniversários') : '',
+          participa() ? t('#aniversarios', F.bolo, 'Aniversários') : '',
           ehMembro() ? t('#ministerios', F.ministerios, 'Ministérios') : '',
           c.instagram ? t('https://instagram.com/'+esc(c.instagram), F.insta, 'Instagram', true) : '',
           t('#chegar', F.chegar, 'Como<br>chegar'),
@@ -3760,10 +3760,10 @@ const ROTAS = {
     const hojeX = xs.filter(a=>a.dia===dia && a.mes===mesH);
     const eu = S.perfil || {};
     return `<h2>Aniversariantes</h2>
-      ${hojeX.length && A.mes===mesH ? `<div class="aniv-hoje"><span class="k">🎉 Hoje</span>${hojeX.map(a=>`<div class="aniv-l">${avatarDe(a.nome, a.foto_url, 'sm')}<b style="flex:1">${esc(a.nome)}</b>${a.id===fd.uid()?'<span class="small">É você! 🎂</span>':`<button class="btn btn-gold btn-sm" onclick="abrirParabens(window._anivs['${esc(a.id)}'], true)">Parabenizar</button>`}</div>`).join('')}</div>` : ''}
+      ${hojeX.length && A.mes===mesH ? `<div class="aniv-hoje"><span class="k">🎉 Hoje</span>${hojeX.map(a=>`<div class="aniv-l">${avatarDe(a.nome, a.foto_url, 'sm')}<b style="flex:1">${esc(a.nome)}</b>${a.id===fd.uid()?'<span class="small">É você! 🎂</span>':!ehMembro()?'':`<button class="btn btn-gold btn-sm" onclick="abrirParabens(window._anivs['${esc(a.id)}'], true)">Parabenizar</button>`}</div>`).join('')}</div>` : ''}
       <div class="card" style="padding:2px 8px"><div class="ag-mes"><button class="nav" aria-label="Mês anterior" onclick="window._an.mes=(window._an.mes+10)%12+1;router()">‹</button><div class="t"><b>${MESN[A.mes-1]}</b><span class="small muted">${doMes.length} aniversariante(s)</span></div><button class="nav" aria-label="Próximo mês" onclick="window._an.mes=window._an.mes%12+1;router()">›</button></div></div>
       ${doMes.length ? `<div class="card">${doMes.map(a=>{ const hojeE = a.dia===dia && a.mes===mesH, passou = A.mes===mesH && a.dia<dia;
-        return `<div class="list-row aniv-row ${hojeE?'hj':''} ${passou?'passou':''}" style="align-items:center"><div class="aniv-dia"><b>${String(a.dia).padStart(2,'0')}</b><span>${MESES[a.mes-1]}</span></div>${avatarDe(a.nome, a.foto_url, 'sm')}<div style="flex:1;min-width:0"><b>${esc(a.nome)}</b>${hojeE?'<div class="small" style="color:var(--gold);font-weight:700">Hoje! 🎂</div>':''}</div>${a.id!==fd.uid()?`<a class="btn btn-line btn-sm" href="#mensagens/${esc(a.id)}" aria-label="Mandar mensagem">${BALAO.replace('<svg','<svg width="17" height="17"')}</a><button class="btn btn-navy btn-sm" onclick="abrirParabens(window._anivs['${esc(a.id)}'], ${hojeE})">🎉</button>`:''}</div>`; }).join('')}</div>` : '<div class="card ag-vazio">Nenhum aniversariante neste mês.</div>'}
+        return `<div class="list-row aniv-row ${hojeE?'hj':''} ${passou?'passou':''}" style="align-items:center"><div class="aniv-dia"><b>${String(a.dia).padStart(2,'0')}</b><span>${MESES[a.mes-1]}</span></div>${avatarDe(a.nome, a.foto_url, 'sm')}<div style="flex:1;min-width:0"><b>${esc(a.nome)}</b>${hojeE?'<div class="small" style="color:var(--gold);font-weight:700">Hoje! 🎂</div>':''}</div>${a.id!==fd.uid() && ehMembro()?`<a class="btn btn-line btn-sm" href="#mensagens/${esc(a.id)}" aria-label="Mandar mensagem">${BALAO.replace('<svg','<svg width="17" height="17"')}</a><button class="btn btn-navy btn-sm" onclick="abrirParabens(window._anivs['${esc(a.id)}'], ${hojeE})">🎉</button>`:''}</div>`; }).join('')}</div>` : '<div class="card ag-vazio">Nenhum aniversariante neste mês.</div>'}
       ${!eu.data_nascimento ? `<a class="card" href="#perfil" style="display:block;text-decoration:none;margin-top:12px;border-left:4px solid var(--gold)"><b style="color:var(--navy)">Seu aniversário não está aqui?</b><div class="small muted">Coloque sua data de nascimento em Minha conta.</div></a>` : ''}
       <p class="small muted" style="margin-top:10px;text-align:center">Aparecem só o dia e o mês, nunca a idade.</p>`;
   },
@@ -3796,7 +3796,7 @@ const ROTAS = {
     const ps = await pl.lista();
     if (!pid){
       window._planos = ps;
-      const mb = ehMembro(), dest = mb ? ps.filter(x=>x.destaque) : [], meus = ps.filter(x=>(x.inscrito || x.autor_id===fd.uid()) && !dest.includes(x)), outros = mb ? ps.filter(x=>!x.inscrito && !x.destaque && x.publico && x.autor_id!==fd.uid()) : [];
+      const mb = participa(), dest = mb ? ps.filter(x=>x.destaque) : [], meus = ps.filter(x=>(x.inscrito || x.autor_id===fd.uid()) && !dest.includes(x)), outros = mb ? ps.filter(x=>!x.inscrito && !x.destaque && x.publico && x.autor_id!==fd.uid()) : [];
       const card = x => { const pct = x.n_dias ? Math.round(100*x.feitos/x.n_dias) : 0, ini = plInicio(x), falta = ini && ini > hoje();
         return `<a class="pl-item ${x.destaque?'dest':''}" href="#leitura/${x.id}">${plCapaHTML(x, 'mini')}<div class="pl-item-t"><b>${esc(x.titulo)}</b>
           ${x.destaque?'<span class="pl-selo">⭐ Plano da igreja</span>':''}
@@ -3831,7 +3831,7 @@ const ROTAS = {
           if (!nota && !pode) return '';
           return `<div class="card pl-nota">${nota ? `<span class="k">📝 Nota ${P.destaque?'do pastor':'do autor do plano'}</span><p>${linkificar(nota)}</p><small>— ${esc(info.autor_nome||'')}</small>` : '<span class="k">📝 Nota sobre a leitura de hoje</span><p class="small muted" style="margin:4px 0 0">Escreva uma reflexão ou orientação; todos do plano vão ver no topo deste dia.</p>'}
             ${pode ? `<button class="btn btn-line btn-sm" style="margin-top:8px" onclick="plNotaEditar(${pid},${dia})">${nota?'✏️ Editar nota':'➕ Escrever nota do dia'}</button>` : ''}</div>`; })()}
-        ${!ehMembro() ? '<p class="small muted" style="margin-top:14px">💬 A conversa sobre cada leitura com os irmãos é para membros da igreja.</p>' : `<h3 class="pl-h">💬 Conversa do dia ${dia}</h3>
+        ${!participa() ? '<p class="small muted" style="margin-top:14px">💬 A conversa sobre cada leitura com os irmãos é para quem já foi liberado pela igreja.</p>' : `<h3 class="pl-h">💬 Conversa do dia ${dia}</h3>
         <form class="card pl-com-f" onsubmit="plComentar(event,${pid},${dia})"><textarea id="plCom" rows="2" maxlength="2000" placeholder="O que Deus falou com você nesta leitura?"></textarea><button class="btn btn-navy btn-sm">Publicar</button></form>
         <div class="card">${coms.length ? coms.map(c=>`<div class="pl-com">${avatarDe(c.nome, c.foto_url, 'xs')}<div><b>${esc(c.nome||'Membro')}</b><small> · ${quandoFoi(c.criado_em)}</small>${c.autor_id===fd.uid()||S.admin?`<button class="pl-x" aria-label="Apagar" onclick="plApagarCom(${c.id},${pid},${dia},this)">✕</button>`:''}<p>${linkificar(c.texto)}</p></div></div>`).join('') : '<div class="ag-vazio" style="padding:14px">Ninguém comentou ainda. Seja o primeiro! 🙏</div>'}</div>`}`;
     }
@@ -3864,8 +3864,8 @@ const ROTAS = {
         return `<button class="pl-sd ${dd===atual?'on':''} ${feitos.has(dd)?'ok':''}" data-d="${dd}" onclick="plSelDia(${pid},${dd})"><b>${feitos.has(dd)?'✓':dd}</b><small>${dt ? plDataCurta(dt) : 'dia'}</small></button>`; }).join('')}</div>
       <div id="plDiaBox">${plDiaHTML(pid, atual)}</div>
       ${info.inscrito ? `<div class="pl-status-l"><span class="pl-status ${atraso?'atr':''}">${feitos.size>=n ? '🎉 Concluído!' : atraso ? `${atraso} ${atraso===1?'dia':'dias'} atrasado` : 'Em dia!'}</span><span class="small muted">${feitos.size} de ${n} dias lidos</span></div>` : ''}
-      ${ehMembro() && P.publico ? `<button class="btn btn-line btn-block pl-conv-b" onclick="plConvidar(${pid})">👥 Convidar para ler comigo</button>` : ''}
-      ${parts_.length && ehMembro() ? `<h3 class="pl-h">📖 Lendo juntos (${parts_.length})</h3><div class="card pl-juntos">${parts_.map(x=>{ const pc = Math.round(100*x.feitos/n);
+      ${participa() && P.publico ? `<button class="btn btn-line btn-block pl-conv-b" onclick="plConvidar(${pid})">👥 Convidar para ler comigo</button>` : ''}
+      ${parts_.length && participa() ? `<h3 class="pl-h">📖 Lendo juntos (${parts_.length})</h3><div class="card pl-juntos">${parts_.map(x=>{ const pc = Math.round(100*x.feitos/n);
         return `<div class="pl-j">${avatarDe(x.nome, x.foto_url, 'xs')}<div><b>${esc(x.nome||'Membro')}${x.user_id===fd.uid()?' (você)':''}</b><div class="pl-bar"><i style="width:${pc}%"></i></div><small>${x.feitos ? `${x.feitos} dias lidos · ${pc}%${x.ultimo_dia?` · último: dia ${x.ultimo_dia}`:''}` : 'Ainda não começou'}</small></div></div>`; }).join('')}</div>` : ''}`;
   },
 
@@ -4181,8 +4181,8 @@ const ROTAS = {
       ${ehMembro() ? `<a href="#carteira"><span class="ic">${IC_CART}</span>Minha carteira de membro<span class="chev">›</span></a>` : ''}
       ${S.user && temBat ? `<a href="#batismo"><span class="ic">${IC_GOTA}</span>Meu certificado de batismo<span class="chev">›</span></a>` : ''}
       ${ehCongregado() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>` : ''}
-      ${ehMembro() ? `<a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>
-      <a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>` : ''}
+      ${ehMembro() ? `<a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>` : ''}
+      ${participa() ? `<a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>` : ''}
       ${liberada('servir') ? `<a href="#servir"><span class="ic">${F.escalas}</span>Minhas escalas e disponibilidade<span class="chev">›</span></a>` : ''}
       <a href="#oracao"><span class="ic">${F.oracao}</span>Pedidos de oração<span class="chev">›</span></a>
       <a href="#contribuir"><span class="ic">${F.pix}</span>Dízimos e ofertas<span class="chev">›</span></a>
@@ -4317,7 +4317,7 @@ const ROTAS = {
     if (aba==='galeria'){
       const xs = await galeriaLista().catch(()=>null);
       corpo = xs===null ? `<div class="card empty">A galeria ainda não foi ativada no banco de dados (falta rodar o arquivo galeria.sql no Supabase).</div>` : `<div class="card"><form onsubmit="galSalvar(event)"><h3>Publicar fotos e banners</h3>
-          <p class="small muted">Aparecem na tela inicial em "Galeria de Eventos Ebenézer", com rolagem para os lados, em ordem pela data do evento (a mais recente primeiro). Pode escolher várias imagens de uma vez.</p>
+          <p class="small muted">Aparecem na tela inicial em "Galeria de Eventos Ebenézer", com rolagem para os lados, em ordem cronológica pela data do evento (da mais antiga para a mais nova). Pode escolher várias imagens de uma vez.</p>
           <label for="g_fotos">Imagens</label><input id="g_fotos" type="file" accept="image/*" multiple required>
           <label for="g_titulo">Título (opcional)</label><input id="g_titulo" placeholder="Ex.: Culto de Ação de Graças">
           <label for="g_data">Data do evento (opcional)</label><input id="g_data" type="date">
@@ -6293,8 +6293,8 @@ function plLinkConvite(id){ return `${location.origin+location.pathname}#leitura
 function plTextoConvite(id){ const P = window._pl?.P; return `📖 Você gostaria de ler comigo o plano "${P?.titulo||'Plano de leitura'}" no app da Igreja Ebenézer? Cada um lê no seu ritmo e a gente acompanha e conversa sobre cada leitura.\n\n👉 ${plLinkConvite(id)}`; }
 async function plConvidar(id){
   abrirSheet('Convidar para ler comigo', `<div class="sheet-l" style="padding-bottom:16px">
-    <button class="btn btn-navy btn-block" onclick="plConvidarApp(${id})">💬 Convidar membros pelo app</button>
-    <p class="small muted" style="margin:6px 0 12px">Escolha os irmãos: cada um recebe o convite no chat do app, com notificação no celular.</p>
+    ${ehMembro() ? `<button class="btn btn-navy btn-block" onclick="plConvidarApp(${id})">💬 Convidar membros pelo app</button>
+    <p class="small muted" style="margin:6px 0 12px">Escolha os irmãos: cada um recebe o convite no chat do app, com notificação no celular.</p>` : ''}
     <button class="btn btn-block mx-wa-b" style="justify-content:center" onclick="plConvidarShare(${id})">${I.wa.replace('<svg','<svg width="18" height="18"')} Enviar pelo WhatsApp / compartilhar</button>
     <button class="btn btn-line btn-block" style="margin-top:8px" onclick="copiar(plTextoConvite(${id}),'Convite copiado!')">🔗 Copiar link do convite</button></div>`);
 }
@@ -6379,7 +6379,7 @@ function plDiaHTML(pid, d){
     <div class="pl-lista">${itens.map((it,k)=>{ const ok = feito || ch.includes(k);
       return `<div class="pl-it ${ok?'ok':''}"><button class="pl-ck" aria-label="${ok?'Desmarcar':'Marcar como lido'}" ${info.inscrito?'':'disabled'} onclick="plCheck(${pid},${d},${k})">${ok?'✓':''}</button>${it.l ? `<a href="#biblia/ler/${esc(it.l)}/${it.c|0}${it.v?'/'+(it.v|0):''}">${esc(it.t)}</a>` : `<span>${linkificar(it.t)}</span>`}</div>`; }).join('')}
       ${nota ? `<a class="pl-it" href="#leitura/${pid}/${d}"><span class="pl-ck nota">📝</span><span>Nota ${P.destaque?'do pastor':'do autor'}</span></a>` : ''}
-      ${ehMembro() ? `<a class="pl-it" href="#leitura/${pid}/${d}"><span class="pl-ck conv">💬</span><span>Conversar</span></a>` : ''}</div>
+      ${participa() ? `<a class="pl-it" href="#leitura/${pid}/${d}"><span class="pl-ck conv">💬</span><span>Conversar</span></a>` : ''}</div>
     ${info.inscrito && !feito && !plLiberado(d) ? `<div class="pl-bloq">🔒 Este dia libera em <b>${plDataBonita(plLiberaEm(d), true)}</b>.</div>` : info.inscrito ? (()=>{ const prim = itens.findIndex((it,k)=>!(feito || ch.includes(k)) && it.l); const it = itens[prim];
       return it ? `<a class="btn btn-navy btn-block pl-comecar" href="#biblia/ler/${esc(it.l)}/${it.c|0}${it.v?'/'+(it.v|0):''}">Começar a leitura ▸</a>` : feito ? '' : `<button class="btn btn-navy btn-block pl-comecar" onclick="plMarcar(${pid},${d},true)">Marcar o dia como lido ✓</button>`; })() : ''}`;
 }
@@ -6390,7 +6390,7 @@ async function plSelDia(pid, d){
   plCarregarLeram(pid, d);
 }
 async function plCarregarLeram(pid, d){
-  if (!ehMembro()) return; const xs = await pl.leitoresDia(pid, d).catch(()=>[]); const el = $('#plLeram'); if (!el || window._plSel?.d!==d) return;
+  if (!participa()) return; const xs = await pl.leitoresDia(pid, d).catch(()=>[]); const el = $('#plLeram'); if (!el || window._plSel?.d!==d) return;
   el.innerHTML = xs.length ? `${plAvatares(xs, 6)}<span>${xs.length===1 ? `${esc(primeiroN(xs[0].nome))} já leu` : `${xs.length} pessoas já leram`}</span>` : '';
 }
 async function plCheck(pid, d, k, auto){
@@ -7038,7 +7038,7 @@ async function avisoAniversario(){
   if (!fd.uid() || $('.sheet') || $('.stv')) return;
   const hj = new Date(), dia = hj.getDate(), mes = hj.getMonth()+1, chave = 'aniv-'+hoje();
   let vistos = []; try { vistos = JSON.parse(localStorage.getItem(chave)||'[]'); } catch(e){}
-  const xs = (await ms.aniversariantes()).filter(a=>a.dia===dia && a.mes===mes && !vistos.includes(a.id));
+  const xs = (await ms.aniversariantes()).filter(a=>a.dia===dia && a.mes===mes && !vistos.includes(a.id) && (ehMembro() || a.id===fd.uid()));
   if (!xs.length) return;
   const a = xs[0];
   const marcar = () => { try { localStorage.setItem(chave, JSON.stringify([...vistos, a.id])); } catch(e){} };
@@ -8979,9 +8979,9 @@ function agDia(d){ window._ag.dia = d; const y = scrollY; router().then(()=>scro
 /* ===================== Galeria de eventos ===================== */
 async function galeriaLista(){
   const xs = await db.list('galeria');
-  // ordem pela data do evento (mais recente primeiro); sem data, vale o dia em que foi publicada
-  const dia = g => String(g.data||g.criado_em||'').slice(0,10);
-  return xs.sort((a,b)=> dia(b).localeCompare(dia(a)) || b.id-a.id);
+  // ordem cronológica crescente pela data do evento; sem data, vale o dia em que foi publicada
+  const dia = g => String(g.data||g.criado_em||'').slice(0,10) || '9999';
+  return xs.sort((a,b)=> dia(a).localeCompare(dia(b)) || a.id-b.id);
 }
 const fmtCurta = d => { if(!d) return ''; const x=parseDate(d); return `${x.getDate()} de ${MESES[x.getMonth()].toLowerCase()} de ${x.getFullYear()}`; };
 function galeriaHTML(xs){
