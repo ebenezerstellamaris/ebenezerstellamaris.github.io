@@ -4679,7 +4679,7 @@ async function vddImagem(v){
   const quebrar = () => { const ps = texto.split(' '), ls = []; let l = ''; g.font = `700 ${fs}px Outfit, Inter, sans-serif`;
     for (const w of ps){ const t = l ? l+' '+w : w; if (g.measureText(t).width > W - 200 && l){ ls.push(l); l = w; } else l = t; } if (l) ls.push(l); return ls; };
   do { linhas = quebrar(); if (linhas.length * fs * 1.2 > 760) fs -= 2; else break; } while (fs > 40);
-  const alt = linhas.length * fs * 1.2 + 80, topo = Math.min(Math.max(140, cy*H - alt/2), H - 420 - alt), y0 = topo + fs*.9;
+  const alt = linhas.length * fs * 1.2 + 80, topo = Math.min(Math.max(140, cy*H - alt/2), H - 600 - alt), y0 = topo + fs*.9;
   // véu escuro bem suave atrás do texto, para ler bem em qualquer foto
   const vg = g.createRadialGradient(W/2, topo + alt/2, 40, W/2, topo + alt/2, Math.max(W*.62, alt*.75));
   vg.addColorStop(0, 'rgba(0,0,0,.26)'); vg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
@@ -4687,7 +4687,7 @@ async function vddImagem(v){
   linhas.forEach((l, i) => g.fillText(l, W/2, y0 + i*fs*1.2));
   g.font = '600 62px Caveat, cursive'; g.fillText(v.ref, W/2, y0 + (linhas.length - 1)*fs*1.2 + 84);
   // logo branca embaixo
-  try { const lg = await vddLogoBranca(320); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 22; g.drawImage(lg, W/2 - lg.width/2, H - lg.height - 110); } catch(e){}
+  try { const lg = await vddLogoBranca(320); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 22; g.drawImage(lg, W/2 - lg.width/2, H - lg.height - 300); } catch(e){}
   g.shadowBlur = 0;
   return await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
 }
