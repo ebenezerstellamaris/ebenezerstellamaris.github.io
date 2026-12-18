@@ -2446,8 +2446,8 @@ const lv = {
       ]);
       for (const x of [a,b]) if (x.error) throw x.error;
       const ids = (b.data||[]).map(r=>r.id);
-      const c = ids.length ? await sb.from('repertorio_musicas').select('*').in('repertorio_id', ids) : {data:[]};
-      if (c.error) throw c.error;
+      const c = {data:[]};
+      for (let i = 0; i < ids.length; i += 150){ for (let j = 0; ; j += 1000){ const r = await sb.from('repertorio_musicas').select('*').in('repertorio_id', ids.slice(i, i+150)).order('repertorio_id').order('ordem').order('musica_id').range(j, j+999); if (r.error) throw r.error; c.data.push(...(r.data||[])); if ((r.data||[]).length < 1000) break; } }
       musicas=a.data; reps=b.data; itens=c.data;
     }
     reps.sort((a,b)=> a.data<b.data?-1:a.data>b.data?1:a.id-b.id);
@@ -2463,13 +2463,14 @@ const lv = {
     let musicas, reps, itens;
     if (DEMO){ musicas=[...demoDB.musicas]; reps=[...demoDB.repertorios]; itens=[...demoDB.repertorio_musicas]; }
     else {
-      const [a,b,c] = await Promise.all([
-        sb.from('musicas').select('id,titulo,artista,tom').order('titulo'),
-        sb.from('repertorios').select('id,data,culto,observacao').lte('data', hoje()).order('data', {ascending:false}).range(0, 4999),
-        sb.from('repertorio_musicas').select('repertorio_id,musica_id,ordem').range(0, 19999)
+      // o servidor devolve no máximo 1000 linhas por pedido: busca em páginas até acabar
+      const tudo = async (mk) => { const out = []; for (let i = 0; ; i += 1000){ const {data, error} = await mk().range(i, i + 999); if (error) throw error; out.push(...(data||[])); if (!data || data.length < 1000) return out; } };
+      [musicas, reps, itens] = await Promise.all([
+        tudo(() => sb.from('musicas').select('id,titulo,artista,tom').order('id')),
+        tudo(() => sb.from('repertorios').select('id,data,culto,observacao').lte('data', hoje()).order('id')),
+        tudo(() => sb.from('repertorio_musicas').select('repertorio_id,musica_id,ordem').order('repertorio_id').order('ordem').order('musica_id'))
       ]);
-      for (const x of [a,b,c]) if (x.error) throw x.error;
-      musicas=a.data; reps=b.data; itens=c.data;
+      musicas.sort((a,b) => String(a.titulo||'').localeCompare(String(b.titulo||''), 'pt-BR'));
     }
     const hj = hoje(); reps = reps.filter(r=>r.data<=hj).sort((a,b)=> a.data<b.data?1:a.data>b.data?-1:b.id-a.id);
     const porId = Object.fromEntries(musicas.map(m=>[m.id,m])), repId = Object.fromEntries(reps.map(r=>[r.id,r]));
