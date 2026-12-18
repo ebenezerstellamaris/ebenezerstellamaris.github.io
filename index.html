@@ -4656,8 +4656,10 @@ const vddTxtAmens = n => n ? `${n} ${n===1?'irmão disse':'irmãos disseram'} am
 const VDD_CORES = [['#0d6e6e','#033f40'],['#245a5a','#0f3333'],['#2e6b5a','#14382d'],['#2f5d6b','#14303a'],['#4a6b4f','#22371f'],['#6b5a3a','#352a17'],['#1f5552','#0d2928']];   // só tons da paleta da igreja
 const vddCor = d => VDD_CORES[(parseDate(d||hoje())||new Date()).getDay()] || VDD_CORES[0];
 const vddFundo = d => { const [a,b] = vddCor(d); return `background:linear-gradient(150deg,${a},${b})`; };
-// cada compartilhamento sai com uma foto de paisagem diferente (pasta versiculo/); o versículo fica no céu, como nos modelos da Dora
-const VDD_FOTOS = ['versiculo/paisagem-1.jpg', 'versiculo/paisagem-2.jpg'];
+// cada compartilhamento sai com uma foto diferente (pasta versiculo/), no formato de status/story (9:16), como nos modelos da Dora.
+// o número ao lado é a altura (0 a 1) onde o versículo fica em cada foto
+const VDD_FOTOS = [[1,.379],[2,.393],[3,.399],[4,.393],[5,.453],[6,.422],[7,.364],[8,.589],[9,.364],[10,.364],[11,.364],[12,.364],[13,.364],[14,.364],[15,.332],[16,.364],[17,.341],[18,.364],[19,.364],[20,.313]]
+  .map(([n, y]) => [`versiculo/foto-${String(n).padStart(2,'0')}.jpg`, y]).concat([['versiculo/paisagem-1.jpg', .28], ['versiculo/paisagem-2.jpg', .28]]);
 // logo da igreja em branco, sem caixa
 async function vddLogoBranca(lw){
   const img = new Image(); img.src = 'logo-completa.png'; await img.decode();
@@ -4667,26 +4669,25 @@ async function vddLogoBranca(lw){
 }
 async function vddImagem(v){
   try { await Promise.all([document.fonts.load('700 60px Outfit'), document.fonts.load('600 60px Caveat')]); } catch(e){}
-  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const ult = lsGet('vdd:foto', -1); let k = Math.floor(Math.random() * VDD_FOTOS.length); if (k === ult && VDD_FOTOS.length > 1) k = (k + 1) % VDD_FOTOS.length; lsSet('vdd:foto', k);
-  try { const im = new Image(); im.src = VDD_FOTOS[k]; await im.decode(); const sc = Math.max(W / im.width, H / im.height); g.drawImage(im, (W - im.width*sc)/2, (H - im.height*sc)/2, im.width*sc, im.height*sc); }
+  const [src, cy] = VDD_FOTOS[k];
+  try { const im = new Image(); im.src = src; await im.decode(); const sc = Math.max(W / im.width, H / im.height); g.drawImage(im, (W - im.width*sc)/2, (H - im.height*sc)/2, im.width*sc, im.height*sc); }
   catch(e){ const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#9fc3d8'); gr.addColorStop(1, '#2f6a63'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
-  // texto no céu: escuro em céu claro, branco em céu escuro
-  const amostra = g.getImageData(160, 200, W - 320, 420).data; let lum = 0; for (let i = 0; i < amostra.length; i += 16) lum += .2126*amostra[i] + .7152*amostra[i+1] + .0722*amostra[i+2];
-  lum /= amostra.length / 16; const escuro = lum > 150, cor = escuro ? '#1f1d1a' : '#ffffff';
-  const texto = v.texto.replace(/\s+/g, ' ').trim(); let fs = 70, linhas;
+  // texto branco com sombra escura, centralizado onde a foto foi preparada para ele
+  const texto = v.texto.replace(/\s+/g, ' ').trim(); let fs = 78, linhas;
   const quebrar = () => { const ps = texto.split(' '), ls = []; let l = ''; g.font = `700 ${fs}px Outfit, Inter, sans-serif`;
-    for (const w of ps){ const t = l ? l+' '+w : w; if (g.measureText(t).width > W - 240 && l){ ls.push(l); l = w; } else l = t; } if (l) ls.push(l); return ls; };
-  do { linhas = quebrar(); if (linhas.length * fs * 1.2 > 400) fs -= 2; else break; } while (fs > 36);
-  const alt = linhas.length * fs * 1.2, y0 = Math.max(120, 380 - alt/2) + fs*.85;
-  // véu bem suave atrás do texto quando o versículo é longo e desce perto da paisagem
-  if (y0 + alt > 560){ const vg = g.createLinearGradient(0, 0, 0, y0 + alt + 200); const vc = escuro ? '255,255,255' : '0,0,0';
-    vg.addColorStop(0, `rgba(${vc},.0)`); vg.addColorStop(.35, `rgba(${vc},.28)`); vg.addColorStop(.85, `rgba(${vc},.28)`); vg.addColorStop(1, `rgba(${vc},0)`); g.fillStyle = vg; g.fillRect(0, 0, W, y0 + alt + 200); }
-  g.textAlign = 'center'; g.fillStyle = cor; g.shadowColor = escuro ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)'; g.shadowBlur = 10;
+    for (const w of ps){ const t = l ? l+' '+w : w; if (g.measureText(t).width > W - 200 && l){ ls.push(l); l = w; } else l = t; } if (l) ls.push(l); return ls; };
+  do { linhas = quebrar(); if (linhas.length * fs * 1.2 > 760) fs -= 2; else break; } while (fs > 40);
+  const alt = linhas.length * fs * 1.2 + 80, topo = Math.min(Math.max(140, cy*H - alt/2), H - 420 - alt), y0 = topo + fs*.9;
+  // véu escuro bem suave atrás do texto, para ler bem em qualquer foto
+  const vg = g.createRadialGradient(W/2, topo + alt/2, 40, W/2, topo + alt/2, Math.max(W*.62, alt*.75));
+  vg.addColorStop(0, 'rgba(0,0,0,.26)'); vg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 18;
   linhas.forEach((l, i) => g.fillText(l, W/2, y0 + i*fs*1.2));
-  g.font = '600 58px Caveat, cursive'; g.fillText(v.ref, W/2, y0 + alt + 62);
-  // logo branca embaixo, sobre a paisagem
-  try { const lg = await vddLogoBranca(300); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 22; g.drawImage(lg, W/2 - lg.width/2, H - lg.height - 70); } catch(e){}
+  g.font = '600 62px Caveat, cursive'; g.fillText(v.ref, W/2, y0 + (linhas.length - 1)*fs*1.2 + 84);
+  // logo branca embaixo
+  try { const lg = await vddLogoBranca(320); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 22; g.drawImage(lg, W/2 - lg.width/2, H - lg.height - 110); } catch(e){}
   g.shadowBlur = 0;
   return await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
 }

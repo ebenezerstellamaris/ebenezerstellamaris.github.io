@@ -4,7 +4,7 @@
 --  1) Plano de leitura: além de ver e seguir os planos, entram na conversa do dia
 --     e no "lendo juntos".
 --  2) Aniversariantes: aparecem na lista e veem a lista.
---  ("Eu vou" já aceitava visitante no banco; a liberação foi só no app.)
+--  3) "Eu vou": visitante e congregado veem quem vai e também aparecem para todos.
 --  Quem ainda está "pendente" continua de fora.
 -- =====================================================================
 
@@ -82,6 +82,29 @@ language sql stable security definer set search_path = ''
 as $$ select * from public.aniversariantes_base() where public.participa() $$;
 revoke all on function public.aniversariantes() from public;
 grant execute on function public.aniversariantes() to authenticated;
+
+-- ---------- 3) "Eu vou": todos que participam veem e são vistos ----------
+create or replace function public.quem_vai(ini date, fim date)
+returns table(tipo text, ref_id bigint, data date, total bigint, eu boolean, pessoas jsonb)
+language sql stable security definer set search_path = ''
+as $$
+  select 'culto', p.culto_id, p.data, count(*), coalesce(bool_or(p.user_id = (select auth.uid())), false),
+         coalesce(jsonb_agg(jsonb_build_object('id', pf.id, 'nome', pf.nome, 'foto', pf.foto_url) order by p.criado_em)
+                  filter (where pf.id = (select auth.uid()) or (public.participa() and (public.liberado(pf.id) or a.status in ('congregado','visitante')))), '[]'::jsonb)
+  from public.culto_presencas p join public.perfis pf on pf.id = p.user_id left join public.acessos a on a.user_id = p.user_id
+  where p.data between ini and fim and (select auth.uid()) is not null
+  group by p.culto_id, p.data
+  union all
+  select 'evento', e.id, e.data, count(*), coalesce(bool_or(p.user_id = (select auth.uid())), false),
+         coalesce(jsonb_agg(jsonb_build_object('id', pf.id, 'nome', pf.nome, 'foto', pf.foto_url) order by p.criado_em)
+                  filter (where pf.id = (select auth.uid()) or (public.participa() and (public.liberado(pf.id) or a.status in ('congregado','visitante')))), '[]'::jsonb)
+  from public.evento_presencas p join public.eventos e on e.id = p.evento_id join public.perfis pf on pf.id = p.user_id left join public.acessos a on a.user_id = p.user_id
+  where e.data between ini and fim and (select auth.uid()) is not null
+    and (coalesce(e.visibilidade, 'membros') <> 'admin' or public.is_admin())
+  group by e.id, e.data;
+$$;
+revoke all on function public.quem_vai(date,date) from public, anon;
+grant execute on function public.quem_vai(date,date) to authenticated;
 
 select 'visitante_plano_aniversario_ok' as status,
   (select count(*) from public.acessos where status = 'visitante') as visitantes,
