@@ -4767,7 +4767,7 @@ async function bnCarregarCap(id, cap){
     if (v && !v.querySelector('.bn-mk')) v.insertAdjacentHTML('beforeend', `<button type="button" class="bn-mk" aria-label="Ver minha anotação" onclick="event.stopPropagation();bnAbrir(${n.id})">📝</button>`); });
   box.innerHTML = `<div class="bn-cab"><b>📝 Minhas anotações</b><button type="button" class="btn btn-line btn-sm" onclick="bnNova()">+ Anotar</button></div>
     ${BN_CAP.length ? BN_CAP.map(n => `<button type="button" class="bn-it" onclick="bnAbrir(${n.id})"><small>${esc(bnRef(n))}</small><span>${esc(n.texto)}</span></button>`).join('')
-      : '<p class="small muted" style="margin:2px 0 0">Anote aqui suas dúvidas e o que Deus falou com você neste capítulo. Só você vê. Para anotar num versículo, toque nele e depois em 📝 Anotar.</p>'}`;
+      : ''}`;
 }
 function bnNova(){
   if (!S.user) return toast('Entre na sua conta para fazer anotações.');
