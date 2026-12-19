@@ -4931,12 +4931,12 @@ async function bbExplicar(){
       if (error){ let m = 'A IA não respondeu agora. Tente de novo.'; try { m = (await error.context.json()).erro || m; } catch(e){} throw new Error(m); }
       x = data;
     }
-    iaMostrar(x);
+    iaMostrar({...x, versiculo: texto || x.versiculo});
   } catch(e){ const b = $('#iaEx'); if (b) b.innerHTML = `<p class="ia-v">"${esc(texto)}"</p><div class="card ag-vazio">${esc(e.message||'Não deu certo agora.')}</div>`; }
 }
 function iaMostrar(x){
   window._iaX = x; const b = $('#iaEx'); if (!b) return; const pode = !!(S.admin || S.pastor);
-  b.innerHTML = `<p class="ia-v">"${esc(x.versiculo)}"</p>
+  b.innerHTML = `${x.versiculo ? `<p class="ia-v">"${esc(x.versiculo)}"</p>` : ''}
     <h4>O que diz</h4><p>${esc(x.o_que_diz)}</p>
     <h4>Contexto</h4><p>${esc(x.contexto)}</p>
     <h4>Para hoje</h4><p>${esc(x.para_hoje)}</p>
