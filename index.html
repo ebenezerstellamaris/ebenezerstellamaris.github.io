@@ -390,7 +390,8 @@ a.vc-op{text-decoration:none}
 #pv .pv-img{pointer-events:auto;cursor:pointer;transform-origin:50% 100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 #pv .pv-bal{pointer-events:auto;cursor:pointer;position:relative;max-width:190px;margin-bottom:110px;background:#fffdf9;color:#22201b;border-radius:16px 16px 4px 16px;padding:10px 26px 10px 12px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translateY(8px);transition:.3s}
 #pv.fala .pv-bal{opacity:1;transform:none}
-#pv.longo .pv-bal{max-width:min(250px,62vw);margin-bottom:60px}
+#pv.longo .pv-bal{max-width:min(240px,60vw);margin-bottom:80px}
+#pv .pv-n{display:block;margin-top:6px;font-size:11px;color:#77705f}
 #pv .pv-x{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:#77705f;font-size:12px;padding:0}
 #pv .pv-conf{position:fixed;left:0;right:0;top:0;height:0;pointer-events:none}
 #pv .pv-conf i{position:absolute;top:-20px;width:8px;height:12px;border-radius:2px;animation:pvCai 2.6s linear forwards}
@@ -4217,6 +4218,7 @@ const ROTAS = {
       ${ehMembro() ? `<a href="#celulas"><span class="ic">${I.people}</span>Células<span class="chev">›</span></a>` : ''}
       <a href="#sobre"><span class="ic">${I.info}</span>Quem somos e contato<span class="chev">›</span></a>
       ${S.admin||S.lider?.length?`<a href="#admin"><span class="ic">${I.shield}</span>${S.admin?'Administração':'Administração do ministério'}<span class="chev">›</span></a>`:''}
+      ${S.admin?`<a href="javascript:void(0)" onclick="pvPrevia()"><span class="ic">👀</span>Prévia dos pastores no app<span class="chev">›</span></a>`:''}
       <a href="#" onclick="event.preventDefault();instalar()"><span class="ic">${I.dl}</span>Instalar o app no celular<span class="chev">›</span></a>
       <a href="privacidade.html"><span class="ic">${I.shield}</span>Política de privacidade<span class="chev">›</span></a>
     </div>${temaCard}${(setTimeout(contaABC, 0), '')}`;
@@ -6247,7 +6249,9 @@ const PV_LARG = {israel:112, dupla:150, acenando:104, pregando:92, lendo:130, co
 window.addEventListener('hashchange', () => $('#pv')?.remove());
 // dicas do Feed: uma por dia, em rodízio
 const PV_FEED = [
-  'Graça e paz, irmãos! 🙏 Este é o Feed da igreja. Partilhe conosco uma graça de Deus na sua vida: um momento de bênção, uma mensagem de fé, um tempo em comunhão com sua família. Fique à vontade! Aqui é um ambiente seguro: só os irmãos da igreja podem ver. É para a gente ter comunhão juntos, como família. 💚',
+  ['Graça e paz, irmãos! 🙏 Este é o Feed da igreja.',
+   'Partilhe conosco uma graça de Deus na sua vida: um momento de bênção, uma mensagem de fé, um tempo em comunhão com sua família.',
+   'Fique à vontade! Aqui é um ambiente seguro: só os irmãos da igreja podem ver. É para a gente ter comunhão juntos, como família. 💚'],
   'Toque no ➕ para publicar fotos, vídeos e testemunhos.',
   'Gostou de uma publicação? Toque duas vezes na foto ou em Amém 🙏.',
   'Toque em 💬 para comentar e incentivar os irmãos. Comentar e publicar também vale pontos na Caminhada!',
@@ -6299,22 +6303,55 @@ async function pvMostrar(forcar, tela='inicio'){
   window._pvFeito[tela] = true;
   const c = await pvCena(tela); if (!c || $('#pv')) return;
   lsSet(chave, hoje()); if (tela === 'inicio'){ lsSet('pv:visto', 1); lsSet('pv:visto2', 1); }
+  pvExibir(c);
+}
+// mostra o boneco com um ou mais balões (c.txt pode ser uma lista: um balão depois do outro)
+function pvExibir(c, aoFim){
+  $('#pv')?.remove();
+  const partes = Array.isArray(c.txt) ? c.txt : [c.txt];
   const el = document.createElement('div'); el.id = 'pv';
-  el.innerHTML = `<div class="pv-bal" role="status"><button class="pv-x" aria-label="Fechar">✕</button><span class="pv-t"></span></div>
+  el.innerHTML = `<div class="pv-bal" role="status"><button class="pv-x" aria-label="Fechar">✕</button><span class="pv-t"></span>${partes.length > 1 ? '<small class="pv-n"></small>' : ''}</div>
     <img class="pv-img" alt="Pastor" src="${PV_IMG[c.img]}" style="width:${PV_LARG[c.img]}px">${c.conf ? '<div class="pv-conf"></div>' : ''}`;
   document.body.appendChild(el);
-  const fechar = () => { el.classList.add('sai'); setTimeout(() => el.remove(), 350); };
-  el.querySelector('.pv-x').onclick = e => { e.stopPropagation(); fechar(); };
-  const abrir = () => { fechar(); if (c.ir) location.hash = c.ir; };
-  el.querySelector('.pv-bal').onclick = abrir; el.querySelector('.pv-img').onclick = abrir;
-  const t = el.querySelector('.pv-t'); let i = 0;
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (c.txt.length > 140) el.classList.add('longo');
-  const digita = () => { t.textContent = c.txt.slice(0, ++i); if (i < c.txt.length) setTimeout(digita, reduz ? 0 : (c.txt.length > 140 ? 16 : 28)); };
-  setTimeout(() => { if (!reduz) el.querySelector('.pv-img').style.animation = c.anim + ', pvResp 2.4s ease-in-out infinite'; el.classList.add('fala'); digita(); }, 550);
+  const t = el.querySelector('.pv-t'), n = el.querySelector('.pv-n');
+  let p = 0, tmr = [], fim = false;
+  const limpa = () => { tmr.forEach(clearTimeout); tmr = []; };
+  const fechar = () => { if (fim) return; fim = true; limpa(); el.classList.add('sai'); setTimeout(() => { el.remove(); aoFim && aoFim(); }, 350); };
+  const mostra = () => {
+    limpa(); const txt = partes[p]; let i = 0; t.textContent = ''; if (n) n.textContent = `${p+1}/${partes.length} · toque para continuar`;
+    el.classList.toggle('longo', txt.length > 110);
+    const digita = () => { t.textContent = txt.slice(0, ++i); if (i < txt.length) tmr.push(setTimeout(digita, reduz ? 0 : 24)); else tmr.push(setTimeout(proximo, Math.max(p < partes.length-1 ? 3500 : 8000, txt.length * 55))); };
+    digita();
+  };
+  const proximo = () => { if (p < partes.length - 1){ p++; mostra(); } else fechar(); };
+  el.querySelector('.pv-x').onclick = e => { e.stopPropagation(); fechar(); };
+  const toque = () => { if (p < partes.length - 1){ p++; mostra(); } else { fechar(); if (c.ir) location.hash = c.ir; } };
+  el.querySelector('.pv-bal').onclick = toque; el.querySelector('.pv-img').onclick = toque;
+  tmr.push(setTimeout(() => { if (!reduz) el.querySelector('.pv-img').style.animation = c.anim + ', pvResp 2.4s ease-in-out infinite'; el.classList.add('fala'); mostra(); }, 550));
   if (c.conf && !reduz){ const box = el.querySelector('.pv-conf'), cs = ['#e2775a','#f2c14e','#2f8f85','#5b8def','#e85d75'];
     for (let k = 0; k < 36; k++){ const d = document.createElement('i'); d.style.left = (Math.random()*100)+'%'; d.style.background = cs[k%cs.length]; d.style.animationDelay = (Math.random()*.8)+'s'; box.appendChild(d); } }
-  setTimeout(() => { if (document.body.contains(el)) fechar(); }, Math.max(11000, c.txt.length * 70));
+  return fechar;
+}
+// só administradores: mostra todas as falas, uma depois da outra, e zera o "já viu" para voltar a aparecer
+async function pvPrevia(){
+  if (!S.admin) return;
+  ['pv:dia','pv:dia:feed','pv:visto','pv:visto2'].forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); window._pvFeito = {};
+  const nome = String(S.perfil?.nome||'').trim().split(/\s+/)[0] || 'irmão';
+  let ref = 'Salmos 23:1'; try { const v = await versiculoDoDia(); if (v) ref = v.ref; } catch(e){}
+  const C = [
+    {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:`Olá, ${nome}! Nós, seus pastores, damos as boas-vindas ao app da Ebenézer! Que bom ter você aqui. 🙏`},
+    {img:'dupla', anim:'pvPula .9s ease-in-out 3', txt:`Parabéns, ${nome}! 🎂 Seus pastores pedem a Deus que abençoe seu novo ano de vida!`, conf:true},
+    {img:'pregando', anim:'pvFala 1.4s ease-in-out 4', txt:`O versículo de hoje é ${ref}. Toque para ler! ☀️`},
+    {img:'israel', anim:'pvFala 1.4s ease-in-out 4', txt:`O versículo de hoje é ${ref}. Toque para ler! ☀️`},
+    {img:'lendo', anim:'pvResp 2.4s ease-in-out infinite', txt:'Sua leitura de hoje já está liberada. Vamos ler? 📖'},
+    {img:'acenando', anim:'pvFala .9s ease-in-out 3', txt:['(Só o pastor Gabriel vê) Oi, Gabriel! Eu sou você 😄 Vou orientar e conduzir os irmãos aqui no app.', 'Pode deixar comigo: eu dou os parabéns, aviso o versículo do dia e lembro a leitura dos irmãos.', 'Enquanto você cuida do rebanho lá fora, eu ajudo os irmãos aqui dentro do app. 🙌']},
+    {img:'israel', anim:'pvFala .9s ease-in-out 3', txt:['(Só o pastor Israel vê) Oi, Israel! Eu sou você 😄 Junto com o Gabriel, vou orientar e conduzir os irmãos aqui no app.', 'Pode deixar comigo: eu ajudo os irmãos com o versículo do dia, os parabéns e as leituras.', 'Pode contar comigo para receber bem quem chega e incentivar os irmãos todos os dias. 🙌']},
+    ...PV_FEED.map((txt, k) => ({img: k % 2 ? 'israel' : (k % 4 ? 'pregando' : 'acenando'), anim:'pvFala 1s ease-in-out 3', txt}))
+  ];
+  let k = 0; toast('Prévia: toque no balão para avançar, no ✕ para pular.');
+  const vai = () => { if (k < C.length) pvExibir(C[k++], () => setTimeout(vai, 500)); };
+  vai();
 }
 /* ---- Plano de leitura ---- */
 const pl = {
