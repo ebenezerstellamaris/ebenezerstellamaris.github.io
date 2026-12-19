@@ -4922,7 +4922,7 @@ async function bbExplicar(){
   const faixa = refVersos(cap, ns).split(':')[1].replace(/\s+/g,''), ref = `${id} ${cap}:${faixa}`, titulo = `${livro(id)[1]} ${cap}:${faixa}`;
   const texto = ns.map(n=>(vs.find(x=>x[0]===n)||[0,''])[1]).join(' ');
   bbLimpar();
-  abrirSheet('✨ Entendendo '+titulo, `<div class="sheet-l ia-ex" id="iaEx"><p class="ia-v">"${esc(texto)}"</p><p class="small muted">A IA está preparando a explicação…</p></div>`);
+  abrirSheet('✨ Entendendo '+titulo, `<div class="sheet-l ia-ex" id="iaEx"><p class="ia-v">"${esc(texto)}"</p><p class="small muted ia-esp">✨ Preparando a explicação… Só a primeira pessoa espera: depois ela fica salva e abre na hora para todos.</p></div>`);
   try {
     let x = DEMO ? null : (await sb.from('biblia_explicacoes').select('*').eq('ref', ref).maybeSingle()).data;
     if (!x && DEMO) x = {ref, titulo, versiculo: texto, o_que_diz:'(demonstração) O que o versículo diz.', contexto:'(demonstração) O contexto.', para_hoje:'(demonstração) Para hoje.', ver_tambem:'Romanos 5:8'};

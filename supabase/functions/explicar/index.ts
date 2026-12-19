@@ -80,23 +80,26 @@ Deno.serve(async (req) => {
   if ((todos ?? 0) >= TOTAL_DIA) return resp({ erro: "A IA descansou por hoje. Tente amanhã." }, 429);
 
   // pergunta à IA (com modelos reservas quando o Google está lotado)
-  const pedido = JSON.stringify({
+  // pensamento no mínimo: a explicação é curta e o "raciocínio longo" deixava a resposta lenta (~40 s)
+  const pensar = (m: string) => m.includes("2.5") ? { thinkingBudget: 0 } : { thinkingLevel: "minimal" };
+  const pedido = (m: string, comPensar: boolean) => JSON.stringify({
     systemInstruction: { parts: [{ text: ORIENTACAO }] },
     contents: [{ role: "user", parts: [{ text: `Explique ${titulo} (NVI). Texto no app: "${texto}"` }] }],
-    generationConfig: { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 1024 },
+    generationConfig: { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 1024, ...(comPensar ? { thinkingConfig: pensar(m) } : {}) },
   });
   let r: Response | null = null, usado = MODELO;
   for (const m of RESERVAS) {
-    for (let tent = 0; tent < 2; tent++) {
+    let comPensar = true;
+    for (let tent = 0; tent < 3; tent++) {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI }, body: pedido,
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI }, body: pedido(m, comPensar),
       });
       if (r.ok) { usado = m; break; }
       const det = await r.text().catch(() => "");
       console.error("gemini", m, r.status, det.slice(0, 300));
-      if (r.status !== 503 && r.status !== 429 && r.status !== 404) break;
-      if (r.status === 404) break;
-      await new Promise((ok) => setTimeout(ok, 1200));
+      if (r.status === 400 && comPensar) { comPensar = false; continue; }   // modelo não aceita esse ajuste: tenta sem
+      if (r.status !== 503 && r.status !== 429) break;
+      await new Promise((ok) => setTimeout(ok, 1000));
     }
     if (r?.ok) break;
   }
