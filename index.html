@@ -379,8 +379,11 @@ a.vc-op{text-decoration:none}
 .vc-it a{flex:1;text-decoration:none;color:var(--ink)}.vc-it a b{display:block;color:var(--navy)}
 .vc-it a span{display:block;font-size:14px;color:var(--muted);margin-top:2px;font-family:Montserrat,Inter,sans-serif}
 .vc-it button{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;padding:0 4px;cursor:pointer}
-.bb-bar{flex-direction:column;align-items:stretch;width:max-content;max-width:calc(100vw - 24px)}
-.bb-bar .bb-acts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.bb-bar .bb-acts button{padding-left:12px;padding-right:12px}
+.bb-bar{flex-direction:column;align-items:stretch;width:min(calc(100vw - 16px),440px)}
+.bb-bar .bb-acts{display:flex;gap:4px;justify-content:center;flex-wrap:nowrap}
+.bb-bar .bb-acts button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:11px;line-height:1.1;white-space:nowrap}
+.bb-bar .bb-acts button i{font-style:normal;font-size:17px;line-height:1}
+.bb-bar .bb-acts .bb-x{flex:0 0 34px;justify-content:center;font-size:15px}
 .bb-cores{display:flex;gap:10px;justify-content:center;align-items:center;padding:4px 4px 2px}
 .ia-ex .ia-v{font-style:italic;color:var(--muted);line-height:1.55;margin:0 0 10px}
 .ia-ex h4{margin:12px 0 2px;color:var(--head);font-size:15px}.ia-ex p{line-height:1.6;margin:0}
@@ -4114,7 +4117,7 @@ const ROTAS = {
         <div id="bbFim" aria-hidden="true"></div><div id="bbPlLido"></div>
         ${S.user ? '<div class="card bn-box" id="bbNotas"></div>' : ''}
         <p class="bb-fonte">Toque no versículo para grifar o versículo inteiro — ou segure o dedo no texto e arraste para grifar só uma parte.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
-        <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts">${iaLiberada()?'<button onclick="bbExplicar()">✨ Explicar</button>':''}${S.user?'<button onclick="bnNova()">📝 Anotar</button>':''}${ehMembro()?'<button onclick="bbVincular()">⛪ Culto</button>':''}<button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
+        <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts">${iaLiberada()?'<button onclick="bbExplicar()"><i>✨</i>Explicar</button>':''}${S.user?'<button onclick="bnNova()"><i>📝</i>Anotar</button>':''}${ehMembro()?'<button onclick="bbVincular()"><i>⛪</i>Culto</button>':''}<button onclick="bbCopiar()"><i>📋</i>Copiar</button><button onclick="bbCompartilhar()"><i>📤</i>Enviar</button><button class="bb-x" onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
     }
     const test = modo === 'nt' ? 'nt' : 'at';
     const lista = test==='nt' ? LIVROS.slice(39) : LIVROS.slice(0,39);

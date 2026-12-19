@@ -11,6 +11,8 @@ const URL_SB = Deno.env.get("SUPABASE_URL")!;
 const sb = createClient(URL_SB, CHAVE, { auth: { persistSession: false } });
 const GEMINI = Deno.env.get("GEMINI_API_KEY") || "";
 const MODELO = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
+// se o modelo principal estiver lotado (503/429), tenta os reservas
+const RESERVAS = [MODELO, "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"].filter((m, i, a) => a.indexOf(m) === i);
 const POR_PESSOA_DIA = 15;   // explicações novas por pessoa por dia
 const TOTAL_DIA = 200;       // explicações novas no app inteiro por dia (protege a cota grátis)
 
@@ -77,20 +79,29 @@ Deno.serve(async (req) => {
   if ((meus ?? 0) >= POR_PESSOA_DIA) return resp({ erro: "Você já pediu muitas explicações novas hoje. Amanhã tem mais! 🙂" }, 429);
   if ((todos ?? 0) >= TOTAL_DIA) return resp({ erro: "A IA descansou por hoje. Tente amanhã." }, 429);
 
-  // pergunta à IA
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: ORIENTACAO }] },
-      contents: [{ role: "user", parts: [{ text: `Explique ${titulo} (NVI). Texto no app: "${texto}"` }] }],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 1024 },
-    }),
+  // pergunta à IA (com modelos reservas quando o Google está lotado)
+  const pedido = JSON.stringify({
+    systemInstruction: { parts: [{ text: ORIENTACAO }] },
+    contents: [{ role: "user", parts: [{ text: `Explique ${titulo} (NVI). Texto no app: "${texto}"` }] }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 1024 },
   });
-  if (!r.ok) {
-    const det = await r.text().catch(() => "");
-    console.error("gemini", r.status, det.slice(0, 500));
-    return resp({ erro: r.status === 429 ? "A IA está ocupada agora. Tente daqui a pouco." : "A IA não respondeu agora. Tente de novo." }, 502);
+  let r: Response | null = null, usado = MODELO;
+  for (const m of RESERVAS) {
+    for (let tent = 0; tent < 2; tent++) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI }, body: pedido,
+      });
+      if (r.ok) { usado = m; break; }
+      const det = await r.text().catch(() => "");
+      console.error("gemini", m, r.status, det.slice(0, 300));
+      if (r.status !== 503 && r.status !== 429 && r.status !== 404) break;
+      if (r.status === 404) break;
+      await new Promise((ok) => setTimeout(ok, 1200));
+    }
+    if (r?.ok) break;
+  }
+  if (!r || !r.ok) {
+    return resp({ erro: r?.status === 429 || r?.status === 503 ? "A IA está muito ocupada agora. Tente daqui a pouco." : "A IA não respondeu agora. Tente de novo." }, 502);
   }
   const j = await r.json();
   const bruto = j?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
@@ -102,7 +113,7 @@ Deno.serve(async (req) => {
     ref, titulo, versiculo: texto,
     o_que_diz: limpa(x.o_que_diz), contexto: limpa(x.contexto), para_hoje: limpa(x.para_hoje),
     ver_tambem: (Array.isArray(x.ver_tambem) ? x.ver_tambem : []).map((v) => limpa(v, 40)).filter(Boolean).slice(0, 3).join(" · ") || null,
-    modelo: MODELO, pedido_por: uid,
+    modelo: usado, pedido_por: uid,
   };
   const { data: salvo, error } = await sb.from("biblia_explicacoes").upsert(linha, { onConflict: "ref", ignoreDuplicates: true }).select().maybeSingle();
   if (error) console.error("salvar", error.message);
