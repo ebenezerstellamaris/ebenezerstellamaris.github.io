@@ -6287,7 +6287,7 @@ async function pvCena(tela){
   const doIsrael = Math.floor(new Date(hoje()+'T12:00') / 864e5) % 2 === 1;
   if (!lsGet('pv:visto2', 0)) return {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:`Olá, ${nome}! Nós, seus pastores, damos as boas-vindas ao app da Ebenézer! Que bom ter você aqui. 🙏`};
   const nasc = String(S.perfil?.data_nascimento||'');
-  if (nasc.length >= 10 && nasc.slice(5,10) === hoje().slice(5,10)) return {img:'dupla', anim:'pvPula .9s ease-in-out 3', txt:`Parabéns, ${nome}! 🎂 Seus pastores pedem a Deus que abençoe seu novo ano de vida!`, conf:true};
+  if (nasc.length >= 10 && nasc.slice(5,10) === hoje().slice(5,10)) return {img:'dupla', anim:'pvPula .9s ease-in-out 3', txt:[`Parabéns, ${nome}! 🎂 Feliz aniversário!`, 'O Senhor foi fiel em cada dia até aqui, e este novo ano já está nas mãos dEle. Celebramos a sua vida com você! 🙏'], conf:true};
   try {
     const ps = (await pl.lista()).filter(x => x.inscrito);
     for (const x of ps){
@@ -6347,7 +6347,7 @@ async function pvPrevia(){
   const C = [
     {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:[`Oi, ${nome}! Somos o Gabriel e o Israel 😄`, 'Hoje nós viemos te receber aqui no app da Ebenézer. Daqui pra frente estaremos aqui com você: no versículo do dia, nos parabéns e nas leituras. Seja muito bem-vindo(a)! 🙏']},
     {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:`Olá, ${nome}! Nós, seus pastores, damos as boas-vindas ao app da Ebenézer! Que bom ter você aqui. 🙏`},
-    {img:'dupla', anim:'pvPula .9s ease-in-out 3', txt:`Parabéns, ${nome}! 🎂 Seus pastores pedem a Deus que abençoe seu novo ano de vida!`, conf:true},
+    {img:'dupla', anim:'pvPula .9s ease-in-out 3', txt:[`Parabéns, ${nome}! 🎂 Feliz aniversário!`, 'O Senhor foi fiel em cada dia até aqui, e este novo ano já está nas mãos dEle. Celebramos a sua vida com você! 🙏'], conf:true},
     {img:'pregando', anim:'pvFala 1.4s ease-in-out 4', txt:`O versículo de hoje é ${ref}. Toque para ler! ☀️`},
     {img:'israel', anim:'pvFala 1.4s ease-in-out 4', txt:`O versículo de hoje é ${ref}. Toque para ler! ☀️`},
     {img:'lendo', anim:'pvResp 2.4s ease-in-out infinite', txt:'Sua leitura de hoje já está liberada. Vamos ler? 📖'},
