@@ -2765,6 +2765,7 @@ async function carregarSessao(){
     ]);
     S.perfil = p; S.admin = !!a;
     sb.rpc('is_pastor_oracao').then(({data})=>{ S.pastorReal = !!data; S.pastor = S.pastorReal && !S.verMembro; }, ()=>{});
+    sb.rpc('pode_louvor').then(({data})=>{ S.louvorEd = !!data; }, ()=>{});
     // quem aprova novos cadastros (Pr. Gabriel, Pr. Israel e a secretária Dora)
     try { const {data} = await sb.rpc('eh_aprovador'); S.aprovador = !!data; } catch(e){ S.aprovador = false; }
     try {
@@ -4222,6 +4223,7 @@ const ROTAS = {
       ${ehMembro() ? `<a href="#celulas"><span class="ic">${I.people}</span>Células<span class="chev">›</span></a>` : ''}
       <a href="#sobre"><span class="ic">${I.info}</span>Quem somos e contato<span class="chev">›</span></a>
       ${S.admin||S.lider?.length?`<a href="#admin"><span class="ic">${I.shield}</span>${S.admin?'Administração':'Administração do ministério'}<span class="chev">›</span></a>`:''}
+      ${!S.admin && S.louvorEd?`<a href="#admin/louvor"><span class="ic">🎵</span>Administrar o Louvor<span class="chev">›</span></a>`:''}
       ${pvDono()?`<a href="javascript:void(0)" onclick="pvPrevia()"><span class="ic">👀</span>Prévia dos pastores no app<span class="chev">›</span></a>`:''}
       <a href="#" onclick="event.preventDefault();instalar()"><span class="ic">${I.dl}</span>Instalar o app no celular<span class="chev">›</span></a>
       <a href="privacidade.html"><span class="ic">${I.shield}</span>Política de privacidade<span class="chev">›</span></a>
@@ -4282,9 +4284,10 @@ const ROTAS = {
   },
 
   async admin(r){
-    if (!S.admin && !S.lider.length) return `<div class="card empty">Área restrita à administração.</div>`;
-    const aba = r.split('/')[1] || (S.admin ? 'avisos' : 'escalas');
-    const abas = !S.admin ? [['escalas','Escalas'],['ministerios','Equipe']] : [['avisos','Avisos'],['versiculo','Versículo'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['historia','História'],['igreja','Dados da igreja'],['config','Dízimos e Pix']];
+    if (!S.admin && !S.lider.length && !S.louvorEd) return `<div class="card empty">Área restrita à administração.</div>`;
+    const aba = r.split('/')[1] || (S.admin ? 'avisos' : S.lider.length ? 'escalas' : 'louvor');
+    if (!S.admin && aba === 'louvor' && !S.louvorEd) return `<div class="card empty">Área restrita à administração.</div>`;
+    const abas = !S.admin ? [...(S.lider.length ? [['escalas','Escalas'],['ministerios','Equipe']] : []), ...(S.louvorEd ? [['louvor','Louvor']] : [])] : [['avisos','Avisos'],['versiculo','Versículo'],['agenda','Agenda'],['galeria','Galeria'],['escalas','Escalas'],['ministerios','Ministérios'],['louvor','Louvor'],['eventos','Eventos'],['cultos','Cultos'],['celulas','Células'],['membros','Membros'],['historia','História'],['igreja','Dados da igreja'],['config','Dízimos e Pix']];
     let corpo = '';
     if (aba==='pedidos' && S.pastor){
       const ps = await db.list('pedidos_oracao',{order:'criado_em',asc:false});
