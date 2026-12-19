@@ -6241,8 +6241,8 @@ const ms = {
   }
 };
 /* ---- Avatar do pastor: aparece no início, uma vez por dia, com um balão curto ---- */
-const PV_IMG = {dupla:'avatar/pastores-boasvindas.png', acenando:'avatar/pastor-acenando.png', pregando:'avatar/pastor-pregando.png', lendo:'avatar/pastor-lendo.png', confete:'avatar/pastor-confete.png'};
-const PV_LARG = {dupla:150, acenando:104, pregando:92, lendo:130, confete:146};
+const PV_IMG = {israel:'avatar/israel-acenando.png', dupla:'avatar/pastores-boasvindas.png', acenando:'avatar/pastor-acenando.png', pregando:'avatar/pastor-pregando.png', lendo:'avatar/pastor-lendo.png', confete:'avatar/pastor-confete.png'};
+const PV_LARG = {israel:112, dupla:150, acenando:104, pregando:92, lendo:130, confete:146};
 window.addEventListener('hashchange', () => $('#pv')?.remove());
 // dicas do Feed: uma por dia, em rodízio
 const PV_FEED = [
@@ -6253,7 +6253,7 @@ const PV_FEED = [
   'Use o botão do WhatsApp para levar uma publicação a quem precisa ouvir. 💚'];
 async function pvCena(tela){
   if (tela === 'feed'){ const k = lsGet('pv:feedk', 0); lsSet('pv:feedk', (k + 1) % PV_FEED.length);
-    return {img: k % 2 ? 'pregando' : 'acenando', anim:'pvFala 1s ease-in-out 3', txt: PV_FEED[k % PV_FEED.length]}; }
+    return {img: k % 2 ? 'israel' : (k % 4 ? 'pregando' : 'acenando'), anim:'pvFala 1s ease-in-out 3', txt: PV_FEED[k % PV_FEED.length]}; }
   const nome = String(S.perfil?.nome||'').trim().split(/\s+/)[0] || 'irmão';
   const nasc0 = String(S.perfil?.data_nascimento||''), niver = nasc0.length >= 10 && nasc0.slice(5,10) === hoje().slice(5,10);
   // só para o Pr. Gabriel Bessa: o boneco fala com ele (3 mensagens, uma por dia, em rodízio)
@@ -6265,18 +6265,29 @@ async function pvCena(tela){
     const k = lsGet('pv:pastor', 0); lsSet('pv:pastor', (k + 1) % PV_PASTOR.length);
     return {img: k === 1 ? 'pregando' : 'acenando', anim:'pvFala .9s ease-in-out 3', txt: PV_PASTOR[k % PV_PASTOR.length]};
   }
+  // só para o Pr. Israel: o boneco dele fala com ele (3 mensagens em rodízio)
+  if (!niver && /\bisrael\b/i.test(S.perfil?.nome||'') && (S.pastorReal || S.pastor || S.admin)){
+    const PV_ISRAEL = [
+      'Oi, Israel! Eu sou você 😄 Junto com o Gabriel, vou orientar e conduzir os irmãos aqui no app.',
+      'Pode deixar comigo: eu ajudo os irmãos com o versículo do dia, os parabéns e as leituras.',
+      'Pode contar comigo para receber bem quem chega e incentivar os irmãos todos os dias. 🙌'];
+    const k = lsGet('pv:israel', 0); lsSet('pv:israel', (k + 1) % PV_ISRAEL.length);
+    return {img:'israel', anim:'pvFala .9s ease-in-out 3', txt: PV_ISRAEL[k % PV_ISRAEL.length]};
+  }
+  // os dois pastores se revezam com os irmãos: um dia o Gabriel, no outro o Israel
+  const doIsrael = Math.floor(new Date(hoje()+'T12:00') / 864e5) % 2 === 1;
   if (!lsGet('pv:visto2', 0)) return {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:`Olá, ${nome}! Nós, seus pastores, damos as boas-vindas ao app da Ebenézer! Que bom ter você aqui. 🙏`};
   const nasc = String(S.perfil?.data_nascimento||'');
-  if (nasc.length >= 10 && nasc.slice(5,10) === hoje().slice(5,10)) return {img:'confete', anim:'pvPula .9s ease-in-out 3', txt:`Parabéns, ${nome}! 🎂 Que Deus abençoe seu novo ano de vida!`, conf:true};
+  if (nasc.length >= 10 && nasc.slice(5,10) === hoje().slice(5,10)) return {img:'dupla', anim:'pvPula .9s ease-in-out 3', txt:`Parabéns, ${nome}! 🎂 Seus pastores pedem a Deus que abençoe seu novo ano de vida!`, conf:true};
   try {
     const ps = (await pl.lista()).filter(x => x.inscrito);
     for (const x of ps){
       const ini = plInicio(x); if (!ini) continue;
       const dia = Math.floor((new Date(hoje()+'T12:00') - new Date(ini+'T12:00')) / 864e5) + 1;
-      if (dia >= 1 && dia <= (x.n_dias||0) && (x.feitos||0) < dia) return {img:'lendo', anim:'pvResp 2.4s ease-in-out infinite', txt:'Sua leitura de hoje já está liberada. Vamos ler? 📖', ir:`#leitura/${x.id}`};
+      if (dia >= 1 && dia <= (x.n_dias||0) && (x.feitos||0) < dia) return {img: doIsrael ? 'israel' : 'lendo', anim:'pvResp 2.4s ease-in-out infinite', txt:'Sua leitura de hoje já está liberada. Vamos ler? 📖', ir:`#leitura/${x.id}`};
     }
   } catch(e){}
-  try { const v = await versiculoDoDia(); if (v) return {img:'pregando', anim:'pvFala 1.4s ease-in-out 4', txt:`O versículo de hoje é ${v.ref}. Toque para ler! ☀️`, ir:`#biblia/ler/${v.id}/${v.cap}/${v.v}`}; } catch(e){}
+  try { const v = await versiculoDoDia(); if (v) return {img: doIsrael ? 'israel' : 'pregando', anim:'pvFala 1.4s ease-in-out 4', txt:`O versículo de hoje é ${v.ref}. Toque para ler! ☀️`, ir:`#biblia/ler/${v.id}/${v.cap}/${v.v}`}; } catch(e){}
   return null;
 }
 async function pvMostrar(forcar, tela='inicio'){
