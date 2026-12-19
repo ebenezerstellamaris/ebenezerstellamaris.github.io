@@ -2805,8 +2805,8 @@ function ehCongregado(){ return ehMembro() || (!!S.user && S.acesso === 'congreg
 // Visitante / cadastro pendente / sem conta só vê estas telas
 const PUBLICAS = ['resumo','domingo','versiculo','avisos','contribuir','inicio','menu','mais','perfil','agenda','biblia','leitura','chegar','sobre','historia','eventos','oracao','verificar','batismo'];
 const DO_CONGREGADO = ['louvor','ebd'];
-// pontuação, rádio, "Eu vou" e aniversariantes: membros, congregados e visitantes já liberados
-const DE_TODOS = ['caminhada','radio','euvou','aniversarios'];
+// pontuação, rádio, "Eu vou", aniversariantes e mensagens recebidas: membros, congregados e visitantes já liberados
+const DE_TODOS = ['caminhada','radio','euvou','aniversarios','mensagens'];
 function participa(){ return ehCongregado() || (!!S.user && S.acesso === 'visitante'); }
 const liberada = base => PUBLICAS.includes(base) || ehMembro() || (DE_TODOS.includes(base) && participa()) || (DO_CONGREGADO.includes(base) && ehCongregado()) || (base==='servir' && S.equipes?.length);
 const EST_CIVIL = {solteiro:'Solteiro(a)', casado:'Casado(a)', uniao_estavel:'União estável', divorciado:'Divorciado(a)', viuvo:'Viúvo(a)'};
@@ -2829,7 +2829,7 @@ async function pendentesAdm(){
   catch(e){ return []; }
 }
 async function notifsMsgs(){
-  if (!S.user || !ehMembro()) return [];
+  if (!S.user || !participa()) return [];
   try { return (await conversasETodos()).filter(c=>!c.eu_enviei && +c.nao_lidas>0); } catch(e){ return []; }
 }
 async function atualizarSino(){
@@ -3806,6 +3806,10 @@ const ROTAS = {
         <form class="chat-f" id="chatF" onsubmit="enviarMsg(event,${jsArg(outro)})"><input id="chatT" maxlength="2000" placeholder="Mensagem…" autocomplete="off" oninput="chatModo()"><button type="button" class="btn btn-navy chat-mic" id="chatMic" aria-label="Gravar mensagem de voz" onclick="gravarAudio(${jsArg(outro)})">${MIC}</button><button class="btn btn-navy" id="chatEnv" aria-label="Enviar" hidden>${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></form>
         <div class="chat-rec" id="chatRec" hidden><button type="button" class="rec-x" onclick="pararAudio(false)" aria-label="Cancelar gravação">🗑️</button><span class="rec-dot"></span><b id="recT">0:00</b><span class="small muted" style="flex:1">Gravando…</span><button type="button" class="btn btn-navy rec-ok" onclick="pararAudio(true)" aria-label="Enviar áudio">${ENVIAR.replace('<svg','<svg width="20" height="20"')}</button></div></div>`;
     }
+    // congregados e visitantes: só leem e respondem as mensagens que recebem
+    if (!ehMembro()){ const cs = await conversasETodos();
+      return `<h2>Mensagens</h2><p class="muted" style="margin:-4px 0 12px">Aqui chegam as mensagens que a igreja enviar para você. Você pode responder.</p>
+        ${cs.length ? `<div class="card">${cs.map(c=>`<a class="list-row conv" href="#${esc(c.link)}" style="align-items:center;text-decoration:none;color:var(--ink)">${avatarDe(c.nome, c.foto_url, 'sm')}<div style="flex:1;min-width:0"><b>${esc(c.nome||'')}</b><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.ultima||'')}</div></div>${+c.nao_lidas ? `<span class="badge">${c.nao_lidas}</span>` : ''}</a>`).join('')}</div>` : '<div class="card ag-vazio">Nenhuma mensagem ainda.</div>'}`; }
     const [cs, pubs] = await Promise.all([conversasETodos(), gr.publicos().catch(()=>[])]);
     return `<h2>Mensagens</h2><p class="muted" style="margin:-4px 0 12px">Conversas com os irmãos e grupos. Só quem está na conversa lê.</p>${cartaoPush('msg')}
       <button class="btn btn-line btn-block gr-novo" onclick="novoGrupo()"><span class="gr-ic">👥</span>Novo grupo</button>
@@ -4205,7 +4209,7 @@ const ROTAS = {
       ${ehMembro() ? `<a href="#carteira"><span class="ic">${IC_CART}</span>Minha carteira de membro<span class="chev">›</span></a>` : ''}
       ${S.user && temBat ? `<a href="#batismo"><span class="ic">${IC_GOTA}</span>Meu certificado de batismo<span class="chev">›</span></a>` : ''}
       ${ehCongregado() ? `<a href="#ebd"><span class="ic">${F.ebd}</span>EBD — materiais de estudo<span class="chev">›</span></a>` : ''}
-      ${ehMembro() ? `<a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>` : ''}
+      ${participa() ? `<a href="#mensagens"><span class="ic">${BALAO}</span>Mensagens<span class="chev">›</span></a>` : ''}
       ${participa() ? `<a href="#aniversarios"><span class="ic">${F.bolo}</span>Aniversariantes<span class="chev">›</span></a>` : ''}
       ${liberada('servir') ? `<a href="#servir"><span class="ic">${F.escalas}</span>Minhas escalas e disponibilidade<span class="chev">›</span></a>` : ''}
       <a href="#oracao"><span class="ic">${F.oracao}</span>Pedidos de oração<span class="chev">›</span></a>
@@ -6775,7 +6779,7 @@ const primeiroN = n => String(n||'').trim().split(/\s+/)[0] || 'Alguém';
 // grupo no formato das conversas (lista, sino e aviso no topo)
 const grItem = g => ({grupo:true, gid:g.id, link:'grupo/'+g.id, nome:g.nome, foto_url:g.foto_url, ultima:g.ultima ? (g.ultima_de===fd.uid() ? 'Você: ' : primeiroN(g.ultima_nome)+': ')+g.ultima : 'Grupo criado', quando:g.quando, eu_enviei:g.ultima_de===fd.uid(), nao_lidas:+g.nao_lidas||0, n_membros:g.n_membros});
 async function conversasETodos(){
-  const [cs, gs] = await Promise.all([ms.conversas().catch(()=>[]), gr.lista().catch(()=>[])]);
+  const [cs, gs] = await Promise.all([ms.conversas().catch(()=>[]), ehMembro() ? gr.lista().catch(()=>[]) : []]);
   return [...cs.map(c=>({...c, link:'mensagens/'+c.outro})), ...gs.map(grItem)].sort((a,b)=>String(b.quando).localeCompare(String(a.quando)));
 }
 
