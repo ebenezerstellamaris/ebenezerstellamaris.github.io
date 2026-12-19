@@ -1,7 +1,7 @@
 -- =====================================================================
 --  Mensagem privada de boas-vindas (dez/2026). Pode rodar mais de uma vez.
 --  Quando um novo cadastro é liberado (membro, congregado ou visitante),
---  a Dora manda automaticamente uma mensagem no chat do app para a pessoa.
+--  a conta da igreja manda automaticamente uma mensagem no chat do app para a pessoa.
 --  Congregados e visitantes passam a poder ler e responder as mensagens que recebem
 --  (não podem iniciar conversa com ninguém).
 -- =====================================================================
@@ -20,7 +20,8 @@ create policy bv_admin on public.boas_vindas_config for all to authenticated
 grant select, update on public.boas_vindas_config to authenticated;
 
 insert into public.boas_vindas_config (id, remetente, texto) values (1,
-  (select id from public.perfis where nome ilike 'dora %' or nome ilike 'dora' order by criado_em limit 1),
+  -- conta da igreja: o e-mail igrejaebenezermaris@gmail.com (precisa ter entrado no app ao menos uma vez)
+  (select u.id from auth.users u join public.perfis p on p.id = u.id where lower(u.email) = 'igrejaebenezermaris@gmail.com' limit 1),
 'Olá, [nome]! Que alegria ter você com a gente!
 
 Por aqui, você já pode começar a explorar o app:
@@ -34,9 +35,9 @@ E tem muito mais, viu?
 - Consultar a lista de aniversariantes.
 - Compartilhar o app ou o endereço da igreja com seus amigos e parentes.
 
-Qualquer dúvida é só chamar, estou por aqui!')
+Qualquer dúvida é só chamar, estamos por aqui!')
 on conflict (id) do update set texto = excluded.texto,
-  remetente = coalesce(public.boas_vindas_config.remetente, excluded.remetente);
+  remetente = coalesce(excluded.remetente, public.boas_vindas_config.remetente);
 
 create table if not exists public.boas_vindas_enviadas (
   user_id uuid primary key references public.perfis(id) on delete cascade,
