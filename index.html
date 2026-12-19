@@ -385,6 +385,19 @@ a.vc-op{text-decoration:none}
 .bb-bar .bb-acts button i{font-style:normal;font-size:17px;line-height:1}
 .bb-bar .bb-acts .bb-x{flex:0 0 34px;justify-content:center;font-size:15px}
 .bb-cores{display:flex;gap:10px;justify-content:center;align-items:center;padding:4px 4px 2px}
+#pv{position:fixed;right:8px;bottom:calc(76px + var(--safe-b));z-index:40;display:flex;align-items:flex-end;gap:2px;pointer-events:none;animation:pvEntra .6s ease-out}
+#pv.sai{opacity:0;transform:translateY(30px);transition:.35s}
+#pv .pv-img{pointer-events:auto;cursor:pointer;transform-origin:50% 100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+#pv .pv-bal{pointer-events:auto;cursor:pointer;position:relative;max-width:190px;margin-bottom:110px;background:#fffdf9;color:#22201b;border-radius:16px 16px 4px 16px;padding:10px 26px 10px 12px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translateY(8px);transition:.3s}
+#pv.fala .pv-bal{opacity:1;transform:none}
+#pv .pv-x{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:#77705f;font-size:12px;padding:0}
+#pv .pv-conf{position:fixed;left:0;right:0;top:0;height:0;pointer-events:none}
+#pv .pv-conf i{position:absolute;top:-20px;width:8px;height:12px;border-radius:2px;animation:pvCai 2.6s linear forwards}
+@keyframes pvEntra{0%{transform:translateY(40px) scale(.85);opacity:0}70%{transform:translateY(-6px);opacity:1}100%{transform:none}}
+@keyframes pvResp{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.012)}}
+@keyframes pvFala{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
+@keyframes pvPula{0%,100%{transform:translateY(0)}30%{transform:translateY(-22px) rotate(-3deg)}60%{transform:translateY(0) rotate(2deg)}}
+@keyframes pvCai{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(80vh) rotate(540deg);opacity:0}}
 .ia-ex .ia-v{font-style:italic;color:var(--muted);line-height:1.55;margin:0 0 10px}
 .ia-ex h4{margin:12px 0 2px;color:var(--head);font-size:15px}.ia-ex p{line-height:1.6;margin:0}
 .ia-ex .ia-aviso{background:var(--tint);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--muted);margin:14px 0 10px}
@@ -2932,6 +2945,7 @@ function renderNav(cur){
   document.body.classList.toggle('home', base==='inicio' || base==='menu' || base==='feed');
   document.body.classList.toggle('pg-inicio', base==='inicio' || base==='menu');
   if ((base==='inicio' || base==='menu' || base==='feed') && S.user) setTimeout(atualizarSino, 100);
+  if (base==='inicio' && S.user) setTimeout(pvMostrar, 1600);
   $('#nav').innerHTML = NAV.map(([k,l,ic,centro]) => centro
     ? `<a href="#${k}" class="centro ${k===ativo?'on':''}" aria-label="${l}"><span class="bola">${ic}</span><span>${l}</span></a>`
     : `<a href="#${k}" class="${k===ativo?'on':''}">${ic}<span>${l}</span></a>`).join('');
@@ -6226,6 +6240,48 @@ const ms = {
     const {data} = await sb.rpc('perfil_basico', {u:id}); return data && data[0] || {id, nome:'Membro'};
   }
 };
+/* ---- Avatar do pastor: aparece no início, uma vez por dia, com um balão curto ---- */
+const PV_IMG = {acenando:'avatar/pastor-acenando.png', pregando:'avatar/pastor-pregando.png', lendo:'avatar/pastor-lendo.png', confete:'avatar/pastor-confete.png'};
+const PV_LARG = {acenando:104, pregando:92, lendo:130, confete:146};
+window.addEventListener('hashchange', () => $('#pv')?.remove());
+async function pvCena(){
+  const nome = String(S.perfil?.nome||'').trim().split(/\s+/)[0] || 'irmão';
+  if (!lsGet('pv:visto', 0)) return {img:'acenando', anim:'pvFala .9s ease-in-out 3', txt:`Olá, ${nome}! Seja bem-vindo(a) ao app da Ebenézer! 👋`};
+  const nasc = String(S.perfil?.data_nascimento||'');
+  if (nasc.length >= 10 && nasc.slice(5,10) === hoje().slice(5,10)) return {img:'confete', anim:'pvPula .9s ease-in-out 3', txt:`Parabéns, ${nome}! 🎂 Que Deus abençoe seu novo ano de vida!`, conf:true};
+  try {
+    const ps = (await pl.lista()).filter(x => x.inscrito);
+    for (const x of ps){
+      const ini = plInicio(x); if (!ini) continue;
+      const dia = Math.floor((new Date(hoje()+'T12:00') - new Date(ini+'T12:00')) / 864e5) + 1;
+      if (dia >= 1 && dia <= (x.n_dias||0) && (x.feitos||0) < dia) return {img:'lendo', anim:'pvResp 2.4s ease-in-out infinite', txt:'Sua leitura de hoje já está liberada. Vamos ler? 📖', ir:`#leitura/${x.id}`};
+    }
+  } catch(e){}
+  try { const v = await versiculoDoDia(); if (v) return {img:'pregando', anim:'pvFala 1.4s ease-in-out 4', txt:`O versículo de hoje é ${v.ref}. Toque para ler! ☀️`, ir:`#biblia/ler/${v.id}/${v.cap}/${v.v}`}; } catch(e){}
+  return null;
+}
+async function pvMostrar(forcar){
+  if (!S.user || (!forcar && (window._pvFeito || lsGet('pv:dia','') === hoje()))) return;
+  if ((location.hash.replace('#','').split('/')[0] || 'inicio') !== 'inicio' || $('#pv')) return;
+  window._pvFeito = true;
+  const c = await pvCena(); if (!c || $('#pv')) return;
+  lsSet('pv:dia', hoje()); lsSet('pv:visto', 1);
+  const el = document.createElement('div'); el.id = 'pv';
+  el.innerHTML = `<div class="pv-bal" role="status"><button class="pv-x" aria-label="Fechar">✕</button><span class="pv-t"></span></div>
+    <img class="pv-img" alt="Pastor" src="${PV_IMG[c.img]}" style="width:${PV_LARG[c.img]}px">${c.conf ? '<div class="pv-conf"></div>' : ''}`;
+  document.body.appendChild(el);
+  const fechar = () => { el.classList.add('sai'); setTimeout(() => el.remove(), 350); };
+  el.querySelector('.pv-x').onclick = e => { e.stopPropagation(); fechar(); };
+  const abrir = () => { fechar(); if (c.ir) location.hash = c.ir; };
+  el.querySelector('.pv-bal').onclick = abrir; el.querySelector('.pv-img').onclick = abrir;
+  const t = el.querySelector('.pv-t'); let i = 0;
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const digita = () => { t.textContent = c.txt.slice(0, ++i); if (i < c.txt.length) setTimeout(digita, reduz ? 0 : 28); };
+  setTimeout(() => { if (!reduz) el.querySelector('.pv-img').style.animation = c.anim + ', pvResp 2.4s ease-in-out infinite'; el.classList.add('fala'); digita(); }, 550);
+  if (c.conf && !reduz){ const box = el.querySelector('.pv-conf'), cs = ['#e2775a','#f2c14e','#2f8f85','#5b8def','#e85d75'];
+    for (let k = 0; k < 36; k++){ const d = document.createElement('i'); d.style.left = (Math.random()*100)+'%'; d.style.background = cs[k%cs.length]; d.style.animationDelay = (Math.random()*.8)+'s'; box.appendChild(d); } }
+  setTimeout(() => { if (document.body.contains(el)) fechar(); }, 11000);
+}
 /* ---- Plano de leitura ---- */
 const pl = {
   async lista(){
