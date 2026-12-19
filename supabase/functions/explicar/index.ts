@@ -43,7 +43,8 @@ COMO RESPONDER
 - Em assuntos em que os cristãos discordam (ordem dos fatos do fim dos tempos, dons espirituais, batismo de crianças), apresente a posição batista com respeito, sem atacar outras igrejas.
 - Nunca dê conselho pessoal, médico, jurídico ou financeiro, nem opinião política. Oriente a procurar o pastor.
 - Se não tiver certeza, diga que o assunto merece conversa com o pastor.
-- O app usa a tradução Bíblia Livre.`;
+- A igreja e o pastor usam a Nova Versão Internacional (NVI). Baseie a explicação na NVI: quando mencionar palavras do versículo ou de outros textos, use a redação da NVI, em trechos curtos. Em "ver_tambem", as referências seguem a numeração da NVI.
+- O texto enviado pode vir de outra tradução (a do app); se a redação diferir da NVI, explique o sentido segundo a NVI, sem comentar a diferença.`;
 
 const limpa = (t: unknown, n = 900) => String(t ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
@@ -82,7 +83,7 @@ Deno.serve(async (req) => {
     headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: ORIENTACAO }] },
-      contents: [{ role: "user", parts: [{ text: `Explique ${titulo}: "${texto}"` }] }],
+      contents: [{ role: "user", parts: [{ text: `Explique ${titulo} (NVI). Texto no app: "${texto}"` }] }],
       generationConfig: { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 1024 },
     }),
   });
