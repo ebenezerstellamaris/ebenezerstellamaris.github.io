@@ -390,6 +390,7 @@ a.vc-op{text-decoration:none}
 #pv .pv-img{pointer-events:auto;cursor:pointer;transform-origin:50% 100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 #pv .pv-bal{pointer-events:auto;cursor:pointer;position:relative;max-width:190px;margin-bottom:110px;background:#fffdf9;color:#22201b;border-radius:16px 16px 4px 16px;padding:10px 26px 10px 12px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translateY(8px);transition:.3s}
 #pv.fala .pv-bal{opacity:1;transform:none}
+#pv.longo .pv-bal{max-width:min(250px,62vw);margin-bottom:60px}
 #pv .pv-x{position:absolute;top:4px;right:4px;width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:#77705f;font-size:12px;padding:0}
 #pv .pv-conf{position:fixed;left:0;right:0;top:0;height:0;pointer-events:none}
 #pv .pv-conf i{position:absolute;top:-20px;width:8px;height:12px;border-radius:2px;animation:pvCai 2.6s linear forwards}
@@ -6246,13 +6247,14 @@ const PV_LARG = {israel:112, dupla:150, acenando:104, pregando:92, lendo:130, co
 window.addEventListener('hashchange', () => $('#pv')?.remove());
 // dicas do Feed: uma por dia, em rodízio
 const PV_FEED = [
-  'Este é o Feed da igreja! Toque no ➕ para publicar fotos, vídeos e testemunhos.',
+  'Graça e paz, irmãos! 🙏 Este é o Feed da igreja. Partilhe conosco uma graça de Deus na sua vida: um momento de bênção, uma mensagem de fé, um tempo em comunhão com sua família. Fique à vontade! Aqui é um ambiente seguro: só os irmãos da igreja podem ver. É para a gente ter comunhão juntos, como família. 💚',
+  'Toque no ➕ para publicar fotos, vídeos e testemunhos.',
   'Gostou de uma publicação? Toque duas vezes na foto ou em Amém 🙏.',
   'Toque em 💬 para comentar e incentivar os irmãos. Comentar e publicar também vale pontos na Caminhada!',
   'Lá em cima, em "Seu story", você compartilha um momento que fica 24 horas no ar.',
   'Use o botão do WhatsApp para levar uma publicação a quem precisa ouvir. 💚'];
 async function pvCena(tela){
-  if (tela === 'feed'){ const k = lsGet('pv:feedk', 0); lsSet('pv:feedk', (k + 1) % PV_FEED.length);
+  if (tela === 'feed'){ const k = lsGet('pv:feedk2', 0); lsSet('pv:feedk2', (k + 1) % PV_FEED.length);
     return {img: k % 2 ? 'israel' : (k % 4 ? 'pregando' : 'acenando'), anim:'pvFala 1s ease-in-out 3', txt: PV_FEED[k % PV_FEED.length]}; }
   const nome = String(S.perfil?.nome||'').trim().split(/\s+/)[0] || 'irmão';
   const nasc0 = String(S.perfil?.data_nascimento||''), niver = nasc0.length >= 10 && nasc0.slice(5,10) === hoje().slice(5,10);
@@ -6307,11 +6309,12 @@ async function pvMostrar(forcar, tela='inicio'){
   el.querySelector('.pv-bal').onclick = abrir; el.querySelector('.pv-img').onclick = abrir;
   const t = el.querySelector('.pv-t'); let i = 0;
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const digita = () => { t.textContent = c.txt.slice(0, ++i); if (i < c.txt.length) setTimeout(digita, reduz ? 0 : 28); };
+  if (c.txt.length > 140) el.classList.add('longo');
+  const digita = () => { t.textContent = c.txt.slice(0, ++i); if (i < c.txt.length) setTimeout(digita, reduz ? 0 : (c.txt.length > 140 ? 16 : 28)); };
   setTimeout(() => { if (!reduz) el.querySelector('.pv-img').style.animation = c.anim + ', pvResp 2.4s ease-in-out infinite'; el.classList.add('fala'); digita(); }, 550);
   if (c.conf && !reduz){ const box = el.querySelector('.pv-conf'), cs = ['#e2775a','#f2c14e','#2f8f85','#5b8def','#e85d75'];
     for (let k = 0; k < 36; k++){ const d = document.createElement('i'); d.style.left = (Math.random()*100)+'%'; d.style.background = cs[k%cs.length]; d.style.animationDelay = (Math.random()*.8)+'s'; box.appendChild(d); } }
-  setTimeout(() => { if (document.body.contains(el)) fechar(); }, 11000);
+  setTimeout(() => { if (document.body.contains(el)) fechar(); }, Math.max(11000, c.txt.length * 70));
 }
 /* ---- Plano de leitura ---- */
 const pl = {
