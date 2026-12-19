@@ -2545,7 +2545,7 @@ function lvRelativo(d){
   return lvHa(d).replace(/^h/, 'H');
 }
 async function lvHistoricoHTML(){
-  const H = await lv.historico(), per = window._lvPer || 90, desde = per ? somaDias(hoje(), -per) : '0000', dom = window._lvDom ?? true;
+  const H = await lv.historico(), per = window._lvPer || 90, desde = per ? somaDias(hoje(), -per) : '0000', dom = window._lvDom ?? false;
   const okRep = r => r.data >= desde && (!dom || parseDate(r.data).getDay() === 0);
   const reps = H.reps.filter(r => okRep(r) && r.musicas.length), toques = H.toques.filter(t => okRep(t.r));
   const cont = {}, ult = {}; toques.forEach(t => { cont[t.m] = (cont[t.m]||0) + 1; if (!ult[t.m] || t.r.data > ult[t.m]) ult[t.m] = t.r.data; });
