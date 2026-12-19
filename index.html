@@ -6262,6 +6262,9 @@ async function pvCena(tela){
     return {img: k % 2 ? 'israel' : (k % 4 ? 'pregando' : 'acenando'), anim:'pvFala 1s ease-in-out 3', txt: PV_FEED[k % PV_FEED.length]}; }
   const nome = String(S.perfil?.nome||'').trim().split(/\s+/)[0] || 'irmão';
   const nasc0 = String(S.perfil?.data_nascimento||''), niver = nasc0.length >= 10 && nasc0.slice(5,10) === hoje().slice(5,10);
+  // hoje (19/12/2026): o Gabrielzinho e o Israelzinho recebem todo mundo
+  if (!niver && hoje() === '2026-12-19') return {img:'dupla', anim:'pvFala .9s ease-in-out 3', marca:'gabrielzinho',
+    txt:[`Oi, ${nome}! Somos o Gabrielzinho e o Israelzinho 😄`, 'Hoje a gente veio te receber aqui no app da Ebenézer. Daqui pra frente vamos estar por aqui com você: no versículo do dia, nos parabéns e nas leituras. Seja muito bem-vindo(a)! 🙏']};
   // só para o Pr. Gabriel Bessa: o boneco fala com ele (3 mensagens, uma por dia, em rodízio)
   if (!niver && /gabriel/i.test(S.perfil?.nome||'') && /bessa/i.test(S.perfil?.nome||'')){
     const PV_PASTOR = [
@@ -6280,9 +6283,6 @@ async function pvCena(tela){
     const k = lsGet('pv:israel', 0); lsSet('pv:israel', (k + 1) % PV_ISRAEL.length);
     return {img:'israel', anim:'pvFala .9s ease-in-out 3', txt: PV_ISRAEL[k % PV_ISRAEL.length]};
   }
-  // hoje (19/12/2026): o Gabrielzinho recebe todo mundo
-  if (!niver && hoje() === '2026-12-19') return {img:'acenando', anim:'pvFala .9s ease-in-out 3', marca:'gabrielzinho',
-    txt:[`Oi, ${nome}! Eu sou o Gabrielzinho 😄`, 'Hoje eu vim te receber aqui no app da Ebenézer. Seja muito bem-vindo(a)! 🙏']};
   // os dois pastores se revezam com os irmãos: um dia o Gabriel, no outro o Israel
   const doIsrael = Math.floor(new Date(hoje()+'T12:00') / 864e5) % 2 === 1;
   if (!lsGet('pv:visto2', 0)) return {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:`Olá, ${nome}! Nós, seus pastores, damos as boas-vindas ao app da Ebenézer! Que bom ter você aqui. 🙏`};
@@ -6301,12 +6301,12 @@ async function pvCena(tela){
 }
 async function pvMostrar(forcar, tela='inicio'){
   const chave = tela === 'inicio' ? 'pv:dia' : 'pv:dia:' + tela; window._pvFeito = window._pvFeito || {};
-  const gz = tela === 'inicio' && hoje() === '2026-12-19' && !lsGet('pv:gz', 0);   // Gabrielzinho de hoje: aparece mesmo para quem já viu o boneco hoje
+  const gz = tela === 'inicio' && hoje() === '2026-12-19' && !lsGet('pv:gz2', 0);   // Gabrielzinho de hoje: aparece mesmo para quem já viu o boneco hoje
   if (!S.user || (!forcar && !gz && (window._pvFeito[tela] || lsGet(chave,'') === hoje()))) return;
   if ((location.hash.replace('#','').split('/')[0] || 'inicio') !== tela || $('#pv')) return;
   window._pvFeito[tela] = true;
   const c = await pvCena(tela); if (!c || $('#pv')) return;
-  if (c.marca === 'gabrielzinho') lsSet('pv:gz', 1);
+  if (c.marca === 'gabrielzinho') lsSet('pv:gz2', 1);
   lsSet(chave, hoje()); if (tela === 'inicio' && c.img === 'dupla'){ lsSet('pv:visto', 1); lsSet('pv:visto2', 1); }
   pvExibir(c);
 }
@@ -6341,10 +6341,11 @@ function pvExibir(c, aoFim){
 // só administradores: mostra todas as falas, uma depois da outra, e zera o "já viu" para voltar a aparecer
 async function pvPrevia(){
   if (!S.admin) return;
-  ['pv:dia','pv:dia:feed','pv:visto','pv:visto2'].forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); window._pvFeito = {};
+  ['pv:dia','pv:dia:feed','pv:visto','pv:visto2','pv:gz','pv:gz2'].forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); window._pvFeito = {};
   const nome = String(S.perfil?.nome||'').trim().split(/\s+/)[0] || 'irmão';
   let ref = 'Salmos 23:1'; try { const v = await versiculoDoDia(); if (v) ref = v.ref; } catch(e){}
   const C = [
+    {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:[`Oi, ${nome}! Somos o Gabrielzinho e o Israelzinho 😄`, 'Hoje a gente veio te receber aqui no app da Ebenézer. Daqui pra frente vamos estar por aqui com você: no versículo do dia, nos parabéns e nas leituras. Seja muito bem-vindo(a)! 🙏']},
     {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:`Olá, ${nome}! Nós, seus pastores, damos as boas-vindas ao app da Ebenézer! Que bom ter você aqui. 🙏`},
     {img:'dupla', anim:'pvPula .9s ease-in-out 3', txt:`Parabéns, ${nome}! 🎂 Seus pastores pedem a Deus que abençoe seu novo ano de vida!`, conf:true},
     {img:'pregando', anim:'pvFala 1.4s ease-in-out 4', txt:`O versículo de hoje é ${ref}. Toque para ler! ☀️`},
