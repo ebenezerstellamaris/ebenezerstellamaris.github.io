@@ -6246,6 +6246,16 @@ const PV_LARG = {acenando:104, pregando:92, lendo:130, confete:146};
 window.addEventListener('hashchange', () => $('#pv')?.remove());
 async function pvCena(){
   const nome = String(S.perfil?.nome||'').trim().split(/\s+/)[0] || 'irmão';
+  const nasc0 = String(S.perfil?.data_nascimento||''), niver = nasc0.length >= 10 && nasc0.slice(5,10) === hoje().slice(5,10);
+  // só para o Pr. Gabriel Bessa: o boneco fala com ele (3 mensagens, uma por dia, em rodízio)
+  if (!niver && /gabriel/i.test(S.perfil?.nome||'') && /bessa/i.test(S.perfil?.nome||'')){
+    const PV_PASTOR = [
+      'Oi, Gabriel! Eu sou você 😄 Vou orientar e conduzir os irmãos aqui no app.',
+      'Oi, Gabriel! Pode deixar comigo: eu dou os parabéns, aviso o versículo do dia e lembro a leitura dos irmãos.',
+      'Oi, Gabriel! Enquanto você cuida do rebanho lá fora, eu ajudo os irmãos aqui dentro do app. 🙌'];
+    const k = lsGet('pv:pastor', 0); lsSet('pv:pastor', (k + 1) % PV_PASTOR.length);
+    return {img: k === 1 ? 'pregando' : 'acenando', anim:'pvFala .9s ease-in-out 3', txt: PV_PASTOR[k % PV_PASTOR.length]};
+  }
   if (!lsGet('pv:visto', 0)) return {img:'acenando', anim:'pvFala .9s ease-in-out 3', txt:`Olá, ${nome}! Seja bem-vindo(a) ao app da Ebenézer! 👋`};
   const nasc = String(S.perfil?.data_nascimento||'');
   if (nasc.length >= 10 && nasc.slice(5,10) === hoje().slice(5,10)) return {img:'confete', anim:'pvPula .9s ease-in-out 3', txt:`Parabéns, ${nome}! 🎂 Que Deus abençoe seu novo ano de vida!`, conf:true};
