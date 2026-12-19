@@ -382,6 +382,10 @@ a.vc-op{text-decoration:none}
 .bb-bar{flex-direction:column;align-items:stretch;width:max-content;max-width:calc(100vw - 24px)}
 .bb-bar .bb-acts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.bb-bar .bb-acts button{padding-left:12px;padding-right:12px}
 .bb-cores{display:flex;gap:10px;justify-content:center;align-items:center;padding:4px 4px 2px}
+.ia-ex .ia-v{font-style:italic;color:var(--muted);line-height:1.55;margin:0 0 10px}
+.ia-ex h4{margin:12px 0 2px;color:var(--head);font-size:15px}.ia-ex p{line-height:1.6;margin:0}
+.ia-ex .ia-aviso{background:var(--tint);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--muted);margin:14px 0 10px}
+.ia-ex label{display:block;margin-top:8px;font-size:13px;color:var(--muted)}.ia-ex textarea,.ia-ex input{width:100%;margin-top:2px}
 .bb-bar .bb-cores button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.85);flex:none}
 .bb-cores .tira[hidden]{display:none!important}
 .bb-bar .bb-cores button.tira{background:transparent;color:#fff;font-size:15px;display:grid;place-items:center}
@@ -4110,7 +4114,7 @@ const ROTAS = {
         <div id="bbFim" aria-hidden="true"></div><div id="bbPlLido"></div>
         ${S.user ? '<div class="card bn-box" id="bbNotas"></div>' : ''}
         <p class="bb-fonte">Toque no versículo para grifar o versículo inteiro — ou segure o dedo no texto e arraste para grifar só uma parte.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
-        <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts">${S.user?'<button onclick="bnNova()">📝 Anotar</button>':''}${ehMembro()?'<button onclick="bbVincular()">⛪ Culto</button>':''}<button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
+        <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts">${iaLiberada()?'<button onclick="bbExplicar()">✨ Explicar</button>':''}${S.user?'<button onclick="bnNova()">📝 Anotar</button>':''}${ehMembro()?'<button onclick="bbVincular()">⛪ Culto</button>':''}<button onclick="bbCopiar()">Copiar</button><button onclick="bbCompartilhar()">Compartilhar</button><button onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
     }
     const test = modo === 'nt' ? 'nt' : 'at';
     const lista = test==='nt' ? LIVROS.slice(39) : LIVROS.slice(0,39);
@@ -4902,6 +4906,56 @@ async function bbCompartilhar(){
   const t = window._bbTrecho ? `"${window._bbTrecho.texto.trim()}"\n— ${livro(bbAtual[0])[1]} ${bbAtual[1]} (Bíblia Livre)` : bbTextoSel();
   if (navigator.share){ try { await navigator.share({text:t}); bbLimpar(); return; } catch {} }
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); bbLimpar();
+}
+// ---- ✨ Explicar o versículo com IA (Gemini, pela função "explicar"; cada versículo é explicado uma vez e fica salvo) ----
+// enquanto o pastor não aprovar o texto de orientação, só administradores veem o botão
+const IA_PARA_TODOS = false;
+function iaLiberada(){ return !!S.user && (IA_PARA_TODOS ? participa() : !!S.admin); }
+async function bbExplicar(){
+  if (!bbAtual) return; const [id, cap, vs] = bbAtual;
+  let ns = [...bbSel]; if (!ns.length && window._bbTrecho) ns = [...new Set(window._bbTrecho.segs.map(x=>x.v))];
+  ns.sort((a,b)=>a-b); if (!ns.length) return toast('Toque num versículo primeiro.');
+  if (ns.length > 6) return toast('Escolha até 6 versículos para explicar.');
+  const faixa = refVersos(cap, ns).split(':')[1].replace(/\s+/g,''), ref = `${id} ${cap}:${faixa}`, titulo = `${livro(id)[1]} ${cap}:${faixa}`;
+  const texto = ns.map(n=>(vs.find(x=>x[0]===n)||[0,''])[1]).join(' ');
+  bbLimpar();
+  abrirSheet('✨ Entendendo '+titulo, `<div class="sheet-l ia-ex" id="iaEx"><p class="ia-v">"${esc(texto)}"</p><p class="small muted">A IA está preparando a explicação…</p></div>`);
+  try {
+    let x = DEMO ? null : (await sb.from('biblia_explicacoes').select('*').eq('ref', ref).maybeSingle()).data;
+    if (!x && DEMO) x = {ref, titulo, versiculo: texto, o_que_diz:'(demonstração) O que o versículo diz.', contexto:'(demonstração) O contexto.', para_hoje:'(demonstração) Para hoje.', ver_tambem:'Romanos 5:8'};
+    if (!x){
+      const {data, error} = await sb.functions.invoke('explicar', {body:{ref, titulo, texto}});
+      if (error){ let m = 'A IA não respondeu agora. Tente de novo.'; try { m = (await error.context.json()).erro || m; } catch(e){} throw new Error(m); }
+      x = data;
+    }
+    iaMostrar(x);
+  } catch(e){ const b = $('#iaEx'); if (b) b.innerHTML = `<p class="ia-v">"${esc(texto)}"</p><div class="card ag-vazio">${esc(e.message||'Não deu certo agora.')}</div>`; }
+}
+function iaMostrar(x){
+  window._iaX = x; const b = $('#iaEx'); if (!b) return; const pode = !!(S.admin || S.pastor);
+  b.innerHTML = `<p class="ia-v">"${esc(x.versiculo)}"</p>
+    <h4>O que diz</h4><p>${esc(x.o_que_diz)}</p>
+    <h4>Contexto</h4><p>${esc(x.contexto)}</p>
+    <h4>Para hoje</h4><p>${esc(x.para_hoje)}</p>
+    ${x.ver_tambem ? `<p class="small muted">📖 Veja também: ${esc(x.ver_tambem)}</p>` : ''}
+    <p class="ia-aviso">${x.revisado ? '✅ Explicação revisada pela igreja.' : 'ℹ️ Explicação gerada por IA, seguindo a Declaração Doutrinária da CBB.'} Em dúvida, converse com o pastor.</p>
+    ${pode ? `<button class="btn btn-line btn-block" onclick="iaEditar()">✏️ Corrigir explicação</button>` : ''}`;
+}
+function iaEditar(){
+  const x = window._iaX, b = $('#iaEx'); if (!x || !b) return;
+  b.innerHTML = `<p class="ia-v">"${esc(x.versiculo)}"</p>
+    <label>O que diz<textarea id="iaA" rows="4">${esc(x.o_que_diz)}</textarea></label>
+    <label>Contexto<textarea id="iaB" rows="4">${esc(x.contexto)}</textarea></label>
+    <label>Para hoje<textarea id="iaC" rows="3">${esc(x.para_hoje)}</textarea></label>
+    <label>Veja também<input id="iaD" value="${esc(x.ver_tambem||'')}"></label>
+    <button class="btn btn-navy btn-block" style="margin-top:10px" onclick="iaSalvar()">Salvar como revisada</button>`;
+}
+async function iaSalvar(){
+  const x = window._iaX; const v = s => ($(s)?.value||'').trim();
+  const m = {o_que_diz:v('#iaA'), contexto:v('#iaB'), para_hoje:v('#iaC'), ver_tambem:v('#iaD')||null, revisado:true, revisado_por:fd.uid(), atualizado_em:new Date().toISOString()};
+  if (!m.o_que_diz || !m.contexto || !m.para_hoje) return toast('Preencha as três partes.');
+  const ok = await acao(async()=>{ if (DEMO) return; const r = await sb.from('biblia_explicacoes').update(m).eq('ref', x.ref); if (r.error) throw r.error; }, 'Explicação revisada ✅');
+  if (ok !== false) iaMostrar({...x, ...m});
 }
 // ---- Vincular versículos a um culto (ex.: o que o pastor está pregando agora) ----
 function refVersos(cap, vs){
