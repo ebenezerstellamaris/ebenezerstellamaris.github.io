@@ -6264,7 +6264,7 @@ async function pvCena(tela){
   const nasc0 = String(S.perfil?.data_nascimento||''), niver = nasc0.length >= 10 && nasc0.slice(5,10) === hoje().slice(5,10);
   // hoje (19/12/2026): o Gabriel e o Israel recebem todo mundo
   if (!niver && hoje() === '2026-12-19') return {img:'dupla', anim:'pvFala .9s ease-in-out 3', marca:'gabrielzinho',
-    txt:[`Oi, ${nome}! Somos o Gabriel e o Israel 😄`, 'Hoje a gente veio te receber aqui no app da Ebenézer. Daqui pra frente vamos estar por aqui com você: no versículo do dia, nos parabéns e nas leituras. Seja muito bem-vindo(a)! 🙏']};
+    txt:[`Oi, ${nome}! Somos o Gabriel e o Israel 😄`, 'Hoje nós viemos te receber aqui no app da Ebenézer. Daqui pra frente estaremos aqui com você: no versículo do dia, nos parabéns e nas leituras. Seja muito bem-vindo(a)! 🙏']};
   // só para o Pr. Gabriel Bessa: o boneco fala com ele (3 mensagens, uma por dia, em rodízio)
   if (!niver && /gabriel/i.test(S.perfil?.nome||'') && /bessa/i.test(S.perfil?.nome||'')){
     const PV_PASTOR = [
@@ -6345,7 +6345,7 @@ async function pvPrevia(){
   const nome = String(S.perfil?.nome||'').trim().split(/\s+/)[0] || 'irmão';
   let ref = 'Salmos 23:1'; try { const v = await versiculoDoDia(); if (v) ref = v.ref; } catch(e){}
   const C = [
-    {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:[`Oi, ${nome}! Somos o Gabriel e o Israel 😄`, 'Hoje a gente veio te receber aqui no app da Ebenézer. Daqui pra frente vamos estar por aqui com você: no versículo do dia, nos parabéns e nas leituras. Seja muito bem-vindo(a)! 🙏']},
+    {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:[`Oi, ${nome}! Somos o Gabriel e o Israel 😄`, 'Hoje nós viemos te receber aqui no app da Ebenézer. Daqui pra frente estaremos aqui com você: no versículo do dia, nos parabéns e nas leituras. Seja muito bem-vindo(a)! 🙏']},
     {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:`Olá, ${nome}! Nós, seus pastores, damos as boas-vindas ao app da Ebenézer! Que bom ter você aqui. 🙏`},
     {img:'dupla', anim:'pvPula .9s ease-in-out 3', txt:`Parabéns, ${nome}! 🎂 Seus pastores pedem a Deus que abençoe seu novo ano de vida!`, conf:true},
     {img:'pregando', anim:'pvFala 1.4s ease-in-out 4', txt:`O versículo de hoje é ${ref}. Toque para ler! ☀️`},
