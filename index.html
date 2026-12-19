@@ -6251,8 +6251,8 @@ async function pvCena(){
   if (!niver && /gabriel/i.test(S.perfil?.nome||'') && /bessa/i.test(S.perfil?.nome||'')){
     const PV_PASTOR = [
       'Oi, Gabriel! Eu sou você 😄 Vou orientar e conduzir os irmãos aqui no app.',
-      'Oi, Gabriel! Pode deixar comigo: eu dou os parabéns, aviso o versículo do dia e lembro a leitura dos irmãos.',
-      'Oi, Gabriel! Enquanto você cuida do rebanho lá fora, eu ajudo os irmãos aqui dentro do app. 🙌'];
+      'Pode deixar comigo: eu dou os parabéns, aviso o versículo do dia e lembro a leitura dos irmãos.',
+      'Enquanto você cuida do rebanho lá fora, eu ajudo os irmãos aqui dentro do app. 🙌'];
     const k = lsGet('pv:pastor', 0); lsSet('pv:pastor', (k + 1) % PV_PASTOR.length);
     return {img: k === 1 ? 'pregando' : 'acenando', anim:'pvFala .9s ease-in-out 3', txt: PV_PASTOR[k % PV_PASTOR.length]};
   }
