@@ -10,9 +10,9 @@ const CHAVE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || chaves.default || Obj
 const URL_SB = Deno.env.get("SUPABASE_URL")!;
 const sb = createClient(URL_SB, CHAVE, { auth: { persistSession: false } });
 const GEMINI = Deno.env.get("GEMINI_API_KEY") || "";
-const MODELO = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
+const MODELO = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
 // se o modelo principal estiver lotado (503/429), tenta os reservas
-const RESERVAS = [MODELO, "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"].filter((m, i, a) => a.indexOf(m) === i);
+const RESERVAS = [MODELO, "gemini-2.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"].filter((m, i, a) => a.indexOf(m) === i);
 const POR_PESSOA_DIA = 15;   // explicações novas por pessoa por dia
 const TOTAL_DIA = 200;       // explicações novas no app inteiro por dia (protege a cota grátis)
 
@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
 
   // pergunta à IA (com modelos reservas quando o Google está lotado)
   // pensamento no mínimo: a explicação é curta e o "raciocínio longo" deixava a resposta lenta (~40 s)
-  const pensar = (m: string) => m.includes("2.5") ? { thinkingBudget: 0 } : { thinkingLevel: "minimal" };
+  const pensar = (m: string) => m.includes("2.5") ? { thinkingBudget: 0 } : { thinkingLevel: "low" };
   const pedido = (m: string, comPensar: boolean) => JSON.stringify({
     systemInstruction: { parts: [{ text: ORIENTACAO }] },
     contents: [{ role: "user", parts: [{ text: `Explique ${titulo} (NVI). Texto no app: "${texto}"` }] }],
