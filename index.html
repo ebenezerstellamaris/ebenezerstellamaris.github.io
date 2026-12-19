@@ -6280,6 +6280,9 @@ async function pvCena(tela){
     const k = lsGet('pv:israel', 0); lsSet('pv:israel', (k + 1) % PV_ISRAEL.length);
     return {img:'israel', anim:'pvFala .9s ease-in-out 3', txt: PV_ISRAEL[k % PV_ISRAEL.length]};
   }
+  // hoje (19/12/2026): o Gabrielzinho recebe todo mundo
+  if (!niver && hoje() === '2026-12-19') return {img:'acenando', anim:'pvFala .9s ease-in-out 3', marca:'gabrielzinho',
+    txt:[`Oi, ${nome}! Eu sou o Gabrielzinho 😄`, 'Hoje eu vim te receber aqui no app da Ebenézer. Seja muito bem-vindo(a)! 🙏']};
   // os dois pastores se revezam com os irmãos: um dia o Gabriel, no outro o Israel
   const doIsrael = Math.floor(new Date(hoje()+'T12:00') / 864e5) % 2 === 1;
   if (!lsGet('pv:visto2', 0)) return {img:'dupla', anim:'pvFala .9s ease-in-out 3', txt:`Olá, ${nome}! Nós, seus pastores, damos as boas-vindas ao app da Ebenézer! Que bom ter você aqui. 🙏`};
@@ -6298,11 +6301,13 @@ async function pvCena(tela){
 }
 async function pvMostrar(forcar, tela='inicio'){
   const chave = tela === 'inicio' ? 'pv:dia' : 'pv:dia:' + tela; window._pvFeito = window._pvFeito || {};
-  if (!S.user || (!forcar && (window._pvFeito[tela] || lsGet(chave,'') === hoje()))) return;
+  const gz = tela === 'inicio' && hoje() === '2026-12-19' && !lsGet('pv:gz', 0);   // Gabrielzinho de hoje: aparece mesmo para quem já viu o boneco hoje
+  if (!S.user || (!forcar && !gz && (window._pvFeito[tela] || lsGet(chave,'') === hoje()))) return;
   if ((location.hash.replace('#','').split('/')[0] || 'inicio') !== tela || $('#pv')) return;
   window._pvFeito[tela] = true;
   const c = await pvCena(tela); if (!c || $('#pv')) return;
-  lsSet(chave, hoje()); if (tela === 'inicio'){ lsSet('pv:visto', 1); lsSet('pv:visto2', 1); }
+  if (c.marca === 'gabrielzinho') lsSet('pv:gz', 1);
+  lsSet(chave, hoje()); if (tela === 'inicio' && c.img === 'dupla'){ lsSet('pv:visto', 1); lsSet('pv:visto2', 1); }
   pvExibir(c);
 }
 // mostra o boneco com um ou mais balões (c.txt pode ser uma lista: um balão depois do outro)
