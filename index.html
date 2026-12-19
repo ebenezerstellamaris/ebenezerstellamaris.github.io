@@ -2858,7 +2858,7 @@ async function abrirNotificacoesAdm(){
       <div class="nt-t"><b>${esc(p.nome||'Alguém')}</b> se cadastrou e quer entrar como membro.<small>${quandoFoi(p.criado_em)}${p.vinculo?' · '+VINC[p.vinculo]:''}${p.telefone?' · '+esc(p.telefone):''}</small></div>
       <div class="nt-b ac-niv">${['membro','congregado','visitante'].map(n=>`<button class="btn ${n==='membro'?'btn-navy':'btn-line'} btn-sm" onclick="decidirAcesso('${esc(p.id)}','${n}',this)">${NIVEL_NOME[n]}</button>`).join('')}</div></div>`).join('');
   abrirSheet('Notificações', `<div class="sheet-l nt-lista" style="padding-bottom:14px">
-    ${domAvisoSino() ? `<a class="nt nt-vdd" href="#domingo" onclick="fecharSheet()"><span class="nt-sol" style="background:linear-gradient(145deg,#cfe6e0,#8fc1b5);color:var(--navy)">${IGREJA_SVG.replace('<svg','<svg width="22" height="22"')}</span><div class="nt-t"><b>${new Date().getDay()===0?'Hoje':'Amanhã'} tem culto!</b> Você vai? Toque em "Eu vou" 🙋<small>${new Date().getDay()===0?'hoje':'amanhã'}</small></div><span class="nt-dot"></span></a>` : ''}
+    ${domAvisoSino() ? `<a class="nt nt-vdd" href="#domingo" onclick="lsSet('dom:visto', domData()); fecharSheet(); setTimeout(atualizarSino, 50)"><span class="nt-sol" style="background:linear-gradient(145deg,#cfe6e0,#8fc1b5);color:var(--navy)">${IGREJA_SVG.replace('<svg','<svg width="22" height="22"')}</span><div class="nt-t"><b>${new Date().getDay()===0?'Hoje':'Amanhã'} tem culto!</b> Você vai? Toque em "Eu vou" 🙋<small>${new Date().getDay()===0?'hoje':'amanhã'}</small></div><span class="nt-dot"></span></a>` : ''}
     ${htmlVdd}
     ${htmlMsgs ? `<p class="nt-sec">💬 Mensagens novas</p>${htmlMsgs}` : ''}
     ${htmlCad ? `<p class="nt-sec">👋 Novos cadastros aguardando você</p>${htmlCad}` : ''}
@@ -3236,7 +3236,7 @@ const ROTAS = {
         <button class="btn ev-vou sm ${r.eu?'on':''}" onclick="evVou('${x.k}', this)">${r.eu?'✓':'🙋'}</button></div>`; }).join('')}`:''}
       ${S.user ? domMensagensHTML(msgs) : ''}`;
   },
-  async domingo(){ return ROTAS.euvou(); },
+  async domingo(){ lsSet('dom:visto', domData()); setTimeout(atualizarSino, 50); return ROTAS.euvou(); },
 
   async resumo(r){
     if (!S.user){ guardarLink('#'+r); go('perfil'); return ''; }
