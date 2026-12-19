@@ -4218,7 +4218,7 @@ const ROTAS = {
       ${ehMembro() ? `<a href="#celulas"><span class="ic">${I.people}</span>Células<span class="chev">›</span></a>` : ''}
       <a href="#sobre"><span class="ic">${I.info}</span>Quem somos e contato<span class="chev">›</span></a>
       ${S.admin||S.lider?.length?`<a href="#admin"><span class="ic">${I.shield}</span>${S.admin?'Administração':'Administração do ministério'}<span class="chev">›</span></a>`:''}
-      ${S.admin?`<a href="javascript:void(0)" onclick="pvPrevia()"><span class="ic">👀</span>Prévia dos pastores no app<span class="chev">›</span></a>`:''}
+      ${pvDono()?`<a href="javascript:void(0)" onclick="pvPrevia()"><span class="ic">👀</span>Prévia dos pastores no app<span class="chev">›</span></a>`:''}
       <a href="#" onclick="event.preventDefault();instalar()"><span class="ic">${I.dl}</span>Instalar o app no celular<span class="chev">›</span></a>
       <a href="privacidade.html"><span class="ic">${I.shield}</span>Política de privacidade<span class="chev">›</span></a>
     </div>${temaCard}${(setTimeout(contaABC, 0), '')}`;
@@ -6338,9 +6338,12 @@ function pvExibir(c, aoFim){
     for (let k = 0; k < 36; k++){ const d = document.createElement('i'); d.style.left = (Math.random()*100)+'%'; d.style.background = cs[k%cs.length]; d.style.animationDelay = (Math.random()*.8)+'s'; box.appendChild(d); } }
   return fechar;
 }
-// só administradores: mostra todas as falas, uma depois da outra, e zera o "já viu" para voltar a aparecer
+// só o Max: mostra todas as falas, uma depois da outra, e zera o "já viu" para voltar a aparecer
+// a prévia é só do Max (quem está montando os bonecos)
+const PV_DONO = '4746bba3-cfd5-4e5d-b6bc-a7f76940a205';
+const pvDono = () => S.user?.id === PV_DONO;
 async function pvPrevia(){
-  if (!S.admin) return;
+  if (!pvDono()) return;
   ['pv:dia','pv:dia:feed','pv:visto','pv:visto2','pv:gz','pv:gz2'].forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); window._pvFeito = {};
   const nome = String(S.perfil?.nome||'').trim().split(/\s+/)[0] || 'irmão';
   let ref = 'Salmos 23:1'; try { const v = await versiculoDoDia(); if (v) ref = v.ref; } catch(e){}
