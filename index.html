@@ -4326,7 +4326,7 @@ const ROTAS = {
     if (aba==='louvor'){
       const [{musicas, reps}, cultos] = await Promise.all([lv.tudo(), db.list('cultos')]);
       lvSel = [];
-      const nomesCultos = [...new Set(cultos.map(c=>c.nome))];
+      const nomesCultos = [...new Set([...cultos.map(c=>c.nome), ...LOUVOR_DATAS_ESPECIAIS.map(x=>x.nome)])];
       const ms = [...musicas].sort((a,b)=>a.titulo.localeCompare(b.titulo));
       window._lvReps = reps;
       corpo = `<div class="card" id="r_form"><form onsubmit="lvSalvarRep(event)"><h3 id="r_tit">Novo repertório</h3><input type="hidden" id="r_id">
@@ -7814,9 +7814,12 @@ function ocorMin(min, cultos, mes){
   if (!/louvor/i.test(min?.nome||'')) return cultosDoMes(cultos, mes);
   const [a,m] = mes.split('-').map(Number), ult = new Date(a,m,0).getDate(), hj = hoje(), out = [];
   for (let k=1;k<=ult;k++){ const d = `${mes}-${String(k).padStart(2,'0')}`; if (d < hj) continue; const wd = new Date(a,m-1,k).getDay();
-    if (wd === 0){ out.push({data:d, horario:'09:00', nome:'Culto da manhã'}); out.push({data:d, horario:'18:00', nome:'Culto da noite'}); } }
+    if (wd === 0){ out.push({data:d, horario:'09:00', nome:'Culto da manhã'}); out.push({data:d, horario:'18:00', nome:'Culto da noite'}); }
+    const esp = LOUVOR_DATAS_ESPECIAIS.find(x => x.data === d); if (esp) out.push({...esp}); }
   return out;
 }
+// cultos especiais fora do domingo que têm louvor (aparecem na escala e no repertório)
+const LOUVOR_DATAS_ESPECIAIS = [{data:'2026-12-31', horario:'22:00', nome:'Culto da Virada'}];
 function cultosDoMes(cultos, mes, desdeHoje=true){
   const [a,m] = mes.split('-').map(Number), ult = new Date(a,m,0).getDate(), hj = hoje(), out=[];
   for (let k=1;k<=ult;k++){ const d=`${mes}-${String(k).padStart(2,'0')}`; if (desdeHoje && d<hj) continue; const wd=new Date(a,m-1,k).getDay();
