@@ -9320,7 +9320,8 @@ function traduzErro(e){
   if (m.includes('bible')) return 'Não foi possível abrir a Bíblia agora. Tente novamente.';
   if (m.includes('audience') || m.includes('nonce') || m.includes('provider is not enabled')) return 'O login com Google ainda não está liberado. Use e-mail e senha por enquanto.';
   if (m.includes('rate limit')) return 'Muitas tentativas. Aguarde alguns minutos.';
-  return 'Algo deu errado. Tente novamente.';
+  // código curto no fim ajuda a achar a causa quando alguém manda o print
+  return 'Algo deu errado. Tente novamente.' + (e?.code ? ` (cód. ${String(e.code).slice(0,8)})` : '');
 }
 const OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const OLHO_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
