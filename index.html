@@ -4138,7 +4138,7 @@ const ROTAS = {
         <div id="bbFim" aria-hidden="true"></div><div id="bbPlLido"></div>
         ${S.user ? '<div class="card bn-box" id="bbNotas"></div>' : ''}
         <p class="bb-fonte">Toque no versículo para grifar o versículo inteiro — ou segure o dedo no texto e arraste para grifar só uma parte.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
-        <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts">${iaLiberada()?'<button onclick="bbExplicar()"><i>✨</i>Explicar</button>':''}${S.user?'<button onclick="bnNova()"><i>📝</i>Anotar</button>':''}${ehMembro()?'<button onclick="bbVincular()"><i>⛪</i>Culto</button>':''}<button onclick="bbCopiar()"><i>📋</i>Copiar</button><button onclick="bbCompartilhar()"><i>📤</i>Enviar</button><button class="bb-x" onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
+        <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts">${S.user?'<button onclick="bnNova()"><i>📝</i>Anotar</button>':''}${ehMembro()?'<button onclick="bbVincular()"><i>⛪</i>Culto</button>':''}<button onclick="bbCopiar()"><i>📋</i>Copiar</button><button onclick="bbCompartilhar()"><i>📤</i>Enviar</button><button class="bb-x" onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
     }
     const test = modo === 'nt' ? 'nt' : 'at';
     const lista = test==='nt' ? LIVROS.slice(39) : LIVROS.slice(0,39);
@@ -4937,7 +4937,7 @@ async function bbCompartilhar(){
 // ---- ✨ Explicar o versículo com IA (Gemini, pela função "explicar"; cada versículo é explicado uma vez e fica salvo) ----
 // enquanto o pastor não aprovar o texto de orientação, só administradores veem o botão
 const IA_PARA_TODOS = false;
-function iaLiberada(){ return !!S.user && (IA_PARA_TODOS ? participa() : !!S.admin); }
+function iaLiberada(){ return false; }   // Explicar removido (regras da Biblica sobre IA)
 async function bbExplicar(){
   if (!bbAtual) return; const [id, cap, vs] = bbAtual;
   let ns = [...bbSel]; if (!ns.length && window._bbTrecho) ns = [...new Set(window._bbTrecho.segs.map(x=>x.v))];
