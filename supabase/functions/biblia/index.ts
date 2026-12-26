@@ -1,0 +1,71 @@
+// Função "biblia" — busca um capítulo da NVI (ou NVT) no api.bible, com licença Express.
+// A chave fica no segredo NVI_API_KEY (nunca no app).
+// Regras da licença: só exibir para leitura. Nada de guardar o texto, baixar ou passar por IA.
+const CHAVE = Deno.env.get("NVI_API_KEY") || "";
+const BASES = ["https://rest.api.bible/v1", "https://api.scripture.api.bible/v1"];
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const resp = (obj: unknown, status = 200) =>
+  new Response(JSON.stringify(obj), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+let base = "";
+let biblias: { id: string; abbreviation?: string; abbreviationLocal?: string; name?: string; nameLocal?: string }[] | null = null;
+
+async function api(caminho: string) {
+  const lista = base ? [base] : BASES;
+  let ultimo = "";
+  for (const b of lista) {
+    try {
+      const r = await fetch(b + caminho, { headers: { "api-key": CHAVE } });
+      if (r.ok) { base = b; return await r.json(); }
+      ultimo = `${r.status} ${(await r.text()).slice(0, 200)}`;
+      if (r.status === 401 || r.status === 403 || r.status === 404) { if (base) break; }
+    } catch (e) { ultimo = String(e); }
+  }
+  throw new Error(ultimo || "api.bible sem resposta");
+}
+
+async function idDa(versao: string) {
+  if (!biblias) biblias = (await api("/bibles?language=por")).data || [];
+  const v = versao.toUpperCase();
+  const nome = v === "NVT" ? /transformadora/i : /internacional/i;
+  const achou = biblias!.find(b => [b.abbreviation, b.abbreviationLocal].some(a => (a || "").toUpperCase().startsWith(v)))
+    || biblias!.find(b => nome.test(b.nameLocal || "") || nome.test(b.name || ""));
+  return achou?.id || "";
+}
+
+// "[1] No princípio... [2] Era a terra..." -> [[1,"No princípio..."],[2,"Era a terra..."]]
+function versos(txt: string) {
+  const out: [number, string][] = [];
+  const partes = txt.split(/\[(\d+)\]/);
+  for (let i = 1; i < partes.length; i += 2) {
+    const t = (partes[i + 1] || "").replace(/\s+/g, " ").trim();
+    if (t) out.push([+partes[i], t]);
+  }
+  return out;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (!CHAVE) return resp({ erro: "Falta o segredo NVI_API_KEY no Supabase." }, 500);
+  try {
+    const { versao = "NVI", livro = "", cap = 0, listar = false } = await req.json().catch(() => ({}));
+    if (listar) {   // só para conferir quais Bíblias a chave liberou
+      if (!biblias) biblias = (await api("/bibles?language=por")).data || [];
+      return resp({ base, biblias: biblias!.map(b => ({ id: b.id, sigla: b.abbreviationLocal || b.abbreviation, nome: b.nameLocal || b.name })) });
+    }
+    if (!/^[1-3A-Z]{3}$/.test(livro) || !(cap > 0 && cap <= 150)) return resp({ erro: "livro/capítulo inválido" }, 400);
+    const id = await idDa(String(versao));
+    if (!id) return resp({ erro: `A ${versao} não está liberada nesta chave do api.bible.` }, 404);
+    const q = "content-type=text&include-notes=false&include-titles=false&include-chapter-numbers=false&include-verse-numbers=true&include-verse-spans=false";
+    const r = await api(`/bibles/${id}/chapters/${livro}.${cap}?${q}`);
+    const d = r.data || {};
+    return resp({ versao, versos: versos(d.content || ""), copyright: d.copyright || "", fums: r.meta?.fumsToken || r.meta?.fumsId || "" });
+  } catch (e) {
+    return resp({ erro: String((e as Error).message || e).slice(0, 300) }, 502);
+  }
+});
