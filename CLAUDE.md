@@ -38,6 +38,8 @@ Dono e administrador: Max. Responda sempre em português, de forma direta.
 5. Notificação da Elaine — conferir `push_inscricoes` se continuar.
 6. Fotos do versículo (`versiculo/foto-01..20.jpg`): nas de mar/areia vistas de cima ficou uma mancha onde estava o texto original; trocar se a Dora mandar as fotos sem texto.
 
+7. "Explicar" (IA) removido do app em v368. Com o PC ligado: `select cron.unschedule('ia-explicar-lote');` (e `ia-explicar-carga` se ainda existir). NVI: só via Express License (YouVersion/api.bible), sem passar pela IA.
+
 ## Pessoas
 - Dora: dá as ideias e pedidos do app (pontuação, visual do versículo, regras de visitante).
 - Glauber: louvor. Elaine: líder da limpeza. Pastor pediu a Rede 3.16 como rádio principal.
