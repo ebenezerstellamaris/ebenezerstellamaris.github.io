@@ -2385,7 +2385,8 @@ document.addEventListener('touchstart', e=>{ if (e.touches && e.touches.length >
 const DEMO_LINK = (() => { try {
   const q = new URLSearchParams(location.search).get('demo') || sessionStorage.getItem('demoLink'); if (!q) return null;
   const exp = parseInt(q, 36); if (!exp) return null; sessionStorage.setItem('demoLink', q);
-  return {exp, ok: Date.now() < exp};
+  const n = (new URLSearchParams(location.search).get('n') || sessionStorage.getItem('demoNome') || '').slice(0,40); if (n) sessionStorage.setItem('demoNome', n);
+  return {exp, ok: Date.now() < exp, nome: n};
 } catch(e){ return null; } })();
 const DEMO = !CFG.SUPABASE_URL || !CFG.SUPABASE_KEY || !!DEMO_LINK?.ok;
 const sb = DEMO || (DEMO_LINK && !window.supabase) ? null : window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, { auth: { flowType: 'pkce' } });
@@ -6309,6 +6310,7 @@ async function pvCena(tela){
 async function pvMostrar(forcar, tela='inicio'){
   const chave = tela === 'inicio' ? 'pv:dia' : 'pv:dia:' + tela; window._pvFeito = window._pvFeito || {};
   const gz = tela === 'inicio' && hoje() === '2026-12-19' && !lsGet('pv:gz2', 0);   // Gabrielzinho de hoje: aparece mesmo para quem já viu o boneco hoje
+  if (DEMO_LINK || window._tour) return;
   if (!S.user || (!forcar && !gz && (window._pvFeito[tela] || lsGet(chave,'') === hoje()))) return;
   if ((location.hash.replace('#','').split('/')[0] || 'inicio') !== tela || $('#pv')) return;
   window._pvFeito[tela] = true;
@@ -6367,6 +6369,35 @@ async function pvPrevia(){
   ];
   let k = 0; toast('Prévia: toque no balão para avançar, no ✕ para pular.');
   const vai = () => { if (k < C.length) pvExibir(C[k++], () => setTimeout(vai, 500)); };
+  vai();
+}
+// tour da demonstração: os pastores Gabriel e Israel conduzem o convidado pelo app
+function demoTour(){
+  if (!DEMO_LINK) return;
+  const run = window._tour = (window._tour || 0) + 1;   // tocar na faixa recomeça o tour
+  const nome = DEMO_LINK.nome || 'pastor';
+  const F = 'pvFala .9s ease-in-out 3';
+  const P = [
+    ['inicio','dupla',[`Olá, ${nome}! Somos os pastores Gabriel e Israel 😄`, 'Seja bem-vindo à demonstração do app da Ebenézer! Vamos te mostrar como a nossa igreja usa o app no dia a dia.', 'Os dados que você vai ver aqui são de exemplo. Pode tocar à vontade: nada fica salvo.']],
+    ['inicio','acenando','Esta é a tela inicial: versículo do dia, avisos, agenda e próximos cultos, tudo num lugar só.'],
+    ['feed','israel','Aqui é o Feed: os irmãos partilham fotos, vídeos e testemunhos. Só quem é da igreja consegue ver.'],
+    ['biblia','lendo','Na Bíblia, o membro lê, grifa e anota. E pode entrar num plano de leitura junto com a igreja.'],
+    ['agenda','pregando','Na Agenda ficam os cultos e eventos. O membro confirma presença tocando em "Eu vou".'],
+    ['caminhada','israel','Na Caminhada, cada um acompanha o próprio avanço: leitura, presença e convites viram pontos. Sem ranking entre os irmãos.'],
+    ['ministerios','acenando','Nos Ministérios, cada equipe tem escala, repertório e mural. O membro marca a disponibilidade e confirma a escala pelo app.'],
+    ['mensagens','israel','Em Mensagens, os irmãos conversam entre si, como num WhatsApp só da igreja.'],
+    ['contribuir','pregando','Aqui ficam os dízimos e ofertas pelo PIX, com a chave da igreja sempre à mão.'],
+    ['inicio','dupla',['Agora fique à vontade para explorar! 🙏', 'Se quiser ver o tour de novo, toque na faixa amarela de demonstração lá em cima. Deus abençoe!']]
+  ];
+  let k = 0;
+  const fim = () => { if (window._tour === run) window._tour = 0; lsSet('demoTour:'+DEMO_LINK.exp, 1); };
+  const vai = () => {
+    if (window._tour !== run) return;
+    if (k >= P.length) return fim();
+    const [rota, img, txt] = P[k++];
+    if ((location.hash.replace('#','').split('/')[0] || 'inicio') !== rota) location.hash = rota;
+    setTimeout(() => { if (window._tour === run) pvExibir({img, anim:F, txt}, () => setTimeout(vai, 400)); }, 1300);
+  };
   vai();
 }
 /* ---- Plano de leitura ---- */
@@ -9430,7 +9461,9 @@ function demoLogin(admin, nome){
   demoDB.ministerio_lideres = lider ? [{ministerio_id:1,user_id:'demo'}] : [];
   const meu = novo ? null : demoDB.ministerio_membros.find(m=>m.id===(lider?1:2)); if (meu) meu.user_id='demo';
   if (DEMO_LINK) Object.assign(demoUser, {foto_url:'galeria/louvor.jpg', data_nascimento:'1990-05-10', vinculo:'membro', estado_civil:'casado', telefone:'71999990000', profissao:'Designer', empresa:'Estúdio de exemplo', bairro:'Stella Maris', cidade:'Salvador'});
+  if (DEMO_LINK?.nome) demoUser.nome = DEMO_LINK.nome;
   carregarSessao(); atualizarTopo(); toast('Entrou no modo demonstração'); go(admin||lider?'admin':'inicio');
+  if (DEMO_LINK) setTimeout(() => { if (!lsGet('demoTour:'+DEMO_LINK.exp, 0)) demoTour(); }, 1800);
 }
 // ao sair da conta, este aparelho para de receber as notificações dela (a inscrição do navegador fica para a próxima conta)
 async function pushDesligarAqui(){
@@ -10609,7 +10642,7 @@ async function renovarPush(){
     return;
   }
   if (DEMO) $('#demo').hidden = false;
-  if (DEMO_LINK){ window._anivChecado = true; const d = new Date(DEMO_LINK.exp); $('#demo').textContent = `Demonstração com dados de exemplo · válida até ${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`; }
+  if (DEMO_LINK){ window._anivChecado = true; const d = new Date(DEMO_LINK.exp); $('#demo').textContent = `DEMONSTRAÇÃO · válida até ${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} às ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · rever o tour`; $('#demo').style.cursor = 'pointer'; $('#demo').onclick = () => demoTour(); }
   if (!DEMO){
     sb.auth.onAuthStateChange(async (evt) => {
       if (evt === 'PASSWORD_RECOVERY'){
