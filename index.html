@@ -6504,8 +6504,17 @@ function plGerar(livros, nd){
   }
   return dias;
 }
+// Bíblia inteira intercalada: todo dia tem um trecho do Antigo e um do Novo Testamento, os dois andando juntos até o fim
+function plGerarIntercalado(nd){
+  const fatias = livros => { const caps = []; livros.forEach(L=>{ for (let c=1;c<=L[2];c++) caps.push([L[0],c]); });
+    return Array.from({length:nd}, (_,k) => { const d = [];
+      caps.slice(Math.round(k*caps.length/nd), Math.round((k+1)*caps.length/nd)).forEach(([l,c])=>{ const u = d[d.length-1]; if (u && u.l===l && u.b===c-1) u.b = c; else d.push({l, a:c, b:c}); });
+      return d; }); };
+  const at = fatias(LIVROS.slice(0,39)), nt = fatias(LIVROS.slice(39));
+  return at.map((d,k) => d.concat(nt[k]));
+}
 const PL_MODELOS = {
-  biblia:['Bíblia inteira', ()=>LIVROS], nt:['Novo Testamento', ()=>LIVROS.slice(39)], at:['Antigo Testamento', ()=>LIVROS.slice(0,39)],
+  biblia:['Bíblia inteira (Antigo e Novo Testamento juntos)', ()=>LIVROS, plGerarIntercalado], nt:['Novo Testamento', ()=>LIVROS.slice(39)], at:['Antigo Testamento', ()=>LIVROS.slice(0,39)],
   evangelhos:['Evangelhos', ()=>LIVROS.slice(39,43)], salmos:['Salmos e Provérbios', ()=>LIVROS.filter(l=>['PSA','PRO'].includes(l[0]))]
 };
 function plNovo(){
@@ -6526,7 +6535,7 @@ function plModMuda(){ const livre = $('#plMod').value==='livre'; $('#plGer').hid
 async function plCriar(ev){
   ev.preventDefault(); const mod = $('#plMod').value; let dias;
   if (mod==='livre'){ dias = ($('#plTxt').value||'').split('\n').map(x=>x.trim()).filter(Boolean).map(plLinhaParaDia); if (!dias.length) return toast('Escreva pelo menos um dia de leitura.'); }
-  else dias = plGerar(PL_MODELOS[mod][1](), +$('#plDias').value);
+  else dias = PL_MODELOS[mod][2] ? PL_MODELOS[mod][2](+$('#plDias').value) : plGerar(PL_MODELOS[mod][1](), +$('#plDias').value);
   const row = {titulo:$('#plTit').value.trim(), descricao:($('#plDesc').value||'').trim()||null, dias, publico:ehMembro() && !!$('#plPub')?.checked};
   if (S.admin && $('#plDest')?.checked) row.destaque = true;
   if ($('#plIni')?.value) row.data_inicio = $('#plIni').value;
@@ -6713,7 +6722,7 @@ function plEditar(pid){
 async function plSalvarEd(ev, pid){
   ev.preventDefault(); const mod = $('#peMod').value; let dias;
   if (mod === 'manter'){ dias = ($('#peTxt').value||'').split('\n').map(x=>x.trim()).filter(Boolean).map(plLinhaParaDia); if (!dias.length) return toast('Deixe pelo menos um dia de leitura.'); }
-  else dias = plGerar(PL_MODELOS[mod][1](), +$('#peDias').value);
+  else dias = PL_MODELOS[mod][2] ? PL_MODELOS[mod][2](+$('#peDias').value) : plGerar(PL_MODELOS[mod][1](), +$('#peDias').value);
   const row = {titulo:$('#peTit').value.trim(), descricao:($('#peDesc').value||'').trim()||null, data_inicio:$('#peIni').value||null, dias};
   if (ehMembro() && $('#pePub')) row.publico = !!$('#pePub').checked;
   const btn = ev.submitter || ev.target.querySelector('button.btn-navy'); btn.disabled = true;
