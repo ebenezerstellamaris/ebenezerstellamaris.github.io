@@ -34,8 +34,10 @@ async function idDa(versao: string, nova = false) {
   if (!biblias || nova || Date.now() - listaEm > 10 * 60 * 1000) { biblias = (await api("/bibles")).data || []; listaEm = Date.now(); }
   const v = versao.toUpperCase();
   const nome = v === "NVT" ? /transformadora/i : /internacional/i;
-  const achou = biblias!.find(b => [b.abbreviation, b.abbreviationLocal].some(a => (a || "").toUpperCase().startsWith(v)))
-    || biblias!.find(b => nome.test(b.nameLocal || "") || nome.test(b.name || ""));
+  // só português (a lista completa tem a NVI em espanhol com a mesma sigla)
+  const pt = biblias!.filter((b: any) => /^por/i.test(b.language?.id || "") || /portugu/i.test(b.language?.name || ""));
+  const achou = pt.find(b => [b.abbreviation, b.abbreviationLocal].some(a => (a || "").toUpperCase().startsWith(v)))
+    || pt.find(b => nome.test(b.nameLocal || "") || nome.test(b.name || ""));
   if (!achou && !nova) return idDa(versao, true);   // versão liberada há pouco: busca a lista de novo
   return achou?.id || "";
 }
