@@ -4133,12 +4133,12 @@ const ROTAS = {
       const idx = LIVROS.indexOf(L);
       const ant = cap>1 ? [L[0],cap-1] : idx>0 ? [LIVROS[idx-1][0], LIVROS[idx-1][2]] : null;
       const prox = cap<L[2] ? [L[0],cap+1] : idx<LIVROS.length-1 ? [LIVROS[idx+1][0],1] : null;
-      return `<div class="bb-top"><a href="#biblia/livro/${L[0]}">‹</a><h2>${esc(L[1])} ${cap}</h2><a href="https://www.bible.com/pt/bible/129/${L[0]}.${cap}.NVI" target="_blank" rel="noopener" aria-label="Ler este capítulo na NVI" title="Ler na NVI (YouVersion)" style="font-size:12px">NVI ↗</a><button onclick="bbFonte(-2)" aria-label="Diminuir letra">A−</button><button onclick="bbFonte(2)" aria-label="Aumentar letra">A+</button></div>
+      return `<div class="bb-top"><a href="#biblia/livro/${L[0]}">‹</a><h2>${esc(L[1])} ${cap}</h2><button onclick="bbFonte(-2)" aria-label="Diminuir letra">A−</button><button onclick="bbFonte(2)" aria-label="Aumentar letra">A+</button></div>
         <div class="bb-text" id="bbText" style="font-size:${lsGet('bb:fonte',18)}px;line-height:1.75">${vs.map(([n,t])=>`<span class="v${typeof grf[n]==='string'?' g-'+grf[n]:''}" data-v="${n}" onclick="bbToggle(this)"><sup>${n}</sup>${grfTexto(t, grf[n])}</span> `).join('')}</div>
         <div class="bb-nav">${ant?`<a class="btn btn-line" href="#biblia/ler/${ant[0]}/${ant[1]}">‹ Anterior</a>`:'<span style="flex:1"></span>'}${prox?`<a class="btn btn-navy" href="#biblia/ler/${prox[0]}/${prox[1]}">Próximo ›</a>`:'<span style="flex:1"></span>'}</div>
         <div id="bbFim" aria-hidden="true"></div><div id="bbPlLido"></div>
         ${S.user ? '<div class="card bn-box" id="bbNotas"></div>' : ''}
-        <p class="bb-fonte">Toque no versículo para grifar o versículo inteiro — ou segure o dedo no texto e arraste para grifar só uma parte.<br>Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>
+        <p class="bb-fonte">Toque no versículo para grifar o versículo inteiro — ou segure o dedo no texto e arraste para grifar só uma parte.<br>${bbFonteTxt(vs)}</p>
         <div class="bb-bar" id="bbBar"><div class="bb-cores">${Object.entries(GRIFO_CORES).map(([k,[c,nome]])=>`<button class="g-${k}" style="background:${c}" aria-label="Grifar de ${nome}" onclick="bbGrifar('${k}')"></button>`).join('')}<button class="tira" id="bbTira" aria-label="Tirar grifo" onclick="bbGrifar(null)">⌫</button></div><div class="bb-acts">${S.user?'<button onclick="bnNova()"><i>📝</i>Anotar</button>':''}${ehMembro()?'<button onclick="bbVincular()"><i>⛪</i>Culto</button>':''}<button onclick="bbCopiar()"><i>📋</i>Copiar</button><button onclick="bbCompartilhar()"><i>📤</i>Enviar</button><button class="bb-x" onclick="bbLimpar()" aria-label="Cancelar">✕</button></div></div>`;
     }
     const test = modo === 'nt' ? 'nt' : 'at';
@@ -4156,7 +4156,7 @@ const ROTAS = {
       <div id="bbRes"></div>
       <section style="margin-top:16px" id="bbListas"><div class="bb-seg"><button class="${test==='at'?'on':''}" onclick="go('biblia/at')">Antigo Testamento</button><button class="${test==='nt'?'on':''}" onclick="go('biblia/nt')">Novo Testamento</button></div>
       <div class="card bb-books">${lista.map(l=>`<a href="#biblia/livro/${l[0]}">${esc(l[1])}<small>${l[2]} cap. ›</small></a>`).join('')}</div></section>
-      <p class="bb-fonte">Texto: Bíblia Livre — licença CC BY 3.0 BR.</p>`;
+      <p class="bb-fonte">Texto: Nova Versão Internacional (NVI) © Biblica, Inc. Sem internet, o app mostra a Bíblia Livre.</p>`;
   },
 
   async celulas(){
@@ -4626,7 +4626,25 @@ const VDD = [['JHN',3,16],['PSA',23,1],['PHP',4,13],['ISA',41,10],['ROM',8,28],[
 const livro = id => LIVROS.find(l=>l[0]===id);
 const lsGet = (k, d=null) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+// NVI (licença Express do api.bible via função "biblia"): só exibir, nunca guardar no aparelho.
+// Sem internet ou se a NVI falhar, mostra a Bíblia Livre (que fica guardada no aparelho).
+const NVI_MEM = new Map(); let NVI_FALHOU = 0;
+function fumsReportar(t){   // relatório de uso exigido pelo api.bible (anônimo)
+  if (!t) return;
+  try { let d = lsGet('fums:d'); if (!d){ d = (crypto.randomUUID?.() || String(Math.random()).slice(2)); lsSet('fums:d', d); }
+    window._fumsS = window._fumsS || (crypto.randomUUID?.() || String(Math.random()).slice(2));
+    fetch(`https://fums.api.bible/f3?t=${encodeURIComponent(t)}&dId=${encodeURIComponent(d)}&sId=${encodeURIComponent(window._fumsS)}`, {mode:'no-cors', keepalive:true}).catch(()=>{}); } catch(e){}
+}
 async function capitulo(id, cap){
+  if (!DEMO && sb && navigator.onLine !== false && Date.now() - NVI_FALHOU > 60000){
+    const k = id+':'+cap; let r = NVI_MEM.get(k);
+    if (!r){ try { const {data, error} = await comTempo(sb.functions.invoke('biblia', {body:{versao:'NVI', livro:id, cap}}), 12000);
+        if (!error && data?.versos?.length){ r = data; NVI_MEM.set(k, r); } else NVI_FALHOU = Date.now(); } catch(e){ NVI_FALHOU = Date.now(); } }
+    if (r){ fumsReportar(r.fums); const vs = r.versos.map(x=>[x[0], x[1]]); vs.versao = 'NVI'; vs.copyright = r.copyright; return vs; }
+  }
+  const vs = await capituloLivre(id, cap); vs.versao = 'BLivre'; vs.reserva = !DEMO; return vs;
+}
+async function capituloLivre(id, cap){
   const key = 'bb:'+id+':'+cap;
   const c = lsGet(key); if (c) return c;
   const r = await fetch(`https://bible-api.com/data/blivre/${id}/${cap}`);
@@ -4636,6 +4654,9 @@ async function capitulo(id, cap){
   if (vs.length) lsSet(key, vs);
   return vs;
 }
+const bbVersaoNome = (vs = bbAtual?.[2]) => vs?.versao === 'NVI' ? 'NVI' : 'Bíblia Livre';
+const bbFonteTxt = vs => vs?.versao === 'NVI' ? `Texto: ${esc(vs.copyright || 'Nova Versão Internacional (NVI) © Biblica, Inc.')}`
+  : vs?.reserva ? 'Sem conexão com a NVI agora: mostrando a Bíblia Livre (licença CC BY 3.0 BR).' : 'Texto: Bíblia Livre — licença CC BY 3.0 BR.';
 async function versiculoDoDia(){
   const data = hoje();
   // escolhido pelo pastor/administração para hoje?
@@ -4753,7 +4774,7 @@ function bbTextoSel(){
   const [id,cap,vs] = bbAtual; const ns = [...bbSel].sort((a,b)=>a-b);
   const txt = ns.map(n=>(ns.length>1?n+' ':'')+vs.find(x=>x[0]===n)[1]).join(' ');
   const faixa = ns.length===1 ? ns[0] : (ns[ns.length-1]-ns[0]===ns.length-1 ? ns[0]+'-'+ns[ns.length-1] : ns.join(','));
-  return `"${txt}"\n— ${livro(id)[1]} ${cap}:${faixa} (Bíblia Livre)`;
+  return `"${txt}"\n— ${livro(id)[1]} ${cap}:${faixa} (${bbVersaoNome()})`;
 }
 /* ---- Grifos (cores nos versículos) ---- */
 const GRIFO_CORES = {am:['#fff176','amarelo'], vd:['#a5ec9d','verde'], az:['#b5d3ff','azul'], rs:['#ffbfdc','rosa'], lj:['#ffcb8c','laranja'], rx:['#d5c6ff','lilás']};
@@ -4929,9 +4950,9 @@ async function bbGrifar(cor){
   try { navigator.vibrate?.(15); } catch(e){}
 }
 function bbLimpar(){ window._bbTrecho = null; try { if ($('#bbText') && !getSelection().isCollapsed) getSelection().removeAllRanges(); } catch(e){} $('#bbBar')?.classList.remove('trecho'); bbSel.clear(); document.querySelectorAll('.bb-text .v.sel').forEach(e=>e.classList.remove('sel')); $('#bbBar')?.classList.remove('show'); }
-function bbCopiar(){ if (window._bbTrecho){ const [id,cap] = bbAtual; copiar(`"${window._bbTrecho.texto.trim()}"\n— ${livro(id)[1]} ${cap} (Bíblia Livre)`, 'Trecho copiado!'); window._bbTrecho = null; try{getSelection().removeAllRanges();}catch(e){} return bbBarModo(); } copiar(bbTextoSel(),'Versículo copiado!'); bbLimpar(); }
+function bbCopiar(){ if (window._bbTrecho){ const [id,cap] = bbAtual; copiar(`"${window._bbTrecho.texto.trim()}"\n— ${livro(id)[1]} ${cap} (${bbVersaoNome()})`, 'Trecho copiado!'); window._bbTrecho = null; try{getSelection().removeAllRanges();}catch(e){} return bbBarModo(); } copiar(bbTextoSel(),'Versículo copiado!'); bbLimpar(); }
 async function bbCompartilhar(){
-  const t = window._bbTrecho ? `"${window._bbTrecho.texto.trim()}"\n— ${livro(bbAtual[0])[1]} ${bbAtual[1]} (Bíblia Livre)` : bbTextoSel();
+  const t = window._bbTrecho ? `"${window._bbTrecho.texto.trim()}"\n— ${livro(bbAtual[0])[1]} ${bbAtual[1]} (${bbVersaoNome()})` : bbTextoSel();
   if (navigator.share){ try { await navigator.share({text:t}); bbLimpar(); return; } catch {} }
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); bbLimpar();
 }
