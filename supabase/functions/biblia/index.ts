@@ -29,12 +29,14 @@ async function api(caminho: string) {
   throw new Error(ultimo || "api.bible sem resposta");
 }
 
-async function idDa(versao: string) {
-  if (!biblias) biblias = (await api("/bibles?language=por")).data || [];
+let listaEm = 0;
+async function idDa(versao: string, nova = false) {
+  if (!biblias || nova || Date.now() - listaEm > 10 * 60 * 1000) { biblias = (await api("/bibles?language=por")).data || []; listaEm = Date.now(); }
   const v = versao.toUpperCase();
   const nome = v === "NVT" ? /transformadora/i : /internacional/i;
   const achou = biblias!.find(b => [b.abbreviation, b.abbreviationLocal].some(a => (a || "").toUpperCase().startsWith(v)))
     || biblias!.find(b => nome.test(b.nameLocal || "") || nome.test(b.name || ""));
+  if (!achou && !nova) return idDa(versao, true);   // versão liberada há pouco: busca a lista de novo
   return achou?.id || "";
 }
 
@@ -55,7 +57,7 @@ Deno.serve(async (req) => {
   try {
     const { versao = "NVI", livro = "", cap = 0, listar = false } = await req.json().catch(() => ({}));
     if (listar) {   // só para conferir quais Bíblias a chave liberou
-      if (!biblias) biblias = (await api("/bibles?language=por")).data || [];
+      biblias = (await api("/bibles?language=por")).data || []; listaEm = Date.now();
       return resp({ base, biblias: biblias!.map(b => ({ id: b.id, sigla: b.abbreviationLocal || b.abbreviation, nome: b.nameLocal || b.name })) });
     }
     if (!/^[1-3A-Z]{3}$/.test(livro) || !(cap > 0 && cap <= 150)) return resp({ erro: "livro/capítulo inválido" }, 400);
