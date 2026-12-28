@@ -4156,7 +4156,7 @@ const ROTAS = {
       <div id="bbRes"></div>
       <section style="margin-top:16px" id="bbListas"><div class="bb-seg"><button class="${test==='at'?'on':''}" onclick="go('biblia/at')">Antigo Testamento</button><button class="${test==='nt'?'on':''}" onclick="go('biblia/nt')">Novo Testamento</button></div>
       <div class="card bb-books">${lista.map(l=>`<a href="#biblia/livro/${l[0]}">${esc(l[1])}<small>${l[2]} cap. ›</small></a>`).join('')}</div></section>
-      <p class="bb-fonte">Texto: Nova Versão Internacional (NVI) © Biblica, Inc. Sem internet, o app mostra a Bíblia Livre.</p>`;
+      <p class="bb-fonte">Texto: ${BB_NOMES[bbVersaoOk || 'NVT']}. Sem internet, o app mostra a Bíblia Livre.</p>`;
   },
 
   async celulas(){
@@ -4629,6 +4629,9 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 // NVI (licença Express do api.bible via função "biblia"): só exibir, nunca guardar no aparelho.
 // Sem internet ou se a NVI falhar, mostra a Bíblia Livre (que fica guardada no aparelho).
 const NVI_MEM = new Map(); let NVI_FALHOU = 0;
+// o pastor usa a NVT: tenta a NVT primeiro; se ainda não estiver liberada no api.bible, usa a NVI
+const BB_VERSOES = ['NVT', 'NVI']; let bbVersaoOk = null;
+const BB_NOMES = {NVT:'Nova Versão Transformadora (NVT) © Tyndale House Foundation', NVI:'Nova Versão Internacional (NVI) © Biblica, Inc.'};
 function fumsReportar(t){   // relatório de uso exigido pelo api.bible (anônimo)
   if (!t) return;
   try { let d = lsGet('fums:d'); if (!d){ d = (crypto.randomUUID?.() || String(Math.random()).slice(2)); lsSet('fums:d', d); }
@@ -4638,9 +4641,15 @@ function fumsReportar(t){   // relatório de uso exigido pelo api.bible (anônim
 async function capitulo(id, cap){
   if (!DEMO && sb && navigator.onLine !== false && Date.now() - NVI_FALHOU > 60000){
     const k = id+':'+cap; let r = NVI_MEM.get(k);
-    if (!r){ try { const {data, error} = await comTempo(sb.functions.invoke('biblia', {body:{versao:'NVI', livro:id, cap}}), 12000);
-        if (!error && data?.versos?.length){ r = data; NVI_MEM.set(k, r); } else NVI_FALHOU = Date.now(); } catch(e){ NVI_FALHOU = Date.now(); } }
-    if (r){ fumsReportar(r.fums); const vs = r.versos.map(x=>[x[0], x[1]]); vs.versao = 'NVI'; vs.copyright = r.copyright; return vs; }
+    if (!r){
+      for (const ver of (bbVersaoOk ? [bbVersaoOk] : BB_VERSOES)){
+        try { const {data, error} = await comTempo(sb.functions.invoke('biblia', {body:{versao:ver, livro:id, cap}}), 12000);
+          if (!error && data?.versos?.length){ r = data; bbVersaoOk = ver; NVI_MEM.set(k, r); break; }
+          if (error?.context?.status !== 404) { NVI_FALHOU = Date.now(); break; }   // 404 = versão não liberada: tenta a próxima
+        } catch(e){ NVI_FALHOU = Date.now(); break; }
+      }
+    }
+    if (r){ fumsReportar(r.fums); const vs = r.versos.map(x=>[x[0], x[1]]); vs.versao = r.versao || bbVersaoOk; vs.copyright = r.copyright; return vs; }
   }
   const vs = await capituloLivre(id, cap); vs.versao = 'BLivre'; vs.reserva = !DEMO; return vs;
 }
@@ -4654,9 +4663,9 @@ async function capituloLivre(id, cap){
   if (vs.length) lsSet(key, vs);
   return vs;
 }
-const bbVersaoNome = (vs = bbAtual?.[2]) => vs?.versao === 'NVI' ? 'NVI' : 'Bíblia Livre';
-const bbFonteTxt = vs => vs?.versao === 'NVI' ? `Texto: ${esc(vs.copyright || 'Nova Versão Internacional (NVI) © Biblica, Inc.')}`
-  : vs?.reserva ? 'Sem conexão com a NVI agora: mostrando a Bíblia Livre (licença CC BY 3.0 BR).' : 'Texto: Bíblia Livre — licença CC BY 3.0 BR.';
+const bbVersaoNome = (vs = bbAtual?.[2]) => BB_NOMES[vs?.versao] ? vs.versao : 'Bíblia Livre';
+const bbFonteTxt = vs => BB_NOMES[vs?.versao] ? `Texto: ${esc(vs.copyright || BB_NOMES[vs.versao])}`
+  : vs?.reserva ? 'Sem conexão agora: mostrando a Bíblia Livre (licença CC BY 3.0 BR).' : 'Texto: Bíblia Livre — licença CC BY 3.0 BR.';
 async function versiculoDoDia(){
   const data = hoje();
   // escolhido pelo pastor/administração para hoje?
