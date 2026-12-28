@@ -39,7 +39,7 @@ Dono e administrador: Max. Responda sempre em português, de forma direta.
 6. Fotos do versículo (`versiculo/foto-01..20.jpg`): nas de mar/areia vistas de cima ficou uma mancha onde estava o texto original; trocar se a Dora mandar as fotos sem texto.
 
 7. "Explicar" (IA) removido do app (v368) e cron `ia-explicar-lote` desligado (28/12).
-8. Bíblia: o pastor usa a NVT. App tenta NVT e cai na NVI enquanto a NVT não for liberada no api.bible (v372). NVI no app desde v371: função `biblia` (api.bible, segredo NVI_API_KEY, Verify JWT desligado), só exibir, nunca guardar no aparelho; Bíblia Livre só como reserva sem internet; relatório FUMS obrigatório. Nada de NVI passando por IA. Áudio NVI liberado no api.bible (Biblica Global Audio Bundle), ainda não usado no app.
+8. Bíblia: o pastor usa a NVT, liberada no api.bible em 28/12 e já no app (NVI saiu da chave; se voltar, é reserva). NVI no app desde v371: função `biblia` (api.bible, segredo NVI_API_KEY, Verify JWT desligado), só exibir, nunca guardar no aparelho; Bíblia Livre só como reserva sem internet; relatório FUMS obrigatório. Nada de NVI passando por IA. Áudio NVI liberado no api.bible (Biblica Global Audio Bundle), ainda não usado no app.
 9. Supabase da igreja: login maxwell1492@gmail.com (NÃO é a conta da MX). Cached Egress estourou em dez/2026 (12,8 GB de 5 GB), carência até 19/01/2027; v370 tirou autoplay dos vídeos do Feed. Conferir o consumo no ciclo que começa em 29/12.
 
 ## Pessoas
