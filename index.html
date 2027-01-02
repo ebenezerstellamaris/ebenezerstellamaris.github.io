@@ -4137,7 +4137,7 @@ const ROTAS = {
       const voltaPl = plVolta(L[0], cap);
       return `<div class="bb-top"><a href="${voltaPl || '#biblia/livro/'+L[0]}" aria-label="${voltaPl?'Voltar ao plano de leitura':'Voltar'}">‹</a><h2>${esc(L[1])} ${cap}</h2><button onclick="bbFonte(-2)" aria-label="Diminuir letra">A−</button><button onclick="bbFonte(2)" aria-label="Aumentar letra">A+</button></div>
         <div class="bb-text" id="bbText" style="font-size:${lsGet('bb:fonte',18)}px;line-height:1.75">${vs.map(([n,t])=>`<span class="v${typeof grf[n]==='string'?' g-'+grf[n]:''}" data-v="${n}" onclick="bbToggle(this)"><sup>${n}</sup>${grfTexto(t, grf[n])}</span> `).join('')}</div>
-        <div class="bb-nav">${ant?`<a class="btn btn-line" href="#biblia/ler/${ant[0]}/${ant[1]}">‹ Anterior</a>`:'<span style="flex:1"></span>'}${prox?`<a class="btn btn-navy" href="#biblia/ler/${prox[0]}/${prox[1]}">Próximo ›</a>`:'<span style="flex:1"></span>'}</div>
+        ${voltaPl ? plNavHTML(L[0], cap) : `<div class="bb-nav">${ant?`<a class="btn btn-line" href="#biblia/ler/${ant[0]}/${ant[1]}">‹ Anterior</a>`:'<span style="flex:1"></span>'}${prox?`<a class="btn btn-navy" href="#biblia/ler/${prox[0]}/${prox[1]}">Próximo ›</a>`:'<span style="flex:1"></span>'}</div>`}
         <div id="bbFim" aria-hidden="true"></div><div id="bbPlLido"></div>
         ${S.user ? '<div class="card bn-box" id="bbNotas"></div>' : ''}
         <p class="bb-fonte">Toque no versículo para grifar o versículo inteiro — ou segure o dedo no texto e arraste para grifar só uma parte.<br>${bbFonteTxt(vs)}</p>
@@ -6672,6 +6672,14 @@ async function plCarregarLeram(pid, d){
 function plGuardarVolta(pid, d){
   try { const P = window._pl?.P; if (!P) return;
     sessionStorage.setItem('pl:volta', JSON.stringify({pid, ks: plItens(P.dias[d-1]).filter(it => it.l).map(it => it.l + ':' + (it.c|0))})); } catch(e){}
+}
+// dentro do plano, Anterior e Próximo seguem a ordem do dia do plano (ex.: Gênesis 3 → Mateus 1), não a da Bíblia
+function plNavHTML(l, c){
+  let v = null; try { v = JSON.parse(sessionStorage.getItem('pl:volta') || 'null'); } catch(e){}
+  const ks = v?.ks || [], i = ks.indexOf(l + ':' + c), link = k => { const [L, C] = k.split(':'); return `#biblia/ler/${L}/${C}`; };
+  const ant = i > 0 ? ks[i-1] : null, prox = i >= 0 && i < ks.length - 1 ? ks[i+1] : null;
+  const nome = k => { const [L, C] = k.split(':'); return `${livro(L)?.[1] || L} ${C}`; };
+  return `<div class="bb-nav">${ant ? `<a class="btn btn-line" href="${link(ant)}">‹ ${esc(nome(ant))}</a>` : '<span style="flex:1"></span>'}${prox ? `<a class="btn btn-navy" href="${link(prox)}">${esc(nome(prox))} ›</a>` : `<a class="btn btn-navy" href="#leitura/${v.pid}">Voltar ao plano ✓</a>`}</div>`;
 }
 function plVolta(l, c){
   try { const v = JSON.parse(sessionStorage.getItem('pl:volta') || 'null'); return v && v.ks.includes(l + ':' + c) ? `#leitura/${v.pid}` : ''; } catch(e){ return ''; }
