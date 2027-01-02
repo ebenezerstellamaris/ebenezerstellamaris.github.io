@@ -3881,9 +3881,10 @@ const ROTAS = {
         <div class="row2 pl-conv-bts"><a class="btn btn-line" href="#leitura">Recusar</a><button class="btn btn-navy" onclick="plEntrar(${pid},this)">Aceitar</button></div></div>`;
     }
     const atual = info.inscrito ? (window._plSel?.pid===pid ? window._plSel.d : prox) : 1;
-    window._plSel = {pid, d: atual}; setTimeout(()=>{ plCarregarLeram(pid, atual); plReconciliar(pid, atual); }, 0);
+    window._plSel = {pid, d: atual}; setTimeout(()=>{ plGuardarVolta(pid, atual); plCarregarLeram(pid, atual); plReconciliar(pid, atual); }, 0);
     const esperado = ini ? Math.max(0, Math.min(n, Math.floor((new Date(hoje()+'T12:00:00') - new Date(ini+'T12:00:00'))/864e5) + 1)) : 0;
-    const atraso = info.inscrito ? Array.from({length:esperado},(_,k)=>k+1).filter(x=>!feitos.has(x)).length : 0;
+    // o dia de hoje ainda não está atrasado: só contam os dias que já passaram
+    const atraso = info.inscrito ? Array.from({length:Math.max(0, esperado-1)},(_,k)=>k+1).filter(x=>!feitos.has(x)).length : 0;
     return `<div class="bb-top"><a href="#leitura">‹</a><h2>Visão geral</h2>${meu||S.admin||info.inscrito?`<button class="pl-mais" onclick="plMenu(${pid})" aria-label="Opções">⋯</button>`:''}</div>
       ${plCapaHTML({...P, ...info}, 'grande')}
       <h2 class="pl-titulo">${esc(P.titulo)}</h2>
@@ -4133,7 +4134,8 @@ const ROTAS = {
       const idx = LIVROS.indexOf(L);
       const ant = cap>1 ? [L[0],cap-1] : idx>0 ? [LIVROS[idx-1][0], LIVROS[idx-1][2]] : null;
       const prox = cap<L[2] ? [L[0],cap+1] : idx<LIVROS.length-1 ? [LIVROS[idx+1][0],1] : null;
-      return `<div class="bb-top"><a href="#biblia/livro/${L[0]}">‹</a><h2>${esc(L[1])} ${cap}</h2><button onclick="bbFonte(-2)" aria-label="Diminuir letra">A−</button><button onclick="bbFonte(2)" aria-label="Aumentar letra">A+</button></div>
+      const voltaPl = plVolta(L[0], cap);
+      return `<div class="bb-top"><a href="${voltaPl || '#biblia/livro/'+L[0]}" aria-label="${voltaPl?'Voltar ao plano de leitura':'Voltar'}">‹</a><h2>${esc(L[1])} ${cap}</h2><button onclick="bbFonte(-2)" aria-label="Diminuir letra">A−</button><button onclick="bbFonte(2)" aria-label="Aumentar letra">A+</button></div>
         <div class="bb-text" id="bbText" style="font-size:${lsGet('bb:fonte',18)}px;line-height:1.75">${vs.map(([n,t])=>`<span class="v${typeof grf[n]==='string'?' g-'+grf[n]:''}" data-v="${n}" onclick="bbToggle(this)"><sup>${n}</sup>${grfTexto(t, grf[n])}</span> `).join('')}</div>
         <div class="bb-nav">${ant?`<a class="btn btn-line" href="#biblia/ler/${ant[0]}/${ant[1]}">‹ Anterior</a>`:'<span style="flex:1"></span>'}${prox?`<a class="btn btn-navy" href="#biblia/ler/${prox[0]}/${prox[1]}">Próximo ›</a>`:'<span style="flex:1"></span>'}</div>
         <div id="bbFim" aria-hidden="true"></div><div id="bbPlLido"></div>
@@ -6660,11 +6662,19 @@ async function plSelDia(pid, d){
   window._plSel = {pid, d};
   document.querySelectorAll('#plStrip .pl-sd').forEach(b=>b.classList.toggle('on', +b.dataset.d===d));
   const box = $('#plDiaBox'); if (box) box.innerHTML = plDiaHTML(pid, d);
-  plCarregarLeram(pid, d); plReconciliar(pid, d);
+  plGuardarVolta(pid, d); plCarregarLeram(pid, d); plReconciliar(pid, d);
 }
 async function plCarregarLeram(pid, d){
   if (!participa()) return; const xs = await pl.leitoresDia(pid, d).catch(()=>[]); const el = $('#plLeram'); if (!el || window._plSel?.d!==d) return;
   el.innerHTML = xs.length ? `${plAvatares(xs, 6)}<span>${xs.length===1 ? `${esc(primeiroN(xs[0].nome))} já leu` : `${xs.length} pessoas já leram`}</span>` : '';
+}
+// quem abriu o capítulo pelo plano volta para o plano (guardado na sessão: vale mesmo se o app recarregar)
+function plGuardarVolta(pid, d){
+  try { const P = window._pl?.P; if (!P) return;
+    sessionStorage.setItem('pl:volta', JSON.stringify({pid, ks: plItens(P.dias[d-1]).filter(it => it.l).map(it => it.l + ':' + (it.c|0))})); } catch(e){}
+}
+function plVolta(l, c){
+  try { const v = JSON.parse(sessionStorage.getItem('pl:volta') || 'null'); return v && v.ks.includes(l + ':' + c) ? `#leitura/${v.pid}` : ''; } catch(e){ return ''; }
 }
 // capítulos lidos de verdade (até o fim) que ainda não viraram bolinha marcada: marca agora.
 // Acontece quando o celular recarrega o app no meio da leitura e o plano perde o contexto.
